@@ -203,6 +203,15 @@ struct Root {
     capability: Option<Capability>,
 }
 
+impl Root {
+    /// An `inout` parameter, which belongs to the caller.
+    fn is_lent(&self) -> bool {
+        self.capability
+            .as_ref()
+            .is_some_and(|capability| capability.mode == AccessMode::Exclusive)
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct ScopedRoot {
     name: Box<str>,
@@ -410,7 +419,10 @@ pub(super) fn check_function(
             })
             .unwrap_or_default(),
     };
-    walker.walk_block(&block, UseContext::Own, &mut flow);
+    if walker.walk_block(&block, UseContext::Own, &mut flow) {
+        let end = child(&block, SyntaxKind::Expression);
+        walker.check_given_back(&flow, end.as_ref().unwrap_or(&block));
+    }
     walker.check_ensures(&flow);
     walker.close_scope(&mut flow, &block);
     debug_assert!(flow.scopes.is_empty());
@@ -450,6 +462,22 @@ impl Walker<'_> {
             valid &= self.walk_expression(&clause, UseContext::Read, &mut contract_flow);
         }
         valid
+    }
+
+    /// The caller owns every `inout` value again when the function returns, so
+    /// none of them may still be empty.
+    fn check_given_back(&mut self, flow: &Flow, exit: &SyntaxNode) -> bool {
+        let empty = flow.reachable
+            && flow
+                .roots
+                .values()
+                .any(|root| root.is_lent() && !root.initialized && !root.poisoned);
+        if empty {
+            let id = expression_id(self.module, exit);
+            self.checker
+                .emit_reason("O4001", &id, "inout_not_given_back");
+        }
+        !empty
     }
 
     fn charge(&mut self) -> bool {
@@ -500,8 +528,12 @@ impl Walker<'_> {
             if root.copy {
                 return true;
             }
-            self.emit_owned("O4005", node, context);
-            return false;
+            // Trial: an `inout` value may be taken, if it gets a new one before
+            // the function returns. `check_given_back` looks at each way out.
+            if !root.is_lent() {
+                self.emit_owned("O4005", node, context);
+                return false;
+            }
         }
         if context == UseContext::Take && !root.copy {
             let place = root.capability.as_ref().map_or_else(
@@ -646,6 +678,7 @@ impl Walker<'_> {
             Some(SyntaxKind::ReturnStatement) => {
                 let mut valid = child(&node, SyntaxKind::Expression)
                     .is_none_or(|value| self.walk_expression(&value, UseContext::Own, flow));
+                valid = valid && self.check_given_back(flow, &node);
                 valid &= self.check_ensures(flow);
                 if valid {
                     self.record_exit_drops(flow, &node, 0);
@@ -851,7 +884,7 @@ impl Walker<'_> {
             Some(SyntaxKind::Postfix) => {
                 let valid = self.walk_postfix(node, context, flow);
                 if valid && child(node, SyntaxKind::TrySuffix).is_some() {
-                    self.check_ensures(flow)
+                    self.check_given_back(flow, node) && self.check_ensures(flow)
                 } else {
                     valid
                 }
@@ -998,7 +1031,7 @@ impl Walker<'_> {
                 if !projection_copy {
                     let named = root.as_ref().and_then(|name| flow.roots.get(name.as_ref()));
                     self.emit_owned(
-                        if named.is_some_and(|root| root.capability.is_some()) {
+                        if named.is_some_and(|root| root.capability.is_some() && !root.is_lent()) {
                             "O4005"
                         } else if named.is_none() || propagation_context == UseContext::Take {
                             "O4006"

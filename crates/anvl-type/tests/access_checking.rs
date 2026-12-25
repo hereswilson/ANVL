@@ -121,7 +121,7 @@ fn affine_values_cannot_leave_read_or_inout_accesses() {
     );
     assert_eq!(
         codes("module test; fn bad(inout value: text) -> text !{} { value }"),
-        ["O4005"]
+        ["O4002"]
     );
     assert_eq!(
         codes(
@@ -475,4 +475,75 @@ fn access_work_exhausts_the_existing_operation_budget_without_partial_acceptance
     let limited = check(source, complete.metrics().operations.saturating_sub(1));
     assert_eq!(limited.diagnostic_codes(), ["T3007"]);
     assert!(!limited.is_build_accepted());
+}
+
+#[test]
+fn an_inout_value_may_be_taken_if_it_is_given_back() {
+    // Trial. `a` starts full in every case.
+    let items = "module test;
+        struct W { t: text, n: u8, }
+        fn add(take t: text) -> text !{} { take t }
+        fn eat(take t: text) -> u8 !{} { 1_u8 }
+        fn see(inout t: text) -> u8 !{} { 1_u8 }
+        fn step(take t: text) -> Result<text, u8> !{} { Result::Ok(take t) }";
+    for (body, wanted) in [
+        ("a = add(take a); 1_u8", vec![]),
+        ("let old = take a; a = add(take old); 1_u8", vec![]),
+        ("let n = eat(take a); a = \"x\"; n", vec![]),
+        ("if c { a = add(take a); }; 1_u8", vec![]),
+        ("while c { a = add(take a); }; 1_u8", vec![]),
+        (
+            "let old = take a; if c { a = take old; } else { a = \"x\"; }; 1_u8",
+            vec![],
+        ),
+        (
+            "match step(take a) { Result::Ok(t) => { a = take t; 1_u8 }, Result::Err(n) => { a = \"x\"; n }, }",
+            vec![],
+        ),
+        (
+            "match take w { W { t, n } => { w = W { t: take t, n: n }; }, }; 1_u8",
+            vec![],
+        ),
+        // Every way out must find it full.
+        ("let old = take a; 1_u8", vec!["O4001"]),
+        ("eat(take a)", vec!["O4001"]),
+        (
+            "let old = take a; if c { a = take old; }; 1_u8",
+            vec!["O4001"],
+        ),
+        (
+            "let old = take a; if c { return 1_u8; }; a = take old; 1_u8",
+            vec!["O4001"],
+        ),
+        ("while c { let n = eat(take a); }; 1_u8", vec!["O4001"]),
+        // An empty one cannot be read, passed on or taken again.
+        (
+            "let old = take a; let n = see(inout a); a = take old; n",
+            vec!["O4001"],
+        ),
+        (
+            "let old = take a; let same = a == \"x\"; a = take old; 1_u8",
+            vec!["O4001"],
+        ),
+        (
+            "let n = eat(take a); let m = eat(take a); a = \"x\"; n",
+            vec!["O4001"],
+        ),
+        // A field cannot leave alone, and a `read` value never can.
+        (
+            "let t = take w.t; w = W { t: take t, n: 1_u8 }; 1_u8",
+            vec!["O4006"],
+        ),
+        ("eat(take r)", vec!["O4005"]),
+        ("let b = a; 1_u8", vec!["O4002"]),
+    ] {
+        let source = format!(
+            "{items} fn run(inout a: text, inout w: W, r: text, c: bool) -> u8 !{{}} {{ {body} }}"
+        );
+        assert_eq!(codes(&source), wanted, "{body}");
+    }
+    let question = format!(
+        "{items} fn run(inout a: text) -> Result<u8, u8> !{{}} {{ a = step(take a)?; Result::Ok(1_u8) }}"
+    );
+    assert_eq!(codes(&question), ["O4001"]);
 }

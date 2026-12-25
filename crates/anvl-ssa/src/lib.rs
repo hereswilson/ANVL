@@ -1089,9 +1089,12 @@ pub enum Terminator {
         panic: Edge,
     },
     Panic(ValueId),
+    /// `inout` holds the values that go back to the caller. `empty` names the
+    /// other `inout` parameters, whose values were taken before the panic.
     PanicWithInout {
         info: ValueId,
         inout: Box<[ValueId]>,
+        empty: Box<[u32]>,
     },
 }
 
@@ -1148,7 +1151,7 @@ impl Terminator {
             }
             | Self::CheckedSwitch { outcome: value, .. } => (Some(*value), &[]),
             Self::ReturnWithInout { result, inout } => (Some(*result), inout),
-            Self::PanicWithInout { info, inout } => (Some(*info), inout),
+            Self::PanicWithInout { info, inout, .. } => (Some(*info), inout),
             Self::Jump(_) => (None, &[]),
         };
         let count = usize::from(first.is_some()) + rest.len();
@@ -2921,6 +2924,7 @@ struct Lowerer<'graph> {
     // Variables that this function receives or passes on by `inout`.
     inout_places: BTreeSet<BinderId>,
     entry_inout: Box<[BinderId]>,
+    entry_inout_types: Box<[(SsaType, Ownership)]>,
     return_finalizer: Option<ReturnFinalizer>,
 }
 
@@ -2977,6 +2981,7 @@ impl<'graph> Lowerer<'graph> {
             writes: Vec::new(),
             inout_places: BTreeSet::new(),
             entry_inout: entry_inout.into_iter().collect(),
+            entry_inout_types: Box::default(),
             return_finalizer: None,
         }
     }
@@ -3035,11 +3040,23 @@ impl<'graph> Lowerer<'graph> {
         info: ValueId,
         environment: &LoweringEnvironment,
     ) -> Result<Terminator, LoweringError> {
-        let inout = self.terminal_inout(environment)?;
-        Ok(if inout.is_empty() {
-            Terminator::Panic(info)
-        } else {
-            Terminator::PanicWithInout { info, inout }
+        if self.entry_inout.is_empty() {
+            return Ok(Terminator::Panic(info));
+        }
+        let (mut inout, mut empty) = (Vec::new(), Vec::new());
+        for (ordinal, binder) in self.entry_inout.iter().enumerate() {
+            match environment.get(&LoweringBinding::Source(binder.clone())) {
+                Some(value) => inout.push(*value),
+                None => empty.push(
+                    u32::try_from(ordinal)
+                        .map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?,
+                ),
+            }
+        }
+        Ok(Terminator::PanicWithInout {
+            info,
+            inout: inout.into_boxed_slice(),
+            empty: empty.into_boxed_slice(),
         })
     }
 
@@ -4751,8 +4768,24 @@ impl<'graph> Lowerer<'graph> {
             self.result_type.clone(),
             Ownership::Copy,
         )?;
-        self.emit_return_cleanup(block, node, invalid, environment)?;
-        let terminator = self.return_terminator(invalid, environment)?;
+        // Nothing runs from here, but a return names every `inout` value.
+        let mut environment = environment.clone();
+        let lent = self.entry_inout.clone().into_iter();
+        for (binder, (ty, ownership)) in lent.zip(self.entry_inout_types.clone()) {
+            let binding = LoweringBinding::Source(binder);
+            if environment.contains_key(&binding) {
+                continue;
+            }
+            let operation = Operation::Pure {
+                operation: PureOperation::MatchFailure,
+                arguments: Box::new([]),
+                result_type: ty.clone(),
+            };
+            let value = self.emit(block, node, operation, ty, ownership)?;
+            environment.insert(binding, value);
+        }
+        self.emit_return_cleanup(block, node, invalid, &environment)?;
+        let terminator = self.return_terminator(invalid, &environment)?;
         self.block_mut(block)?.terminator = Some(terminator);
         Ok(())
     }
@@ -5521,10 +5554,12 @@ impl<'graph> Lowerer<'graph> {
         environment: &mut LoweringEnvironment,
         context: &LoopContext,
     ) -> Result<(), LoweringError> {
+        let lent = self.entry_inout.iter().cloned();
         let refilled = self.cleanup_scopes[..context.cleanup_depth]
             .iter()
-            .filter(|binding| !context.binders.contains(binding))
             .cloned()
+            .chain(lent.map(LoweringBinding::Source))
+            .filter(|binding| !context.binders.contains(binding))
             .collect::<Vec<_>>();
         for binding in refilled.iter().rev() {
             self.drop_binding(block, node, environment, binding)?;
@@ -6768,7 +6803,7 @@ fn remap_terminator(
                 remapped(value, value_map)?;
             }
         }
-        Terminator::PanicWithInout { info, inout } => {
+        Terminator::PanicWithInout { info, inout, .. } => {
             remapped(info, value_map)?;
             for value in inout {
                 remapped(value, value_map)?;
@@ -6903,6 +6938,12 @@ fn lower_attempt(
         signature.result.clone(),
     );
     lowerer.csv = csv;
+    lowerer.entry_inout_types = signature
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+        .map(|parameter| (parameter.ty.clone(), parameter.ownership))
+        .collect();
     lowerer.spent = spent.clone();
     lowerer.inout_places = inout_places(graph, definition.body());
     lowerer
@@ -9700,11 +9741,18 @@ fn verify_terminator_types(
         .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
         .map(|(ty, _)| ty)
         .collect::<Vec<_>>();
-    let matches_inout = |values: &[ValueId]| -> Result<bool, VerificationError> {
-        if values.len() != inout_types.len() {
+    let matches_inout = |values: &[ValueId], empty: &[u32]| -> Result<bool, VerificationError> {
+        if values.len() + empty.len() != inout_types.len()
+            || !empty.windows(2).all(|pair| pair[0] < pair[1])
+            || empty
+                .last()
+                .is_some_and(|last| *last as usize >= inout_types.len())
+        {
             return Ok(false);
         }
-        for (value, expected) in values.iter().zip(inout_types.iter()) {
+        let expected = inout_types.iter().enumerate();
+        let expected = expected.filter(|(ordinal, _)| !empty.contains(&(*ordinal as u32)));
+        for (value, (_, expected)) in values.iter().zip(expected) {
             if type_of(value)? != *expected {
                 return Ok(false);
             }
@@ -9718,7 +9766,7 @@ fn verify_terminator_types(
             Ok(())
         }
         Terminator::ReturnWithInout { result, inout }
-            if type_of(result)? == &signature.result && matches_inout(inout)? =>
+            if type_of(result)? == &signature.result && matches_inout(inout, &[])? =>
         {
             Ok(())
         }
@@ -9787,8 +9835,8 @@ fn verify_terminator_types(
         {
             Ok(())
         }
-        Terminator::PanicWithInout { info, inout }
-            if type_of(info)? == &SsaType::PanicInfo && matches_inout(inout)? =>
+        Terminator::PanicWithInout { info, inout, empty }
+            if type_of(info)? == &SsaType::PanicInfo && matches_inout(inout, empty)? =>
         {
             Ok(())
         }
@@ -10350,7 +10398,7 @@ fn verify_ownership_and_access(
             Terminator::ReturnWithInout { result, inout } => std::iter::once(*result)
                 .chain(inout.iter().copied())
                 .collect(),
-            Terminator::PanicWithInout { info, inout } => std::iter::once(*info)
+            Terminator::PanicWithInout { info, inout, .. } => std::iter::once(*info)
                 .chain(inout.iter().copied())
                 .collect(),
             Terminator::Jump(edge) => transfers(edge),

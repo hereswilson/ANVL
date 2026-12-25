@@ -1,14 +1,21 @@
-use std::cell::Cell;
+use std::cell::{Cell, OnceCell, RefCell};
 
 use super::{InvalidInput, RuntimeValue, TargetPointerWidth, TextQuery, query_text};
 
-/// One immutable interpreter value. The position is never part of the public
-/// runtime value, the allocation transcript or its logical resource charges.
+/// A mark is kept for every scalar at a multiple of this position.
+const STRIDE: usize = 64;
+
+/// One immutable interpreter value. The position and the marks are never part
+/// of the public runtime value, the allocation transcript or its logical
+/// resource charges.
 #[derive(Clone, Debug)]
 pub struct TextSnapshot {
     value: RuntimeValue,
     // Scalar index and byte offset of the last hit (or the end marker).
     position: Cell<(usize, usize)>,
+    // Byte offsets of scalars 0, 64, 128 and so on, up to the furthest jump.
+    // Reading in order never makes any.
+    marks: OnceCell<Box<RefCell<Vec<u32>>>>,
     #[cfg(test)]
     decoded: Cell<usize>,
 }
@@ -18,6 +25,7 @@ impl TextSnapshot {
         Self {
             value: RuntimeValue::Text(text),
             position: Cell::new((0, 0)),
+            marks: OnceCell::new(),
             #[cfg(test)]
             decoded: Cell::new(0),
         }
@@ -52,17 +60,16 @@ impl TextSnapshot {
     pub fn scalar_at(&self, index: usize) -> Option<char> {
         let text = self.as_str();
         let (mut ordinal, mut start) = self.position.get();
-        if index < ordinal {
+        if index.abs_diff(ordinal) > STRIDE {
+            (ordinal, start) = self.last_mark(index);
+        } else if index < ordinal {
+            // A short way back, as in a scanner lookback.
             let steps = ordinal - index;
-            if steps < index {
-                // Nearer than the start of the text, as in a scanner lookback.
-                let (offset, scalar) = text[..start].char_indices().rev().nth(steps - 1)?;
-                #[cfg(test)]
-                self.decoded.set(self.decoded.get() + steps);
-                self.position.set((index, offset));
-                return Some(scalar);
-            }
-            (ordinal, start) = (0, 0);
+            let (offset, scalar) = text[..start].char_indices().rev().nth(steps - 1)?;
+            #[cfg(test)]
+            self.decoded.set(self.decoded.get() + steps);
+            self.position.set((index, offset));
+            return Some(scalar);
         }
         for (offset, scalar) in text[start..].char_indices() {
             #[cfg(test)]
@@ -75,6 +82,30 @@ impl TextSnapshot {
         }
         self.position.set((ordinal, text.len()));
         None
+    }
+
+    /// The last marked scalar at or before `index`, and its byte offset. Adds
+    /// the marks up to there, unless the text ends first.
+    fn last_mark(&self, index: usize) -> (usize, usize) {
+        let text = self.as_str();
+        let marks = self.marks.get_or_init(|| Box::new(RefCell::new(vec![0])));
+        let mut marks = marks.borrow_mut();
+        let page = index / STRIDE;
+        while marks.len() <= page {
+            let last = marks[marks.len() - 1] as usize;
+            let Some((offset, _)) = text[last..].char_indices().nth(STRIDE) else {
+                break;
+            };
+            #[cfg(test)]
+            self.decoded.set(self.decoded.get() + STRIDE);
+            // A text past 4 GiB keeps its first marks and walks from there.
+            let Ok(offset) = u32::try_from(last + offset) else {
+                break;
+            };
+            marks.push(offset);
+        }
+        let page = page.min(marks.len() - 1);
+        (page * STRIDE, marks[page] as usize)
     }
 }
 
@@ -105,6 +136,20 @@ mod tests {
                 assert_eq!(text.scalar_at(from), expected(from));
                 assert_eq!(text.scalar_at(to), expected(to), "{from} -> {to}");
             }
+        }
+
+        // Every read far from the last one starts at a mark, so it decodes at
+        // most 64 scalars. The first jumps also place the marks, once each.
+        let chars = ['a', 'é', '水', '🦀', '\0', 'e', '\u{301}'];
+        for length in [0, 1, 63, 64, 65, 127, 128, 129, 1000, 4096] {
+            let text = chars.iter().cycle().take(length).collect::<String>();
+            let text = TextSnapshot::new(text.into());
+            let mut at = 0;
+            for _ in 0..3000 {
+                at = (at * 1021 + 617) % (length + 70);
+                assert_eq!(text.scalar_at(at), (at < length).then(|| chars[at % 7]));
+            }
+            assert!(text.decoded.get() <= 3000 * 65 + length, "{length}");
         }
 
         // Return to the start of a five-scalar word after reading past it,

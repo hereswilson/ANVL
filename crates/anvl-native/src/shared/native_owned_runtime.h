@@ -23,9 +23,12 @@ static uintptr_t owned_inline_index(const void *pointer) {
     return ((uintptr_t)pointer-(uintptr_t)owned_inline)/INLINE_BYTES;
 }
 /* Text buffers are immutable until freed. Each cursor remembers the last
-   scalar and the byte immediately after it for interleaved forward scans. */
-enum { TEXT_CURSORS=4 };
-struct text_cursor {const unsigned char *bytes;uint64_t length,index,after;uint32_t scalar;};
+   scalar and the byte immediately after it for interleaved forward scans. A
+   read far from there starts at a mark instead: the byte offset of scalar 64,
+   128 and so on, up to the furthest such read. */
+enum { TEXT_CURSORS=4, TEXT_STRIDE=64 };
+struct text_cursor {const unsigned char *bytes;uint64_t length,index,after;uint32_t scalar;
+                    uint32_t *marks;uint64_t marked,room;};
 static struct text_cursor text_cursors[TEXT_CURSORS];
 static struct owned_entry *owned_find(const void *pointer,int insert) {
     uint64_t key=(uint64_t)(uintptr_t)pointer;
@@ -76,7 +79,10 @@ static void *owned_allocate(uint64_t type,uint64_t size,uint64_t receipt) {
 static void owned_free(void *pointer,uint64_t type) {
     struct owned_entry *entry=owned_get(pointer,type);
     for (unsigned i=0;i<TEXT_CURSORS;++i)
-        if (text_cursors[i].bytes==pointer) text_cursors[i]=(struct text_cursor){0};
+        if (text_cursors[i].bytes==pointer) {
+            if (text_cursors[i].marks) free(text_cursors[i].marks);
+            text_cursors[i]=(struct text_cursor){0};
+        }
     entry->live=0;--owned_live;owned_bytes-=entry->size;
     if (owned_inline_index(pointer)>=INLINE_SLOTS) free(pointer);
 }
@@ -116,12 +122,51 @@ static struct text_cursor *text_cursor_for(const unsigned char *bytes,uint64_t l
     unsigned n=0;
     while (n<TEXT_CURSORS && (text_cursors[n].bytes!=bytes || text_cursors[n].length!=length)) ++n;
     if (n) {
-        struct text_cursor recent=n<TEXT_CURSORS?text_cursors[n]:(struct text_cursor){bytes,length,0,0,0};
-        if (n==TEXT_CURSORS) --n;
+        struct text_cursor recent=n<TEXT_CURSORS?text_cursors[n]:(struct text_cursor){.bytes=bytes,.length=length};
+        if (n==TEXT_CURSORS && text_cursors[--n].marks) free(text_cursors[n].marks);
         for (;n;--n) text_cursors[n]=text_cursors[n-1];
         text_cursors[0]=recent;
     }
     return text_cursors;
+}
+/* The offset of the nth scalar after the one at i, or length if there is none.
+   Only starts are counted. The scalar found is decoded strictly later. */
+static uint64_t text_skip(const unsigned char *bytes,uint64_t length,uint64_t i,uint64_t n) {
+#if defined(__SSE2__) || defined(_M_X64)
+    while (length-i>=16) {
+        __m128i block;
+        memcpy(&block,bytes+i,sizeof block);
+        /* Continuation bytes are the signed values below -64. */
+        unsigned rest=(unsigned)_mm_movemask_epi8(_mm_cmplt_epi8(block,_mm_set1_epi8(-64)));
+        unsigned starts=16-(unsigned)__builtin_popcount(rest);
+        if (starts>n) break;
+        n-=starts;i+=16;
+    }
+#endif
+    for (;i<length;++i) if ((bytes[i]&0xc0)!=0x80 && !n--) return i;
+    return length;
+}
+/* Move (found,i) to the last mark at or before index, if that is nearer. */
+static void text_seek(struct text_cursor *cursor,uint64_t index,uint64_t *found,uint64_t *i) {
+#ifndef ANVL_MINIMAL_WORKER
+    uint64_t page=index/TEXT_STRIDE;
+    while (cursor->marked<page) {
+        uint64_t last=cursor->marked?cursor->marks[cursor->marked-1]:0;
+        uint64_t next=text_skip(cursor->bytes,cursor->length,last,TEXT_STRIDE);
+        if (next>=cursor->length||next>UINT32_MAX) break;
+        if (cursor->marked==cursor->room) {
+            uint64_t room=cursor->room?cursor->room*2:64;
+            uint32_t *marks=realloc(cursor->marks,(size_t)(room*sizeof *marks));
+            if (!marks) infrastructure(34);
+            cursor->marks=marks;cursor->room=room;
+        }
+        cursor->marks[cursor->marked++]=(uint32_t)next;
+    }
+    if (page>cursor->marked) page=cursor->marked;
+    if (page*TEXT_STRIDE>*found) {*found=page*TEXT_STRIDE;*i=cursor->marks[page-1];}
+#else
+    (void)cursor;(void)index;(void)found;(void)i;
+#endif
 }
 static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t index,int count) {
     /* The entry descriptor is installed only after full validation. Equal
@@ -177,6 +222,12 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
     if (cursor && cursor->after) {
         if (index==cursor->index) return cursor->scalar;
         if (index>cursor->index) {found=cursor->index+1;i=cursor->after;}
+    }
+    if (cursor && index>found) {
+        if (index-found>TEXT_STRIDE) text_seek(cursor,index,&found,&i);
+        uint64_t next=text_skip(bytes,length,i,index-found);
+        /* Past the end, the loop below stops at the last scalar. */
+        if (next<length) {found=index;i=next;}
     }
     while (i<length) {
 #if defined(__SSE2__) || defined(_M_X64)
