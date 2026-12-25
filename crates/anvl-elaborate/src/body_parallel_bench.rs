@@ -50,6 +50,7 @@ pub(super) fn measure(
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
                 cache_constants: false,
+                loops: 0,
             };
             count += preflight_function(lowerer, node).unwrap();
             let mut lowerer = Lowerer {
@@ -71,6 +72,7 @@ pub(super) fn measure(
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
                 cache_constants: false,
+                loops: 0,
             };
             lowerer
                 .lower_contracts(node, CheckedContractPhase::Requires, 1)
