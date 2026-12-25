@@ -185,6 +185,10 @@ All 53 prose notes here (49 + Lean + Sun/Vx/Kaikai) are linked from this page.
 
 ## Additional language review queue
 
+2026-12-25: the [index targets](index-targets.md) add a screening list for the 70
+Agentic Language Index languages that had no record here. They are not roster
+subjects, and none was run.
+
 Added 2026-10-02 at the owner's request. The table preserves the initial reading
 and consolidation queue, not a second feature backlog. At that checkpoint the
 seven screening targets had an initial primary-source lookup, not the catalogue's
