@@ -611,6 +611,7 @@ fn emit_function(
             | Terminator::PanicWithInout {
                 info: result,
                 inout,
+                ..
             } if extended => {
                 let layout = &calls.ok_or("missing call layout")?[function.subject()];
                 for (index, value) in inout.iter().enumerate() {

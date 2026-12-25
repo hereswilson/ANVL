@@ -2113,6 +2113,7 @@ fn panic_terminal_rejects_the_wrong_inout_type() {
         Terminator::PanicWithInout {
             info: ValueId::new(2),
             inout: Box::new([ValueId::new(1)]),
+            empty: Box::new([]),
         },
     )]);
 

@@ -1481,6 +1481,9 @@ fn compile_pipeline_inner<'a, S>(
                 Some("branch_value") => Some(
                     "A branch hands its value on, so it cannot end by only reading an owned value. Read it inside each branch, or move a whole variable with `take`.",
                 ),
+                Some("inout_not_given_back") => Some(
+                    "An `inout` value was taken and has no new value here. Assign it one before this function returns.",
+                ),
                 _ => None,
             } {
                 report.message = message.into();

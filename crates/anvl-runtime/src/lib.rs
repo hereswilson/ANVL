@@ -4973,7 +4973,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 Continuation::MatchScope { saved } | Continuation::MatchGuard { saved, .. } => {
                     self.restore_bindings(saved)
                 }
-                Continuation::CallScope { saved, inout, .. } => self.close_call(saved, inout),
+                Continuation::CallScope { saved, inout, .. } => self.unwind_call(saved, inout),
                 Continuation::EnsureSequence {
                     result_binder,
                     previous_result,
@@ -4985,7 +4985,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     if let Some(previous) = previous_result {
                         self.environment.insert(result_binder, previous);
                     }
-                    self.close_call(saved, inout);
+                    self.unwind_call(saved, inout);
                 }
                 Continuation::AggregateElements {
                     elements, values, ..
@@ -5011,6 +5011,24 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 }
                 _ => {}
             }
+        }
+    }
+
+    /// Close a call that panicked. It may have taken an `inout` value and not
+    /// replaced it yet, and then the caller has no value left to drop either.
+    fn unwind_call(
+        &mut self,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
+        inout: Vec<(BinderId, BinderId)>,
+    ) {
+        let empty = inout
+            .iter()
+            .filter(|(parameter, _)| self.environment.get(parameter).is_none())
+            .map(|(_, caller)| caller.clone())
+            .collect::<Vec<_>>();
+        self.close_call(saved, inout);
+        for caller in empty {
+            self.environment.remove(&caller);
         }
     }
 

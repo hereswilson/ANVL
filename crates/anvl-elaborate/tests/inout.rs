@@ -680,3 +680,59 @@ fn assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia() {
         second.program.nominal_context()
     );
 }
+
+#[test]
+fn an_inout_text_can_be_taken_and_filled_again() {
+    // Trial. `observe` requires both interpreters to agree on the result and on
+    // what goes back to the caller.
+    let text = |value: &str| RuntimeValue::Text(value.into());
+    let turn = "module main; fn next(take t:text)->text !{} { if t==\"one\" { \"two\" } else if t==\"two\" { \"three\" } else { take t } }
+        fn turn(inout t:text)->u8 !{} { let old=take t; let size=if old==\"one\" { 1_u8 } else { 2_u8 }; t=next(take old); size }
+        fn main(inout t:text,n:u8)->u8 !{panic} { var sum=0_u8; var i=0_u8; while i<n { sum=sum+turn(inout t); i=i+1_u8; }; sum }";
+    for (n, sum, left) in [
+        (0, 0, "one"),
+        (1, 1, "two"),
+        (2, 3, "three"),
+        (4, 7, "three"),
+    ] {
+        let output = observe(turn, vec![text("one"), byte(n)]);
+        assert_eq!(output.outcome(), Some(&Outcome::Return(byte(sum))));
+        assert_eq!(output.inout_outputs(), [text(left)]);
+    }
+    let swap = "module main; fn main(inout a:text,inout b:text)->u8 !{} { let t=take a; a=take b; b=take t; 1_u8 }";
+    let output = observe(swap, vec![text("left"), text("right")]);
+    assert_eq!(output.inout_outputs(), [text("right"), text("left")]);
+    // A panic while `b` is out has only `a` to give back.
+    for (body, returned) in [
+        (
+            "let old=take b; a=\"done\"; let k=6_u8/n; b=take old; k",
+            vec!["done"],
+        ),
+        (
+            "a=\"done\"; let k=6_u8/n; let old=take b; b=take old; k",
+            vec!["done", "q"],
+        ),
+        (
+            "let old=take b; let k=part(inout a,n); b=take old; k",
+            vec!["part"],
+        ),
+        (
+            "let old=take b; let k=lose(inout a,n); b=take old; k",
+            vec![],
+        ),
+    ] {
+        let source = format!(
+            "module main; fn part(inout t:text,n:u8)->u8 !{{panic}} {{ t=\"part\"; 6_u8/n }}
+             fn lose(inout t:text,n:u8)->u8 !{{panic}} {{ let old=take t; let k=6_u8/n; t=take old; k }}
+             fn main(inout a:text,inout b:text,n:u8)->u8 !{{panic}} {{ {body} }}"
+        );
+        let output = observe(&source, vec![text("p"), text("q"), byte(2)]);
+        assert_eq!(output.outcome(), Some(&Outcome::Return(byte(3))), "{body}");
+        assert_eq!(output.inout_outputs().len(), 2, "{body}");
+        let failed = observe(&source, vec![text("p"), text("q"), byte(0)]);
+        assert!(matches!(failed.outcome(), Some(Outcome::Panic(info))
+            if info.payload() == &PanicPayload::DivideByZero));
+        let returned = returned.into_iter().map(text).collect::<Vec<_>>();
+        assert_eq!(failed.inout_outputs(), returned, "{body}");
+    }
+}

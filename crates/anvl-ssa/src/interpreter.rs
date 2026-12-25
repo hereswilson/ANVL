@@ -53,6 +53,9 @@ enum StoredData {
         root: Rc<StoredData>,
         path: Box<[ValueProjection]>,
     },
+    /// What a panicking call hands back for an `inout` value it had taken. The
+    /// caller only drops it or passes it on.
+    Gone,
 }
 
 impl StoredData {
@@ -61,13 +64,14 @@ impl StoredData {
             Self::Value(value) => value.project(path),
             Self::Text(text) => text.value().project(path),
             Self::View { root, path: prefix } => root.borrowed(prefix)?.project(path),
-            Self::Bytes(_) => None,
+            Self::Bytes(_) | Self::Gone => None,
         }
     }
     fn has_path(&self, path: &[ValueProjection]) -> bool {
         match self {
             Self::Value(value) => value.project(path).is_some(),
             Self::Text(_) => path.is_empty(),
+            Self::Gone => false,
             Self::Bytes(bytes) => {
                 matches!(path, [ValueProjection::Index(index)] if *index < bytes.len())
             }
@@ -86,6 +90,7 @@ impl StoredData {
                 [ValueProjection::Index(index)] => self.index(*index),
                 _ => None,
             },
+            Self::Gone => None,
             Self::View { root, path: prefix } => {
                 root.path_value(&prefix.iter().chain(path).copied().collect::<Vec<_>>())
             }
@@ -96,6 +101,7 @@ impl StoredData {
             Self::Value(value) => value.clone(),
             Self::Text(text) => text.value().clone(),
             Self::View { root, path } => root.path_value(path).expect("validated view"),
+            Self::Gone => unreachable!("only dropped or passed on"),
             Self::Bytes(bytes) => RuntimeValue::Array(
                 bytes
                     .iter()
@@ -222,7 +228,9 @@ impl StoredValue {
                 return Ok(self);
             }
             StoredData::Value(value) => value,
-            StoredData::View { .. } | StoredData::Text(_) => unreachable!("no projected write"),
+            StoredData::View { .. } | StoredData::Text(_) | StoredData::Gone => {
+                unreachable!("no projected write")
+            }
         };
         let facts = self
             .facts
@@ -436,6 +444,8 @@ enum EntryInout {
         old: RuntimeValue,
     },
     Suspended,
+    /// Taken, and not filled again yet.
+    Empty,
 }
 
 struct UsePlan {
@@ -635,9 +645,12 @@ impl<'program> Frame<'program> {
                 .any(|argument| super::edge_argument_id(argument) == value)
     }
 
-    fn root_value(&self, ordinal: usize) -> RuntimeValue {
+    fn root_value(&self, ordinal: usize) -> Option<RuntimeValue> {
         match &self.entry_inout[ordinal] {
-            EntryInout::Bound(value) => self.language(*value),
+            EntryInout::Bound(value) => {
+                let value = &self.stored(*value).value;
+                (!matches!(value.as_ref(), StoredData::Gone)).then(|| value.to_runtime())
+            }
             EntryInout::Pending { outcome, path, old } => {
                 let MachineValue::Checked(CheckedValue::Success(values)) = &self.values[outcome]
                 else {
@@ -648,9 +661,10 @@ impl<'program> Frame<'program> {
                 };
                 let mut value = value.value.to_runtime();
                 *value.project_mut(path).expect("pending place") = old.clone();
-                value
+                Some(value)
             }
             EntryInout::Suspended => panic!("active callee supplies suspended inout"),
+            EntryInout::Empty => None,
         }
     }
 
@@ -720,7 +734,7 @@ fn root_inout(frame: &Frame<'_>, continuations: &[Continuation<'_>]) -> Box<[Run
     }
     current
         .into_iter()
-        .map(|value| value.expect("root inout supplied"))
+        .filter_map(|value| value.expect("root inout supplied"))
         .collect()
 }
 
@@ -1004,6 +1018,13 @@ impl<'program> SsaInterpreter<'program> {
                         frame.entry_inout_ids[ordinal] = value_id;
                     }
                     operation @ (Operation::Copy { value } | Operation::Move { value }) => {
+                        if matches!(operation, Operation::Move { .. }) {
+                            for root in &mut frame.entry_inout {
+                                if matches!(root, EntryInout::Bound(id) if id == value) {
+                                    *root = EntryInout::Empty;
+                                }
+                            }
+                        }
                         let mut value = frame.take(*value);
                         if matches!(operation, Operation::Copy { .. })
                             && let MachineValue::Language(stored) = value
@@ -1911,18 +1932,31 @@ impl<'program> SsaInterpreter<'program> {
                         );
                     }
                 }
-                Terminator::PanicWithInout { info, inout } => {
+                Terminator::PanicWithInout { info, inout, empty } => {
                     let info = panic_info(&frame, info);
-                    let inout = inout
+                    let mut inout = inout
                         .iter()
                         .map(|value| frame.take_stored(*value))
-                        .collect::<Box<[_]>>();
+                        .collect::<Vec<_>>();
                     if let Some(continuation) = continuations.pop() {
-                        frame = resume_panic(continuation, info, inout);
+                        for ordinal in &empty {
+                            let MachineValue::Language(mut gone) =
+                                MachineValue::language(RuntimeValue::Unit)
+                            else {
+                                unreachable!()
+                            };
+                            gone.value = Rc::new(StoredData::Gone);
+                            inout.insert(*ordinal as usize, gone);
+                        }
+                        frame = resume_panic(continuation, info, inout.into_boxed_slice());
                     } else {
                         return finish_complete(
                             Outcome::Panic(info),
-                            inout.iter().map(|value| value.value.to_runtime()).collect(),
+                            inout
+                                .iter()
+                                .filter(|value| !matches!(value.value.as_ref(), StoredData::Gone))
+                                .map(|value| value.value.to_runtime())
+                                .collect(),
                             &self.input,
                             host_cursor,
                             allocation_cursor,
