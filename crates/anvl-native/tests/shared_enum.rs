@@ -37,6 +37,37 @@ fn compare(source: &str, expected: RuntimeValue) {
 }
 
 #[test]
+fn declared_types_that_double_on_every_step_reach_a_limit_and_not_the_memory() {
+    // `Box` lets the checker accept this chain, but its layouts double each time.
+    let lower = |count: usize| {
+        let chain = (0..count).map(|step| {
+            let next = step + 1;
+            format!("struct S{step}<T> {{ next:Option<Box<S{next}<(T,T)>>>, }} ")
+        });
+        let source = format!(
+            "module main; {} struct S{count}<T> {{ value:T, }} \
+             fn main()->u8 {{ let s:S0<u8> = S0 {{ next:Option::None }}; 7_u8 }}",
+            chain.collect::<String>()
+        );
+        let mut budget =
+            AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
+        let target = TargetPointerWidth::W64;
+        let program = compile_source_with_admission(source.as_bytes(), target, &mut budget)
+            .unwrap()
+            .program;
+        shared::lower(
+            &program,
+            Target::LinuxX64V2,
+            Limits::default(),
+            NonZeroUsize::MIN,
+        )
+    };
+    assert!(lower(8).is_ok());
+    let error = lower(40).unwrap_err();
+    assert!(matches!(error, shared::Error::Limit(_)), "{error:?}");
+}
+
+#[test]
 fn register_pairs_and_address_enums_round_trip_without_reading_inactive_bytes() {
     compare(
         "module main; enum Wide { Empty, Data(u64,u64,u64), } fn echo(x:Wide)->Wide {x} fn option(x:Option<u64>)->Option<u64> {x} fn result(x:Result<u32,u32>)->Result<u32,u32> {x} fn main()->bool {echo(Wide::Empty)==Wide::Empty && echo(Wide::Data(1_u64,2_u64,3_u64))==Wide::Data(1_u64,2_u64,3_u64) && option(Option::Some(18446744073709551615_u64))==Option::Some(18446744073709551615_u64) && option(Option::None)==Option::None && result(Result::Err(4294967295_u32))==Result::Err(4294967295_u32)}",
