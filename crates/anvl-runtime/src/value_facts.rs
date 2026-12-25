@@ -66,9 +66,17 @@ impl ValueFacts {
                     facts.affine += 1;
                     usize::from(target.bits() / 8)
                 }
-                RuntimeValue::LogicalBox { .. } => {
+                RuntimeValue::LogicalBox { value, .. } => {
                     facts.affine += 1;
-                    0
+                    let size = value.size();
+                    facts.invalid32 += usize::from(size.wide);
+                    facts.invalid64 += usize::from(size.narrow);
+                    // Its deepest element stands for everything inside.
+                    let (bytes, elements, inner) = size.shape.unwrap_or_default();
+                    *facts.depths.entry(depth + inner).or_default() += 1;
+                    let total = facts.elements.and_then(|count| count.checked_add(elements));
+                    facts.elements = total.filter(|_| size.shape.is_some());
+                    bytes
                 }
             };
             facts.bytes = facts.bytes.and_then(|count| count.checked_add(bytes));

@@ -361,7 +361,7 @@ fn allocation_contracts_replay_success_failure_and_invalid_inputs() {
                 1,
                 RuntimeValue::LogicalBox {
                     allocation_ordinal: u64::from(operation == A::TryBox),
-                    value: Box::new(RuntimeValue::Text("owned".into())),
+                    value: anvl_runtime::Boxed::new(RuntimeValue::Text("owned".into())),
                 },
             ),
             A::TextClone | A::TryTextClone => (5, RuntimeValue::Text("owned".into())),
@@ -618,11 +618,11 @@ fn verified_box_arrays_preserve_ordinals_and_drop_nested_heap_text() {
                 vec![
                     RuntimeValue::LogicalBox {
                         allocation_ordinal: 1,
-                        value: Box::new(RuntimeValue::Text("aé".into())),
+                        value: anvl_runtime::Boxed::new(RuntimeValue::Text("aé".into())),
                     },
                     RuntimeValue::LogicalBox {
                         allocation_ordinal: 3,
-                        value: Box::new(RuntimeValue::Text("🦀".into())),
+                        value: anvl_runtime::Boxed::new(RuntimeValue::Text("🦀".into())),
                     },
                 ]
                 .into(),

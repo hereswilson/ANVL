@@ -112,7 +112,7 @@ fn mixed_nested_metadata_has_literal_shape_and_checks_every_child() {
             },
             RuntimeValue::LogicalBox {
                 allocation_ordinal: 1,
-                value: Box::new(RuntimeValue::Signed {
+                value: crate::Boxed::new(RuntimeValue::Signed {
                     width: IntegerWidth::W16,
                     value: -1,
                 }),

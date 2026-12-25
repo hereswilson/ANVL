@@ -408,7 +408,13 @@ fn decode_depth(
             let payload = load_value(memory, layouts, *pointer, element)?;
             return Ok(RuntimeValue::LogicalBox {
                 allocation_ordinal: *ordinal,
-                value: Box::new(decode_depth(program, element, &payload, memory, depth + 1)?),
+                value: anvl_runtime::Boxed::new(decode_depth(
+                    program,
+                    element,
+                    &payload,
+                    memory,
+                    depth + 1,
+                )?),
             });
         }
     }

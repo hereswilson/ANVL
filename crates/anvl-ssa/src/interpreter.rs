@@ -1639,7 +1639,7 @@ impl<'program> SsaInterpreter<'program> {
                                         heap_objects += 1;
                                         RuntimeValue::LogicalBox {
                                             allocation_ordinal: ordinal,
-                                            value: Box::new(arguments[0].clone()),
+                                            value: anvl_runtime::Boxed::new(arguments[0].clone()),
                                         }
                                     }
                                     AllocationOperation::TextClone
@@ -2346,9 +2346,12 @@ fn value_shape(root: &RuntimeValue) -> Option<(usize, usize, usize)> {
                 }
                 0
             }
+            // A box knows the size of what it holds.
             RuntimeValue::LogicalBox { value, .. } => {
-                pending.push((value, depth.checked_add(1)?));
-                0
+                let (inside, count, inner) = value.size().shape?;
+                elements = elements.checked_add(count)?;
+                maximum_depth = maximum_depth.max(depth.checked_add(inner)?);
+                inside
             }
         };
         bytes = bytes.checked_add(own_bytes)?;
@@ -2388,8 +2391,11 @@ fn value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool
             RuntimeValue::Variant { payload, .. } => {
                 pending.extend(payload.iter().map(Box::as_ref))
             }
-            RuntimeValue::LogicalBox { value, .. } => pending.push(value),
-            RuntimeValue::Unit
+            RuntimeValue::LogicalBox { value, .. } if !value.size().valid(target) => {
+                return false;
+            }
+            RuntimeValue::LogicalBox { .. }
+            | RuntimeValue::Unit
             | RuntimeValue::Bool(_)
             | RuntimeValue::Character(_)
             | RuntimeValue::Signed { .. }
@@ -2819,7 +2825,7 @@ fn pure_operation(
             let RuntimeValue::LogicalBox { value, .. } = arguments.into_vec().remove(0) else {
                 unreachable!("verified unbox")
             };
-            *value
+            value.into_inner()
         }
         PureOperation::Binary(operator) => {
             pure_binary(*operator, arguments[0].clone(), arguments[1].clone())

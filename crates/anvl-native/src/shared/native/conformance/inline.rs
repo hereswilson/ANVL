@@ -96,7 +96,7 @@ fn large_and_ninth_live_payloads_spill_without_aliasing() {
         .unwrap();
     let boxed = |allocation_ordinal, text: &str| RuntimeValue::LogicalBox {
         allocation_ordinal,
-        value: Box::new(RuntimeValue::Text(text.into())),
+        value: anvl_runtime::Boxed::new(RuntimeValue::Text(text.into())),
     };
     assert_eq!(
         result.observation.outcome(),

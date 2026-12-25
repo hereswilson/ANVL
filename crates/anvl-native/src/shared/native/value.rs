@@ -132,7 +132,7 @@ pub(super) fn decode(
                 }
                 return Ok(RuntimeValue::LogicalBox {
                     allocation_ordinal: ordinal,
-                    value: Box::new(self.read(p, element, depth + 1)?),
+                    value: anvl_runtime::Boxed::new(self.read(p, element, depth + 1)?),
                 });
             }
             if l.variants() {

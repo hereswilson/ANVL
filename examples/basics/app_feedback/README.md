@@ -33,7 +33,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 16 | Fixed | A parameter could have the name of a function or constant in the same file, or of another parameter. The body then used the function without a warning, which could give a wrong result. This is now error N2002, as for a local variable. Found while fixing the items above. | [73](../73_parameter_name_taken.anvl) |
 | 17 | Known | One field of a record cannot be changed if the record also holds text or another owned value, even when the field is a number. The error has no useful position. Found December 25, 2026 while trying `inout` on records. | [set_field_beside_text](reports/set_field_beside_text.anvl) |
 | 18 | Known | `let (a, b) = pair;` is in the grammar, but its names stay unknown (N2001). The same pattern works in `match`. | [let_tuple](reports/let_tuple.anvl) |
-| 19 | New | The interpreter goes over a whole list each time the list is passed or read, even for `vec_len`. So a list twice as long takes about four times as long to build: 2.1 seconds for 1,280 numbers and 8.2 for 2,560. Compiled, 2,560 take 1.2. | [list_growth](reports/list_growth.anvl) |
+| 19 | Fixed | The interpreter went over a whole list each time the list was passed or read, even for `vec_len`. A list twice as long took about four times as long to build: 1.7 seconds for 1,280 numbers. A box now remembers the size of what it holds, and copies share it. The same list takes 0.06 seconds, and one four times as long 0.2. | [list_growth](reports/list_growth.anvl) |
 | 20 | New | A compiled run stops after 65,536 allocations in total, even if each is freed. The flags do not raise it: the error only changes from `Incomplete(AllocatorRequests)` to `Protocol("runtime infrastructure failure")`. The interpreter follows the flags. | [allocation_count](reports/allocation_count.anvl) |
 | 21 | New | Using `Vec` without `--std` gives only "A name does not resolve in active scope". It could say that `Vec` is in the library and needs `--std`. | |
 | 22 | New | A record field cannot be lent with `inout`: `bump(inout state.count)` stops with "inout place is not yet supported", at line 1:1. Decision 0025 allows it. An ignored test (LR12) already covers the same gap for array elements. | [inout_field](reports/inout_field.anvl) |
@@ -129,17 +129,16 @@ answers worked by hand. None needed a language change to be correct:
 - SHA-256, seeded random numbers and UTC dates
 - stable sort, a set, and map, filter and fold
 
-Cost is the problem, and much of it is not the language. Splitting 20 KB into 2,550 fields
-took between 5 and 15 seconds with the interpreter on a busy computer. Nearly all of
-that was item 19: adding as many fixed texts to a list took about as long, and copying every
-field without a list took 0.3 seconds. Compiled, copying is a large part of the cost, and
-splitting 40 KB stops at item 20.
+Cost was the problem, and much of it was not the language. Splitting 20 KB into 2,550
+fields took between 5 and 15 seconds with the interpreter on a busy computer. Nearly all
+of that was item 19, which is fixed since: copying every field without a list took 0.3
+seconds. Compiled, copying is a large part of the cost, and splitting 40 KB stops at
+item 20.
 
 ### Fix first
 
-Items 17, 19, 20, 22 and 23 need no new rule. Until they are fixed, `inout` cannot reach
-a list inside a record (22), and reading in place would stay slow with the interpreter
-(19). For programs that are built and shared,
+Items 17, 20, 22 and 23 need no new rule. Until 22 is fixed, `inout` cannot reach a list
+inside a record. For programs that are built and shared,
 item 23 still needs the owner's decision.
 
 ### Language changes to consider, in order

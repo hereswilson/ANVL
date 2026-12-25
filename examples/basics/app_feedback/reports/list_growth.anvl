@@ -1,8 +1,8 @@
 module main;
 
-// Appends n numbers. Needs --std. Twice the numbers takes about four times as
-// long with the interpreter, which goes over the whole list each time the list is
-// passed or read.
+// Appends n numbers. Needs --std. Twice the numbers used to take about four times
+// as long with the interpreter, which went over the whole list each time the list
+// was passed or read. It takes about twice as long now.
 fn main(n: usize) -> usize !{alloc, panic} {
   var list: Vec<u32> = vec_new();
   while vec_len(list) < n { vec_push(inout list, 7_u32); };

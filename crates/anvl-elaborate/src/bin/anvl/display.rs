@@ -282,7 +282,7 @@ mod tests {
         );
         let boxed = RuntimeValue::LogicalBox {
             allocation_ordinal: 42,
-            value: Box::new(RuntimeValue::Array(
+            value: anvl_runtime::Boxed::new(RuntimeValue::Array(
                 vec![
                     unsigned(1),
                     RuntimeValue::Signed {

@@ -3363,7 +3363,7 @@ fn recursive_nominal_admission_visits_every_finite_payload() {
                             variant_ordinal: 0,
                             payload: Some(Box::new(RuntimeValue::LogicalBox {
                                 allocation_ordinal: ordinal,
-                                value: Box::new(value),
+                                value: anvl_runtime::Boxed::new(value),
                             })),
                         },
                         byte(),
@@ -3557,7 +3557,7 @@ fn validated_boxes_use_checked_builtin_identity_and_validate_the_contents() {
         };
         let boxed = |value, ordinal| RuntimeValue::LogicalBox {
             allocation_ordinal: ordinal,
-            value: Box::new(value),
+            value: anvl_runtime::Boxed::new(value),
         };
         let fuel =
             |nodes, depth| AdmissionBudget::new(AdmissionLimits::new(nodes, 10, depth).unwrap());

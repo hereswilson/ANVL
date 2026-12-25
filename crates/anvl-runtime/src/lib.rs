@@ -13,7 +13,9 @@ use anvl_semantic::{
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
 mod admission;
+mod boxed;
 mod conversion;
+pub use boxed::{BoxSize, Boxed};
 pub use conversion::{ConversionError, NumericConversion, runtime_value as numeric_runtime_value};
 mod environment;
 mod live;
@@ -188,7 +190,7 @@ pub enum RuntimeValue {
     },
     LogicalBox {
         allocation_ordinal: u64,
-        value: Box<RuntimeValue>,
+        value: Boxed,
     },
 }
 
@@ -229,8 +231,13 @@ impl RuntimeValue {
     ) -> Result<ValueShape, InvalidInput> {
         let mut shape = Some(ValueShape::default());
         for (value, depth, byte_children) in value_nodes(self) {
+            let inside = match value {
+                Self::LogicalBox { value, .. } => Some(value.size()),
+                _ => None,
+            };
             if let Some(target) = target
-                && required_target(value).is_some_and(|width| width != target)
+                && (required_target(value).is_some_and(|width| width != target)
+                    || inside.is_some_and(|size| !size.valid(target)))
             {
                 return Err(InvalidInput::TypeMismatch);
             }
@@ -241,6 +248,13 @@ impl RuntimeValue {
                     .checked_add(1)?
                     .checked_add(usize::from(byte_children != 0))?;
                 shape.maximum_depth = shape.maximum_depth.max(deepest);
+                if let Some(size) = inside {
+                    let (bytes, elements, inner) = size.shape?;
+                    shape.elements = shape.elements.checked_add(elements)?;
+                    shape.maximum_depth = shape.maximum_depth.max(deepest.checked_add(inner)?);
+                    shape.bytes = shape.bytes.checked_add(bytes)?;
+                    return Some(shape);
+                }
                 let bytes = match value {
                     Self::Unit
                     | Self::Tuple(_)
@@ -1731,6 +1745,7 @@ fn valid_runtime_value(root: &RuntimeValue) -> bool {
 /// the remaining siblings at each level. Scalars need no traversal allocation.
 /// The third field counts fully inspected u8 children folded into an array
 /// visit. Mixed arrays still yield every child, including malformed raw values.
+/// A box is one node. Its content knows its own size.
 fn value_nodes(root: &RuntimeValue) -> impl Iterator<Item = (&RuntimeValue, usize, usize)> {
     let mut siblings = std::slice::from_ref(root);
     let mut parents = Vec::new();
@@ -1760,7 +1775,6 @@ fn value_nodes(root: &RuntimeValue) -> impl Iterator<Item = (&RuntimeValue, usiz
             RuntimeValue::Variant { payload, .. } => {
                 payload.as_deref().map_or(&[], std::slice::from_ref)
             }
-            RuntimeValue::LogicalBox { value, .. } => std::slice::from_ref(value),
             _ => &[],
         };
         if !children.is_empty() {
@@ -1787,8 +1801,10 @@ fn required_target(value: &RuntimeValue) -> Option<TargetPointerWidth> {
 }
 
 fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool {
-    value_nodes(root)
-        .all(|(value, _, _)| required_target(value).is_none_or(|width| width == target))
+    value_nodes(root).all(|(value, _, _)| match value {
+        RuntimeValue::LogicalBox { value, .. } => value.size().valid(target),
+        _ => required_target(value).is_none_or(|width| width == target),
+    })
 }
 
 /// The only contextual function conversion in EFF-003: identical signature,
@@ -3560,7 +3576,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 }
             }
             Continuation::Unbox => match value {
-                RuntimeValue::LogicalBox { value, .. } => self.value(*value),
+                RuntimeValue::LogicalBox { value, .. } => self.value(value.into_inner()),
                 _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
             },
             Continuation::TextQueryText { operation, index } => {
@@ -4594,7 +4610,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                         self.counters.heap_objects += 1;
                         RuntimeValue::LogicalBox {
                             allocation_ordinal: request.ordinal,
-                            value: Box::new(arguments[0].clone()),
+                            value: Boxed::new(arguments[0].clone()),
                         }
                     }
                     AllocationOperation::TextClone | AllocationOperation::TryTextClone => {

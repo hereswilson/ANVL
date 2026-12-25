@@ -68,7 +68,7 @@ fn main() {
                 "box-for-record",
                 RuntimeValue::LogicalBox {
                     allocation_ordinal: 0,
-                    value: Box::new(RuntimeValue::Bool(true)),
+                    value: anvl_runtime::Boxed::new(RuntimeValue::Bool(true)),
                 },
             ),
         ] {

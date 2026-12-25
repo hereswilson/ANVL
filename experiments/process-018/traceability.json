@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1175,
+    "code_files": 1176,
     "exact_change_mentions": 207,
-    "declared_scope_only": 968,
+    "declared_scope_only": 969,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -3840,6 +3840,15 @@
       "declared_outputs": [
         "M1C-002"
       ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1C-002"
+      ]
+    },
+    {
+      "path": "crates/anvl-runtime/src/boxed.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
       "declared_changes": [
         "M1-CLOSE-001",
         "M1C-002"
@@ -12724,6 +12733,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/examples/nominal_boundary_probe.rs",
+          "expected": "0a73de6535a220ba47b4e9e9195ab7fa927413ab88b03fc5f16f591e4546bda1",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/src/bin/anvl.rs",
           "expected": "caca0d0c71cabee8399eb6237329e169cfb31b3a5aedcfd4dcb0959abaf008ee",
           "missing": false
@@ -13427,6 +13441,11 @@
         {
           "path": "crates/anvl-elaborate/Cargo.toml",
           "expected": "d5fc882ad74814e87380cddc87da3f1fcefaaaa16dcfda9ceade794dabbb0df1",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/examples/nominal_boundary_probe.rs",
+          "expected": "0a73de6535a220ba47b4e9e9195ab7fa927413ab88b03fc5f16f591e4546bda1",
           "missing": false
         },
         {
@@ -14136,6 +14155,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/examples/nominal_boundary_probe.rs",
+          "expected": "0a73de6535a220ba47b4e9e9195ab7fa927413ab88b03fc5f16f591e4546bda1",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/src/bin/anvl.rs",
           "expected": "caca0d0c71cabee8399eb6237329e169cfb31b3a5aedcfd4dcb0959abaf008ee",
           "missing": false
@@ -14796,6 +14820,11 @@
         {
           "path": "crates/anvl-elaborate/Cargo.toml",
           "expected": "d5fc882ad74814e87380cddc87da3f1fcefaaaa16dcfda9ceade794dabbb0df1",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/examples/nominal_boundary_probe.rs",
+          "expected": "0a73de6535a220ba47b4e9e9195ab7fa927413ab88b03fc5f16f591e4546bda1",
           "missing": false
         },
         {
@@ -16303,8 +16332,18 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-runtime/src/metadata_probe.rs",
+          "expected": "3fcf8b10f0f46058270eeff3c8b2796e6af8de4e270110e727defc0009a1ea34",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-runtime/src/text.rs",
           "expected": "3d9f91d50ef6fe96d584118be9ec299f0bf9f633835a6cd719cd08cffd0196b5",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-runtime/src/value_facts.rs",
+          "expected": "1733b5f165ea795bd36f1df9a64e7b228d84a18873ae84f9db76522527f20ce6",
           "missing": false
         },
         {
