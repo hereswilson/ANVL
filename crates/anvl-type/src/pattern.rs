@@ -1076,9 +1076,9 @@ fn variant_pattern(
     if segments.len() < 2 {
         return invalid("N2001", node, expected, module, checker);
     }
-    let parent = &segments[segments.len() - 2];
-    let Some(parent) = resolve_nominal(module, parent) else {
-        return no_type(parent, node, expected, module, generics, checker);
+    let parent = segments[..segments.len() - 1].join("::");
+    let Some(parent) = resolve_nominal(module, &parent) else {
+        return no_type(&parent, node, expected, module, generics, checker);
     };
     if parent != symbol.as_ref() {
         return other_type(parent, node, expected, module, checker);
@@ -1187,9 +1187,9 @@ fn record_pattern(
     let definition = definition(environment, symbol)?.clone();
     let (fields, display, key, variant_ordinal) = match &definition.kind {
         DefinitionKind::Struct(fields) => {
-            let parent = segments.last()?;
-            let Some(parent) = resolve_nominal(module, parent) else {
-                return no_type(parent, node, expected, module, generics, checker);
+            let parent = segments.join("::");
+            let Some(parent) = resolve_nominal(module, &parent) else {
+                return no_type(&parent, node, expected, module, generics, checker);
             };
             if parent != symbol.as_ref() {
                 return other_type(parent, node, expected, module, checker);
@@ -1202,9 +1202,9 @@ fn record_pattern(
             )
         }
         DefinitionKind::Enum(variants) if segments.len() >= 2 => {
-            let parent = &segments[segments.len() - 2];
-            let Some(parent) = resolve_nominal(module, parent) else {
-                return no_type(parent, node, expected, module, generics, checker);
+            let parent = segments[..segments.len() - 1].join("::");
+            let Some(parent) = resolve_nominal(module, &parent) else {
+                return no_type(&parent, node, expected, module, generics, checker);
             };
             if parent != symbol.as_ref() {
                 return other_type(parent, node, expected, module, checker);
@@ -1447,7 +1447,8 @@ pub(super) fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {
         .collect()
 }
 
-fn resolve_nominal<'a>(module: &'a ResolvedModule, name: &str) -> Option<&'a str> {
+fn resolve_nominal<'a>(module: &'a ResolvedModule, path: &str) -> Option<&'a str> {
+    let name = local_name(path, module)?;
     module
         .symbol(name)
         .map(|symbol| symbol.id())

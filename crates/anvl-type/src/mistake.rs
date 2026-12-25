@@ -46,7 +46,8 @@ pub enum TypeMistake {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct UnknownName {
     pub name: Box<str>,
-    /// One that exists and is only a slip away. For a path, its last part.
+    /// One that exists and is only a slip away. For a path, its last part. That
+    /// is the same as in `name` if only the front is wrong.
     pub near: Option<Box<str>>,
     /// All that the name could have been, if no name is near and there are few.
     pub known: Box<[Box<str>]>,
@@ -111,7 +112,14 @@ impl TypeChecker {
                     if PrimitiveType::parse(front).is_some_and(PrimitiveType::is_numeric) {
                         known.extend(conversion::POLICIES.map(|(name, _)| name.into()));
                     }
-                    checker.unknown_name(last, known.iter().map(|name| name.as_ref()))
+                    let mut unknown =
+                        checker.unknown_name(last, known.iter().map(|name| name.as_ref()));
+                    let bare = environment.values.contains_key(last)
+                        || environment.functions.contains_key(last);
+                    if known.is_empty() && bare {
+                        unknown.near = Some(last.into());
+                    }
+                    unknown
                 }
                 None => checker.unknown_name(name, values.filter(|known| !known.contains("::"))),
             };
@@ -142,7 +150,9 @@ impl TypeChecker {
                 .chain(generics.iter().map(|name| name.as_ref()))
                 .chain(declared.map(|symbol| symbol.name()))
                 .chain(module.bindings().iter().map(|binding| binding.name()));
-            let mut unknown = checker.unknown_name(name, names);
+            let last = name.rsplit("::").next().unwrap_or(name);
+            let mut unknown = checker.unknown_name(last, names);
+            unknown.name = name.into();
             if let Some(usual) = usual_type(name) {
                 unknown.near = Some(usual.into());
             }
@@ -178,19 +188,16 @@ impl TypeChecker {
         let mut best = None;
         for name in names {
             let known = name.chars().take(LONGEST + allowed + 1).collect::<Vec<_>>();
+            let same = name.eq_ignore_ascii_case(wrong);
             // One letter changed out of two is another name.
             let short = letters.len() < 3 && known.len() == letters.len();
-            if short || known.len().abs_diff(letters.len()) > allowed {
+            if !same && (short || known.len().abs_diff(letters.len()) > allowed) {
                 continue;
             }
             if !self.charge_operations(known.len()) {
                 return None;
             }
-            let slips = if name.eq_ignore_ascii_case(wrong) {
-                0
-            } else {
-                slips(&letters, &known)
-            };
+            let slips = if same { 0 } else { slips(&letters, &known) };
             if slips <= allowed && best.is_none_or(|best| (slips, *name) < best) {
                 best = Some((slips, *name));
             }

@@ -23,11 +23,17 @@ pub(super) fn plan<'a>(
     let context = semantic
         .nominal_context()
         .ok_or(ElaborationError::InvalidInput)?;
-    if source
+    if let Some((symbol, _)) = source
         .iter()
-        .any(|(symbol, _)| symbol.id() == entry && symbol.generic_arity() != 0)
+        .find(|(symbol, _)| symbol.id() == entry && symbol.generic_arity() != 0)
     {
-        return Err(ElaborationError::Unsupported("generic_entry_point"));
+        let span = symbol.span();
+        return Err(ElaborationError::Rejected {
+            expression: format!("main:{}:{}", span.start, span.end).into(),
+            code: "CLI0001",
+            message: "`main` cannot have type parameters, because no call says which types to use."
+                .into(),
+        });
     }
     let mut functions = Vec::new();
     let mut indexes = HashMap::<InstanceKey, DefinitionIndex>::new();

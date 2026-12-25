@@ -1074,15 +1074,17 @@ impl ConstBuilder<'_> {
         expected: Option<&CanonicalType>,
         node: &SyntaxNode,
     ) -> Option<ConstExpr> {
-        let name = segments.last()?;
+        let name = segments.join("::");
         let id = expression_id(self.module, node);
-        let Some((symbol, actual)) = self.environment.constants.get(name.as_ref()) else {
+        let constant =
+            local_name(&name, self.module).and_then(|name| self.environment.constants.get(name));
+        let Some((symbol, actual)) = constant else {
             let place = (expected.cloned(), None);
             let names = self.environment.constants.keys().map(|name| name.as_ref());
             self.checker.emit_mistake("N2001", &id, place, |checker| {
                 TypeMistake::NoName(UnknownName {
                     known: Box::default(),
-                    ..checker.unknown_name(name, names)
+                    ..checker.unknown_name(&name, names)
                 })
             });
             return None;

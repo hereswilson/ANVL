@@ -1474,11 +1474,14 @@ fn compile_pipeline_inner<'a, S>(
                     .map(|declared| declared.name().to_owned())
                     .or_else(|| Some(prelude.next()?.name.to_owned()))
             };
-            let source = syntax_of(file).root().text();
+            let tokens = syntax_of(file).root().tokens();
+            let tokens = tokens
+                .filter(|token| matches!(token.leaf_kind(), anvl_syntax::LeafKind::Token(_)))
+                .collect::<Vec<_>>();
             let explained = crate::explain::Explained {
                 issue,
                 named: &named,
-                source: &source,
+                tokens: &tokens,
                 main_file: file == 0,
                 modules: resolved.modules(),
             };
@@ -1752,6 +1755,12 @@ fn compile_pipeline_inner<'a, S>(
             let mut issue = source_diagnostic("T3009", offset);
             issue.file = file_of(path);
             issue.message = format!("generic instantiation limit reached for {definition}: {count} copies (8,192 per definition; {total} total, limit {}).", limits.elaboration.max_instantiations);
+            *diagnostic = Some(issue);
+        }
+        // What concerns one function has its place already.
+        if let crate::ElaborationError::Unsupported(feature) = &error {
+            let mut issue = source_diagnostic("CLI0001", 0);
+            issue.message = crate::unsupported(feature);
             *diagnostic = Some(issue);
         }
         debug(error)

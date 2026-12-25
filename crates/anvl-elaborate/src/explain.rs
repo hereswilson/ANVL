@@ -1,5 +1,7 @@
 //! Say in plain words what the type checker found and how to fix it.
 use anvl_resolve::ResolvedModule;
+use anvl_spec::TokenKind;
+use anvl_syntax::{LeafKind, SyntaxToken};
 use anvl_type::{
     CanonicalType, ParameterMode, PrimitiveType, TypeDiagnostic, TypeMistake as M, UnknownName,
 };
@@ -8,8 +10,8 @@ pub(crate) struct Explained<'a> {
     pub issue: &'a TypeDiagnostic,
     /// The source name of a declared or built-in type.
     pub named: &'a dyn Fn(&str) -> Option<String>,
-    /// The whole text of the file with the error.
-    pub source: &'a str,
+    /// The file with the error, without its blanks and comments.
+    pub tokens: &'a [SyntaxToken],
     /// `--std` adds the library to this file only.
     pub main_file: bool,
     pub modules: &'a [ResolvedModule],
@@ -35,8 +37,9 @@ impl Explained<'_> {
                 ));
             }
             let (start, _) = range(conflict.prior_expression())?;
-            let before = self.source.get(..start)?.trim_end();
-            let advice = if before.ends_with("match") {
+            let read = self.position(start);
+            let matched = self.kind(read.checked_sub(1)?) == Some(TokenKind::KwMatch);
+            let advice = if matched {
                 format!(" Write `match take {name}`, and give `{name}` a new value in each branch.")
             } else {
                 String::new()
@@ -88,13 +91,13 @@ impl Explained<'_> {
             }
             "O4003" => format!(
                 "`{}` is only lent for reading here, so it cannot be changed. Lend it as `inout`, or copy it into a `var`.",
-                variable(found()?)?
+                variable(&found()?)?
             ),
             "O4005" => format!(
                 "`{}` is only lent here, so it cannot be moved, kept or returned. Copy it, or ask for it with `take`.",
-                variable(found()?)?
+                variable(&found()?)?
             ),
-            "O4007" => match variable(found()?) {
+            "O4007" => match variable(&found()?) {
                 Some(name) => format!(
                     "`{name}` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one."
                 ),
@@ -162,7 +165,7 @@ impl Explained<'_> {
             M::NoName(name) => self.no_name(name),
             M::NoField(name) => {
                 let ty = actual()?;
-                if self.after().starts_with('(') {
+                if self.is_called() {
                     return Some(format!(
                         "`{ty}` has no field `{}`, and ANVL has no methods. Call a function with the value instead.",
                         name.name
@@ -246,14 +249,13 @@ impl Explained<'_> {
             Some((front, last)) => (Some(front), last),
             None => (None, name),
         };
-        let modules = self.modules.iter();
-        let mut owners = modules.filter_map(|module| {
+        let this = self.issue.expression().rsplitn(3, ':').nth(2);
+        let others = self.modules.iter().filter(|module| {
             let path = module.module_path();
-            let symbol = module.symbol(last)?;
-            front
-                .is_none_or(|front| front == path)
-                .then_some((path, symbol.is_public()))
+            Some(path) != this && front.is_none_or(|front| front == path)
         });
+        let mut owners = others
+            .filter_map(|module| Some((module.module_path(), module.symbol(last)?.is_public())));
         if front.is_none() && self.main_file && crate::library::declares(name) {
             return format!("`{name}` is in ANVL's library. Add `--std` to use it.");
         }
@@ -265,14 +267,17 @@ impl Explained<'_> {
             };
         }
         match front {
-            Some(front) if unknown.near.is_some() || !unknown.known.is_empty() => {
+            Some(front)
+                if !unknown.known.is_empty()
+                    || unknown.near.as_deref().is_some_and(|near| near != last) =>
+            {
                 let last = UnknownName {
                     name: last.into(),
                     ..unknown.clone()
                 };
                 format!("`{front}` has no {}", guess(&last))
             }
-            Some(front) if self.is_type(front) && self.after().starts_with('(') => format!(
+            Some(front) if self.is_type(front) && self.is_called() => format!(
                 "`{front}` has no `{last}`. In ANVL a function does not belong to a type, so call it by its own name."
             ),
             Some(front) if self.is_type(front) => format!("`{front}` has no case `{last}`."),
@@ -293,7 +298,7 @@ impl Explained<'_> {
         let (expected, actual) = (self.expected()?, self.actual()?);
         let unsigned = expected.starts_with('u');
         if let Some(number) = self.found().filter(|text| {
-            let digits = text.strip_prefix('-').map(str::trim_start);
+            let digits = text.strip_prefix('-');
             unsigned && digits.is_some_and(|text| text.starts_with(|c: char| c.is_ascii_digit()))
         }) {
             return Some(format!(
@@ -323,25 +328,46 @@ impl Explained<'_> {
         type_text(ty, self.named).filter(|text| text.len() <= 160)
     }
 
-    fn at(&self) -> Option<&str> {
-        let (start, end) = range(self.issue.expression())?;
-        Some(self.source.get(start..end)?.trim())
+    /// The first token at an offset or after it.
+    fn position(&self, offset: usize) -> usize {
+        self.tokens
+            .partition_point(|token| token.text_range().start < offset)
     }
 
-    /// The source text at fault, if it is short.
-    fn found(&self) -> Option<&str> {
-        let short = |text: &&str| !text.is_empty() && text.len() <= 60 && !text.contains('\n');
-        self.at().filter(short)
+    fn kind(&self, position: usize) -> Option<TokenKind> {
+        match self.tokens.get(position)?.leaf_kind() {
+            LeafKind::Token(kind) => Some(kind),
+            _ => None,
+        }
+    }
+
+    /// The code at fault, if it is short.
+    fn found(&self) -> Option<String> {
+        let (start, end) = range(self.issue.expression())?;
+        let mut text = String::new();
+        for token in self.tokens.get(self.position(start)..self.position(end))? {
+            // Only a word needs a blank before another word or a literal.
+            let word = |c: char| c.is_alphanumeric() || c == '_';
+            let next = |c: char| word(c) || matches!(c, '"' | '\'');
+            if text.ends_with(word) && token.text().starts_with(next) {
+                text.push(' ');
+            }
+            text.push_str(token.text());
+            if text.len() > 60 {
+                return None;
+            }
+        }
+        (!text.is_empty() && !text.contains('\n')).then_some(text)
     }
 
     fn at_block(&self) -> bool {
-        self.at().is_some_and(|text| text.starts_with('{'))
+        let start = range(self.issue.expression()).map(|(start, _)| self.position(start));
+        start.and_then(|start| self.kind(start)) == Some(TokenKind::LeftBrace)
     }
 
-    /// What follows the text at fault.
-    fn after(&self) -> &str {
-        let rest = range(self.issue.expression()).and_then(|(_, end)| self.source.get(end..));
-        rest.unwrap_or_default().trim_start()
+    fn is_called(&self) -> bool {
+        let end = range(self.issue.expression()).map(|(_, end)| self.position(end));
+        end.and_then(|end| self.kind(end)) == Some(TokenKind::LeftParen)
     }
 }
 

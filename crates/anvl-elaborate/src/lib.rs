@@ -849,17 +849,18 @@ const PART_LENT: &str =
     "Only a whole variable can be passed as `inout` for now, not a field or an element.";
 const PART_OF_OWNED: &str = "A field or an element cannot be changed yet if the whole also holds a text, a box or another owned value. Build a new one instead.";
 
+fn unsupported(feature: &str) -> String {
+    let feature = feature.replace('_', " ");
+    format!("{feature} is not yet supported by source execution.")
+}
+
 impl Lowerer<'_> {
     /// Say where the source has what cannot be built yet, unless the error does.
     fn placed(&self, node: &SyntaxNode, error: ElaborationError) -> ElaborationError {
         let ElaborationError::Unsupported(feature) = error else {
             return error;
         };
-        let feature = feature.replace('_', " ");
-        self.rejected(
-            node,
-            format!("{feature} is not yet supported by source execution."),
-        )
+        self.rejected(node, unsupported(feature))
     }
 
     fn rejected(&self, node: &SyntaxNode, message: impl Into<Box<str>>) -> ElaborationError {

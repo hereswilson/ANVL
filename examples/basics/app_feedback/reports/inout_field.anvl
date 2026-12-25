@@ -1,6 +1,6 @@
 module main;
 
-// Lends one field of a record with `inout`. It stops with CLI0001 at 1:1. The
+// Lends one field of a record with `inout`. It stops with CLI0001 there. The
 // same call works when `count` is a variable of its own.
 struct State { count: u32, limit: u32, }
 

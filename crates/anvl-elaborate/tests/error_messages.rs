@@ -1,10 +1,11 @@
 //! What a reader is told about one mistake. `^` marks the place to report.
-use anvl_elaborate::{ModuleSource, compile_modules_for_check_with_workers};
+use anvl_elaborate::{CompilationDiagnostic, ModuleSource, compile_modules_for_check_with_workers};
 use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use std::num::NonZeroUsize;
 
-const LIB: &[u8] = b"module lib; pub fn f() -> i64 !{} { 1 } fn hidden() -> i64 { 1 }";
+const LIB: &[u8] = b"module lib; pub fn f() -> i64 !{} { 1 } fn hidden() -> i64 { 1 }
+pub struct Q { pub x: i64, } pub enum G { On, Off, } pub const N: i64 = 7;";
 
 /// Everything that every program here can use.
 const DECLARED: &str = "
@@ -18,10 +19,7 @@ fn p() -> P !{} { P { x: 1, n: \"a\" } }
 fn main() -> i64 !{} { 1 }
 ";
 
-fn check(program: &str, message: &str) {
-    let place = program.find('^').expect("a marked place");
-    let source = format!("module main; {}{DECLARED}", program.replacen('^', "", 1));
-    let place = place + "module main; ".len();
+fn compile(source: &str) -> Result<(), Option<CompilationDiagnostic>> {
     let mut issue = None;
     let result = compile_modules_for_check_with_workers(
         source.as_bytes(),
@@ -34,8 +32,14 @@ fn check(program: &str, message: &str) {
         &mut issue,
         NonZeroUsize::MIN,
     );
-    assert!(result.is_err(), "accepted: {program}");
-    let issue = issue.unwrap_or_else(|| panic!("no place: {program}"));
+    result.map(|_| ()).map_err(|_| issue)
+}
+
+fn check(program: &str, message: &str) {
+    let place = program.find('^').expect("a marked place");
+    let source = format!("module main; {}{DECLARED}", program.replacen('^', "", 1));
+    let place = place + "module main; ".len();
+    let issue = compile(&source).expect_err(program).expect(program);
     assert_eq!(
         format!("{}: {}", issue.code, issue.message),
         message,
@@ -149,6 +153,107 @@ fn unknown_names_come_with_the_nearest_one_or_where_to_find_it() {
         &format!("fn f() -> i64 {{ let b{long} = 1; ^{long} }}"),
         &format!("N2001: Nothing here is named `{long}`."),
     );
+}
+
+/// Whatever stood in front of a name was once ignored, so `lib::f()` called the
+/// `f` of the file itself.
+#[test]
+fn a_path_leads_to_the_name_or_is_refused() {
+    for (program, message) in [
+        (
+            "fn f() -> i64 { let n = 1_i64; ^zebra::n }",
+            "N2001: Nothing here is named `zebra::n`. Did you mean `n`?",
+        ),
+        // A local variable belongs to no module.
+        (
+            "fn f() -> i64 { let n = 1_i64; ^main::n }",
+            "N2001: Nothing here is named `main::n`. Did you mean `n`?",
+        ),
+        (
+            "fn g() -> i64 { ^zebra::add(1, 2) }",
+            "N2001: Nothing here is named `zebra::add`. Did you mean `add`?",
+        ),
+        (
+            "fn g() -> i64 { let h = ^zebra::p; 1 }",
+            "N2001: Nothing here is named `zebra::p`. Did you mean `p`?",
+        ),
+        (
+            "fn f() -> i64 { 2 } fn g() -> i64 { ^lib::f() }",
+            "N2001: `f` is in the module `lib`. Import it with `use lib::f;`.",
+        ),
+        (
+            "use lib::f as other; fn f() -> i64 { 2 } fn g() -> i64 { ^lib::f() }",
+            "N2001: `f` is in the module `lib`. Import it with `use lib::f;`.",
+        ),
+        // `other` is the name here, not the one in `lib`.
+        (
+            "use lib::f as other; fn g() -> i64 { ^lib::other() }",
+            "N2001: Nothing here is named `lib::other`. Did you mean `other`?",
+        ),
+        (
+            "fn g() -> i64 { let q = ^main::P { x: 1, n: \"a\" }; 1 }",
+            "N2001: Nothing here is named `main::P`. Did you mean `P`?",
+        ),
+        (
+            "const N: i64 = 4; fn g() -> i64 { ^lib::N }",
+            "N2001: `N` is in the module `lib`. Import it with `use lib::N;`.",
+        ),
+        (
+            "const N: i64 = 4; const M: i64 = ^zebra::N;",
+            "N2001: Nothing here is named `zebra::N`.",
+        ),
+        (
+            "fn g(q: ^zebra::P) -> i64 { 1 }",
+            "N2001: Nothing here is named `zebra::P`. Did you mean `P`?",
+        ),
+        (
+            "fn g(q: ^zebra::Option<i64>) -> i64 { 1 }",
+            "N2001: Nothing here is named `zebra::Option`. Did you mean `Option`?",
+        ),
+        (
+            "struct Q { p: P, } fn g(q: ^lib::Q) -> i64 { 1 }",
+            "N2001: `Q` is in the module `lib`. Import it with `use lib::Q;`.",
+        ),
+        (
+            "fn g() -> i64 { let q: ^zebra::P = p(); 1 }",
+            "N2001: Nothing here is named `zebra::P`. Did you mean `P`?",
+        ),
+        (
+            "fn g(e: E) -> i64 { match e { ^zebra::E::Ready => 1, _ => 2, } }",
+            "N2001: Nothing here is named `zebra::E`. Did you mean `E`?",
+        ),
+        (
+            "fn g(e: E) -> i64 { match e { ^zebra::E::Box { w, h } => w, _ => 2, } }",
+            "N2001: Nothing here is named `zebra::E`. Did you mean `E`?",
+        ),
+        (
+            "fn g(q: P) -> i64 { match q { ^zebra::P { x, .. } => x, } }",
+            "N2001: Nothing here is named `zebra::P`. Did you mean `P`?",
+        ),
+        (
+            "fn g(q: Option<i64>) -> i64 { match q { ^zebra::Option::None => 1, _ => 2, } }",
+            "N2001: Nothing here is named `zebra::Option`. Did you mean `Option`?",
+        ),
+    ] {
+        check(program, message);
+    }
+    // The path of this file, and the one in the `use`, lead to the name.
+    for program in [
+        "fn g() -> i64 !{panic} { main::add(1, 2) }",
+        "fn g() -> i64 { let h = main::maybe; 1 }",
+        "const N: i64 = 4; const M: i64 = main::N; fn g() -> i64 { main::M }",
+        "fn g(q: main::P, r: Option<main::E>) -> i64 { 1 }",
+        "fn g(e: E) -> i64 { match e { main::E::Ready => 1, main::E::Box { w, .. } => w, _ => 2, } }",
+        "fn g(q: P) -> i64 { match q { main::P { x, .. } => x, } }",
+        "use lib::f; fn g() -> i64 { lib::f() }",
+        "use lib::{f, N, Q, G}; fn g(q: lib::Q, h: lib::G) -> i64 !{panic} { match h { lib::G::On => q.x + lib::f(), lib::G::Off => lib::N, } }",
+        "use lib::N; const M: i64 = lib::N;",
+        "use lib::Q as R; fn g(q: R) -> i64 { q.x }",
+    ] {
+        let source = format!("module main; {program}{DECLARED}");
+        let result = compile(&source);
+        assert!(result.is_ok(), "{program}: {:?}", result.unwrap_err());
+    }
 }
 
 #[test]
@@ -463,4 +568,16 @@ fn what_cannot_be_built_yet_has_a_place_and_advice() {
     ] {
         check(program, message);
     }
+}
+
+#[test]
+fn a_generic_main_says_why_it_cannot_run() {
+    let issue = compile("module main;\nfn main<T>() -> i64 !{} { 1 }").unwrap_err();
+    let issue = issue.unwrap();
+    assert_eq!((issue.code, issue.file), ("CLI0001", 0));
+    assert_eq!(
+        issue.message,
+        "`main` cannot have type parameters, because no call says which types to use."
+    );
+    assert!((12..=16).contains(&issue.offset), "{}", issue.offset);
 }

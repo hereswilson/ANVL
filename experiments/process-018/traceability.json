@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1176,
+    "code_files": 1180,
     "exact_change_mentions": 207,
-    "declared_scope_only": 969,
+    "declared_scope_only": 973,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 445,
-  "linked_files": 1451,
+  "linked_files": 1452,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -1291,6 +1291,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/src/explain.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/src/instantiation.rs",
       "exact_evidence": [],
       "declared_outputs": [
@@ -1662,6 +1674,18 @@
       "exact_evidence": [
         "DELIVERY-005"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/error_messages.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -5048,6 +5072,20 @@
       ]
     },
     {
+      "path": "crates/anvl-type/src/mistake.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1B-002",
+        "M1B-003",
+        "M1B-004",
+        "M1B-005",
+        "M1E-001",
+        "M1F-004"
+      ]
+    },
+    {
       "path": "crates/anvl-type/src/numeric_conversion.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7703,6 +7741,14 @@
     },
     {
       "path": "examples/basics/app_feedback/reports/std_name_clash.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/text_pattern.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

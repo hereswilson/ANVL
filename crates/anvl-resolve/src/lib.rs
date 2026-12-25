@@ -294,6 +294,7 @@ impl Symbol {
 pub struct Binding {
     name: Box<str>,
     normalized_name: Box<str>,
+    path: Box<str>,
     target_id: Box<str>,
     declaration_public: bool,
     public: bool,
@@ -366,6 +367,12 @@ impl Binding {
 
     pub fn normalized_name(&self) -> &str {
         &self.normalized_name
+    }
+
+    /// The whole normalized path that a `use` names, as in `lib::value`. For an
+    /// export it is the path of the declaration in its own module.
+    pub fn path(&self) -> &str {
+        &self.path
     }
 
     pub fn target_id(&self) -> &str {
@@ -879,6 +886,7 @@ fn install_log_stream(
             Binding {
                 name: name.into(),
                 normalized_name: name.into(),
+                path: format!("{}::{name}", module.module_path).into(),
                 target_id: symbol.id.clone(),
                 declaration_public: true,
                 public: true,
@@ -1022,6 +1030,7 @@ fn collect_module(
                 Binding {
                     name: symbol.name.clone(),
                     normalized_name: normalized.clone(),
+                    path: format!("{}::{normalized}", input.module_path).into(),
                     target_id: symbol.id.clone(),
                     declaration_public: true,
                     public: true,
@@ -1395,6 +1404,7 @@ fn install_binding(
     let binding = Binding {
         name: import.local_name.clone(),
         normalized_name: import.local_normalized.clone(),
+        path: format!("{}::{}", nfc(&import.target_module), import.target_name).into(),
         target_id,
         declaration_public,
         public: import.public,

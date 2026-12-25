@@ -296,7 +296,7 @@ pub(super) fn validate_source_types(
                     continue;
                 };
                 let name = path.code();
-                let local = name.rsplit("::").next().unwrap_or(&name);
+                let local = local_name(&name, module).unwrap_or_default();
                 let target = module.symbol(local).or_else(|| {
                     module.binding(local).and_then(|binding| {
                         resolved

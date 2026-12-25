@@ -3938,7 +3938,7 @@ fn parse_source_type(
             if let Some(primitive) = PrimitiveType::parse(&name) {
                 return Ok(TypeTemplate::Canonical(CanonicalType::Primitive(primitive)));
             }
-            let local_name = name.rsplit("::").next().unwrap_or(&name);
+            let local_name = local_name(&name, module).ok_or(TypeError::InvalidCanonicalType)?;
             let symbol = module
                 .symbol(local_name)
                 .map(|symbol| symbol.id())
@@ -4600,6 +4600,20 @@ fn distinct_source_name(normalized: &str, visible: &BTreeSet<Box<str>>) -> Box<s
         }
     }
     unreachable!("a finite visible-name set always leaves a distinct numeric suffix")
+}
+
+/// The name that a path ends in, if the path can stand for it. Only the path
+/// of this module, or the one that a `use` gave the name with, comes in front.
+fn local_name<'a>(path: &'a str, module: &ResolvedModule) -> Option<&'a str> {
+    let Some((front, name)) = path.rsplit_once("::") else {
+        return Some(path);
+    };
+    let declared = front == module.module_path() && module.symbol(name).is_some();
+    let imported = || {
+        let binding = module.binding(name);
+        binding.is_some_and(|binding| binding.path() == normalize_identifier(path))
+    };
+    (declared || imported()).then_some(name)
 }
 
 fn place_root(place: &SyntaxNode) -> Option<(Box<str>, bool)> {
@@ -5267,7 +5281,7 @@ fn check_source_expression_inner(
                 checker.source_literals.insert(id, literal);
                 return Some(ty);
             }
-            let local_name = name.rsplit("::").next().unwrap_or(&name);
+            let local_name = local_name(&name, module).unwrap_or_default();
             if matches!(local_name, "null" | "undefined" | "nil") {
                 checker.emit("T3011", &id, None, None, true);
                 return None;
@@ -5965,7 +5979,7 @@ fn check_source_postfix(
             SyntaxKind::CallSuffix => {
                 let path = (index == 0).then(|| direct_source_path(&primary)).flatten();
                 let name = path.as_ref().map(|path| path.code()).unwrap_or_default();
-                let local_name = name.rsplit("::").next().unwrap_or(&name);
+                let local_name = local_name(&name, module).unwrap_or_default();
                 let arguments = child(suffix, SyntaxKind::ArgumentList)
                     .map(|list| children_vec(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
@@ -6362,14 +6376,10 @@ fn check_source_call_inner(
         if contextual.is_none()
             && direct_source_path(&argument_expression).is_some_and(|path| {
                 let name = path.code();
-                environment
-                    .functions
+                let functions = &environment.functions;
+                functions
                     .get(name.as_str())
-                    .or_else(|| {
-                        environment
-                            .functions
-                            .get(name.rsplit("::").next().unwrap_or(&name))
-                    })
+                    .or_else(|| functions.get(local_name(&name, module)?))
                     .is_some_and(|function| !function.generic.generic_names.is_empty())
             })
         {
