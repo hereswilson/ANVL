@@ -637,6 +637,9 @@ pub enum PureOperation {
     Unbox,
     Binary(BinaryOperator),
     Unary(UnaryOperator),
+    /// The integer after this one. It wraps, but a `for` loop only asks for the
+    /// one after a number below its end.
+    Next,
     Convert(anvl_runtime::NumericConversion),
     Tuple,
     Array,
@@ -2880,9 +2883,21 @@ struct LoopContext {
     node: NodeIndex,
     header: BlockId,
     binders: Box<[LoweringBinding]>,
+    // The number that a `for` loop is at, the last parameter of `header`.
+    counter: Option<ValueId>,
     cleanup_depth: usize,
     // Each `break`, with its result and what is still bound there.
     exits: Vec<LoopExit>,
+}
+
+/// What decides whether a loop runs its body again.
+enum Repeats {
+    While(NodeIndex),
+    For {
+        binder: Option<BinderId>,
+        start: NodeIndex,
+        end: NodeIndex,
+    },
 }
 
 type LoopExit = (BlockId, ValueId, LoweringEnvironment);
@@ -3917,7 +3932,21 @@ impl<'graph> Lowerer<'graph> {
             }
             SemanticOp::Loop { body } => self.compile_loop(*body, block, environment, ty),
             SemanticOp::While { condition, body } => {
-                self.compile_while(node, *condition, *body, block, environment, ty)
+                let repeats = Repeats::While(*condition);
+                self.compile_while(node, repeats, *body, block, environment, ty)
+            }
+            SemanticOp::For {
+                binder,
+                start,
+                end,
+                body,
+            } => {
+                let repeats = Repeats::For {
+                    binder: binder.clone(),
+                    start: *start,
+                    end: *end,
+                };
+                self.compile_while(node, repeats, *body, block, environment, ty)
             }
             SemanticOp::Break(value) => {
                 let context = self
@@ -3952,7 +3981,7 @@ impl<'graph> Lowerer<'graph> {
                     .last()
                     .cloned()
                     .ok_or(LoweringError::InvalidNode)?;
-                let arguments = self.repeat_arguments(environment, &context);
+                let arguments = self.repeat_arguments(block, node, environment, &context)?;
                 self.emit_scope_cleanup(block, node, environment, context.cleanup_depth)?;
                 self.drop_refilled(block, node, environment, &context)?;
                 self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
@@ -5505,6 +5534,7 @@ impl<'graph> Lowerer<'graph> {
             node: body,
             header,
             binders: binders.clone().into_boxed_slice(),
+            counter: None,
             cleanup_depth: self.cleanup_scopes.len(),
             exits: Vec::new(),
         });
@@ -5570,13 +5600,19 @@ impl<'graph> Lowerer<'graph> {
     /// What the next pass starts with. A spent variable has no value to pass,
     /// so note it and let `lower_function` start again.
     fn repeat_arguments(
-        &self,
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
         environment: &LoweringEnvironment,
         context: &LoopContext,
-    ) -> Vec<EdgeArgument> {
+    ) -> Result<Vec<EdgeArgument>, LoweringError> {
+        let next = match context.counter {
+            Some(counter) => Some(self.next_number(block, node, counter)?),
+            None => None,
+        };
         let header = &self.blocks[context.header.get() as usize];
         let binders = context.binders.iter().zip(&header.parameters);
-        binders
+        let kept = binders
             .map(|(binder, parameter)| {
                 let value = environment.get(binder).copied().unwrap_or_else(|| {
                     let spent = (context.node, binder.clone());
@@ -5585,7 +5621,24 @@ impl<'graph> Lowerer<'graph> {
                 });
                 EdgeArgument::Value(value)
             })
-            .collect()
+            .chain(next.map(EdgeArgument::Value));
+        Ok(kept.collect())
+    }
+
+    fn next_number(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        number: ValueId,
+    ) -> Result<ValueId, LoweringError> {
+        let definition = self.value_definition(number);
+        let ty = definition.ok_or(LoweringError::Signature)?.ty().clone();
+        let next = Operation::Pure {
+            operation: PureOperation::Next,
+            arguments: Box::new([number]),
+            result_type: ty.clone(),
+        };
+        self.emit(block, node, next, ty, Ownership::Copy)
     }
 
     fn drop_spent(
@@ -5609,7 +5662,7 @@ impl<'graph> Lowerer<'graph> {
         context: &LoopContext,
     ) -> Result<(), LoweringError> {
         self.drop_refilled(end, node, environment, context)?;
-        let arguments = self.repeat_arguments(environment, context);
+        let arguments = self.repeat_arguments(end, node, environment, context)?;
         self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
             EdgeId::new(0),
             context.header,
@@ -5699,7 +5752,11 @@ impl<'graph> Lowerer<'graph> {
                         _ => None,
                     }));
                 }
-                SemanticOp::Loop { .. } | SemanticOp::While { .. } => {}
+                // A `break` in here ends the inner loop, unless it is in the part
+                // that decides whether that loop runs.
+                SemanticOp::Loop { .. } => {}
+                SemanticOp::While { condition, .. } => pending.push(*condition),
+                SemanticOp::For { start, end, .. } => pending.extend([*start, *end]),
                 SemanticOp::Block { statements, tail } => {
                     pending.extend(statements.iter().copied());
                     pending.extend(*tail);
@@ -5793,15 +5850,23 @@ impl<'graph> Lowerer<'graph> {
     fn compile_while(
         &mut self,
         node: NodeIndex,
-        condition: NodeIndex,
+        repeats: Repeats,
         body: NodeIndex,
-        block: BlockId,
+        mut block: BlockId,
         environment: &mut LoweringEnvironment,
         result_type: SsaType,
     ) -> Result<CompileFlow, LoweringError> {
         let unit_type = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit));
         if result_type != unit_type {
             return Err(LoweringError::Signature);
+        }
+        // Both ends of a range are worked out once, before the first pass.
+        let mut range = None;
+        if let Repeats::For { start, end, .. } = &repeats {
+            let (current, start) = open_flow!(self.compile(*start, block, environment)?);
+            let (current, end) = open_flow!(self.compile(*end, current, environment)?);
+            block = current;
+            range = Some((start, end));
         }
         self.drop_spent(block, node, environment)?;
         let binders = environment.keys().cloned().collect::<Vec<_>>();
@@ -5822,16 +5887,38 @@ impl<'graph> Lowerer<'graph> {
             let parameter = self.add_parameter(header, ty.clone(), *ownership)?;
             header_environment.insert(binder.clone(), parameter);
         }
+        let mut counter = None;
+        if let Some((start, _)) = range {
+            let definition = self.value_definition(start);
+            let ty = definition.ok_or(LoweringError::Signature)?.ty().clone();
+            counter = Some(self.add_parameter(header, ty, Ownership::Copy)?);
+        }
         self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
             EdgeId::new(0),
             header,
             carried
                 .iter()
-                .map(|(value, _, _)| EdgeArgument::Value(*value)),
+                .map(|(value, _, _)| *value)
+                .chain(range.map(|(start, _)| start))
+                .map(EdgeArgument::Value),
         )));
         *environment = header_environment;
-        let (condition_end, condition_value) =
-            open_flow!(self.compile(condition, header, environment)?);
+        let (condition_end, condition_value) = match (&repeats, counter, range) {
+            (Repeats::While(condition), ..) => {
+                open_flow!(self.compile(*condition, header, environment)?)
+            }
+            (Repeats::For { .. }, Some(number), Some((_, end))) => {
+                let bool_type = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
+                let below = Operation::Pure {
+                    operation: PureOperation::Binary(BinaryOperator::Less),
+                    arguments: Box::new([number, end]),
+                    result_type: bool_type.clone(),
+                };
+                let below = self.emit(header, node, below, bool_type, Ownership::Copy)?;
+                (header, below)
+            }
+            _ => return Err(LoweringError::InvalidNode),
+        };
         let body_block = self.new_block(None)?;
         let exit = self.new_block(Some((unit_type.clone(), Ownership::Copy)))?;
         let result = self.block_mut(exit)?.parameters[0].id;
@@ -5844,10 +5931,21 @@ impl<'graph> Lowerer<'graph> {
         )?;
         let mut finished = environment.clone();
         let body_arguments = self.transfer_affine(body_block, environment)?;
+        if let (
+            Repeats::For {
+                binder: Some(binder),
+                ..
+            },
+            Some(number),
+        ) = (&repeats, counter)
+        {
+            environment.insert(LoweringBinding::Source(binder.clone()), number);
+        }
         self.loops.push(LoopContext {
             node,
             header,
             binders: binders.clone().into_boxed_slice(),
+            counter,
             cleanup_depth: self.cleanup_scopes.len(),
             exits: Vec::new(),
         });
@@ -9412,7 +9510,7 @@ fn valid_pure_operation(
                 ))]
                 && result_type == types[0]
         }
-        PureOperation::Unary(UnaryOperator::BitwiseNot) => {
+        PureOperation::Unary(UnaryOperator::BitwiseNot) | PureOperation::Next => {
             types.len() == 1 && is_integer_type(types[0]) && result_type == types[0]
         }
         PureOperation::Unary(UnaryOperator::Negate) => {

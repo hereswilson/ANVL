@@ -1601,6 +1601,17 @@ and all speedups below are the authors' own. To judge them we timed ANVL
   replaces LLVM for Blood and reports development builds 25 times faster. ANVL
   already avoids LLVM there, and Cranelift takes 54 ms. Shorten the front end and
   the fixed costs first.
+- **Generate C for a compiler like FTLC: one trial after self-hosting.**
+  [FTLC](https://x.com/Rysana/status/2136552385015349402) writes a C or C++ program
+  straight to an executable, without object files, an assembler or a linker. Its
+  first public release is from December 25, 2026. The [405 times](https://rysana.com/ftlc)
+  on its page compares all cores with GCC on one thread. Only x86-64 Linux is
+  [marked stable](https://github.com/rysana-os/ftlc/blob/master/docs/targets.md). It
+  [links only what it compiled](https://github.com/rysana-os/ftlc/blob/master/docs/differences.md),
+  so it cannot take the object files ANVL makes now. Generated C would also give a
+  self-hosted compiler more independent ways to be built. Try one benchmark: the
+  same C through FTLC, GCC and Clang, against the LLVM build above, where Clang takes
+  3.6 of about 4.2 seconds.
 - **Let a proof remove a check: after self-hosting.** In [lean-native](https://github.com/lfglabs-dev/lean-native)
   an untrusted search proposes a faster form, and a small checker accepts it or
   keeps the plain one. Its best result, 1.44 ms against 1.51 ms for tuned C, is a

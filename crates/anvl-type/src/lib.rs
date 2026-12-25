@@ -4221,6 +4221,15 @@ fn function_binder_descriptors(
             }
         }
     }
+    let counted_scope_start = match_scope_start + node.arms.len() as u32;
+    for (scope, counted) in node.counted.iter().enumerate() {
+        if let Some(name) = child(counted, SyntaxKind::Identifier) {
+            output.insert(
+                expression_id(module, &name),
+                descriptor(counted_scope_start + scope as u32, 0),
+            );
+        }
+    }
     output
 }
 
@@ -5405,6 +5414,10 @@ fn check_source_expression_inner(
             )?;
             check_synthesized(unit, expected, &id, checker)
         }
+        SyntaxKind::ForExpression => {
+            let unit = check_source_for(node, module, generics, environment, checker)?;
+            check_synthesized(unit, expected, &id, checker)
+        }
         SyntaxKind::Block => {
             check_source_block(node, expected, module, generics, environment, checker)
         }
@@ -5418,6 +5431,147 @@ fn check_source_expression_inner(
         }
         _ => None,
     }
+}
+
+/// EXP-007. Both ends share one integer type. The counter is new in each pass
+/// and only the body sees it.
+fn check_source_for(
+    node: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let ends = children_vec(node, SyntaxKind::Expression);
+    let [start, end] = ends.as_slice() else {
+        return None;
+    };
+    // `0..count` counts in the type of `count`, so look at that end first.
+    let (first, second) = if plain_number(start) && !plain_number(end) {
+        (end, start)
+    } else {
+        (start, end)
+    };
+    let ty = check_source_expression(first, None, module, generics, environment, checker)?;
+    let integer = OperandConstraint::Family(TypeFamily::Integer);
+    if !constraint_accepts_primitive(&integer, &ty) {
+        checker.emit_reason("T3001", &expression_id(module, first), "range_of_integers");
+        return None;
+    }
+    check_source_expression(second, Some(&ty), module, generics, environment, checker)?;
+    let mut inner = environment.clone();
+    if let Some(site) = child(node, SyntaxKind::Identifier) {
+        let name: Box<str> = token_text(&site, TokenKind::Identifier)?.into();
+        let normalized = normalize_identifier(&name);
+        let id = expression_id(module, &site);
+        if visible_name_conflict(environment, generics, &normalized) {
+            let suggested_name = suggest_name(environment, generics, &normalized);
+            checker.emit_name_conflict(&id, suggested_name);
+            return None;
+        }
+        if let Some(descriptor) = environment.binder_descriptors.get(&id).cloned() {
+            inner.local_binders.insert(name.clone(), descriptor.clone());
+            checker.source_binders.insert(id, descriptor);
+        }
+        inner.values.insert(name, ty);
+    }
+    let unit = CanonicalType::Primitive(PrimitiveType::Unit);
+    let exit = std::rc::Rc::new(std::cell::RefCell::new(Some(unit.clone())));
+    inner.loop_results.push(exit);
+    let body = child(node, SyntaxKind::Block)?;
+    check_source_block(&body, Some(&unit), module, generics, &mut inner, checker)?;
+    Some(unit)
+}
+
+/// OP-002. A number that says nothing about its own type, such as `0`, `-3` or
+/// `2 * (1 + 1)`. It takes the type of whatever it is used with.
+fn plain_number(node: &SyntaxNode) -> bool {
+    let mut literals = 0;
+    node.tokens().all(|token| match token.leaf_kind() {
+        LeafKind::Token(TokenKind::IntegerLiteral) => {
+            literals += 1;
+            integer_suffix_type(token.text()).is_none()
+        }
+        LeafKind::Token(TokenKind::FloatLiteral) => {
+            literals += 1;
+            float_suffix_type(token.text()).is_none()
+        }
+        LeafKind::Token(kind) => matches!(
+            kind,
+            TokenKind::Plus
+                | TokenKind::Minus
+                | TokenKind::Star
+                | TokenKind::Slash
+                | TokenKind::Percent
+                | TokenKind::Ampersand
+                | TokenKind::Pipe
+                | TokenKind::Caret
+                | TokenKind::Tilde
+                | TokenKind::ShiftLeft
+                | TokenKind::ShiftRight
+                | TokenKind::LeftParen
+                | TokenKind::RightParen
+        ),
+        _ => true,
+    }) && literals > 0
+}
+
+/// Which operand decides the type of the plain numbers to its left, if one does.
+fn deciding_operand(symbols: &[Box<str>], operands: &[SyntaxNode]) -> Option<usize> {
+    if !plain_number(operands.first()?) {
+        return None;
+    }
+    for (symbol, position) in symbols.iter().zip(1..) {
+        let same = operator_binding(symbol, 2)?.operands.get(1);
+        if same != Some(&OperandConstraint::SameTypeAs(0)) {
+            return None;
+        }
+        if !plain_number(&operands[position]) {
+            return Some(position);
+        }
+    }
+    None
+}
+
+/// Whether a call in `node` learns its type only from how its result is used,
+/// as in `0 < make()` for `fn make<T>() -> T`.
+fn needs_context(node: &SyntaxNode, environment: &SourceEnvironment) -> bool {
+    fn parameters(template: &TypeTemplate, found: &mut BTreeSet<u32>) {
+        match template {
+            TypeTemplate::Canonical(_) => {}
+            TypeTemplate::Parameter(index) => {
+                found.insert(*index);
+            }
+            TypeTemplate::Nominal {
+                arguments: parts, ..
+            }
+            | TypeTemplate::Tuple(parts) => {
+                parts.iter().for_each(|part| parameters(part, found));
+            }
+            TypeTemplate::Array { element, .. } => parameters(element, found),
+        }
+    }
+    let mut paths = Vec::new();
+    descendants(node, SyntaxKind::Path, &mut paths);
+    paths.iter().any(|path| {
+        let name = path.code();
+        let local = name.rsplit("::").next().unwrap_or(&name);
+        let functions = &environment.functions;
+        let function = functions
+            .get(name.as_str())
+            .or_else(|| functions.get(local));
+        function.is_some_and(|function| {
+            let (mut given, mut wanted) = (BTreeSet::new(), BTreeSet::new());
+            let known = function.generic.parameters.iter();
+            known.for_each(|template| parameters(template, &mut given));
+            parameters(&function.generic.result, &mut wanted);
+            !wanted.is_subset(&given)
+        })
+    })
+}
+
+fn numeric_type(ty: &CanonicalType) -> bool {
+    matches!(ty, CanonicalType::Primitive(value) if value.is_numeric())
 }
 
 fn direct_operator_symbols(node: &SyntaxNode, arity: usize) -> Vec<Box<str>> {
@@ -5598,7 +5752,18 @@ fn check_source_binary(
         return None;
     }
     let first_binding = operator_binding(&symbols[0], 2)?;
-    let left_context = source_operand_context(first_binding, 0, &[], expected);
+    let mut left_context = source_operand_context(first_binding, 0, &[], expected);
+    // `0 < count` compares in the type of `count`, so look at that side first.
+    let mut decided = None;
+    if left_context.is_none()
+        && let Some(position) = deciding_operand(&symbols, &operands)
+        && !needs_context(&operands[position], environment)
+    {
+        let operand = &operands[position];
+        let ty = check_source_expression(operand, None, module, generics, environment, checker)?;
+        left_context = numeric_type(&ty).then(|| ty.clone());
+        decided = Some((position, ty));
+    }
     let mut current = check_source_expression(
         first,
         left_context.as_ref(),
@@ -5618,14 +5783,19 @@ fn check_source_binary(
         } else {
             source_operand_context(binding, 1, &[current.clone()], expected)
         };
-        let right = check_source_expression(
-            right,
-            right_context.as_ref(),
-            module,
-            generics,
-            environment,
-            checker,
-        )?;
+        let right = match (&decided, &right_context) {
+            (Some((at, ty)), Some(wanted)) if *at == position + 1 => {
+                checker.check_value(ty, wanted, &expression_id(module, right))?
+            }
+            _ => check_source_expression(
+                right,
+                right_context.as_ref(),
+                module,
+                generics,
+                environment,
+                checker,
+            )?,
+        };
         let operand_types = [current.clone(), right.clone()];
         let exact_right =
             conversion::known_value(&operands[position + 1], module, environment, checker);
@@ -7439,6 +7609,7 @@ struct IndexedDeclaration {
     effect_clauses: Vec<SyntaxNode>,
     blocks: Vec<SyntaxNode>,
     arms: Vec<SyntaxNode>,
+    counted: Vec<SyntaxNode>,
 }
 
 impl std::ops::Deref for IndexedDeclaration {
@@ -7457,6 +7628,7 @@ impl IndexedDeclaration {
             effect_clauses: Vec::new(),
             blocks: Vec::new(),
             arms: Vec::new(),
+            counted: Vec::new(),
         };
         let mut patterns = Vec::new();
         let mut fields = Vec::new();
@@ -7473,6 +7645,7 @@ impl IndexedDeclaration {
                 Some(SyntaxKind::FieldPattern) => fields.push(node.clone()),
                 Some(SyntaxKind::Block) => index.blocks.push(node.clone()),
                 Some(SyntaxKind::MatchArm) => index.arms.push(node.clone()),
+                Some(SyntaxKind::ForExpression) => index.counted.push(node.clone()),
                 _ => {}
             }
             for child in node.children() {
@@ -7505,6 +7678,9 @@ impl IndexedDeclaration {
                     })
                     .filter_map(|pattern| child(&pattern, SyntaxKind::Identifier)),
             );
+            let counted = index.counted.iter();
+            let counters = counted.filter_map(|node| child(node, SyntaxKind::Identifier));
+            index.binding_names.extend(counters);
         }
         index
     }
@@ -7657,6 +7833,7 @@ mod internal_tests {
                 (SyntaxKind::EffectClause, &index.effect_clauses),
                 (SyntaxKind::Block, &index.blocks),
                 (SyntaxKind::MatchArm, &index.arms),
+                (SyntaxKind::ForExpression, &index.counted),
             ] {
                 let mut expected = Vec::new();
                 descendants(&node, kind, &mut expected);

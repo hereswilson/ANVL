@@ -862,6 +862,13 @@
       "rule_id": "EXP-006"
     },
     {
+      "expectation": "Counted loops. `for i in start..end { body }` evaluates `start` and then `end` once, then runs the body with `i` equal to `start`, `start + 1` and so on, as long as `i < end`. When `start < end` is false at the outset, the body does not run. Both ends have one integer type. An end built only from unsuffixed literals takes it from the other end, and two of them default as usual (OP-002). `i` is a new immutable binding in each pass, visible only in the body, and `_` binds nothing. `continue` moves on to the next number, `break` carries no value and the loop has type `unit`. Counting never overflows and adds no effect. `start..end` is part of `for`, not a value. Decision 0058.",
+      "id": "OBL-EXP-007",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-007"
+    },
+    {
       "expectation": "Every foreign declaration MUST specify or derive calling convention, ownership transfer, nullability, bounds, alignment, lifetime, thread requirements, error representation, blocking, effects, and unwind behavior.",
       "id": "OBL-FFI-001",
       "kind": "property",
@@ -1520,7 +1527,7 @@
       "rule_id": "OP-001"
     },
     {
-      "expectation": "No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced.",
+      "expectation": "No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. When both operands must have the same type, an operand built only from unsuffixed literals takes the type of the other operand, on either side, unless the surrounding context already requires one. Two such operands default as usual. Decision 0059.",
       "id": "OBL-OP-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -1625,7 +1632,7 @@
       "rule_id": "PAR-002"
     },
     {
-      "expectation": "Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized.",
+      "expectation": "Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, and in the range of `for`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized.",
       "id": "OBL-PAR-003",
       "kind": "property",
       "milestone": "M1A",
@@ -1870,7 +1877,7 @@
       "rule_id": "SRC-005"
     },
     {
-      "expectation": "Keywords. The reserved words are: module, use, as, pub, struct, enum, type, const, fn, let, var, read, inout, take, if, else, match, loop, while, break, continue, return, requires, ensures, assert, panic, true, false. The spellings null, undefined, and nil are recognized solely to produce T3011 rather than an unresolved-name cascade.",
+      "expectation": "Keywords. The reserved words are: module, use, as, pub, struct, enum, type, const, fn, let, var, read, inout, take, if, else, match, loop, while, for, in, break, continue, return, requires, ensures, assert, panic, true, false. The spellings null, undefined, and nil are recognized solely to produce T3011 rather than an unresolved-name cascade.",
       "id": "OBL-SRC-006",
       "kind": "property",
       "milestone": "M1A",

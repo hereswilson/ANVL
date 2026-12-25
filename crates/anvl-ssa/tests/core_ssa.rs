@@ -1766,6 +1766,43 @@ fn lowers_non_panicking_binary_operations_without_checked_control() {
 }
 
 #[test]
+fn only_an_integer_has_a_next_number() {
+    for (operand, result, accepted) in [
+        (PrimitiveType::U8, PrimitiveType::U8, true),
+        (PrimitiveType::I128, PrimitiveType::I128, true),
+        (PrimitiveType::Usize, PrimitiveType::Usize, true),
+        (PrimitiveType::U8, PrimitiveType::U16, false),
+        (PrimitiveType::Bool, PrimitiveType::Bool, false),
+        (PrimitiveType::Char, PrimitiveType::Char, false),
+        (PrimitiveType::F64, PrimitiveType::F64, false),
+    ] {
+        let function = Function::new(
+            subject(),
+            FunctionSignature::new([ty(operand)], ty(result))
+                .with_parameter_metadata([ParameterMode::Read], [Ownership::Copy]),
+            [],
+        )
+        .blocks([Block::new(
+            BlockId::new(0),
+            [value(0, ty(operand))],
+            [Instruction::new(
+                [value(1, ty(result))],
+                Operation::Pure {
+                    operation: PureOperation::Next,
+                    arguments: Box::new([ValueId::new(0)]),
+                    result_type: ty(result),
+                },
+                None,
+                None,
+            )],
+            Terminator::Return(ValueId::new(1)),
+        )]);
+        let verified = verify(function, limits());
+        assert_eq!(verified.is_ok(), accepted, "{operand:?} {result:?}");
+    }
+}
+
+#[test]
 fn rejects_duplicate_affine_transfer_on_one_edge() {
     let text = ty(PrimitiveType::Text);
     let unit = ty(PrimitiveType::Unit);

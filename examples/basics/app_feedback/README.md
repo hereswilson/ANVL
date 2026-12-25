@@ -38,13 +38,14 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 21 | New | Using `Vec` without `--std` gives only "A name does not resolve in active scope". It could say that `Vec` is in the library and needs `--std`. | |
 | 22 | New | A record field cannot be lent with `inout`: `bump(inout state.count)` stops with "inout place is not yet supported", at line 1:1. Decision 0025 allows it. An ignored test (LR12) already covers the same gap for array elements. | [inout_field](reports/inout_field.anvl) |
 | 23 | Known | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. The owner approved [a faster way for `anvl run --native`](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25) on October 25, 2026. It is not built yet. | [allocation_count](reports/allocation_count.anvl) |
+| 24 | New | A plain number does not take the type of the value beside it in a branch or an array: `if c { 0 } else { n }` and `[0, n]` are refused when `n` is a `usize`. Operators do this since [Decision 0059](../../../spec/decisions/0059-plain-numbers-take-the-other-type.md). | [plain_number_in_a_branch](reports/plain_number_in_a_branch.anvl) |
 | 8 | Fixed | An `inout` value could be replaced, but its old value could not be moved out first, so `b = f(take b)` failed with O4005 when `b` is `inout`. The page passed its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. A function may now take the value if it puts one back before it returns, and the library changes its collections in place: `builder_append(inout out, "a")`. | [80](../80_inout_value_given_back.anvl), [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
 checked on December 25, 2026 with a Linux build of `01f339c`, as was the list below.
 Items 18 to 23 come from writing library code in ANVL, checked the same day with a
-Windows build of `6c524b9`.
+Windows build of `6c524b9`. Item 24 turned up while adding `for`.
 
 ## Everyday work that is out of reach
 
@@ -65,7 +66,7 @@ it. It does not change the [plan](../../../PLAN.md), which puts self-hosting fir
 | B | Larger input. `run` takes at most 64 KiB, and one pass over 62 KB [hits a default limit](reports/count_lines.anvl). | Logs, exports, data work | Count the lines of a 100 MB file in constant memory | F08, F30 |
 | C | JSON, dates, random numbers and hashing | Services, settings, web pages | Read a JSON list, change one field, print it, and give the position of a mistake | F05, F30 |
 | D | Programs of several files in `build`, `serve` and `test`. Only `check` and `run` take `--module`. | Any project beyond one file | Build and test [the shapes example](../modules/01_shapes.anvl) | F18, F32 |
-| E | `for`, closures, methods, traits and tuples in `let` | Short, familiar code | Rewrite the [word counter](../../word_frequency.anvl) with them and compare | F02, F03, F07, F11, F12 |
+| E | `for` over a list, closures, methods, traits and tuples in `let` | Short, familiar code | Rewrite the [word counter](../../word_frequency.anvl) with them and compare | F02, F03, F07, F11, F12 |
 | F | Read and write files and folders chosen while running | Command-line tools, build scripts | Copy a folder, skip one pattern, name each file that failed | F30 |
 | G | A web service and a web client. `serve` answers only `POST /`, takes up to 4 KiB and returns 200 or 422. | Backends | `GET /items/3`, `POST /items`, a 404 and a 400 | F30 |
 | H | Data that outlives a request | Backends | Kill the service during a write, restart it and find every confirmed item | F30 |
@@ -108,7 +109,7 @@ and already sketches [the library's layers](../../../anvl_unified_development_gu
 | B. Larger input | A type for bytes | Read in pieces, without the 64 KiB cap | Read by line, bytes to text and back | |
 | C. Data | Read and change what a list or tree holds, in place | Clock, secure random bytes | JSON, UTC dates, seeded random numbers, SHA-256 | Time zone tables, big numbers |
 | D. Several files | | | | `--module` for `build`, `serve` and `test`. Import the library without listing its files |
-| E. Short code | `for`, tuples in `let` (18). Perhaps closures, later traits and methods | | Sort, set, map, filter | |
+| E. Short code | `for` over a list, tuples in `let` (18). Perhaps closures, later traits and methods | | Sort, set, map, filter | |
 | F. Files | Later, a close that cannot be forgotten | Open, read, write, list | Paths, folder walks | |
 | G. Web | | Connections, encryption | HTTP messages | HTTP client and server, routes, frameworks |
 | H. Saved data | | A write that survives a crash | | Key-value store, database drivers |
@@ -136,48 +137,40 @@ splitting 40 KB stops at item 20.
 
 ### Fix first
 
-Items 17, 19, 20, 22 and 23 need no new rule. Until they are fixed, no language change
-below shows its full gain: `inout` cannot reach a list inside a record (22), and reading
-in place stays slow with the interpreter (19). For programs that are built and shared,
+Items 17, 19, 20, 22 and 23 need no new rule. Until they are fixed, `inout` cannot reach
+a list inside a record (22), and reading in place would stay slow with the interpreter
+(19). For programs that are built and shared,
 item 23 still needs the owner's decision.
 
 ### Language changes to consider, in order
 
-Each needs the owner's decision. The plan already names the first two as gaps that
-self-hosting has met. The first is one built-in function, and the second has
-[been tried](../../../research/feature-comparison-and-prospects-2026.md#two-trials-2026-12-25)
-on a branch. The third is larger.
+Each needs the owner's decision. Two from this list were added on December 25, 2026:
+a function can [take an `inout` value and give it back](../../../spec/decisions/0057-give-an-inout-value-back.md),
+and [`for` counts over a range](../../../spec/decisions/0058-count-with-for.md).
 
 1. **Copy part of a text in one step** (item 9), such as `text::slice`. Find, split and
    trim stay in the library. Count positions in characters, as `text::scalar_at` does,
-   and return `None` for a range that does not exist. That needs a cheap way to reach
-   a position in any text. The text index from the same trials gives one and changes no
-   rule, so take it first. *Against:* a copy still costs its length. A view into the text
-   would not, but needs rules for how long it lives.
-2. **Take an `inout` value and fill it again** (item 8), by the rule the trial used. It
-   removed all 122 `x = f(take x)` statements from the ANVL parser, with the same output
-   and native speed. A lookup becomes `map_get(inout names, key, ...)`. *Against:* the
-   parser took about 10% longer in the interpreter, and `?` cannot be used while the
-   value is out. A built-in that only swaps in a new value would be smaller, but some
-   values have no spare to swap in.
-3. **Read and change what a list or tree holds, in place** ([case](reports/box_read.anvl)).
+   and return `None` for a range that does not exist. The runtime can now reach any
+   position in a text cheaply, which this needs. *Against:* a copy still costs its
+   length. A view into the text would not, but needs rules for how long it lives.
+2. **Read and change what a list or tree holds, in place** ([case](reports/box_read.anvl)).
    `unbox` takes its value, so a function that may only read a list, map or JSON value
    kept in a `Box` cannot search, compare or print it. That is why `vec_get` and
-   `map_get` take the collection and hand it back. With 2 they could use `inout`, but
-   that still asks for the right to change a value just to look at it. The way around it
-   today is a fixed array with index links, which needs a maximum size and holds only
-   copied values. There are two candidates. Try both on the same program before
-   choosing: print a JSON value that was only lent, then add 10,000 numbers to a list
-   and read each one.
+   `map_get` ask for `inout`, the right to change a value, just to look at it. The way
+   around it today is a fixed array with index links, which needs a maximum size and
+   holds only copied values. There are two candidates. Try both on the same program
+   before choosing: print a JSON value that was only lent, then add 10,000 numbers to a
+   list and read each one.
    - *Reach inside a `Box`.* This is a new kind of place, so
      [Decision 0025](../../../spec/decisions/0025-bounded-second-class-access.md) has to be reopened.
    - *A growable array built into the compiler.* `items[i]` is already a place, and a
      tree or JSON value could keep its children in one. It needs a new type in every
      engine, and arrays cannot hold owned values yet.
-4. **`for`** over a range of numbers. It removes the forgotten `i = i + 1`. Decide on
-   collections together with 3: a function cannot hand back an item for reading only,
-   and without traits there is no agreed name for "next". *Against:* `while` can do all of it,
-   and this is new syntax.
+3. **`for` over a list.** Decide it together with 2: a function cannot hand back an item
+   for reading only, and without traits there is no agreed name for "next".
+4. **A plain number beside a typed one** in branches and arrays (item 24).
+   [Decision 0059](../../../spec/decisions/0059-plain-numbers-take-the-other-type.md)
+   settled the same question for operators.
 
 Leave these until a real program needs them:
 

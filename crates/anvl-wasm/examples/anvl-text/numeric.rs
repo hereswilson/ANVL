@@ -135,6 +135,23 @@ pub(super) fn unary(f: &mut Function, op: U, ty: &T, operand: &[u32]) -> Result<
     Ok(())
 }
 
+/// The integer after `operand`, for a count that stops before the top.
+pub(super) fn next(f: &mut Function, ty: &T, operand: &[u32]) -> Result<(), String> {
+    Integer::new(*ty).ok_or("only an integer has a next number")?;
+    let mut c = f.instructions();
+    c.local_get(operand[0]).i64_const(1).i64_add();
+    if let Some(high) = operand.get(1) {
+        // The low half wraps to zero exactly when it was all ones.
+        c.local_get(*high)
+            .local_get(operand[0])
+            .i64_const(-1)
+            .i64_eq()
+            .i64_extend_i32_u()
+            .i64_add();
+    }
+    Ok(())
+}
+
 pub(super) fn binary(
     f: &mut Function,
     op: B,

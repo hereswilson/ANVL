@@ -1105,6 +1105,11 @@ fn parse_source(
             let mut report = source_diagnostic(issue.code, issue.span.start);
             if let Some(expected) = issue.expected {
                 report.message = format!("Expected {}.", expected.as_str());
+                // Other languages put a list here.
+                if expected == anvl_spec::TokenKind::DotDot {
+                    report.message =
+                        "Expected `..`. A `for` loop counts over a range, such as `0..n`.".into();
+                }
             }
             *diagnostic = Some(report);
         }
@@ -1478,6 +1483,9 @@ fn compile_pipeline_inner<'a, S>(
                     Some("This struct has a private field. End the pattern with `..` to skip it.")
                 }
                 Some("type_parts") => Some(TYPE_TOO_LARGE),
+                Some("range_of_integers") => {
+                    Some("A `for` loop counts, so both ends of its range must be integers.")
+                }
                 Some("branch_value") => Some(
                     "A branch hands its value on, so it cannot end by only reading an owned value. Read it inside each branch, or move a whole variable with `take`.",
                 ),

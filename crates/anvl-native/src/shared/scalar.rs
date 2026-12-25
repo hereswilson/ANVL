@@ -499,6 +499,10 @@ pub(super) fn evaluate(primitive: &Primitive, kinds: &[ScalarType], args: &[u128
     match primitive {
         Primitive::Binary(op) => binary(*op, *kinds.first()?, *args.first()?, *args.get(1)?),
         Primitive::Unary(op) => unary(*op, *kinds.first()?, *args.first()?),
+        Primitive::Next => {
+            let kind = kinds.first().filter(|kind| kind.integer())?;
+            Some(args.first()?.wrapping_add(1) & kind.mask())
+        }
         Primitive::Convert {
             source,
             target,

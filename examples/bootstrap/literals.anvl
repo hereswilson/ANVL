@@ -58,12 +58,11 @@ fn literal_number(src: text, begin: usize, end: usize, floating: bool) -> text !
         if radix != 10_u32 { pos = pos + 2_usize; };
     };
     var suffix = false;
-    while pos < end {
-        let c = at(src, pos);
-        pos = pos + 1_usize;
+    for i in pos..end {
+        let c = at(src, i);
         let digit = if c == '_' {
             // A suffix starts with i/u or, for floats only, f.
-            let next = at(src, pos);
+            let next = at(src, i + 1_usize);
             if next != 'i' && next != 'u' && (!floating || next != 'f') { continue; };
             suffix = true;
             " "

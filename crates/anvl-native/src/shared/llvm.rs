@@ -200,6 +200,9 @@ fn instruction(out: &mut String, f: &Function, op: &Op) -> Result<(), Error> {
                 Primitive::Unary(U::LogicalNot | U::BitwiseNot) => {
                     writeln!(out, "  %r{result} = xor {lhs}, -1").unwrap();
                 }
+                Primitive::Next => {
+                    writeln!(out, "  %r{result} = add {lhs}, 1").unwrap();
+                }
                 Primitive::Binary(b) => {
                     let signed = reg_type(f, a)?
                         .scalar_kind()

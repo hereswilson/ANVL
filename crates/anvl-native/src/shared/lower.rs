@@ -2326,6 +2326,14 @@ impl Builder<'_> {
                 current,
                 ops,
             ),
+            P::Next => self.primitive(
+                r,
+                Primitive::Next,
+                Ids::new([args[0].get()])?,
+                ins,
+                current,
+                ops,
+            ),
             P::Convert(c) => self.conversion(r, c, args, ins, current, ops),
             P::Tuple | P::Array => {
                 self.fuel.charge(args.len())?;

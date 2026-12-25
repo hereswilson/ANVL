@@ -1,0 +1,26 @@
+module main;
+
+// Counting cannot overflow, so this needs no `panic` in its signature.
+fn last_below(n: u8) -> u8 !{} {
+    var last = 0_u8;
+    for i in 0..n { last = i; };
+    last
+}
+
+fn main() -> u32 !{panic} {
+    let odd = [1_u32, 3, 5, 7];
+    var digits = 0_u32;
+    for i in 0..4_usize {
+        if odd[i] == 5 { continue; };
+        digits = digits * 10 + odd[i];
+    };
+    // The end is read once, so changing `n` does not add passes.
+    var n = 2_u32;
+    for _ in 0..n { n = n + 1; };
+    for i in n..99 {
+        if i == 6 { break; };
+        digits = digits * 10 + i;
+    };
+    for i in 5..5_u32 { digits = 0; };
+    digits * 1000 + u32(last_below(255_u8))
+}

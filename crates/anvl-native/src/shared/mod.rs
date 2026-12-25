@@ -267,6 +267,8 @@ impl<'a> IntoIterator for &'a Ids {
 enum Primitive {
     Binary(BinaryOperator),
     Unary(UnaryOperator),
+    /// The integer after this one, wrapping at the top.
+    Next,
     Convert {
         source: ScalarType,
         target: ScalarType,

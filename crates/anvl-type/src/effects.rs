@@ -498,7 +498,11 @@ fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
     }
     fn visit(node: &SyntaxNode, seen: &mut Seen) {
         match syntax_kind(node) {
-            Some(SyntaxKind::LoopExpression | SyntaxKind::WhileExpression) => seen.loops = true,
+            Some(
+                SyntaxKind::LoopExpression
+                | SyntaxKind::WhileExpression
+                | SyntaxKind::ForExpression,
+            ) => seen.loops = true,
             Some(SyntaxKind::AssignmentStatement) => seen.mutation = true,
             Some(SyntaxKind::CallSuffix) => seen.calls = true,
             Some(SyntaxKind::TrySuffix) => seen.propagation = true,

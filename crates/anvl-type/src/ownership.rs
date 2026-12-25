@@ -930,6 +930,7 @@ impl Walker<'_> {
             Some(SyntaxKind::MatchExpression) => self.walk_match(node, context, flow),
             Some(SyntaxKind::WhileExpression) => self.walk_while(node, flow),
             Some(SyntaxKind::LoopExpression) => self.walk_loop(node, flow),
+            Some(SyntaxKind::ForExpression) => self.walk_for(node, flow),
             Some(SyntaxKind::Block) => self.walk_block(node, context, flow),
             _ => true,
         }
@@ -1720,6 +1721,62 @@ impl Walker<'_> {
         valid &= self.walk_expression(&condition, UseContext::Read, &mut condition_exit);
         break_exits.push(condition_exit);
         flow.join_from(&break_exits);
+        valid
+    }
+
+    /// Both ends are read once. Then the body runs any number of times, also
+    /// none, each time with a new counter.
+    fn walk_for(&mut self, node: &SyntaxNode, flow: &mut Flow) -> bool {
+        let ends = children_vec(node, SyntaxKind::Expression);
+        let mut valid = ends
+            .iter()
+            .all(|end| self.walk_expression(end, UseContext::Read, flow));
+        let Some(block) = child(node, SyntaxKind::Block) else {
+            return valid;
+        };
+        if !flow.reachable {
+            return valid;
+        }
+        let counter = child(node, SyntaxKind::Identifier)
+            .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from));
+        let preheader = flow.clone();
+        let mut header = preheader.clone();
+        let mut exits = Vec::new();
+        let maximum = header.roots.len().saturating_add(2);
+        let original_recording = self.record_cleanup;
+        let mut converged = false;
+        for iteration in 0..maximum {
+            self.record_cleanup = original_recording && iteration == 0;
+            let mut body = header.clone();
+            self.loops.push(LoopFrame::new(body.scopes.len()));
+            body.begin_scope();
+            if let Some(name) = &counter {
+                body.declare(name.clone(), false, true, true, None);
+            }
+            valid &= self.walk_block(&block, UseContext::Unused, &mut body);
+            self.close_scope(&mut body, &block);
+            let frame = self.loops.pop().unwrap();
+            exits.extend(frame.breaks);
+            let mut entries = vec![preheader.clone()];
+            entries.extend(frame.continues);
+            if body.reachable {
+                entries.push(body);
+            }
+            let mut next = preheader.clone();
+            next.join_from(&entries);
+            converged = next.same_root_states(&header);
+            header = next;
+            if converged {
+                break;
+            }
+        }
+        self.record_cleanup = original_recording;
+        if !converged && !self.checker.exhausted {
+            self.checker.exhaust(TypeLimit::Operations);
+            return false;
+        }
+        exits.push(header);
+        flow.join_from(&exits);
         valid
     }
 

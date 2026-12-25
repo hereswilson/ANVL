@@ -906,5 +906,45 @@
     },
     "provisional": false,
     "note": "ACC-005: the caller would get an empty variable back, so the function is refused."
+  },
+  {
+    "file": "82_for_range.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "13745254"
+    },
+    "provisional": false,
+    "note": "EXP-007: digits 1, 3, 7, 4 and 5, then 254 for the last number below 255."
+  },
+  {
+    "file": "83_for_counter_is_fixed.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:9: O4007"
+    },
+    "provisional": false,
+    "note": "EXP-007: the counter is a new immutable name in each pass."
+  },
+  {
+    "file": "84_for_needs_integers.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:17: T3001"
+    },
+    "provisional": false,
+    "note": "EXP-007: both ends of the range are integers of one type."
+  },
+  {
+    "file": "85_plain_number_on_the_left.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "313600"
+    },
+    "provisional": false,
+    "note": "OP-002: 3, then 100000 - 86400. A plain number takes the type of the other side."
   }
 ]

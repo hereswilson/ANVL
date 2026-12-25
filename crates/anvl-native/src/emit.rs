@@ -1044,6 +1044,20 @@ fn lower_function<'a>(
                     continue;
                 }
                 Operation::Pure {
+                    operation: PureOperation::Next,
+                    arguments,
+                    ..
+                } => {
+                    let [number] = arguments.as_ref() else {
+                        return Err(EmitError::UnsupportedOperation);
+                    };
+                    if !matches!(types[number], NativeType::Scalar(_)) {
+                        return Err(EmitError::UnsupportedOperation);
+                    }
+                    writeln!(ir, "  %v{id} = add i64 %v{}, 1", number.get()).unwrap();
+                    continue;
+                }
+                Operation::Pure {
                     operation: PureOperation::Binary(operator),
                     arguments,
                     ..

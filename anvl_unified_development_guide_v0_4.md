@@ -822,7 +822,7 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | --- | --- |
 
 
-| SRC-006 | Keywords. The reserved words are: module, use, as, pub, struct, enum, type, const, fn, let, var, read, inout, take, if, else, match, loop, while, break, continue, return, requires, ensures, assert, panic, true, false. The spellings null, undefined, and nil are recognized solely to produce T3011 rather than an unresolved-name cascade. |
+| SRC-006 | Keywords. The reserved words are: module, use, as, pub, struct, enum, type, const, fn, let, var, read, inout, take, if, else, match, loop, while, for, in, break, continue, return, requires, ensures, assert, panic, true, false. The spellings null, undefined, and nil are recognized solely to produce T3011 rather than an unresolved-name cascade. |
 | --- | --- |
 
 
@@ -880,7 +880,7 @@ Appendix A and `grammar/core0.ebnf` are normative. The following table is the pr
 
 | Level | Operators / forms | Associativity |
 | --- | --- | --- |
-| 1 | if, match, loop, while | structural |
+| 1 | if, match, loop, while, for | structural |
 | 2 | \|\| | left, short-circuit |
 | 3 | && | left, short-circuit |
 | 4 | == != | left |
@@ -899,7 +899,7 @@ Appendix A and `grammar/core0.ebnf` are normative. The following table is the pr
 | --- | --- |
 | PAR-001 | Full-fidelity recovery. A parser MUST produce a navigable immutable full-fidelity tree for valid, invalid, and incomplete source. Missing-token and error nodes are permitted in analysis trees; build mode rejects every missing or recovered node. |
 | PAR-002 | Precedence and associativity. The table and normative EBNF jointly define parsing. Postfix forms bind tighter than prefix forms; prefix forms nest right-to-left; ordinary binary operators are left-associative. |
-| PAR-003 | Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized. |
+| PAR-003 | Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, and in the range of `for`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized. |
 | PAR-004 | Bounded deterministic recovery. Analysis recovery MUST use declared deterministic operation and node budgets, deterministic tie-breaking, guaranteed forward progress, grammar-specific synchronization, and a fallback error node. A caller MAY additionally impose a wall-clock deadline or cancellation, but that aborts the invocation without an authoritative recovered tree; elapsed time MUST NOT change a completed conformance result. Recovery MUST NOT claim globally minimum edit distance. When a deterministic budget limits recovery, the analysis result reports `complete: false` and emits P1103. |
 | PAR-005 | Nested generic close. Under maximal-munch lexing, while closing type arguments the parser MUST contextually decompose one `>>` lexical token into two ordered `>` syntax-token leaves with exact one-byte text. No other compound punctuation is contextually decomposed; whitespace is required where another compound spelling would otherwise be formed. |
 | PAR-006 | Reuse-aware incremental reparse. Given a complete prior lossless parse and one replacement edit whose endpoints are UTF-8 scalar boundaries, incremental reparse MUST produce the same new source, diagnostics, completeness, build acceptance, and non-trivia syntax structure as a clean parse under the same authority and deterministic limits. It MUST reuse every maximal prior green subtree wholly outside the edit that maps to an exact structurally equivalent kind-and-text match in the new tree, and MUST report non-overlapping reused-node and reused-byte counts. Stage-0 MAY clean-parse before grafting reusable subtrees and therefore makes no sublinear latency claim; region-incremental lexing or parsing requires representative editor-workload evidence. |
@@ -1175,6 +1175,7 @@ LIFE-003 clarification (owner approval, 2026-10-21): [Decision 0054 D1](spec/dec
 | EXP-004 | Match. Arms are tested top-to-bottom and every match expression MUST be exhaustive. Closed enums, bool, unit, tuples, records, and nested finite products enumerate constructors; other domains retain an open remainder covered only by `_` or a binding. Guards are checked as bool but ignored for coverage, so a guarded arm never covers a case by itself. Unreachable arms are rejected with T3021. |
 | EXP-005 | Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred. |
 | EXP-006 | Return. `return` checks its expression against the declared function return type. Returning a named affine value requires `take` unless it is a fresh temporary. |
+| EXP-007 | Counted loops. `for i in start..end { body }` evaluates `start` and then `end` once, then runs the body with `i` equal to `start`, `start + 1` and so on, as long as `i < end`. When `start < end` is false at the outset, the body does not run. Both ends have one integer type. An end built only from unsuffixed literals takes it from the other end, and two of them default as usual (OP-002). `i` is a new immutable binding in each pass, visible only in the body, and `_` binds nothing. `continue` moves on to the next number, `break` carries no value and the loop has type `unit`. Counting never overflows and adds no effect. `start..end` is part of `for`, not a value. Decision 0058. |
 
 ### 8.1 Built-in operator matrix
 
@@ -1196,7 +1197,7 @@ Core-0 has no user-defined operators. The machine registry `spec/operators.json`
 | Rule | Requirement |
 | --- | --- |
 | OP-001 | Exact operator authority. Operand families, result types, evaluation order, short-circuiting, const eligibility, and failure behavior are defined only by `spec/operators.json` and the rules above. |
-| OP-002 | No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. |
+| OP-002 | No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. When both operands must have the same type, an operand built only from unsuffixed literals takes the type of the other operand, on either side, unless the surrounding context already requires one. Two such operands default as usual. Decision 0059. |
 | OP-003 | Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch. An affine left operand is a `read` access that lasts until the comparison ends, so a right operand that assigns it, takes it or passes it as `inout` is O4004. |
 | OP-004 | Unsupported operations. An operator/type combination outside the registry is rejected with T3040. When the sole problem is an unavailable implicit numeric conversion, T3003 remains the primary diagnostic. |
 
@@ -2059,12 +2060,13 @@ return-statement = "return", [expression], ";" ;
 break-statement  = "break", [expression], ";" ;
 continue-statement = "continue", ";" ;
 
-expression       = if-expression | match-expression | loop-expression | while-expression | logical-or ;
+expression       = if-expression | match-expression | loop-expression | while-expression | for-expression | logical-or ;
 if-expression    = "if", expression, block, ["else", (block | if-expression)] ;
 match-expression = "match", expression, "{", {match-arm}, "}" ;
 match-arm        = pattern, ["if", expression], "=>", expression, "," ;
 loop-expression  = "loop", block ;
 while-expression = "while", expression, block ;
+for-expression   = "for", (identifier | "_"), "in", expression, "..", expression, block ;
 logical-or       = logical-and, {"||", logical-and} ;
 logical-and      = equality, {"&&", equality} ;
 equality         = comparison, {("==" | "!="), comparison} ;

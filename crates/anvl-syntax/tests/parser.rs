@@ -149,6 +149,42 @@ fn control_heads_and_nested_generics_follow_context() {
 }
 
 #[test]
+fn a_for_loop_names_its_counter_and_both_ends() {
+    for head in [
+        "i in 0..limit",
+        "_ in a.b..c[0] + 1",
+        "n in (0)..if c { 1 } else { 2 }",
+    ] {
+        let parsed = parse_text(&format!("fn f() {{ for {head} {{ }}; }}"));
+        assert!(parsed.is_build_accepted(), "{:?}", parsed.diagnostics());
+        let kinds = node_kinds(&parsed.root());
+        assert!(kinds.contains(&SyntaxKind::ForExpression));
+        // A brace after the end of the range starts the body.
+        assert!(!kinds.contains(&SyntaxKind::RecordInitializer));
+    }
+    for (text, expected) in [
+        ("fn f() { for i 0..3 { }; }", TokenKind::KwIn),
+        ("fn f() { for i in 9 { }; }", TokenKind::DotDot),
+        ("fn f() { for in 0..3 { }; }", TokenKind::Identifier),
+    ] {
+        let broken = parse_text(text);
+        assert_eq!(broken.root().text(), text);
+        assert!(!broken.is_build_accepted());
+        let first = &broken.diagnostics()[0];
+        assert_eq!((first.code, first.expected), ("P1101", Some(expected)));
+    }
+    for text in [
+        "fn f() { let for = 1; }",
+        "fn f() { let in = 1; }",
+        "fn f() { for (a, b) in 0..3 { }; }",
+        "fn f() { let r = 0..3; }",
+        "fn for() { }",
+    ] {
+        assert!(!parse_text(text).is_build_accepted(), "{text}");
+    }
+}
+
+#[test]
 fn recovery_is_lossless_deterministic_and_build_rejected() {
     let missing = parse_text("fn f() { let x = 1 return x; }");
     assert_eq!(missing.root().text(), "fn f() { let x = 1 return x; }");

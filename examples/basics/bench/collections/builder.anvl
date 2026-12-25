@@ -3,11 +3,9 @@ module main;
 fn main(input: text) -> text !{alloc, panic} {
     let n = text::byte_len(input);
     var out = builder_new();
-    var i = 0_usize;
-    while i < n {
+    for i in 0..n {
         let part = if i % 2_usize == 0_usize { "λ" } else { "🦀" };
         builder_append_owned(inout out, take part);
-        i = i + 1_usize;
     };
     builder_finish(take out)
 }

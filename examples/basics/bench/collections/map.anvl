@@ -4,12 +4,11 @@ module main;
 fn main(input: text) -> usize !{alloc, panic} {
     let n = text::byte_len(input);
     var entries: Map<usize, usize> = map_new();
-    var i = 0_usize;
-    while i < n {
+    for i in 0..n {
         map_put(inout entries, i, i + 1_usize, map_usize_order);
-        i = i + 1_usize;
     };
     var sum = 0_usize;
+    var i = n;
     while i > 0_usize {
         match map_get(inout entries, i - 1_usize, map_usize_order, map_copy_usize) {
             Option::Some(value) => { sum = sum + i * value; },

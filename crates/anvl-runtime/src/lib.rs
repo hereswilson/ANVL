@@ -600,6 +600,14 @@ pub enum SemanticOp {
         condition: NodeIndex,
         body: NodeIndex,
     },
+    /// Run `body` once for each integer from `start` up to but not including
+    /// `end`, each time in a new `binder`.
+    For {
+        binder: Option<BinderId>,
+        start: NodeIndex,
+        end: NodeIndex,
+        body: NodeIndex,
+    },
     Break(Option<NodeIndex>),
     Continue,
     Call {
@@ -762,6 +770,9 @@ impl SemanticOp {
                 then_node,
                 else_node,
             } => head = [Some(*condition), Some(*then_node), Some(*else_node)],
+            Self::For {
+                start, end, body, ..
+            } => head = [Some(*start), Some(*end), Some(*body)],
             Self::Break(value) | Self::ConstructVariant { payload: value, .. } => head[0] = *value,
             Self::IndirectCall {
                 callee,
@@ -1835,6 +1846,7 @@ fn operation_binders(operation: &SemanticOp) -> impl Iterator<Item = &BinderId> 
                 collect_pattern_binders(&arm.pattern, &mut binders);
             }
         }
+        SemanticOp::For { binder, .. } => binders.extend(binder),
         _ => {}
     }
     binders.into_iter()
@@ -2682,6 +2694,22 @@ enum Continuation<'graph> {
         condition: NodeIndex,
         body: NodeIndex,
     },
+    ForStart {
+        binder: Option<&'graph BinderId>,
+        end: NodeIndex,
+        body: NodeIndex,
+    },
+    ForEnd {
+        binder: Option<&'graph BinderId>,
+        start: RuntimeValue,
+        body: NodeIndex,
+    },
+    ForBody {
+        binder: Option<&'graph BinderId>,
+        at: RuntimeValue,
+        end: RuntimeValue,
+        body: NodeIndex,
+    },
     BreakValue,
     Return,
     CallArguments {
@@ -3223,6 +3251,21 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*condition),
                 ),
+            SemanticOp::For {
+                binder,
+                start,
+                end,
+                body,
+            } => self
+                .push(Continuation::ForStart {
+                    binder: binder.as_ref(),
+                    end: *end,
+                    body: *body,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*start),
+                ),
             SemanticOp::Break(Some(value)) => self.push(Continuation::BreakValue).map_or_else(
                 |limit| Step::Signal(Signal::Limit(limit)),
                 |_| Step::Control(*value),
@@ -3688,23 +3731,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 binder,
                 body,
                 affine,
-            } => {
-                if self.environment.len() >= self.limits.locals {
-                    return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
-                }
-                let previous = self.environment.insert(binder.clone(), value);
-                self.counters.maximum_locals =
-                    self.counters.maximum_locals.max(self.environment.len());
-                self.push(Continuation::LetScope {
-                    binder,
-                    previous,
-                    affine,
-                })
-                .map_or_else(
-                    |limit| Step::Signal(Signal::Limit(limit)),
-                    |_| Step::Control(body),
-                )
-            }
+            } => self.bind(binder, value, body, affine),
             Continuation::LetScope {
                 binder,
                 previous,
@@ -3783,6 +3810,27 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(condition),
                 ),
+            Continuation::ForStart { binder, end, body } => self
+                .push(Continuation::ForEnd {
+                    binder,
+                    start: value,
+                    body,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(end),
+                ),
+            Continuation::ForEnd {
+                binder,
+                start,
+                body,
+            } => self.count(binder, start, value, body),
+            Continuation::ForBody {
+                binder,
+                at,
+                end,
+                body,
+            } => self.count_on(binder, at, end, body),
             Continuation::BreakValue => Step::Signal(Signal::Break(value)),
             Continuation::Return => Step::Signal(Signal::Return(value)),
             Continuation::CallArguments {
@@ -4936,6 +4984,77 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         self.value(value)
     }
 
+    /// Run `body` with `binder` holding `value`.
+    fn bind(
+        &mut self,
+        binder: BinderId,
+        value: RuntimeValue,
+        body: NodeIndex,
+        affine: bool,
+    ) -> Step {
+        if self.environment.len() >= self.limits.locals {
+            return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+        }
+        let previous = self.environment.insert(binder.clone(), value);
+        self.counters.maximum_locals = self.counters.maximum_locals.max(self.environment.len());
+        self.push(Continuation::LetScope {
+            binder,
+            previous,
+            affine,
+        })
+        .map_or_else(
+            |limit| Step::Signal(Signal::Limit(limit)),
+            |_| Step::Control(body),
+        )
+    }
+
+    /// Start a pass of a `for` loop at `at`, or leave the loop.
+    fn count(
+        &mut self,
+        binder: Option<&'graph BinderId>,
+        at: RuntimeValue,
+        end: RuntimeValue,
+        body: NodeIndex,
+    ) -> Step {
+        use RuntimeValue::{Signed, Unsigned};
+        let more = match (&at, &end) {
+            (Signed { width, value }, Signed { width: w, value: v }) if width == w => value < v,
+            (Unsigned { width, value }, Unsigned { width: w, value: v }) if width == w => value < v,
+            _ => return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+        };
+        if !more {
+            return self.value(RuntimeValue::Unit);
+        }
+        let number = at.clone();
+        let pass = Continuation::ForBody {
+            binder,
+            at,
+            end,
+            body,
+        };
+        match (self.push(pass), binder) {
+            (Err(limit), _) => Step::Signal(Signal::Limit(limit)),
+            (Ok(()), Some(binder)) => self.bind(binder.clone(), number, body, false),
+            (Ok(()), None) => Step::Control(body),
+        }
+    }
+
+    /// Go on to the number after `at`. It is at most `end`, so it exists.
+    fn count_on(
+        &mut self,
+        binder: Option<&'graph BinderId>,
+        mut at: RuntimeValue,
+        end: RuntimeValue,
+        body: NodeIndex,
+    ) -> Step {
+        match &mut at {
+            RuntimeValue::Signed { value, .. } => *value += 1,
+            RuntimeValue::Unsigned { value, .. } => *value += 1,
+            _ => return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+        }
+        self.count(binder, at, end, body)
+    }
+
     fn close_binding(&mut self, binder: BinderId, previous: Option<StoredValue>, affine: bool) {
         let removed = self.environment.remove(&binder);
         if affine && removed.is_some() {
@@ -5123,6 +5242,17 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                                 |limit| Step::Signal(Signal::Limit(limit)),
                                 |_| Step::Control(condition),
                             )
+                    };
+                }
+                Continuation::ForBody {
+                    binder,
+                    at,
+                    end,
+                    body,
+                } => {
+                    return match break_value {
+                        Some(value) => self.value(value),
+                        None => self.count_on(binder, at, end, body),
                     };
                 }
                 Continuation::CallScope { saved, inout, .. } => {

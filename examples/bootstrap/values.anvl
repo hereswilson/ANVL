@@ -42,10 +42,8 @@ fn source_record(inout out: StringBuilder, start: usize, width: usize) !{alloc, 
 }
 
 fn plain_text(src: text, begin: usize, end: usize) -> bool !{panic} {
-    var i = begin + 1_usize;
-    while i < end - 1_usize {
+    for i in begin + 1_usize..end - 1_usize {
         if at(src, i) == '\\' { return false; };
-        i = i + 1_usize;
     };
     true
 }

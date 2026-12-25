@@ -41,9 +41,7 @@ fn main(body: text) -> text !{alloc, panic} {
     };
 
     var output = builder_new();
-    let distinct = vec_len(order);
-    var i = 0_usize;
-    while i < distinct {
+    for i in 0..vec_len(order) {
         let word = match vec_get(inout order, i, map_copy_text) {
             Option::Some(key) => take key,
             Option::None => panic("missing word"),
@@ -56,7 +54,6 @@ fn main(body: text) -> text !{alloc, panic} {
         builder_append_owned(inout output, take word);
         builder_append_owned(inout output, " ");
         builder_append_usize(inout output, count);
-        i = i + 1_usize;
     };
     builder_finish(take output)
 }

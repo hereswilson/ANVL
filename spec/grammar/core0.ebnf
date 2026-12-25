@@ -35,12 +35,13 @@ return-statement = "return", [expression], ";" ;
 break-statement  = "break", [expression], ";" ;
 continue-statement = "continue", ";" ;
 
-expression       = if-expression | match-expression | loop-expression | while-expression | logical-or ;
+expression       = if-expression | match-expression | loop-expression | while-expression | for-expression | logical-or ;
 if-expression    = "if", expression, block, ["else", (block | if-expression)] ;
 match-expression = "match", expression, "{", {match-arm}, "}" ;
 match-arm        = pattern, ["if", expression], "=>", expression, "," ;
 loop-expression  = "loop", block ;
 while-expression = "while", expression, block ;
+for-expression   = "for", (identifier | "_"), "in", expression, "..", expression, block ;
 logical-or       = logical-and, {"||", logical-and} ;
 logical-and      = equality, {"&&", equality} ;
 equality         = comparison, {("==" | "!="), comparison} ;

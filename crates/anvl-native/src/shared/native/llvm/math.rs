@@ -325,6 +325,10 @@ impl Emitter<'_> {
                         }
                     }
                     Primitive::Binary(op) => self.math_binary(op, left, arguments[1])?,
+                    Primitive::Next => {
+                        let (k, a) = self.math_load(left)?;
+                        self.inst(format_args!("add i{} {a}, 1", k.bits()))
+                    }
                     Primitive::Unary(op) => {
                         let (k, a) = self.math_load(left)?;
                         let n = k.bits();

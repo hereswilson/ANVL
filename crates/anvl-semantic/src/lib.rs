@@ -749,6 +749,7 @@ pub enum SemanticKind {
     Match,
     Loop,
     While,
+    For,
     Block,
     Binding,
     Assignment,
@@ -786,6 +787,7 @@ impl SemanticKind {
             Self::Match => "match",
             Self::Loop => "loop",
             Self::While => "while",
+            Self::For => "for",
             Self::Block => "block",
             Self::Binding => "binding",
             Self::Assignment => "assignment",
@@ -3713,7 +3715,7 @@ impl ExpressionSyntax {
     fn new(node: Option<&SyntaxNode>) -> Self {
         let mut summary = Self {
             kind: SemanticKind::Literal,
-            priority: 10,
+            priority: 11,
             path: None,
             take: false,
         };
@@ -3735,8 +3737,9 @@ impl ExpressionSyntax {
             NodeKind::Syntax(SyntaxKind::MatchExpression) => Some((5, SemanticKind::Match)),
             NodeKind::Syntax(SyntaxKind::LoopExpression) => Some((6, SemanticKind::Loop)),
             NodeKind::Syntax(SyntaxKind::WhileExpression) => Some((7, SemanticKind::While)),
-            NodeKind::Syntax(SyntaxKind::ArrayExpression) => Some((8, SemanticKind::Array)),
-            NodeKind::Syntax(SyntaxKind::PathPrimary) => Some((9, SemanticKind::Reference)),
+            NodeKind::Syntax(SyntaxKind::ForExpression) => Some((8, SemanticKind::For)),
+            NodeKind::Syntax(SyntaxKind::ArrayExpression) => Some((9, SemanticKind::Array)),
+            NodeKind::Syntax(SyntaxKind::PathPrimary) => Some((10, SemanticKind::Reference)),
             _ => None,
         };
         if let Some((priority, kind)) = selected
@@ -4954,7 +4957,7 @@ mod span_lookup_tests {
 
     #[test]
     fn expression_syntax_summary_matches_separate_subtree_scans() {
-        let text = "module fixture; fn probe()->u32 !{panic} requires first(1_u32)>0_u32; { let xs=[first(take seed),second(2_u32)]; let repeated=[make();2]; if true { xs[0_usize]? } else { while false { loop { break; }; }; match last() { 0_u32=>4_u32, _=>5_u32, } } }";
+        let text = "module fixture; fn probe()->u32 !{panic} requires first(1_u32)>0_u32; { let xs=[first(take seed),second(2_u32)]; let repeated=[make();2]; if true { xs[0_usize]? } else { while false { loop { break; }; }; for i in 0..3 { first(i); }; match last() { 0_u32=>4_u32, _=>5_u32, } } }";
         let source = SourceText::new(text.as_bytes());
         let lexical = lex(&source, LexLimits::new(text.len())).unwrap();
         let parsed = anvl_syntax::parse(
@@ -4978,6 +4981,7 @@ mod span_lookup_tests {
             (SyntaxKind::MatchExpression, SemanticKind::Match),
             (SyntaxKind::LoopExpression, SemanticKind::Loop),
             (SyntaxKind::WhileExpression, SemanticKind::While),
+            (SyntaxKind::ForExpression, SemanticKind::For),
             (SyntaxKind::ArrayExpression, SemanticKind::Array),
             (SyntaxKind::PathPrimary, SemanticKind::Reference),
         ];

@@ -333,6 +333,20 @@ mod tests {
     }
 
     #[test]
+    fn a_for_loop_needs_no_overflow_check_and_can_prove_its_index() {
+        let counted = SCAN.replace(
+            "while i<end { last=a[i]; i=i+1_usize; };",
+            "for at in i..end { last=a[at]; };",
+        );
+        assert!(counted.contains("for at"));
+        assert_eq!(facts(&counted), (vec![true], vec![]));
+        // One more pass would read past the array.
+        let wider = counted.replace("end<=8", "end<=9");
+        assert_eq!(facts(&wider), (vec![false], vec![]));
+        assert_eq!(facts(&counted.replace("a[at]", "a[end]")).0, [false]);
+    }
+
+    #[test]
     fn short_circuit_bypass_and_distinct_index() {
         let access = "module main; fn main(i:usize,j:usize,enabled:bool)->u8 !{panic} {
             let a=[9_u8;8]; if i<8_usize && enabled { a[i] } else { a[j] }

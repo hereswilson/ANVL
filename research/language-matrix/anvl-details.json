@@ -959,6 +959,18 @@
       "path": "crates/anvl-type/src/pattern.rs",
       "kind": "implementation",
       "inspected": "private_field compares a struct's declaring module with the module being checked. Field reads, places, record initializers, constants and record patterns call it before using a field."
+    },
+    {
+      "id": "A161",
+      "path": "crates/anvl-elaborate/tests/source_for.rs",
+      "kind": "test",
+      "inspected": "Counted loops on reference/SSA W32/W64: exact passes, the top of every integer type, ends read once and in order, early exits, owned values and refused forms."
+    },
+    {
+      "id": "A162",
+      "path": "spec/decisions/0058-count-with-for.md",
+      "kind": "specification",
+      "inspected": "Accepted contract for a loop over a range of integers. Collections wait."
     }
   ],
   "claims": [
@@ -2040,12 +2052,25 @@
     },
     {
       "ids": [
-        "F02.for_counted",
+        "F02.for_counted"
+      ],
+      "current": "bounded",
+      "intent": "retain",
+      "note": "for i in start..end counts over integers of one type and leaves out the end. Both ends are read once, the counter is immutable, and counting cannot overflow or panic. Random programs match a separate model in the interpreters, Cranelift, LLVM and WebAssembly.",
+      "sources": [
+        "A2",
+        "A162",
+        "A161"
+      ],
+      "remaining": "No step and no counting down. The scanner and parser written in ANVL read it too."
+    },
+    {
+      "ids": [
         "F02.for_each"
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "Broader iteration is an existing comparison direction, not an implemented for construct or selected iterator protocol.",
+      "note": "for counts over a range only. A loop over a collection waits for a way to read what it holds in place.",
       "sources": [
         "A11",
         "A12"

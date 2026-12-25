@@ -32,6 +32,7 @@
     "field_pattern",
     "field_suffix",
     "float_literal",
+    "for_expression",
     "function_decl",
     "function_type",
     "generic_params",

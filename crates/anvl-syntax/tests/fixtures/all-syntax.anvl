@@ -38,6 +38,8 @@ ensures LIMIT == LIMIT;
     };
     let repeated = loop { break selected; };
     while input.ready { continue; };
+    for index in 0..output[1] + 1 { continue; };
+    for _ in 0..2 { };
     assert(a < b);
     return repeated + branch;
 }

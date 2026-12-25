@@ -430,6 +430,15 @@ fn emit_function(
                         .instruction(&W::I64ExtendI32U);
                 }
                 Operation::Pure {
+                    operation: PureOperation::Next,
+                    arguments,
+                    result_type,
+                } if signed && arguments.len() == 1 && signed::i64_type(result_type) => {
+                    body.instruction(&W::LocalGet(local(&arguments[0])?))
+                        .instruction(&W::I64Const(1))
+                        .instruction(&W::I64Add);
+                }
+                Operation::Pure {
                     operation: PureOperation::Binary(operator),
                     arguments,
                     ..

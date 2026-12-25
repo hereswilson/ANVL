@@ -103,6 +103,38 @@ fn loops_recursion_and_contract_order() {
 }
 
 #[test]
+fn a_for_loop_counts_in_every_integer_type() {
+    // Three numbers below the top, then three across the middle of a wide type.
+    for (ty, from, to) in [
+        ("i8", 124, i8::MAX as i128),
+        ("i16", 32764, i16::MAX as i128),
+        ("i32", 2147483644, i32::MAX as i128),
+        ("i64", 9223372036854775804, i64::MAX as i128),
+        ("i128", i128::MAX - 3, i128::MAX),
+        ("i128", -18446744073709551617, -18446744073709551614),
+        ("i8", -2, 1),
+        ("u8", 252, u8::MAX as i128),
+        ("u16", 65532, u16::MAX as i128),
+        ("u32", 4294967292, u32::MAX as i128),
+        ("u64", 18446744073709551612, u64::MAX as i128),
+        ("u128", 18446744073709551614, 18446744073709551617),
+        ("usize", 18446744073709551612, u64::MAX as i128),
+    ] {
+        let source = format!(
+            "module main; fn main()->u8 !{{panic}} {{var n=0_u8;var last={from}_{ty};for i in {from}_{ty}..{to}_{ty} {{n=n+1_u8;last=i;}};assert(last=={}_{ty});n}}",
+            to - 1
+        );
+        assert!(
+            matches!(
+                compare(&source, &[]).outcome(),
+                Some(Outcome::Return(RuntimeValue::Unsigned { value: 3, .. }))
+            ),
+            "{source}"
+        );
+    }
+}
+
+#[test]
 fn inout_is_write_through_including_callee_panic_and_loop_phis() {
     let source = "module main; fn set(inout x:u8) !{panic} {x=5_u8;panic(\"stop\")} fn main(inout x:u8)->u8 !{panic} {set(inout x);x}";
     let result = compare(

@@ -1,0 +1,7 @@
+module main;
+
+// Both are refused today. Write `0_usize`.
+fn start(resume: bool, n: usize) -> usize { let at = if resume { n } else { 0 }; at }
+fn pair(n: usize) -> usize !{panic} { let both = [0, n]; both[1] }
+
+fn main(n: usize) -> usize !{panic} { start(true, n) + pair(n) }

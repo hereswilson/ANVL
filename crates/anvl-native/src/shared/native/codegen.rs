@@ -1675,6 +1675,18 @@ impl Builder<'_, '_> {
                     self.put(*result, [value]);
                     return Ok(());
                 }
+                if *primitive == Primitive::Next {
+                    let old = self.values(arguments[0])?;
+                    let low = self.b.ins().iadd_imm_s(old[0], 1);
+                    let mut next = smallvec::smallvec![low];
+                    if let Some(high) = old.get(1) {
+                        let carry = self.b.ins().icmp_imm_s(IntCC::Equal, low, 0);
+                        let carry = self.b.ins().uextend(types::I64, carry);
+                        next.push(self.b.ins().iadd(*high, carry));
+                    }
+                    self.values[*result as usize] = Some(next);
+                    return Ok(());
+                }
                 if k.bits() == 128 {
                     let cached = guards
                         .iter()
@@ -1717,8 +1729,8 @@ impl Builder<'_, '_> {
                     Primitive::Unary(U::BitwiseNot) => self.b.ins().bnot(a),
                     Primitive::Unary(U::Negate) if k.float() => self.b.ins().fneg(a),
                     Primitive::Unary(U::Negate) => self.b.ins().ineg(a),
-                    Primitive::Convert { .. } => {
-                        return Err(NativeError::Invalid("conversion dispatch"));
+                    Primitive::Convert { .. } | Primitive::Next => {
+                        return Err(NativeError::Invalid("primitive dispatch"));
                     }
                 };
                 self.put(*result, [v]);

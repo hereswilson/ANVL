@@ -763,9 +763,18 @@ impl ConstBuilder<'_> {
             return None;
         }
         let first_binding = operator_binding(&symbols[0], 2)?;
-        let left_context = source_operand_context(first_binding, 0, &[], expected);
+        let mut left_context = source_operand_context(first_binding, 0, &[], expected);
+        // As in a function, `0 < LIMIT` compares in the type of `LIMIT`.
+        let mut decided = None;
+        if left_context.is_none()
+            && let Some(position) = deciding_operand(&symbols, &operands)
+        {
+            let operand = self.build(&operands[position], None, depth + 1)?;
+            left_context = numeric_type(&operand.ty).then(|| operand.ty.clone());
+            decided = Some((position, operand));
+        }
         let mut current = self.build(first, left_context.as_ref(), depth + 1)?;
-        for (symbol, right) in symbols.iter().zip(&operands[1..]) {
+        for (position, (symbol, right)) in symbols.iter().zip(&operands[1..]).enumerate() {
             let binding = operator_binding(symbol, 2)?;
             let right_context = if binding
                 .failures
@@ -775,7 +784,17 @@ impl ConstBuilder<'_> {
             } else {
                 source_operand_context(binding, 1, &[current.ty.clone()], expected)
             };
-            let right = self.build(right, right_context.as_ref(), depth + 1)?;
+            let right = match decided.take_if(|(at, _)| *at == position + 1) {
+                Some((_, mut operand)) => {
+                    if let Some(wanted) = &right_context {
+                        self.checker
+                            .check_value(&operand.ty, wanted, &operand.expression)?;
+                        operand.ty = wanted.clone();
+                    }
+                    operand
+                }
+                None => self.build(right, right_context.as_ref(), depth + 1)?,
+            };
             let operator = self.checker.check_operator(
                 symbol,
                 &[current.ty.clone(), right.ty.clone()],

@@ -1,0 +1,16 @@
+module main;
+
+const LIMIT: u8 = 9;
+const ROOM: bool = 0 < LIMIT;
+
+// A plain number takes the type of the other side, whichever side it is on.
+fn fits(n: usize, x: f32) -> bool !{panic} { 0 < n && 1 + 2 * n <= 7 && 0.5 < x }
+
+fn main() -> u32 !{panic} {
+    let flags = 0xf0_u8;
+    let low = 7 & flags | 3;
+    let days: u64 = 86400;
+    let left = 100000 - days;
+    assert(ROOM && fits(3_usize, 0.75_f32) && !fits(4_usize, 0.75_f32));
+    u32(low) * 100000 + u32(left)
+}

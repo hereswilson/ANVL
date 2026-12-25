@@ -72,6 +72,8 @@
     "match",
     "loop",
     "while",
+    "for",
+    "in",
     "break",
     "continue",
     "return",
@@ -331,6 +333,16 @@
       "class": "keyword",
       "kind": "kw_while",
       "spelling": "while"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_for",
+      "spelling": "for"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_in",
+      "spelling": "in"
     },
     {
       "class": "keyword",

@@ -206,9 +206,12 @@ fn formatter_preserves_comments_and_normalizes_only_their_line_endings() {
 #[test]
 fn formatter_keeps_token_boundaries_and_does_not_wrap_long_lines() {
     let long_identifier = "a".repeat(160);
-    let input = format!("type Nested=Outer<Inner<i32>>;const {long_identifier}:i32=1- -2;");
-    let expected =
-        format!("type Nested = Outer<Inner<i32> >;\nconst {long_identifier}: i32 = 1 - -2;\n");
+    let input = format!(
+        "type Nested=Outer<Inner<i32>>;const {long_identifier}:i32=1- -2;fn f(){{for i in 0 .. n+1{{g(i);}};}}"
+    );
+    let expected = format!(
+        "type Nested = Outer<Inner<i32> >;\nconst {long_identifier}: i32 = 1 - -2;\nfn f() {{\n    for i in 0..n + 1 {{\n        g(i);\n    }};\n}}\n"
+    );
     let (_, parsed) = parse_text(&input);
     assert!(parsed.is_build_accepted());
 

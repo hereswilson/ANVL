@@ -739,7 +739,7 @@ fn scanner_recognizes_every_registered_spelling() {
             assert!(expected.insert(word, name).is_none(), "duplicate {word}");
         }
     }
-    assert_eq!(expected.len(), 65); // 28 keywords and 37 punctuation spellings.
+    assert_eq!(expected.len(), 67); // 30 keywords and 37 punctuation spellings.
 
     let sample = ["fn", "_", "::", "..", "?"];
     let mut rest = Vec::new();
@@ -752,7 +752,7 @@ fn scanner_recognizes_every_registered_spelling() {
         }
     }
     assert!(expected.is_empty(), "missing spellings: {expected:?}");
-    assert_eq!(rest.len(), 60);
+    assert_eq!(rest.len(), 62);
 
     // Use the five-spelling batch for a literal check independent of Rust lexing.
     let compiled = scanner();
@@ -931,6 +931,7 @@ fn parser_matches_completed_nodes_and_rejects_bad_input() {
         "fn f(v: Option<u8>) -> u8 { match v { Option::Some(x) => x, Option::None => 0_u8, } }",
         "fn f() { var a = [0_u8; 3_usize]; a[1_usize] = 1_u8; }",
         "use a::{b, c as d,}; fn f(x: a::X) { a::b(x.y, c()); a::X { field: x } }",
+        "fn f() { for i in 0..n { a[i] = i; }; for _ in (1)..b.c + 2 { for j in i..9 { }; }; }",
         "fn f() requires a && b; { a * b + c << d & e ^ f | g < h == i && j || k }",
         include_str!("../../../examples/quickstart.anvl"),
     ] {
@@ -948,6 +949,13 @@ fn parser_matches_completed_nodes_and_rejects_bad_input() {
         "fn f() {} use after;",
         "fn f() {} /*",
         "fn f() { a[0 }",
+        "fn f() { for i 0..3 { }; }",
+        "fn f() { for i in 9 { }; }",
+        "fn f() { for i in 0.. { }; }",
+        "fn f() { for (a) in 0..3 { }; }",
+        "fn f() { for in 0..3 { }; }",
+        "fn f() { let r = 0..3; }",
+        "fn f(in: u8) { }",
     ] {
         assert!(
             bootstrap::reference("parse", src).is_none(),

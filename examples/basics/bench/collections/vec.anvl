@@ -4,15 +4,9 @@ module main;
 fn main(input: text) -> usize !{alloc, panic} {
     let n = text::byte_len(input);
     var values: Vec<usize> = vec_new();
-    var i = 0_usize;
-    while i < n {
-        i = i + 1_usize;
-        vec_push(inout values, i);
-    };
+    for i in 0..n { vec_push(inout values, i + 1_usize); };
     var sum = 0_usize;
-    i = 0_usize;
-    while i < n {
-        i = i + 1_usize;
+    for i in 1_usize..n + 1_usize {
         match vec_pop(inout values) {
             Option::Some(value) => { sum = sum + i * value; },
             Option::None => panic("empty vector"),

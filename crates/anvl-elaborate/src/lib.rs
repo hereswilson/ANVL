@@ -2036,6 +2036,36 @@ impl Lowerer<'_> {
                     },
                 )
             }
+            SyntaxKind::ForExpression => {
+                let ends = children_vec(node, SyntaxKind::Expression);
+                let [start, end] = ends.as_slice() else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                // As in `while`, a `break` in either end leaves the loop
+                // outside this one.
+                let start = self.lower_expression(start, depth + 1)?;
+                let end = self.lower_expression(end, depth + 1)?;
+                let binder = match child(node, SyntaxKind::Identifier) {
+                    Some(name) => {
+                        let id = source_expression_id(self.module, &name);
+                        let facts = self.checked.lowering_facts();
+                        let missing = ElaborationError::MissingFact("local_binder");
+                        Some(self.binder(facts.binder(&id).ok_or(missing)?)?)
+                    }
+                    None => None,
+                };
+                let body = self.lower_loop_body(node, depth)?;
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::For {
+                        binder,
+                        start: start.index,
+                        end: end.index,
+                        body: body.index,
+                    },
+                )
+            }
             SyntaxKind::IfExpression => {
                 let blocks = children_vec(node, SyntaxKind::Block);
                 if !(1..=2).contains(&blocks.len()) {

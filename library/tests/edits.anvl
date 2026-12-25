@@ -12,8 +12,7 @@ fn main() -> text !{alloc, panic} {
     assert(items.len == 3_usize && items.height == 2_usize);
 
     var out = builder_new();
-    var i = 1_usize;
-    while i <= 3_usize {
+    for i in 1..4_usize {
         match map_get(inout items, i, map_usize_order, map_copy_text) {
             Option::Some(word) => {
                 builder_append(inout out, word);
@@ -22,7 +21,6 @@ fn main() -> text !{alloc, panic} {
             },
             Option::None => panic("lost key"),
         };
-        i = i + 1_usize;
     };
     assert(builder_byte_len(out) == 11_usize);
     builder_finish(take out)

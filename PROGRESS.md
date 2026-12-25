@@ -300,21 +300,21 @@ self-hosted toolchain. The remaining portfolio and both focused conformance
 programs still need evidence for their full workloads.
 
 <!-- test crates/anvl-elaborate/tests/authority_clarifications.rs 983CA43ED481B33F03F5AA47A4492A9E2D45CA89830221BD4CB8D8D0B92437A5 -->
-<!-- test crates/anvl-syntax/tests/format_incremental.rs 608C155350B63C0DA51121CE5953990DF4D87D679F729600F4AE203C87DD1973 -->
+<!-- test crates/anvl-syntax/tests/format_incremental.rs BBC713D4E54B9DBBACAB98A2B686DB6946DC8FF5FF6083FBE638DCE4B71AE9C4 -->
 <!-- test crates/anvl-type/tests/effect_contract_resource.rs 93AFF3757662274058A8B5722FB75CA5A5B24B8F63D057CAC90DAF6565D41117 -->
 <!-- test crates/anvl-elaborate/tests/source_guards.rs 2370F2D65F4D1F231F060A838F3B16C164C06974D6A17F3A8F415B5A6FF4A75D -->
 <!-- test crates/anvl-elaborate/tests/source_conversions.rs 25C73EFEF92A7D0D8C69DDAF88B9A610AD8F57D1FEBBC1F1CD928BCA4B371D4C -->
 <!-- test crates/anvl-elaborate/tests/source_functions.rs D2D7A876876E850C6AAEF80CEA2D9201D95A0C7E7607D22C0DB2F418B073F396 -->
 <!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
-<!-- test crates/anvl-ssa/tests/core_ssa.rs 3E509DDAD08BD04B48DB449B41CBD5E24F204D16AE2144A2B7E5CA5A8F0EC691 -->
+<!-- test crates/anvl-ssa/tests/core_ssa.rs DEF2E42442C64FA2F0126750163F7D6637AE85C8693219668BF4EAFD71730C82 -->
 <!-- test crates/anvl-ssa/tests/ssa_execution.rs D8244B9FEB8EDB111E06AB1BD1EA9B4E29781A4CC9F8DD3F9F701A9C40A0E858 -->
 <!-- test crates/anvl-service/tests/protocol_service.rs 86DDB84C9B1859DF6CBE65F6B2B7D069FA2242E9CD17E418B95FC9A7D189B04C -->
 <!-- test crates/anvl-ssa/tests/independent_semantics.rs A58EC8F88B194368A28C7846F580B49B8C8E5891291A1BB2D8F65F434D66F793 -->
 <!-- test crates/anvl-wasm/tests/emitter.rs E0C0FF92F61BCA3DC524DA7D41136AE47495D339188D1D1410198CB833327E6B -->
 <!-- test crates/anvl-wasm/tests/component.rs BF2FDA34A92725A5D10261FE8EC5474946E9A0FBCE719018A1E53F19C603B7D9 -->
 <!-- test crates/anvl-wasm/tests/component_source.rs 21834D3A768706130CB65E2D461AE20AD7EACC784445DAF61D98BE4864DBBCC5 -->
-<!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
+<!-- test crates/anvl-native/tests/shared_scalar.rs CADA302241FD36322A1EA8FDDE2710D700274D75F613EE8927824C76BC5A129D -->
 <!-- test crates/anvl-native/tests/shared_function.rs 95FBA5F970587B6862F72F21BE3AAAD92496C026984F4F48C7A6B83BB5F3C3A6 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
 <!-- test crates/anvl-elaborate/tests/cli.rs 1DB5F4BCDB60B59967A6AD632B62467EB4BB2111BD9F386D1F171AD9CDE5C67C -->
@@ -436,7 +436,7 @@ and link back to the trial. The counts above cover the delivery table only.
 <!-- test crates/anvl-host/tests/worker_protocol.rs EB6DEAFE8006D3E66478282D42650D64B1E55585D9F821E12EA2024917CAA01F -->
 <!-- test crates/anvl-runtime/tests/live_dispatch.rs 2AA7F02FAAC62AEE36910E4CF6581C707876D1FDA9C7FA808ED412507A9E7837 -->
 <!-- test crates/anvl-elaborate/tests/testing_cli.rs 26AE0A68B6C491B027FA2F7AD42F6FADD5C48C260EF5ADC5D273A7A4901124A3 -->
-<!-- test crates/anvl-type/tests/affine_flow.rs C1890045F43C44A7AF2415F90D506D9A04ACBC39117EDFF594FC21290EBF0E99 -->
+<!-- test crates/anvl-type/tests/affine_flow.rs DC8162355EF5B03FF086F4C86E53CFEFC700351CC29ACDFA7958192D62467246 -->
 
 ## Open tasks
 
@@ -891,12 +891,12 @@ Each question counts once. Questions without an individual claim count as `unsel
 
 | Intent | bounded | specified | deferred | unassessed | excluded | Total |
 | --- | --- | --- | --- | --- | --- | --- |
-| retain | 74 | 11 | 0 | 0 | 0 | 85 |
-| candidate | 7 | 0 | 0 | 40 | 0 | 47 |
+| retain | 75 | 11 | 0 | 0 | 0 | 86 |
+| candidate | 7 | 0 | 0 | 39 | 0 | 46 |
 | deferred | 0 | 1 | 28 | 0 | 0 | 29 |
 | unselected | 12 | 6 | 23 | 159 | 2 | 202 |
 | exclude | 0 | 0 | 0 | 0 | 2 | 2 |
-| Total | 93 | 18 | 51 | 199 | 4 | 365 |
+| Total | 94 | 18 | 51 | 198 | 4 | 365 |
 
 <details>
 <summary>Retained questions without bounded evidence (11)</summary>
@@ -916,7 +916,7 @@ Each question counts once. Questions without an individual claim count as `unsel
 | [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
 
 </details>
-<!-- anvl-details.json 0F28481AB47B4BFC067050AE5080251F2FD0A2A84C535AA9E772BB114AAA255C -->
+<!-- anvl-details.json EEADD05C9CF5B625036A64C28CB49FD3A83AF374D3B576A057B193DE26ED995E -->
 <!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
 
 [All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)
@@ -981,7 +981,7 @@ Evidence keys used below:
 | ID | Programmer capability; useful comparators | ANVL status and evidence | Smallest useful coverage probe |
 | --- | --- | --- | --- |
 | F01 | Bindings, arithmetic, conditions, direct functions; all surveyed families | B for signed and unsigned arithmetic, bitwise operators, early return, recursion, [lazy else-if chains](crates/anvl-elaborate/tests/source_patterns.rs), [float operations](crates/anvl-elaborate/tests/source_numbers.rs) and [functions with contracts](crates/anvl-elaborate/tests/source_contracts.rs) on the tested interpreter paths. L for other operator and type combinations (G, E, V). | Combine overflow and contract failures in successive conditions and check which one runs first. |
-| F02 | Repetition, early exit, iteration; Rust, C, Python, Go | B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, merged) also loop, break, continue and loop break values. D for labelled exits; U for general iterator/for forms (G, E). | Extend the bounded scan with every claimed early-exit form and ownership/failure interactions. |
+| F02 | Repetition, early exit, iteration; Rust, C, Python, Go | B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, merged) also loop, break, continue and loop break values. B for `for` over a range of integers (Decision 0058). D for labelled exits; U for loops over collections (G, E). | Extend the bounded scan with every claimed early-exit form and ownership/failure interactions. |
 | F03 | Records, variants, tuples, destructuring and exhaustive matching; Rust, OCaml, Haskell, Scala | B for tuples, records, enum/Option/Result construction and exhaustive matching, including [generic record patterns](crates/anvl-elaborate/tests/source_patterns.rs), [guards over owned payloads](crates/anvl-elaborate/tests/source_guards.rs), [public records and enums](crates/anvl-elaborate/tests/source_public_nominals.rs) and a [recursive boxed tree](examples/basics/programs/10_binary_tree.anvl). L for destructuring in `let` bindings (G, T, E). | Compare nested record and tuple bindings in a match and a let, including an attempted second move. |
 | F04 | Fixed arrays, slices, growable sequences, maps and sets; C, Zig, Python, JavaScript | B for fixed Copy arrays with indexed reads and writes (E). The provisional `--std` library supplies a growable [Vec](library/vec.anvl) and ordered [Map](library/map.anvl) used by the [word counter](examples/word_frequency.anvl). [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover ordering and Unicode. Lookups require a copy function. U for a general slice or set API. | Check allocation limits and retained storage after repeated insertion, replacement and removal of owned values. |
 | F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text, moves, equality, concatenation, Unicode character patterns and byte/scalar queries (E). The provisional [StringBuilder](library/string_builder.anvl) appends text, characters, booleans and selected integers with [UTF-8 and boundary tests](crates/anvl-elaborate/tests/programs.rs). U for a general processing library including regex and binary packing. | Round-trip binary input through a UTF-8 log parser and distinguish malformed encodings from size limits. |

@@ -1494,6 +1494,11 @@ fn verify_function(
                                 return Err(Error::Invalid("unary types"));
                             }
                         }
+                        Primitive::Next => {
+                            if arguments.len() != 1 || out != first || !first.integer() {
+                                return Err(Error::Invalid("next number"));
+                            }
+                        }
                         Primitive::Convert {
                             source,
                             target,

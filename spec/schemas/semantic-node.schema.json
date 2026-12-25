@@ -469,6 +469,7 @@
             "match",
             "loop",
             "while",
+            "for",
             "block",
             "binding",
             "assignment",

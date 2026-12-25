@@ -231,6 +231,43 @@ fn short_circuit_and_zero_trip_loop_are_optional_paths() {
 }
 
 #[test]
+fn a_for_loop_may_run_its_body_never_or_many_times() {
+    for (body, wanted) in [
+        // The second pass would find `t` empty, and so might the code after it.
+        ("for i in 0..3 { eat(take t); }; 1_u8", vec!["O4001"]),
+        (
+            "for i in 0..3 { eat(take t); break; }; eat(take t)",
+            vec!["O4001"],
+        ),
+        (
+            "let u = take t; for i in 0..3 { t = \"x\"; }; eat(take t)",
+            vec!["O4001"],
+        ),
+        ("for i in 0..3 { eat(take t); break; }; 1_u8", vec![]),
+        (
+            "for i in 0..3 { eat(take t); t = \"x\"; }; eat(take t)",
+            vec![],
+        ),
+        (
+            "for i in 0..3 { if i == 1 { continue; }; let u = take t; t = take u; }; eat(take t)",
+            vec![],
+        ),
+        // Both ends are read before the first pass.
+        ("for i in 0..text::byte_len(t) { }; eat(take t)", vec![]),
+        (
+            "for i in 0..usize_of(take t) { }; eat(take t)",
+            vec!["O4001"],
+        ),
+        ("for i in 0..3 { let i2 = i; }; eat(take t)", vec![]),
+    ] {
+        let source = format!(
+            "module test; fn eat(take value: text) -> u8 !{{}} {{ 1_u8 }} fn usize_of(take value: text) -> usize !{{}} {{ 1_usize }} fn run() -> u8 !{{}} {{ var t = \"t\"; {body} }}"
+        );
+        assert_eq!(codes(&source), wanted, "{body}");
+    }
+}
+
+#[test]
 fn loop_fixed_points_and_value_breaks_preserve_affine_state() {
     let repeating = check(
         "module test; fn consume(take value: text) -> unit !{} { () } fn repeat(take initial: text) -> never !{} { var value = take initial; loop { let consumed = consume(take value); value = \"again\"; } }",

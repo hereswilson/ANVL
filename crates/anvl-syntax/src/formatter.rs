@@ -182,6 +182,10 @@ impl Formatter {
                 self.writer.need_space = false;
                 self.writer.piece(token.text(), self.brace_depth)
             }
+            TokenKind::DotDot if parent_is(token, SyntaxKind::ForExpression) => {
+                self.writer.need_space = false;
+                self.writer.piece(token.text(), self.brace_depth)
+            }
             TokenKind::Less | TokenKind::Greater if is_generic_angle(token) => {
                 self.writer.need_space = false;
                 if kind == TokenKind::Greater && self.previous == Some(TokenKind::Greater) {

@@ -99,10 +99,8 @@ fn identifier_char(c: char, first: bool) -> bool !{panic} {
 // of each identifier or treating non-ASCII byte widths as scalar counts.
 fn ascii_word(src: text, begin: usize, end: usize, word: text) -> bool !{panic} {
     if end - begin != text::byte_len(word) { return false; };
-    var i = begin;
-    while i < end {
+    for i in begin..end {
         if at(src, i) != at(word, i - begin) { return false; };
-        i = i + 1_usize;
     };
     true
 }
@@ -125,7 +123,9 @@ fn identifier(src: text, first: char, inout cur: Cursor) -> text !{panic} {
     if first == 'e' && ascii_word(src, begin, cur.pos, "enum") { return "token kw_enum"; };
     if first == 'f' && ascii_word(src, begin, cur.pos, "false") { return "token kw_false"; };
     if first == 'f' && ascii_word(src, begin, cur.pos, "fn") { return "token kw_fn"; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "for") { return "token kw_for"; };
     if first == 'i' && ascii_word(src, begin, cur.pos, "if") { return "token kw_if"; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "in") { return "token kw_in"; };
     if first == 'i' && ascii_word(src, begin, cur.pos, "inout") { return "token kw_inout"; };
     if first == 'l' && ascii_word(src, begin, cur.pos, "let") { return "token kw_let"; };
     if first == 'l' && ascii_word(src, begin, cur.pos, "loop") { return "token kw_loop"; };

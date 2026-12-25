@@ -28,21 +28,15 @@ fn check_owned_values() -> unit !{alloc, panic} {
 fn main() -> usize !{alloc, panic} {
     check_owned_values();
     var m: Map<usize, usize> = map_new();
-    var i = 0_usize;
-    while i < 32_usize {
-        map_put(inout m, i, i + 100_usize, map_usize_order);
-        i = i + 1_usize;
-    };
+    for i in 0..32_usize { map_put(inout m, i, i + 100_usize, map_usize_order); };
     assert(map_len(m) == 32_usize && m.height <= 7_usize);
-    i = 0_usize;
-    while i < 16_usize {
+    for i in 0..16_usize {
         let key = (i * 14_usize) % 32_usize;
         assert(map_remove(inout m, key, map_usize_order) == Option::Some(key + 100_usize));
-        i = i + 1_usize;
     };
     assert(map_len(m) == 16_usize && m.height <= 6_usize);
     var sum = 0_usize;
-    i = 1_usize;
+    var i = 1_usize;
     while i < 32_usize {
         assert(map_first(inout m) == Option::Some((i, i + 100_usize)));
         sum = sum + i;

@@ -101,9 +101,7 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
     };
 
     var output = builder_new();
-    let count = vec_len(requests);
-    var i = 0_usize;
-    while i < count {
+    for i in 0..vec_len(requests) {
         let group = match vec_get(inout requests, i, map_copy_i64) {
             Option::Some(key) => key,
             Option::None => panic("missing request"),
@@ -119,7 +117,6 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
                 builder_append_i64(inout output, offer.cents);
             },
         };
-        i = i + 1_usize;
     };
     Result::Ok(builder_finish(take output))
 }

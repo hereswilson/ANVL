@@ -1141,6 +1141,7 @@ impl<'a> Parser<'a> {
             Some(TokenKind::KwMatch) => self.match_expression()?,
             Some(TokenKind::KwLoop) => self.loop_expression()?,
             Some(TokenKind::KwWhile) => self.while_expression()?,
+            Some(TokenKind::KwFor) => self.for_expression()?,
             _ => self.logical_or(allow_record)?,
         };
         self.node(SyntaxKind::Expression, vec![child.into()])
@@ -1229,6 +1230,22 @@ impl<'a> Parser<'a> {
         children.push(self.expression(false)?.into());
         children.push(self.block()?.into());
         self.node(SyntaxKind::WhileExpression, children)
+    }
+
+    fn for_expression(&mut self) -> ParseResult<GreenNode> {
+        let mut children = Vec::new();
+        self.expect(TokenKind::KwFor, &[], &mut children)?;
+        if self.at(TokenKind::Underscore) {
+            self.bump(&mut children)?;
+        } else {
+            children.push(self.identifier(&[TokenKind::KwIn])?.into());
+        }
+        self.expect(TokenKind::KwIn, &block_sync(), &mut children)?;
+        children.push(self.expression(false)?.into());
+        self.expect(TokenKind::DotDot, &block_sync(), &mut children)?;
+        children.push(self.expression(false)?.into());
+        children.push(self.block()?.into());
+        self.node(SyntaxKind::ForExpression, children)
     }
 
     fn logical_or(&mut self, allow_record: bool) -> ParseResult<GreenNode> {
@@ -2289,6 +2306,7 @@ impl<'a> Parser<'a> {
             TokenKind::KwMatch,
             TokenKind::KwLoop,
             TokenKind::KwWhile,
+            TokenKind::KwFor,
             TokenKind::KwAssert,
             TokenKind::KwPanic,
             TokenKind::KwTake,
@@ -2417,6 +2435,7 @@ fn block_sync() -> Vec<TokenKind> {
         TokenKind::KwMatch,
         TokenKind::KwLoop,
         TokenKind::KwWhile,
+        TokenKind::KwFor,
         TokenKind::KwAssert,
         TokenKind::KwPanic,
         TokenKind::KwTake,

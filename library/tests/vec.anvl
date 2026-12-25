@@ -5,16 +5,13 @@ fn copy_word(t: text) -> text !{alloc} { text::clone(t) }
 
 fn main() -> text !{alloc, panic} {
     var v: Vec<usize> = vec_new();
-    var i = 0_usize;
-    while i < 65_usize {
-        vec_push(inout v, i);
-        i = i + 1_usize;
-    };
+    for i in 0..65_usize { vec_push(inout v, i); };
     assert(vec_len(v) == 65_usize);
     assert(vec_set(inout v, 14_usize, 99_usize) == Option::Some(14_usize));
     assert(vec_set(inout v, 65_usize, 7_usize) == Option::None);
     assert(vec_get(inout v, 14_usize, copy_number) == Option::Some(99_usize));
     assert(vec_get(inout v, 65_usize, copy_number) == Option::None);
+    var i = 65_usize;
     while i > 0_usize {
         i = i - 1_usize;
         assert(vec_pop(inout v) == Option::Some(if i == 14_usize { 99_usize } else { i }));

@@ -2825,6 +2825,7 @@ fn pure_operation(
             pure_binary(*operator, arguments[0].clone(), arguments[1].clone())
         }
         PureOperation::Unary(operator) => pure_unary(*operator, arguments[0].clone()),
+        PureOperation::Next => next_number(arguments[0].clone()),
         PureOperation::Convert(conversion) => conversion
             .evaluate(arguments[0].clone(), target)
             .expect("verified conversion operand"),
@@ -2945,6 +2946,26 @@ fn pure_binary(operator: BinaryOperator, left: RuntimeValue, right: RuntimeValue
             | BinaryOperator::GreaterEqual => ordered_binary(operator, &left, &right),
             _ => panic!("verified pure binary operands were invalid: {left:?}, {right:?}"),
         },
+    }
+}
+
+fn next_number(number: RuntimeValue) -> RuntimeValue {
+    match number {
+        RuntimeValue::Signed { width, value } => {
+            let shift = 128 - width.bits();
+            RuntimeValue::Signed {
+                width,
+                value: (value.wrapping_add(1) << shift) >> shift,
+            }
+        }
+        RuntimeValue::Unsigned { width, value } => {
+            let shift = 128 - width.bits();
+            RuntimeValue::Unsigned {
+                width,
+                value: (value.wrapping_add(1) << shift) >> shift,
+            }
+        }
+        value => panic!("verified integer was invalid: {value:?}"),
     }
 }
 

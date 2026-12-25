@@ -11,6 +11,43 @@
   "decision_root": "spec/decisions",
   "sources": [
     {
+      "id": "S129",
+      "kind": "paper",
+      "title": "E. W. Dijkstra, Why numbering should start at zero, EWD 831",
+      "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0058"
+      ],
+      "caution": "An argument, with one remark about the Mesa language. It measures nothing."
+    },
+    {
+      "id": "S128",
+      "kind": "official_documentation",
+      "title": "The Rust Reference: range expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/range-expr.html",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0058"
+      ],
+      "caution": "In Rust a range is a value of its own. In ANVL it is only part of the loop."
+    },
+    {
+      "id": "S127",
+      "kind": "specification",
+      "title": "The Go Programming Language Specification: operators, and for statements with a range clause",
+      "url": "https://go.dev/ref/spec",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0058",
+        "0059"
+      ],
+      "caution": "Go counts from zero with `range n`. Its rule for untyped constants also supports Decision 0059."
+    },
+    {
       "id": "S126",
       "kind": "official_documentation",
       "title": "Swift Evolution SE-0390: noncopyable structs and enums",
@@ -1318,6 +1355,70 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0059",
+      "path": "spec/decisions/0059-plain-numbers-take-the-other-type.md",
+      "content_hash": "sha256:210b26fa2fe000e4f1abb038f9689b7eb6b12daf1b7fc8b9c1779befe19864d8",
+      "status": "accepted",
+      "risk": "medium",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S127"
+      ],
+      "alternatives_reviewed": [
+        "Require a type suffix or the other order",
+        "Apply the rule to branches and array elements too"
+      ],
+      "executable_evidence": [
+        "crates/anvl-type/tests/type_checking.rs",
+        "crates/anvl-elaborate/tests/source_unsigned.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "Every program accepted before is accepted now and means the same, checked on 879 programs. Taking the rule back would refuse comparisons such as `0 < n` again.",
+      "revisit_triggers": [
+        "Before branches or array elements give a plain number its type.",
+        "Before two sides of an operator may have different types."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-25. The rule text and the rule-set hash changed, so every function identity did too."
+    },
+    {
+      "id": "0058",
+      "path": "spec/decisions/0058-count-with-for.md",
+      "content_hash": "sha256:cf445421e17c4ee39152f0f79cddf707694bb6a5470f6f1ee4569671e9499654",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S127",
+        "S128",
+        "S129"
+      ],
+      "alternatives_reviewed": [
+        "Include the end, or offer both forms",
+        "The C form with three parts, or the Go form `range n`",
+        "Add a step and counting down",
+        "Turn the loop into `while` with a checked addition",
+        "Keep `for` and `in` usable as names"
+      ],
+      "executable_evidence": [
+        "crates/anvl-elaborate/tests/source_for.rs",
+        "crates/anvl-native/tests/shared_scalar.rs",
+        "crates/anvl-syntax/tests/parser.rs",
+        "crates/anvl-type/tests/affine_flow.rs",
+        "crates/anvl-elaborate/tests/bootstrap_lexer.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "`for` and `in` became reserved words. None of 879 ANVL programs used either as a name. Taking the loop back would break every program that uses it, and `while` can replace it.",
+      "revisit_triggers": [
+        "Before a loop over a list, decide how a program reads what a list holds in place.",
+        "When real programs need a step or a loop that counts down."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-25. The rule text and the rule-set hash changed, so every function identity did too."
+    },
     {
       "id": "0057",
       "path": "spec/decisions/0057-give-an-inout-value-back.md",

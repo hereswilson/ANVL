@@ -607,6 +607,17 @@ impl Frame<'_> {
                 numeric::unary(f, *op, ty, &arg.cells)?;
             }
             Op::Pure {
+                operation: P::Next,
+                arguments,
+                ..
+            } => {
+                let arg = &self.slots[&arguments[0]];
+                let Shape::Scalar(ty) = &arg.shape else {
+                    return Err("expected scalar operand".into());
+                };
+                numeric::next(f, ty, &arg.cells)?;
+            }
+            Op::Pure {
                 operation,
                 arguments,
                 ..

@@ -1831,6 +1831,117 @@ fn an_unnamed_binding_still_checks_its_value() {
 }
 
 #[test]
+fn a_range_has_one_integer_type_and_no_effect() {
+    // EXP-007. The counter `i` has the type that both ends share.
+    for (body, wanted) in [
+        ("for i in 0..n { last = i; }; 1_u8", vec![]),
+        ("for i in n..9 { last = i; }; 1_u8", vec![]),
+        ("for i in 0_usize..9 { last = i; }; 1_u8", vec![]),
+        ("for i in 0..9_usize { last = i; }; 1_u8", vec![]),
+        ("for i in 0..b { small = i; }; 1_u8", vec![]),
+        ("for i in 0..9 { signed = i; }; 1_u8", vec![]),
+        ("for i in -3..signed { signed = i; }; 1_u8", vec![]),
+        ("for i in 0..9 { last = i; }; 1_u8", vec!["T3003"]),
+        ("for i in b..n { }; 1_u8", vec!["T3003"]),
+        ("for i in 0_u8..n { }; 1_u8", vec!["T3003"]),
+        ("for i in 300..b { }; 1_u8", vec!["T3002"]),
+        ("for i in -1..n { }; 1_u8", vec!["T3003"]),
+        ("for i in 0.5..2.5 { }; 1_u8", vec!["T3001"]),
+        ("for i in 'a'..'z' { }; 1_u8", vec!["T3001"]),
+        ("for i in \"a\"..\"b\" { }; 1_u8", vec!["T3001"]),
+        ("for i in true..false { }; 1_u8", vec!["T3001"]),
+        // The loop adds no effect. What it evaluates still counts.
+        ("for i in 0..n { last = i + 1; }; 1_u8", vec!["E5001"]),
+        ("for i in 0..n + 1 { }; 1_u8", vec!["E5001"]),
+    ] {
+        let source = format!(
+            "module test; fn run(n: usize, b: u8) -> u8 !{{}} {{ var last = 0_usize; var small = 0_u8; var signed = 0_i32; {body} }}"
+        );
+        let checked = check_source(&source, CheckMode::Build);
+        assert_eq!(checked.diagnostic_codes(), wanted, "{body}");
+    }
+    let generic = "module test; fn run<T>(a: T, b: T) -> u8 !{} { for i in a..b { }; 1_u8 }";
+    let checked = check_source(generic, CheckMode::Build);
+    assert_eq!(checked.diagnostic_codes(), ["T3001"]);
+}
+
+#[test]
+fn a_plain_number_takes_the_type_of_the_other_side() {
+    // OP-002 and Decision 0059.
+    let codes = |body: &str| {
+        let source = format!(
+            "module test; const LIMIT: u8 = 9;
+             fn same<T>(take value: T) -> T !{{}} {{ take value }}
+             fn make<T>() -> T !{{}} {{ loop {{}} }}
+             fn run(n: usize, b: u8, i: i64, w: u64, x: f32, t: text, c: bool, h: char) -> bool !{{panic}} {{ {body} }}"
+        );
+        check_source(&source, CheckMode::Build).diagnostic_codes()
+    };
+    for body in [
+        "0 < n",
+        "0 == n",
+        "-1 < i",
+        "0.5 < x",
+        "-0.5 * x < 1.0",
+        "3 & n == 1",
+        "~0 & b == b",
+        // Every plain number before the typed operand.
+        "1 + 2 + n < 9",
+        "2 * (1 + 1) < b",
+        "1 << 3 | b == 9",
+        "1 + 2 * n < 9",
+        // Too large for the default type, but not for this one.
+        "3000000000 < w",
+        // The surrounding code still comes first.
+        "let v: u8 = 1 + b; 0 < v",
+        "let v = 1 + b; let u: u8 = v; 0 < u",
+        "0 < LIMIT && 0 < same(b) && 0 < same(3)",
+        // This call learns its type from the number.
+        "0 < make()",
+        "let k = 1 << b; let j: i32 = k; 0 < j",
+        "0 < (if c { b } else { 2_u8 })",
+    ] {
+        assert_eq!(codes(body), [""; 0], "{body}");
+    }
+    for (body, wanted) in [
+        ("300 < b", "T3002"),
+        ("1e39 < x", "T3002"),
+        ("-1 < n", "T3003"),
+        ("0_u8 < n", "T3003"),
+        ("b < n", "T3003"),
+        ("0 < missing", "N2001"),
+        ("1 + missing + n < 9", "N2001"),
+    ] {
+        assert_eq!(codes(body), [wanted], "{body}");
+    }
+    // Which side a number is on makes no difference, also to the error.
+    for number in ["0", "-3", "300", "1.5", "(2 + 2)"] {
+        for value in ["n", "b", "i", "w", "x", "LIMIT"] {
+            let left = codes(&format!("{number} == {value}"));
+            let right = codes(&format!("{value} == {number}"));
+            assert_eq!(left, right, "{number} and {value}");
+        }
+        for value in ["t", "c", "h"] {
+            assert_eq!(codes(&format!("{number} == {value}")).len(), 1);
+            assert_eq!(codes(&format!("{value} == {number}")).len(), 1);
+        }
+    }
+    for (constants, wanted) in [
+        ("const A: u8 = 3; const B: bool = 0 < A;", vec![]),
+        ("const A: u8 = 3; const B: bool = 1 + 2 + A == 6;", vec![]),
+        ("const A: f32 = 3.0; const B: bool = 0.5 < A;", vec![]),
+        ("const A: u8 = 3; const B: bool = 300 < A;", vec!["T3002"]),
+        ("const A: u8 = 3; const B: bool = 0_u16 < A;", vec!["T3003"]),
+    ] {
+        let source = format!(
+            "module test; {constants} fn run(n: usize) -> bool !{{panic}} requires 0 < n; {{ B }}"
+        );
+        let checked = check_source(&source, CheckMode::Build);
+        assert_eq!(checked.diagnostic_codes(), wanted, "{constants}");
+    }
+}
+
+#[test]
 fn a_float_literal_needs_a_finite_value() {
     // LIT-004 and Decision 0056, item 5. Halfway from the largest f32 to 2^128
     // is 2^128 - 2^103, and from the largest f64 to 2^1024 it is 2^1024 - 2^970.

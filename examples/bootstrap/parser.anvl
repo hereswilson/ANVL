@@ -664,6 +664,14 @@ fn parse_expression(src: text, inout p: Parser, inout out: StringBuilder, depth:
         parse_expression(src, inout p, inout out, next, false);
         parse_block(src, inout p, inout out, next);
         builder_append_owned(inout out, "while_expression\n");
+    } else if consume(src, inout p, "token kw_for") {
+        if !consume(src, inout p, "token underscore") { parse_name(src, inout p, inout out); };
+        expect(src, inout p, "token kw_in");
+        parse_expression(src, inout p, inout out, next, false);
+        expect(src, inout p, "token dot_dot");
+        parse_expression(src, inout p, inout out, next, false);
+        parse_block(src, inout p, inout out, next);
+        builder_append_owned(inout out, "for_expression\n");
     } else {
         parse_binary(src, inout p, inout out, depth, record, 1_u8);
     };

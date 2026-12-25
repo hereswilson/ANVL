@@ -398,7 +398,7 @@ function Build-Bundle([string]$OutputRoot) {
         }
     })
 
-    $keywords = @("module", "use", "as", "pub", "struct", "enum", "type", "const", "fn", "let", "var", "read", "inout", "take", "if", "else", "match", "loop", "while", "break", "continue", "return", "requires", "ensures", "assert", "panic", "true", "false")
+    $keywords = @("module", "use", "as", "pub", "struct", "enum", "type", "const", "fn", "let", "var", "read", "inout", "take", "if", "else", "match", "loop", "while", "for", "in", "break", "continue", "return", "requires", "ensures", "assert", "panic", "true", "false")
     $tokenDefinitions = @(
         [ordered]@{ kind = "identifier"; class = "identifier" },
         [ordered]@{ kind = "integer_literal"; class = "literal" },
@@ -2777,7 +2777,7 @@ schema = "anvl-tsg-exec/0.3"
     $nodeGroups = @(
         [ordered]@{ kinds = @("reference", "operator", "call", "copy", "move", "drop", "replacement_drop", "checked_arithmetic", "allocation_boundary"); payload = $textPayload },
         [ordered]@{ kinds = @("literal"); payload = [ordered]@{ oneOf = @($nonePayload, $textPayload, $booleanPayload, $integerPayload, $floatPayload, $characterPayload) } },
-        [ordered]@{ kinds = @("tuple", "array", "array_repeat", "record", "variant", "field", "index", "if", "match", "loop", "while", "block", "binding", "assignment", "return", "break", "continue", "checked_index", "propagate", "contract_check", "hole", "error"); payload = $nonePayload }
+        [ordered]@{ kinds = @("tuple", "array", "array_repeat", "record", "variant", "field", "index", "if", "match", "loop", "while", "for", "block", "binding", "assignment", "return", "break", "continue", "checked_index", "propagate", "contract_check", "hole", "error"); payload = $nonePayload }
     )
     foreach ($group in $nodeGroups) {
         $semanticNodeVariants += [ordered]@{

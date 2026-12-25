@@ -4,10 +4,9 @@ use string_builder::{StringBuilder, builder_append_char, builder_append_owned, b
 // Unicode 17 NFC. begin and end are scalar offsets in the original source.
 // Keep the original token and byte span for diagnostics.
 pub fn nfc(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
-    var pos = begin;
     var ascii = true;
     var out = builder_new();
-    while pos < end {
+    for pos in begin..end {
         let c = at(src, pos);
         if c >= '\u{80}' { ascii = false; };
         if c < '\u{c0}' {
@@ -15,7 +14,6 @@ pub fn nfc(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
         } else {
             nfc_decompose(inout out, c);
         };
-        pos = pos + 1_usize;
     };
     if ascii { return builder_finish(take out); };
     let ordered = nfc_order(builder_finish(take out));
@@ -117,29 +115,21 @@ fn nfc_order(take src: text) -> text !{alloc, panic} {
             pos = pos + 1_usize;
         };
         if ordered { continue; };
-        while copied < start {
-            builder_append_char(inout out, at(src, copied));
-            copied = copied + 1_usize;
-        };
+        for i in copied..start { builder_append_char(inout out, at(src, i)); };
         while minimum < 256_u32 {
             var next = 256_u32;
-            var i = start;
-            while i < pos {
+            for i in start..pos {
                 let c = at(src, i);
                 let class = nfc_class(c);
                 if class == minimum { builder_append_char(inout out, c); };
                 if class > minimum && class < next { next = class; };
-                i = i + 1_usize;
             };
             minimum = next;
         };
         copied = pos;
     };
     if copied == 0_usize { return take src; };
-    while copied < end {
-        builder_append_char(inout out, at(src, copied));
-        copied = copied + 1_usize;
-    };
+    for i in copied..end { builder_append_char(inout out, at(src, i)); };
     builder_finish(take out)
 }
 
