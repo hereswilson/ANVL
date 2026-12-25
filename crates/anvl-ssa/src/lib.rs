@@ -235,6 +235,32 @@ mod verification_tests {
             Err(VerificationError::Incomplete(SsaLimit::PathWork))
         );
     }
+    fn lowering_test_limits() -> SsaLimits {
+        let most = 100_000;
+        SsaLimits::new(most, most, most, most, most, most, most, most, most, 32).unwrap()
+    }
+
+    #[test]
+    fn lowering_stops_well_past_a_limit_that_the_verifier_checks_exactly() {
+        let (graph, _) = lowering_test_graph();
+        let byte = SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8));
+        let limits = |parameters, values| {
+            SsaLimits::new(9, parameters, 9, values, 9, 9, 9, 9, 9, 9).unwrap()
+        };
+        for (limits, stopped, made) in [
+            (limits(3, 100), SsaLimit::BlockParameters, 7),
+            (limits(100, 3), SsaLimit::Values, 8),
+        ] {
+            let mut lowerer = Lowerer::new(&graph, limits, [], byte.clone());
+            let mut add = || lowerer.add_parameter(BlockId::new(0), byte.clone(), Ownership::Copy);
+            for _ in 0..made {
+                add().unwrap();
+            }
+            let error = VerificationError::Incomplete(stopped);
+            assert_eq!(add(), Err(LoweringError::Verification(error)));
+        }
+    }
+
     fn lowering_test_graph() -> (ExecutableGraph, NodeIndex) {
         let owner =
             DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"a".repeat(64))
@@ -267,7 +293,7 @@ mod verification_tests {
     fn lowering_definition_lookup_cost_does_not_grow_with_the_prefix() {
         let (graph, node) = lowering_test_graph();
         let byte = SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8));
-        let mut lowerer = Lowerer::new(&graph, 100_000, [], byte.clone());
+        let mut lowerer = Lowerer::new(&graph, lowering_test_limits(), [], byte.clone());
         let mut last = ValueId::new(0);
         for _ in 0..20_000 {
             last = lowerer
@@ -333,7 +359,7 @@ mod verification_tests {
         let (graph, node) = lowering_test_graph();
         let byte = SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8));
         let boolean = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
-        let mut lowerer = Lowerer::new(&graph, 10_000, [], byte.clone());
+        let mut lowerer = Lowerer::new(&graph, lowering_test_limits(), [], byte.clone());
         let entry = BlockId::new(0);
         let parameter = lowerer
             .add_parameter(entry, byte.clone(), Ownership::Copy)
