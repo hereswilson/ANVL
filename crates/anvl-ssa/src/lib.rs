@@ -909,7 +909,8 @@ pub enum Operation {
 }
 
 impl Operation {
-    fn operands(&self) -> Box<[ValueId]> {
+    /// Every value this operation reads, including access tokens.
+    pub fn operands(&self) -> Box<[ValueId]> {
         match self {
             Self::Constant(_) => Box::new([]),
             Self::Copy { value } | Self::Move { value } | Self::Drop { value } => {
@@ -1119,7 +1120,8 @@ impl Terminator {
         }
     }
 
-    fn edges(&self) -> impl ExactSizeIterator<Item = &Edge> + DoubleEndedIterator + Clone {
+    /// The success edge of a checked switch comes first.
+    pub fn edges(&self) -> impl ExactSizeIterator<Item = &Edge> + DoubleEndedIterator + Clone {
         let count = match self {
             Self::Jump(_) => 1,
             Self::Branch { .. } | Self::CheckedSwitch { .. } => 2,
@@ -1129,7 +1131,8 @@ impl Terminator {
         (0..count).map(|index| self.edge_at(index).expect("edge count"))
     }
 
-    fn direct_operands(
+    /// The values read here, apart from the arguments its edges pass on.
+    pub fn direct_operands(
         &self,
     ) -> impl ExactSizeIterator<Item = ValueId> + DoubleEndedIterator + Clone {
         let (first, rest): (Option<ValueId>, &[ValueId]) = match self {

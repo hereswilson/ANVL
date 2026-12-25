@@ -4,7 +4,8 @@
     anvl-text deep_wide.anvl deep_wide.wasm
 
 Run the module with an input of 61 characters, so 62 calls to deep are active.
-With 30 copies it returns. With 58 it compiles, then overflows the engine's stack.
+It used to overflow the engine's stack with 58 copies. Now it returns, and a much
+deeper call stops at ANVL's own limit.
 """
 import sys
 

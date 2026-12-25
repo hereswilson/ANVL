@@ -46,7 +46,8 @@ try {
       ["3037000500*3037000500", /program panicked: Overflow$/],
       ["7/(2-2)", /CalcError::DivideByZero$/],
       ["1 + 🍉", /CalcError::ExpectedNumber\(4\)$/],
-      ["(".repeat(35) + "1" + ")".repeat(35), /Execution limit exceeded$/],
+      ["(".repeat(35) + "1" + ")".repeat(35), "1"],
+      ["(".repeat(20000) + "1" + ")".repeat(20000), /Call depth limit exceeded in `\w+` \(calculator\.anvl:\d+:4\)$/],
       [Uint8Array.of(0xed, 0xa0, 0x80), /Invalid UTF-8 input$/],
       [" ".repeat(65535) + "1", "1"],
     ]],
@@ -98,7 +99,7 @@ try {
   assert.throws(() => double("panic"), /program panicked: Explicit$/);
   assert.throws(() => double("assert"), /program panicked: AssertionFailed$/);
   assert.equal(double("α"), "αααα");
-  assert.throws(() => double("a".repeat(20)), /Arena storage limit exceeded$/);
+  assert.throws(() => double("a".repeat(20)), /Arena storage limit exceeded in `main` \(double\.anvl:2:4\)$/);
   assert.equal(double("a".repeat(14)), "a".repeat(229376));
   assert.equal(double(""), "");
 
@@ -134,8 +135,61 @@ try {
         };
         i
     }`);
-  assert.throws(() => compare("x".repeat(65536)), /Execution limit exceeded$/);
+  assert.throws(() => compare("x".repeat(65536)), /Execution limit exceeded in `main` \(compare\.anvl:3:8\)$/);
   assert.equal(compare("🦀".repeat(16384)), "32");
+
+  // The page chooses the limit. Each turn runs the same blocks, so twice the
+  // turns need twice the work. The error names the function that ran out.
+  const spin = readFileSync(join(root, "examples/basics/app_feedback/reports/long_loop.anvl"));
+  writeFileSync(join(scratch, "long_loop.anvl"), spin);
+  const loop = compile("long_loop", join(scratch, "long_loop.anvl"));
+  assert.throws(() => load(loop)("x".repeat(1000)), /Execution limit exceeded in `spin` \(long_loop\.anvl:4:4\)$/);
+  assert.equal(load(loop, { work: 50_000_000 })("x".repeat(1000)), "5000000");
+  assert.equal(load(loop, { work: 0xffff_ffff })("x".repeat(1000)), "5000000");
+  assert.throws(() => load(loop, { work: 100 })("x"), /Execution limit exceeded in `spin`/);
+
+  // What a page needs for a program that returns text, without the adapter.
+  const echo = compile("echo", (() => {
+    const file = join(scratch, "echo.anvl");
+    writeFileSync(file, 'module main;\nfn main(src: text) -> text !{alloc} { text::concat(src, "é\\0水🦀") }\n');
+    return file;
+  })());
+  const { memory, run } = new WebAssembly.Instance(new WebAssembly.Module(echo)).exports;
+  for (const input of ["", "\ufeffa\0", "\u007f\u0080\u07ff\u0800\uffff\u{10000}\u{10ffff}", "水".repeat(21845)]) {
+    const { written } = new TextEncoder().encodeInto(input, new Uint8Array(memory.buffer, 0, 65536));
+    const at = run(written);
+    const size = new DataView(memory.buffer).getUint32(at, true);
+    const output = new TextDecoder("utf-8", { ignoreBOM: true }).decode(new Uint8Array(memory.buffer, at + 4, size));
+    assert.equal(output, input + "é\0水🦀");
+    assert.equal(load(echo)(input), output);
+  }
+
+  // Deep recursion must stop at ANVL's own limit, at the same depth in every
+  // engine mode, and never at the engine's stack.
+  const deep = [["narrow", `
+    fn deep(n: usize) -> usize !{panic} { if n == 0_usize { 0_usize } else { deep(n - 1_usize) + 1_usize } }
+    fn main(src: text) -> usize !{panic} { deep(text::byte_len(src)) }`], ["wide", `
+    struct Wide { a: i64, b: i64, c: (i64, i64, i64, i64, i64, i64), }
+    struct Two { x: Wide, y: Wide, }
+    fn deep(n: usize, w: Wide, v: Two) -> Wide !{panic} {
+        if n == 0_usize { return w; };
+        let below = deep(n - 1_usize, v.x, Two { x: v.y, y: w });
+        Wide { a: below.a + v.x.b, b: v.y.a, c: w.c }
+    }
+    fn main(src: text) -> i64 !{panic} {
+        let w = Wide { a: 1_i64, b: 1_i64, c: (1_i64, 2_i64, 3_i64, 4_i64, 5_i64, 6_i64) };
+        deep(text::byte_len(src), w, Two { x: w, y: w }).a
+    }`]].map(([name, source]) => {
+    const file = join(scratch, name + ".anvl");
+    writeFileSync(file, "module main;" + source);
+    compile(name, file);
+    return join(scratch, name + ".wasm");
+  });
+  const depths = [[], ["--liftoff-only"], ["--no-liftoff"]].map(mode => execFileSync(process.execPath,
+    [...mode, fileURLToPath(new URL("depth.mjs", import.meta.url)), ...deep], { encoding: "utf8" }));
+  assert.equal(new Set(depths).size, 1, depths.join());
+  const [narrow, wide] = JSON.parse(depths[0]);
+  assert(narrow > 1000 && wide > 200, depths[0]);
 
   // Hold two 32-cell boxes at once. At 65536 iterations even losing one
   // link per iteration would exhaust the 16 MiB arena. The saved text

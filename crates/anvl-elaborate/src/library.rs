@@ -62,7 +62,7 @@ pub fn relocate<'a>(
 
 /// The library file that holds an offset past a program of the given length,
 /// with its text and the offset inside it.
-fn locate(program: usize, offset: usize) -> Option<(&'static str, &'static str, usize)> {
+pub fn locate(program: usize, offset: usize) -> Option<(&'static str, &'static str, usize)> {
     let mut start = program;
     FILES.into_iter().find_map(|(file, text)| {
         start += 1; // The line break before each file.

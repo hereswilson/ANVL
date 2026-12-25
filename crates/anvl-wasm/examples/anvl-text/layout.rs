@@ -16,6 +16,7 @@ pub enum Shape {
     Boxed,
     Function,
     Call(Vec<Shape>),
+    // Panics and access tokens exist only for the SSA verifier.
     Marker,
 }
 
@@ -34,8 +35,17 @@ impl Shape {
             Self::Tuple(parts) | Self::Arguments(parts) | Self::Call(parts) => {
                 parts.iter().map(Self::words).sum()
             }
+            Self::Marker => 0,
             _ => 1,
         }
+    }
+
+    /// The cells of a part that starts at an offset in a whole value.
+    pub fn at<'a>(&self, cells: &'a [u32], offset: u32) -> Result<&'a [u32]> {
+        let start = offset as usize;
+        cells
+            .get(start..start + self.words() as usize)
+            .ok_or_else(|| "a part lies outside its value".into())
     }
 
     pub fn offset(&self, n: u32) -> Result<u32> {
@@ -125,7 +135,9 @@ impl Layouts<'_> {
             return Err("nested type budget exceeded".into());
         }
         let layout = match ty {
-            CanonicalType::Primitive(p) if *p != PrimitiveType::Never => Shape::Scalar(*p),
+            // Nothing ever makes a value of this type.
+            CanonicalType::Primitive(PrimitiveType::Never) => Shape::Marker,
+            CanonicalType::Primitive(p) => Shape::Scalar(*p),
             CanonicalType::Function { .. } => Shape::Function,
             CanonicalType::Tuple(parts) => Shape::Tuple(
                 parts

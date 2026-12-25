@@ -23,9 +23,9 @@ pub use pipeline::compile_log_stream_source_with_shared;
 pub use pipeline::compile_native_stream_source_with_shared;
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
-    DisplayShape, MAX_PROGRAM_FILES, ModuleSource, NominalDisplay, PreparedSourceReference,
-    ResidentCompiler, SourceExecutionError, SourceReferenceOutput, VariantDisplay,
-    compile_log_stream_source, compile_modules_for_native_with_workers,
+    DisplayShape, FunctionPlace, MAX_PROGRAM_FILES, ModuleSource, NominalDisplay,
+    PreparedSourceReference, ResidentCompiler, SourceExecutionError, SourceReferenceOutput,
+    VariantDisplay, compile_log_stream_source, compile_modules_for_native_with_workers,
     compile_modules_for_process_exit_with_workers, compile_source,
     compile_source_for_native_with_workers, compile_source_for_process_exit,
     compile_source_for_process_exit_with_workers, compile_source_with_admission,
@@ -34,6 +34,7 @@ pub use pipeline::{
     compile_source_with_compilation_limits, compile_source_with_limits,
     compile_source_with_profile, compile_source_with_profile_and_workers, execute_source_reference,
     execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
+    source_position,
 };
 #[cfg(feature = "cli")]
 pub use pipeline::{FunctionImpact, compile_source_for_impact};

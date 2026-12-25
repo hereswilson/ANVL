@@ -51,6 +51,8 @@ pub struct Compilation<S = anvl_semantic::BuildGraph> {
     pub display_names: BTreeMap<DigestDescriptor, NominalDisplay>,
     pub generic_copies: BTreeMap<Box<str>, usize>,
     pub instance_names: BTreeMap<DigestDescriptor, Box<str>>,
+    /// Declared functions. A generic copy appears under its origin's subject.
+    pub function_places: BTreeMap<DigestDescriptor, FunctionPlace>,
 }
 
 #[derive(Clone, Debug)]
@@ -264,6 +266,14 @@ pub fn compile_source_for_impact(
         .admit(budget)
         .map_err(CheckedCompilationError::Link)?;
     Ok(compiled)
+}
+
+/// Where a function is declared: its file, 0 for the main one, and an offset.
+#[derive(Clone, Debug)]
+pub struct FunctionPlace {
+    pub name: Box<str>,
+    pub file: usize,
+    pub offset: usize,
 }
 
 /// One-shot CLI compilation; front-end graphs are released before SSA.
@@ -483,7 +493,7 @@ pub enum CheckedCompilationError {
 }
 
 /// `FILE:LINE:COLUMN` of the first source text at or after an offset.
-fn source_position(path: &std::path::Path, bytes: &[u8], offset: usize) -> String {
+pub fn source_position(path: &std::path::Path, bytes: &[u8], offset: usize) -> String {
     let offset = bytes
         .get(offset..)
         .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
@@ -1431,7 +1441,11 @@ fn compile_pipeline_inner<'a, S>(
                 .filter_map({
                     let semantic = &semantic;
                     move |symbol| {
-                        let place = (Box::<str>::from(symbol.name()), file, symbol.span().start);
+                        let place = FunctionPlace {
+                            name: symbol.name().into(),
+                            file,
+                            offset: symbol.span().start,
+                        };
                         Some((semantic.subject(symbol.id())?.clone(), place))
                     }
                 })
@@ -1841,6 +1855,7 @@ fn compile_pipeline_inner<'a, S>(
         display_names,
         generic_copies,
         instance_names,
+        function_places,
     })
 }
 
@@ -1849,7 +1864,7 @@ fn oversized_function(
     graph: &anvl_runtime::ExecutableGraph,
     signatures: Vec<(anvl_runtime::DefinitionIndex, LoweringSignature)>,
     limits: SsaLimits,
-    places: &BTreeMap<DigestDescriptor, (Box<str>, usize, usize)>,
+    places: &BTreeMap<DigestDescriptor, FunctionPlace>,
 ) -> Option<CompilationDiagnostic> {
     use anvl_ssa::{LoweringError, SsaLimit, VerificationError, lower_definition};
     signatures.into_iter().find_map(|(index, signature)| {
@@ -1864,7 +1879,7 @@ fn oversized_function(
             .function_instantiations()
             .find_map(|(instance, origin, _)| (instance == subject).then_some(origin))
             .unwrap_or(subject);
-        let (name, file, offset) = places.get(origin)?;
+        let FunctionPlace { name, file, offset } = places.get(origin)?;
         Some(CompilationDiagnostic {
             // CLI presentation code, not a new Core language diagnostic.
             code: "CLI0001",

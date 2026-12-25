@@ -52,11 +52,15 @@ function float(value, single) {
   return scientific.length < decimal.length ? scientific : decimal;
 }
 
-export function load(bytes) {
+// `work` bounds the blocks a call may run and the characters it may compare,
+// up to 4294967295. Leave it out for the default of two million.
+export function load(bytes, { work = 0 } = {}) {
   const module = new WebAssembly.Module(bytes);
-  const [metadata] = WebAssembly.Module.customSections(module, "anvl.text.result.v1");
-  const result = JSON.parse(new TextDecoder().decode(metadata));
-  const { memory, run, status } = new WebAssembly.Instance(module).exports;
+  const [result, functions] = ["result", "functions"].map(name => {
+    const [section] = WebAssembly.Module.customSections(module, `anvl.text.${name}.v1`);
+    return JSON.parse(new TextDecoder().decode(section));
+  });
+  const { memory, run, status, where } = new WebAssembly.Instance(module).exports;
   const input = new Uint8Array(memory.buffer, 0, 65536);
   const view = new DataView(memory.buffer);
   const encoder = new TextEncoder();
@@ -74,13 +78,20 @@ export function load(bytes) {
     }
     let offset;
     try {
-      offset = run(length);
+      offset = run(length, work);
     } catch (error) {
+      const code = status();
       const message = [null, "program panicked: Overflow", "program panicked: DivideByZero",
         "Invalid UTF-8 input", "Execution limit exceeded", "Arena storage limit exceeded",
-        "program panicked: Explicit", "program panicked: AssertionFailed"][status()];
+        "program panicked: Explicit", "program panicked: AssertionFailed",
+        "Call depth limit exceeded"][code];
       if (!message) throw error;
-      throw new Error(message);
+      const name = [4, 5, 8].includes(code) && functions[where() - 1];
+      throw new Error(name ? `${message} in ${name}` : message);
+    }
+    if (result === "Text") {
+      const utf8 = new Uint8Array(memory.buffer, offset + 4, view.getUint32(offset, true));
+      return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(utf8);
     }
     function word() {
       const n = view.getBigInt64(offset, true);

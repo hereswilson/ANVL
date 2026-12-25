@@ -224,13 +224,32 @@ text program into a fresh output file, run
 cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- examples/word_frequency.anvl target/words.wasm --std
 ```
 
+A program that returns `text` needs no adapter. `run` returns the address of
+the length and the UTF-8 bytes that follow it. The second argument is the work
+limit, with 0 for the default:
+
+```js
+const { instance } = await WebAssembly.instantiateStreaming(fetch("words.wasm"));
+const { memory, run } = instance.exports;
+const { written } = new TextEncoder().encodeInto(input, new Uint8Array(memory.buffer, 0, 65536));
+const at = run(written, 0);
+const size = new DataView(memory.buffer).getUint32(at, true);
+const output = new TextDecoder().decode(new Uint8Array(memory.buffer, at + 4, size));
+```
+
+`run` throws when the program panics or reaches a limit. The adapter turns that
+into a message and formats every other result type.
+
 This [experimental Core Wasm compiler](crates/anvl-wasm/examples/anvl-text/main.rs)
 handles one read-only text input, all numeric types and conversions, text
 construction, tuples, records, variants, boxes, callbacks, loops and recursion.
 Here `usize` has 32 bits. Shifts and multiplying or dividing 128-bit integers
-are not supported yet. Its private interface
-limits input to 64 KiB and call depth to 64. Each invocation has two million
-units of work shared by basic block visits and text equality comparisons.
+are not supported yet. Its private interface limits input to 64 KiB. Active
+calls share 49,152 cells of stack, so recursion stops at the same depth in
+every engine: about 2,300 calls for a small function. Each invocation has two
+million units of work shared by basic block visits and text equality
+comparisons, and the page can allow another amount. An error that reaches one
+of these limits names the function.
 Modules that allocate use 16 MiB of fixed memory including input, literals
 and results. Unboxing an owned value frees its slot for another box of the
 same payload size. Other allocations remain until the next invocation

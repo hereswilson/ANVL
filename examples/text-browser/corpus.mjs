@@ -45,7 +45,8 @@ function check(compiler, scratch, folder, { file, args, modules, expect }) {
   }
   let kind = "value", value;
   try {
-    value = load(readFileSync(output))(args[0] ?? "");
+    // Some programs loop for longer than the default work limit allows.
+    value = load(readFileSync(output), { work: 0xffff_ffff })(args[0] ?? "");
   } catch (error) {
     [, value] = /^program panicked: (\w+)/.exec(error.message) ?? [];
     kind = value ? "panic" : "error";

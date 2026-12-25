@@ -1,0 +1,10 @@
+module main;
+
+// About three blocks a turn. An input of 1,000 characters asks for 5 million turns.
+fn spin(turns: usize) -> usize !{panic} {
+    var i = 0_usize;
+    while i < turns { i = i + 1_usize; };
+    i
+}
+
+fn main(src: text) -> usize !{panic} { spin(text::byte_len(src) * 5000_usize) }

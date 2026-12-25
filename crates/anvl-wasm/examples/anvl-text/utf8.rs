@@ -1,3 +1,4 @@
+use super::ALLOC;
 use wasm_encoder::{BlockType::Empty, Function, InstructionSink, MemArg, ValType};
 
 const BYTE: MemArg = MemArg {
@@ -115,4 +116,78 @@ pub(super) fn decoder() -> Function {
     c.local_get(COUNT).i32_const(1).i32_add().local_set(COUNT);
     c.br(0).end().end().local_get(COUNT).end();
     body
+}
+
+/// (text: i32) -> i32. Copy a text into a fresh u32 byte length and that many
+/// UTF-8 bytes. The arena bounds both the text and this copy.
+pub(super) fn encoder() -> Function {
+    const TEXT: u32 = 0;
+    const OUT: u32 = 1;
+    const DST: u32 = 2;
+    const LEFT: u32 = 3;
+    const SCALAR: u32 = 4;
+    let load = |offset| MemArg {
+        offset,
+        align: 2,
+        memory_index: 0,
+    };
+
+    let mut body = Function::new([(4, ValType::I32)]);
+    let mut code = body.instructions();
+    let c = &mut code;
+    c.local_get(TEXT)
+        .i32_load(load(0))
+        .i32_const(4)
+        .i32_add()
+        .call(ALLOC)
+        .local_tee(OUT)
+        .local_get(TEXT)
+        .i32_load(load(0))
+        .i32_store(load(0));
+    c.local_get(OUT).i32_const(4).i32_add().local_set(DST);
+    c.local_get(TEXT).i32_load(load(4)).local_tee(LEFT);
+    c.if_(Empty).loop_(Empty);
+    c.local_get(TEXT).i32_load(load(8)).local_set(SCALAR);
+    // The first width that the scalar fits decides its leading byte.
+    for (trailing, limit, prefix) in [(0, 0x80, 0), (1, 0x800, 0xc0), (2, 0x10000, 0xe0)] {
+        c.local_get(SCALAR).i32_const(limit).i32_lt_u().if_(Empty);
+        store_scalar(c, DST, SCALAR, trailing, prefix);
+        c.else_();
+    }
+    store_scalar(c, DST, SCALAR, 3, 0xf0);
+    c.end().end().end();
+    c.local_get(TEXT).i32_const(4).i32_add().local_set(TEXT);
+    c.local_get(LEFT)
+        .i32_const(1)
+        .i32_sub()
+        .local_tee(LEFT)
+        .br_if(0)
+        .end()
+        .end()
+        .local_get(OUT)
+        .end();
+    body
+}
+
+/// Write a leading byte and the trailing ones, then advance past them.
+fn store_scalar(c: &mut InstructionSink<'_>, dst: u32, scalar: u32, trailing: i32, prefix: i32) {
+    for i in 0..=trailing {
+        c.local_get(dst)
+            .local_get(scalar)
+            .i32_const(6 * (trailing - i))
+            .i32_shr_u();
+        if i == 0 {
+            c.i32_const(prefix).i32_or();
+        } else {
+            c.i32_const(0x3f).i32_and().i32_const(0x80).i32_or();
+        }
+        c.i32_store8(MemArg {
+            offset: i as u64,
+            ..BYTE
+        });
+    }
+    c.local_get(dst)
+        .i32_const(trailing + 1)
+        .i32_add()
+        .local_set(dst);
 }

@@ -2,6 +2,7 @@
 //! This is a private browser ABI, separate from restricted Core and Component admission.
 #![forbid(unsafe_code)]
 
+mod cells;
 mod emit;
 mod heap;
 mod layout;
@@ -36,29 +37,45 @@ const INPUT: u32 = 65_536;
 const RESULT: u32 = INPUT + 8 + 4 * 65_536;
 const STATIC: u32 = 6 * 65_536;
 const MEMORY_END: u32 = 16 * 1024 * 1024;
+// Calls in progress share this many cells of the engine's stack.
+const CALL_CELLS: u32 = 49_152;
+// Blocks run and characters compared, unless the page gives `run` a limit.
+const DEFAULT_WORK: i32 = 2_000_000;
 const STATUS: u32 = 0;
-const DEPTH: u32 = 1;
+const CELLS: u32 = 1;
 const FUEL: u32 = 2;
-const BUMP: u32 = 3;
+// The function to name when a limit stops the program, counted from one.
+const WHERE: u32 = 3;
+const BUMP: u32 = 4;
 const ALLOC: u32 = 1;
 const FROM_CHAR: u32 = 2;
 const CONCAT: u32 = 3;
 const EQUAL: u32 = 4;
 const WIDE_TO_FLOAT: u32 = 5;
-const FIRST_USER: u32 = 6;
+const ENCODE: u32 = 6;
+const FIRST_USER: u32 = 7;
 
-fn entry(index: u32, start: u32, globals: u32) -> Function {
+/// (length: i32, work: i32) -> i32. Zero work selects the default limit. The
+/// result is the address of the return cells. For a program that returns text
+/// it is the address of a u32 length and that many UTF-8 bytes.
+fn entry(index: u32, start: u32, globals: u32, text: bool) -> Function {
     let mut f = Function::new([]);
     // A trap can leave consumed boxes linked into the previous arena.
     for head in BUMP + 1..globals {
         f.instructions().i32_const(0).global_set(head);
     }
-    f.instructions()
-        .i32_const(0)
+    let mut c = f.instructions();
+    c.i32_const(0)
         .global_set(STATUS)
         .i32_const(0)
-        .global_set(DEPTH)
-        .i32_const(2_000_000)
+        .global_set(WHERE)
+        .i32_const(CALL_CELLS as i32)
+        .global_set(CELLS)
+        .i32_const(DEFAULT_WORK)
+        .local_get(1)
+        .local_get(1)
+        .i32_eqz()
+        .select()
         .global_set(FUEL)
         .i32_const(start as i32)
         .global_set(BUMP)
@@ -79,8 +96,15 @@ fn entry(index: u32, start: u32, globals: u32) -> Function {
         .i32_store(word(4))
         .i64_const(INPUT.into())
         .call(index)
-        .i32_const(RESULT as i32)
-        .end();
+        .i32_const(RESULT as i32);
+    if text {
+        c.i32_const(0)
+            .global_set(WHERE)
+            .i64_load(word(0))
+            .i32_wrap_i64()
+            .call(ENCODE);
+    }
+    c.end();
     f
 }
 
@@ -121,7 +145,12 @@ impl<'a> Symbols<'a> {
     }
 }
 
-fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8>> {
+fn module(
+    program: &VerifiedProgram,
+    layouts: &mut Layouts<'_>,
+    name: impl Fn(&anvl_semantic::DigestDescriptor) -> String,
+    label: impl Fn(&anvl_semantic::DigestDescriptor) -> String,
+) -> Result<Vec<u8>> {
     use anvl_ssa::{Constant, Operation, PureOperation};
     use wasm_encoder::{DataSection, ElementSection, Elements, RefType, TableSection, TableType};
     if program.target_pointer_width() != TargetPointerWidth::W32 || program.functions().len() > 128
@@ -138,6 +167,7 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
         (&[I64, I64], I64, heap::concat()),
         (&[I64, I64], I32, heap::equal()),
         (&[I64, I64, I32, I32], I64, numeric::wide_to_float()),
+        (&[I32], I32, utf8::encoder()),
     ] {
         functions.function(types.len());
         types.ty().function(params.iter().copied(), [result]);
@@ -152,10 +182,11 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
             .insert(fun.subject(), FIRST_USER + i as u32);
         let mut cells = 0;
         for ty in fun.signature().parameters() {
-            cells += layouts.layout(ty)?.words();
+            let layout = layouts.layout(ty);
+            cells += layout.map_err(|e| name(fun.subject()) + &e)?.words();
         }
         if cells > 1000 {
-            return Err("parameter cell budget exceeded".into());
+            return Err(name(fun.subject()) + "its parameters need more than 1000 cells");
         }
         let signature = symbols.signatures.entry(cells).or_insert_with(|| {
             let index = types.len();
@@ -200,13 +231,12 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
         return Err("expected one read-only text parameter".into());
     }
     let description = layouts.layout(signature.result())?.describe()?;
-    for item in program.functions() {
-        let body = emit::function(item, &symbols, layouts).map_err(|e| {
-            format!(
-                "function {}: {e}",
-                symbols.functions[item.function().subject()] - FIRST_USER
-            )
-        })?;
+    let text =
+        *signature.result() == SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text));
+    allocating |= text;
+    for (number, item) in (1..).zip(program.functions()) {
+        let body = emit::function(item, number, &symbols, layouts)
+            .map_err(|e| name(item.function().subject()) + &e)?;
         code.function(&body);
         if code.byte_len() > anvl_wasm::MAX_MODULE_BYTES {
             return Err("text module too large".into());
@@ -214,14 +244,17 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     }
     let start = (STATIC + symbols.data.len() as u32).next_multiple_of(8);
     let wrapper = functions.len();
-    functions.function(0);
-    let global_count = BUMP + 1 + symbols.box_heads.len() as u32;
-    code.function(&entry(index, start, global_count));
     functions.function(types.len());
+    types.ty().function([I32, I32], [I32]);
+    let global_count = BUMP + 1 + symbols.box_heads.len() as u32;
+    code.function(&entry(index, start, global_count, text));
+    for global in [STATUS, WHERE] {
+        functions.function(types.len());
+        let mut read = Function::new([]);
+        read.instructions().global_get(global).end();
+        code.function(&read);
+    }
     types.ty().function([], [I32]);
-    let mut status = Function::new([]);
-    status.instructions().global_get(STATUS).end();
-    code.function(&status);
 
     let mut memory = MemorySection::new();
     let pages = if allocating {
@@ -271,7 +304,11 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     exports
         .export("memory", ExportKind::Memory, 0)
         .export("run", ExportKind::Func, wrapper)
-        .export("status", ExportKind::Func, wrapper + 1);
+        .export("status", ExportKind::Func, wrapper + 1)
+        .export("where", ExportKind::Func, wrapper + 2);
+    let labels = program.functions().iter();
+    let labels = labels.map(|item| label(item.function().subject()));
+    let labels = serde_json::Value::from(labels.collect::<Vec<_>>());
     let mut module = Module::new();
     module
         .section(&types)
@@ -286,6 +323,10 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
         .section(&CustomSection {
             name: "anvl.text.result.v1".into(),
             data: description.to_string().into_bytes().into(),
+        })
+        .section(&CustomSection {
+            name: "anvl.text.functions.v1".into(),
+            data: labels.to_string().into_bytes().into(),
         });
     let bytes = module.finish();
     if bytes.len() > anvl_wasm::MAX_MODULE_BYTES {
@@ -322,6 +363,31 @@ fn compile(path: &Path, program: &[u8], with_library: bool) -> Result<Vec<u8>> {
         .program
         .nominal_context()
         .ok_or("missing nominal context")?;
+    // A function's name in its source and where that declares it. A text
+    // operation used as a function value has no declaration.
+    let declared = |subject: &anvl_semantic::DigestDescriptor, path: &Path| {
+        let mut copies = context.function_instantiations();
+        let origin = copies.find_map(|(copy, origin, _)| (copy == subject).then_some(origin));
+        let place = compiled.function_places.get(origin.unwrap_or(subject))?;
+        let name = compiled.instance_names.get(subject).unwrap_or(&place.name);
+        let position = match library::locate(program.len(), place.offset) {
+            Some((file, text, at)) => {
+                anvl_elaborate::source_position(Path::new(file), text.as_bytes(), at)
+            }
+            None => anvl_elaborate::source_position(path, program, place.offset),
+        };
+        Some((name.clone(), position))
+    };
+    let name = |subject: &_| match declared(subject, path) {
+        Some((name, position)) => format!("{position}: function `{name}`: "),
+        None => "built-in function: ".into(),
+    };
+    // A page can be published, so it must not reveal the folders of this computer.
+    let file = Path::new(path.file_name().unwrap_or_default());
+    let label = |subject: &_| match declared(subject, file) {
+        Some((name, position)) => format!("`{name}` ({position})"),
+        None => "a built-in function".into(),
+    };
     module(
         &compiled.program,
         &mut Layouts {
@@ -329,6 +395,8 @@ fn compile(path: &Path, program: &[u8], with_library: bool) -> Result<Vec<u8>> {
             names: &compiled.display_names,
             budget: &mut budget,
         },
+        name,
+        label,
     )
 }
 
