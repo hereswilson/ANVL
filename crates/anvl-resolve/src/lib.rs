@@ -1005,19 +1005,13 @@ fn collect_module(
         }
     }
 
+    // Messages keep the module path as written, so normalize it to compare.
     imports.sort_by(|left, right| {
-        (
-            left.local_normalized.as_ref(),
-            left.target_module.as_ref(),
-            left.target_name.as_ref(),
-            left.span.start,
-        )
-            .cmp(&(
-                right.local_normalized.as_ref(),
-                right.target_module.as_ref(),
-                right.target_name.as_ref(),
-                right.span.start,
-            ))
+        left.local_normalized
+            .cmp(&right.local_normalized)
+            .then_with(|| nfc(&left.target_module).cmp(&nfc(&right.target_module)))
+            .then_with(|| left.target_name.cmp(&right.target_name))
+            .then_with(|| left.span.start.cmp(&right.span.start))
     });
     let exports = symbols
         .iter()

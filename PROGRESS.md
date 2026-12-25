@@ -431,7 +431,7 @@ and link back to the trial. The counts above cover the delivery table only.
 
 <!-- test crates/anvl-elaborate/tests/parallel.rs 36B62D887C126987A370487C516F0BF7A53B86E5D5035F5B92CFC6317054931D -->
 <!-- test crates/anvl-elaborate/tests/source_contracts.rs 0599D33054899AA1896E841A349290E346D8D27BACC94A2E9EA5FB350D68FCBD -->
-<!-- test crates/anvl-resolve/tests/resolution.rs 931CDB70AF3B37089EA6EE134CB64B65730DC9AA95E30E62F039A9216D35283A -->
+<!-- test crates/anvl-resolve/tests/resolution.rs 52FD042B6E705BC192A3F8C313DBCD3FAF291593B82DDE1B3BE8A5AAD8D1BA57 -->
 <!-- test crates/anvl-host/tests/contract.rs 8263927B4BE8B3C71385DFE3EF2D652360339FF0A3C0941FD35F49CEF027797B -->
 <!-- test crates/anvl-host/tests/worker_protocol.rs EB6DEAFE8006D3E66478282D42650D64B1E55585D9F821E12EA2024917CAA01F -->
 <!-- test crates/anvl-runtime/tests/live_dispatch.rs 2AA7F02FAAC62AEE36910E4CF6581C707876D1FDA9C7FA808ED412507A9E7837 -->

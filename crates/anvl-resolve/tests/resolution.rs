@@ -411,6 +411,30 @@ fn enforces_private_access_and_normalized_binding_conflicts() {
 }
 
 #[test]
+fn repeated_imports_are_ordered_by_normalized_module_path() {
+    // Both spellings name the same module, so the later import is reported.
+    let (joined, apart) = ("\u{e9}", "e\u{301}");
+    for (first, second) in [
+        (joined, joined),
+        (joined, apart),
+        (apart, joined),
+        (apart, apart),
+    ] {
+        let earlier = format!("use {first}::X;");
+        let source = format!("{earlier} use {second}::X;");
+        let graph = resolve(&[("pkg@1", "main", parsed(&source))]);
+        let [found] = graph.diagnostics() else {
+            panic!("{source}: {:?}", graph.diagnostic_codes());
+        };
+        assert_eq!(
+            (found.code(), found.span().start, found.span().end),
+            ("N2003", earlier.len(), source.len()),
+            "{source}"
+        );
+    }
+}
+
+#[test]
 fn diagnoses_missing_names_ungrounded_cycles_and_module_mismatch() {
     let graph = resolve(&[
         (
