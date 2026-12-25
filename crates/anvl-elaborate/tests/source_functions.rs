@@ -1,7 +1,7 @@
 use anvl_elaborate::{compile_source, compile_source_with_admission};
 use anvl_runtime::{
-    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
-    TargetPointerWidth,
+    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ReferenceCostPolicy,
+    RuntimeValue, TargetPointerWidth,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
@@ -857,14 +857,12 @@ fn programs_that_cannot_be_built_yet_say_where() {
         let (open, close) = ("(1_u8 + ".repeat(depth), ")".repeat(depth));
         format!("module main; fn main()->u8 !{{panic}} {{ {open}1_u8{close} }}")
     };
-    let branch = "module main; fn first()->bool { true } \
-                  fn pick()->usize { let a=\"ab\"; let b=\"c\"; text::byte_len(if first() { a } else { b }) } \
-                  fn main()->usize { pick() }";
     let array = "module main; fn main()->u8 { let a=[\"a\", \"b\"]; 7_u8 }";
+    // `_` inside a pattern must not pass for a binding without a name.
+    let pattern = "module main; fn main()->u8 { let (_, b)=(1_u8, 2_u8); 7_u8 }";
     for (source, found, message) in [
-        // Reading an owned value through a branch is valid and not built yet.
-        (branch, "pick()", "cannot build `pick` yet"),
         (array, "[\"a\", \"b\"]", "Keep text and boxes in a Vec"),
+        (pattern, "(_, b)", "pattern is not yet supported"),
         (&nested(60), "(1_u8 + 1_u8)", "nests too deeply"),
     ] {
         let mut diagnostic = None;
@@ -882,4 +880,39 @@ fn programs_that_cannot_be_built_yet_say_where() {
         let marked = source[issue.offset..].trim_start();
         assert!(marked.starts_with(found), "{marked}");
     }
+}
+
+#[test]
+fn a_value_without_a_name_is_freed_at_once() {
+    // Decision 0056, item 2. `seed` holds 1,000 bytes, and so does each copy.
+    let peak = |names: [&str; 4]| {
+        let copies = names.map(|name| format!("let {name} = text::clone(seed);"));
+        let source = format!(
+            "module main; fn main() -> u8 !{{alloc}} {{ let seed = \"{}\"; {} 7_u8 }}",
+            "x".repeat(1000),
+            copies.concat()
+        );
+        let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
+        let input = MachineInput::new([], [], [], MachineLimits::generous())
+            .unwrap()
+            .with_sufficient_resources();
+        // The policy of `anvl run`, which counts a value until its last use.
+        let policy = ReferenceCostPolicy::ElementChargeV2;
+        let reference = Interpreter::new(&compiled.graph, input.clone())
+            .with_cost_policy(policy)
+            .run();
+        let (ssa, audit) = SsaInterpreter::new(&compiled.program, input)
+            .with_cost_policy(policy)
+            .run_with_audit();
+        assert_eq!(reference.semantic_observation(), ssa);
+        assert!(matches!(
+            reference.outcome(),
+            Some(Outcome::Return(RuntimeValue::Unsigned { value: 7, .. }))
+        ));
+        audit.peak_value_bytes
+    };
+    let unnamed = peak(["_"; 4]);
+    assert!((2000..3000).contains(&unnamed), "{unnamed}");
+    let named = peak(["a", "b", "c", "d"]);
+    assert!((5000..6000).contains(&named), "{named}");
 }

@@ -91,8 +91,24 @@ enum UseContext {
     Read,
     /// Read by a statement, so nothing receives the value.
     Unused,
+    /// Read after an `if` branch or a `match` arm hands it on. The branch gives
+    /// up its value, so this is an owning position too (OWN-003).
+    Branch,
     Own,
     Take,
+}
+
+impl UseContext {
+    const fn owns(self) -> bool {
+        matches!(self, Self::Branch | Self::Own | Self::Take)
+    }
+
+    const fn of_branch(self) -> Self {
+        match self {
+            Self::Read => Self::Branch,
+            other => other,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -452,6 +468,16 @@ impl Walker<'_> {
             .emit(code, &expression_id(self.module, node), None, None, true);
     }
 
+    /// Report an owned value that a place cannot give up as it stands.
+    fn emit_owned(&mut self, code: &'static str, node: &SyntaxNode, context: UseContext) {
+        if context == UseContext::Branch {
+            let id = expression_id(self.module, node);
+            self.checker.emit_reason(code, &id, "branch_value");
+        } else {
+            self.emit(code, node);
+        }
+    }
+
     fn use_root(
         &mut self,
         name: &str,
@@ -470,11 +496,11 @@ impl Walker<'_> {
             self.emit("O4001", node);
             return false;
         }
-        if !root.owned && !matches!(context, UseContext::Read | UseContext::Unused) {
+        if !root.owned && context.owns() {
             if root.copy {
                 return true;
             }
-            self.emit("O4005", node);
+            self.emit_owned("O4005", node, context);
             return false;
         }
         if context == UseContext::Take && !root.copy {
@@ -500,10 +526,11 @@ impl Walker<'_> {
         }
         let operation = match context {
             UseContext::Read | UseContext::Unused => None,
-            UseContext::Own if !root.copy => {
-                self.emit("O4002", node);
+            UseContext::Branch | UseContext::Own if !root.copy => {
+                self.emit_owned("O4002", node, context);
                 return false;
             }
+            UseContext::Branch => None,
             UseContext::Own => Some(CheckedOperationKind::Copy),
             UseContext::Take => {
                 if !root.copy {
@@ -559,38 +586,52 @@ impl Walker<'_> {
         valid
     }
 
-    /// A value that is only read stays in its variable. Refuse a block or a
-    /// match arm that would hand it on after that variable is gone.
+    /// A value that is only read stays in its variable. Refuse a block that
+    /// would hand it on after that variable is gone.
     fn outlives_scope(&mut self, value: &SyntaxNode, flow: &Flow) -> bool {
-        let copied = matches!(self.expression_type(value),
-            Some(CanonicalType::Primitive(primitive)) if primitive != PrimitiveType::Text);
-        if copied || !flow.reachable {
+        if !flow.reachable {
             return true;
         }
-        let mut values = vec![value.clone()];
-        while let Some(value) = values.pop() {
-            if !self.charge() {
-                return false;
-            }
-            let PlaceDesignation::Place { local_root, .. } = self.designate_place(&value, flow)
-            else {
-                values.extend(branch_results(&value));
-                continue;
-            };
-            let declared_here = flow
+        if let Some((value, local_root, _)) = self.owned_place_read(value, flow)
+            && flow
                 .scopes
                 .last()
-                .is_some_and(|scope| scope.iter().any(|root| root.name == local_root));
-            if declared_here
-                && self.expression_type(&value).is_some_and(|ty| {
-                    !is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
-                })
-            {
-                self.emit("O4005", &value);
-                return false;
-            }
+                .is_some_and(|scope| scope.iter().any(|root| root.name == local_root))
+        {
+            self.emit("O4005", &value);
+            return false;
         }
         !self.checker.exhausted
+    }
+
+    /// The affine place `value` reads, seen through any blocks around it.
+    fn owned_place_read(
+        &mut self,
+        value: &SyntaxNode,
+        flow: &Flow,
+    ) -> Option<(SyntaxNode, Box<str>, NormalizedPlace)> {
+        // Most values are numbers. Leave those out before spending any budget.
+        if matches!(self.expression_type(value),
+            Some(CanonicalType::Primitive(primitive)) if primitive != PrimitiveType::Text)
+        {
+            return None;
+        }
+        let mut value = value.clone();
+        loop {
+            if !self.charge() {
+                return None;
+            }
+            if let PlaceDesignation::Place {
+                local_root,
+                normalized,
+            } = self.designate_place(&value, flow)
+            {
+                let ty = self.expression_type(&value)?;
+                return (!is_copy(&ty, &self.environment.copy_definitions, self.checker, 1))
+                    .then_some((value, local_root, normalized));
+            }
+            value = block_value(&value)?;
+        }
     }
 
     fn walk_statement(&mut self, statement: &SyntaxNode, flow: &mut Flow) -> bool {
@@ -912,12 +953,12 @@ impl Walker<'_> {
                 .any(|suffix| syntax_kind(suffix) == Some(SyntaxKind::FieldSuffix));
             if valid
                 && projected
-                && matches!(propagation_context, UseContext::Own | UseContext::Take)
+                && propagation_context.owns()
                 && self.expression_type(node).is_some_and(|ty| {
                     !is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
                 })
             {
-                self.emit("O4006", node);
+                self.emit_owned("O4006", node, propagation_context);
                 return false;
             }
             return valid;
@@ -947,7 +988,7 @@ impl Walker<'_> {
             if !valid {
                 return false;
             }
-            if matches!(propagation_context, UseContext::Own | UseContext::Take) {
+            if propagation_context.owns() {
                 let projection_copy = self.projected_type(node).is_some_and(|ty| {
                     is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
                 });
@@ -956,7 +997,7 @@ impl Walker<'_> {
                 }
                 if !projection_copy {
                     let named = root.as_ref().and_then(|name| flow.roots.get(name.as_ref()));
-                    self.emit(
+                    self.emit_owned(
                         if named.is_some_and(|root| root.capability.is_some()) {
                             "O4005"
                         } else if named.is_none() || propagation_context == UseContext::Take {
@@ -965,6 +1006,7 @@ impl Walker<'_> {
                             "O4002"
                         },
                         node,
+                        propagation_context,
                     );
                     return false;
                 }
@@ -1291,27 +1333,10 @@ impl Walker<'_> {
         true
     }
 
-    /// A block or branch can end by reading an owned variable. The call then
-    /// reads that variable, as if it were the argument itself.
-    fn reserve_results(&mut self, value: &SyntaxNode, argument: &SyntaxNode, flow: &Flow) -> bool {
-        let mut results = branch_results(value);
-        while let Some(result) = results.pop() {
-            if !self.charge() {
-                return false;
-            }
-            let PlaceDesignation::Place { normalized, .. } = self.designate_place(&result, flow)
-            else {
-                results.extend(branch_results(&result));
-                continue;
-            };
-            let copied = self
-                .expression_type(&result)
-                .is_none_or(|ty| is_copy(&ty, &self.environment.copy_definitions, self.checker, 1));
-            if !copied && !self.reserve(AccessMode::Shared, normalized, argument, true) {
-                return false;
-            }
-        }
-        true
+    /// Keep the affine place `value` reads as it is until its use is over.
+    fn reserve_read(&mut self, value: &SyntaxNode, site: &SyntaxNode, flow: &Flow) -> bool {
+        self.owned_place_read(value, flow)
+            .is_none_or(|(_, _, place)| self.reserve(AccessMode::Shared, place, site, true))
     }
 
     fn walk_call(&mut self, node: &SyntaxNode, call: &SyntaxNode, flow: &mut Flow) -> bool {
@@ -1403,8 +1428,10 @@ impl Walker<'_> {
                                 self.emit("O4007", argument);
                                 valid = false;
                             }
+                            // A block can end by reading an owned variable. The
+                            // call reads it as if it were the argument itself.
                             PlaceDesignation::NotPlace => {
-                                valid &= self.reserve_results(&expression, argument, flow);
+                                valid &= self.reserve_read(&expression, argument, flow);
                             }
                         }
                     }
@@ -1436,6 +1463,19 @@ impl Walker<'_> {
             return self.walk_expression(first, context, flow);
         }
         let mut valid = self.walk_expression(first, UseContext::Read, flow);
+        // OP-003. `==` and `!=` read an owned left side where it is stored, so
+        // the right side cannot change it. A third operand sees only a `bool`.
+        let access_start = self.active.len();
+        if valid
+            && syntax_kind(node) == Some(SyntaxKind::Equality)
+            && let Some((_, _, place)) = self.owned_place_read(first, flow)
+        {
+            self.active.push(ActiveAccess {
+                mode: AccessMode::Shared,
+                place,
+                source: expression_id(self.module, first),
+            });
+        }
         for operand in &operands[1..] {
             if short_circuit {
                 let skipped = flow.clone();
@@ -1445,6 +1485,7 @@ impl Walker<'_> {
             } else {
                 valid &= self.walk_expression(operand, UseContext::Read, flow);
             }
+            self.active.truncate(access_start);
         }
         valid
     }
@@ -1464,6 +1505,7 @@ impl Walker<'_> {
             return true;
         };
         let mut valid = self.walk_expression(&condition, UseContext::Read, flow);
+        let context = context.of_branch();
         let entry = flow.clone();
         let blocks = children_vec(node, SyntaxKind::Block);
         let Some(then_block) = blocks.first() else {
@@ -1568,10 +1610,7 @@ impl Walker<'_> {
                 expressions.first()
             };
             if let Some(body) = body {
-                valid &= self.walk_expression(body, context, &mut arm_flow);
-                if valid && context == UseContext::Read {
-                    valid = self.outlives_scope(body, &arm_flow);
-                }
+                valid &= self.walk_expression(body, context.of_branch(), &mut arm_flow);
             }
             self.close_scope(&mut arm_flow, &arm);
             self.active.truncate(access_start);
@@ -1832,38 +1871,22 @@ fn exit_cleanup_roots(flow: &Flow, retained_scopes: usize) -> Vec<Box<str>> {
         .collect()
 }
 
-/// The expressions that give a block, `if` or `match` its value.
-fn branch_results(value: &SyntaxNode) -> Vec<SyntaxNode> {
-    let last = |block: &SyntaxNode| children_vec(block, SyntaxKind::Expression).pop();
+/// The expression that gives a block its value, if `value` is a block.
+fn block_value(value: &SyntaxNode) -> Option<SyntaxNode> {
     let mut current = value.clone();
-    loop {
-        match syntax_kind(&current) {
-            Some(SyntaxKind::Block) => return last(&current).into_iter().collect(),
-            Some(SyntaxKind::IfExpression) => {
-                return children_vec(&current, SyntaxKind::Block)
-                    .iter()
-                    .filter_map(last)
-                    .chain(child(&current, SyntaxKind::IfExpression))
-                    .collect();
-            }
-            Some(SyntaxKind::MatchExpression) => {
-                return children_vec(&current, SyntaxKind::MatchArm)
-                    .iter()
-                    .filter_map(last)
-                    .collect();
-            }
-            _ => {}
-        }
+    while syntax_kind(&current) != Some(SyntaxKind::Block) {
         let operator = current.direct_tokens().any(|token| {
             matches!(token.leaf_kind(), LeafKind::Token(kind)
                 if !matches!(kind, TokenKind::LeftParen | TokenKind::RightParen))
         });
         let mut nested = current.children();
-        let (Some(only), None, false) = (nested.next(), nested.next(), operator) else {
-            return Vec::new();
-        };
+        let only = nested.next().filter(|_| nested.next().is_none())?;
+        if operator {
+            return None;
+        }
         current = only;
     }
+    children_vec(&current, SyntaxKind::Expression).pop()
 }
 
 /// The expression inside plain parentheses, as opposed to a tuple.

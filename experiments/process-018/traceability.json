@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1154,
+    "code_files": 1160,
     "exact_change_mentions": 207,
-    "declared_scope_only": 947,
+    "declared_scope_only": 953,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 441,
-  "linked_files": 1434,
+  "markdown_pages": 442,
+  "linked_files": 1435,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -7129,6 +7129,54 @@
       ]
     },
     {
+      "path": "examples/basics/74_ignored_result.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/75_discard_on_purpose.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/76_branch_owns_its_value.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/77_changed_while_compared.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/78_float_too_large.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/79_empty_variant_list.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -13087,6 +13135,11 @@
           "missing": false
         },
         {
+          "path": "spec/lexical.json",
+          "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -13773,6 +13826,11 @@
           "missing": false
         },
         {
+          "path": "spec/lexical.json",
+          "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -14416,6 +14474,11 @@
         {
           "path": "spec/grammar/core0.ebnf",
           "expected": "54eb4d03b16fdcdbd32babd30270a0cec52601a38260badef7ccb0d1f5c79b61",
+          "missing": false
+        },
+        {
+          "path": "spec/lexical.json",
+          "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
           "missing": false
         },
         {
@@ -15067,6 +15130,11 @@
           "missing": false
         },
         {
+          "path": "spec/lexical.json",
+          "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -15480,6 +15548,11 @@
           "missing": false
         },
         {
+          "path": "spec/lexical.json",
+          "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -15890,6 +15963,11 @@
         {
           "path": "spec/grammar/core0.ebnf",
           "expected": "54eb4d03b16fdcdbd32babd30270a0cec52601a38260badef7ccb0d1f5c79b61",
+          "missing": false
+        },
+        {
+          "path": "spec/lexical.json",
+          "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
           "missing": false
         },
         {

@@ -850,7 +850,7 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | Kind | Normative form and behavior |
 | --- | --- |
 | Integer | A digit sequence is one radix-valid digit followed by zero or more radix-valid digits or underscores that occur only between digits. Integer forms are decimal, `0b`/`0B` binary, `0o`/`0O` octal, or `0x`/`0X` hexadecimal, followed by an optional `_i8`, `_i16`, `_i32`, `_i64`, `_i128`, `_u8`, `_u16`, `_u32`, `_u64`, `_u128`, or `_usize` suffix. All unsuffixed integer literals default to i32 when representable and otherwise require contextual typing. Normalization records the radix, removes digit separators, lowercases hexadecimal digits, and records the suffix separately. |
-| Floating | Decimal floating forms are decimal-digits `.` decimal-digits with an optional exponent, or decimal-digits with a required exponent. An exponent is `e` or `E`, an optional `+` or `-`, and decimal-digits. An optional `_f32` or `_f64` suffix follows the complete form. Leading-dot, trailing-dot, hexadecimal, NaN, and infinity literals do not exist. Normalization removes digit separators, lowercases `E`, and records the suffix separately; binary rounding occurs during typed constant evaluation. Without context, a valid float defaults to f64. |
+| Floating | Decimal floating forms are decimal-digits `.` decimal-digits with an optional exponent, or decimal-digits with a required exponent. An exponent is `e` or `E`, an optional `+` or `-`, and decimal-digits. An optional `_f32` or `_f64` suffix follows the complete form. Leading-dot, trailing-dot, hexadecimal, NaN, and infinity literals do not exist. Normalization removes digit separators, lowercases `E`, and records the suffix separately; binary rounding occurs during typed constant evaluation, and a literal that rounds to infinity is rejected (LIT-004). Without context, a valid float defaults to f64. |
 | Character | Single quotes contain exactly one Unicode scalar value after escape decoding. Empty, multi-scalar, surrogate, raw-line-break, and unterminated character literals are rejected. |
 | Text | Double quotes contain zero or more Unicode scalar values and escapes but no raw logical line break. Text and character escapes are `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, and `\u{H}` where H is one through six hexadecimal digits denoting a Unicode scalar value. A text literal is a fresh immutable value whose allocation may be static and therefore does not itself imply alloc. |
 | Boolean | true and false only. No integer-to-bool conversion exists. |
@@ -868,7 +868,7 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | --- | --- |
 
 
-| LIT-004 | Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. Malformed literals preserve their original token span and expose no normalized value. |
+| LIT-004 | Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. A float literal whose nearest value in its type is infinite reports T3002; one too small to represent rounds to zero. Malformed literals preserve their original token span and expose no normalized value. |
 | --- | --- |
 
 
@@ -1090,7 +1090,7 @@ Core-0 adopts a value model with affine ownership and second-class access. This 
 | --- | --- |
 
 
-| OWN-003 | Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002. |
+| OWN-003 | Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, the value of an `if` branch or `match` arm that anything uses, even if only to read it, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002. |
 | --- | --- |
 
 
@@ -1192,7 +1192,7 @@ Core-0 has no user-defined operators. The machine registry `spec/operators.json`
 | --- | --- |
 | OP-001 | Exact operator authority. Operand families, result types, evaluation order, short-circuiting, const eligibility, and failure behavior are defined only by `spec/operators.json` and the rules above. |
 | OP-002 | No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. |
-| OP-003 | Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch. |
+| OP-003 | Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch. An affine left operand is a `read` access that lasts until the comparison ends, so a right operand that assigns it, takes it or passes it as `inout` is O4004. |
 | OP-004 | Unsupported operations. An operator/type combination outside the registry is rejected with T3040. When the sole problem is an unavailable implicit numeric conversion, T3003 remains the primary diagnostic. |
 
 HANDLING ABSENCE EXPLICITLY
@@ -1220,6 +1220,7 @@ The explicit clone makes ownership and allocation cost visible. Infallible alloc
 | ERR-003 | Propagation operator. For `x?` in a function returning `Result<U,E>`, `x` must be `Result<T,E>`; `Ok` yields `T` and `Err` returns the same `E`. In a function returning `Option<U>`, `x` must be `Option<T>`; `Some` yields `T` and `None` returns `None`. No automatic error conversion occurs. |
 | ERR-004 | Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`. Semantic `PanicInfo` contains the exact definition subject, exact executable-node subject, and exactly one payload: `Explicit{text}`, `Overflow`, `DivideByZero`, `InvalidShift`, `Bounds`, `AssertionFailed`, or `ContractViolation{phase, ordinal}`. Only explicit panic text is semantic; formatted messages, spans, backtraces, and provenance locations are report metadata. |
 | ERR-005 | Ownership of propagation. `?` consumes its operand. A named affine `Option` or `Result` requires an owning operand such as `(take value)?`; Copy operands may be propagated without `take`. |
+| ERR-006 | Ignored results. A `Result` that is the value of an expression statement or the final value of a `loop` body is T3012. `let _ = value;` discards one on purpose: it binds nothing and drops the value at once. |
 
 ### 9.2 Effects
 
@@ -2016,7 +2017,7 @@ The v0.3.1 kit expands the seed corpus for operator semantics, constants, patter
 The companion `grammar/core0.ebnf` is normative. Lexical terminals are resolved by Section 3 and `spec/lexical.json`.
 
 ```text
-(* ANVL Core-0 normative grammar, version 0.3.4, 2026-10-01. *)
+(* ANVL Core-0 normative grammar, version 0.3.4, 2026-12-25. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
@@ -2028,7 +2029,7 @@ item             = ["pub"], (struct-decl | enum-decl | type-alias | const-decl |
 struct-decl      = "struct", identifier, [generic-params], "{", {field-decl}, "}" ;
 field-decl       = ["pub"], identifier, ":", type, "," ;
 enum-decl        = "enum", identifier, [generic-params], "{", {variant-decl}, "}" ;
-variant-decl     = identifier, ["(", type-list, [","], ")" | "{", {field-decl}, "}"], "," ;
+variant-decl     = identifier, ["(", [type-list, [","]], ")" | "{", {field-decl}, "}"], "," ;
 type-alias       = "type", identifier, [generic-params], "=", type, ";" ;
 const-decl       = "const", identifier, ":", type, "=", expression, ";" ;
 
@@ -2156,6 +2157,7 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | T3009 | generic_instantiation_limit | Distinct generic instantiations exceed 8,192 for one definition or the program-wide backstop, before layout sharing or code generation. |
 | T3010 | optional_value_requires_handling | `Option<T>` is used where `T` is required. |
 | T3011 | null_not_in_language | `null`/`nil`/`undefined` is not a language value. |
+| T3012 | ignored_result | A `Result` is ignored. Handle it with `match` or `?`, or discard it with `let _ = value;`. |
 | T3020 | non_exhaustive_match | A match has one deterministic source-shaped unhandled-value witness. |
 | T3021 | unreachable_match_arm | Earlier valid unguarded patterns make this later arm unreachable. |
 | T3030 | truthiness_not_supported | Condition must have type `bool`. |

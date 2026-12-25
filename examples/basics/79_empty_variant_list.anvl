@@ -1,0 +1,13 @@
+module main;
+
+enum Reply { Empty(), Word(text), Silence, }
+
+fn size(reply: Reply) -> usize {
+    match reply {
+        Reply::Empty() => 1_usize,
+        Reply::Word(word) => text::byte_len(word),
+        Reply::Silence => 0_usize,
+    }
+}
+
+fn main() -> usize !{panic} { size(Reply::Empty()) * 100_usize + size(Reply::Word("four")) * 10_usize + size(Reply::Silence) }

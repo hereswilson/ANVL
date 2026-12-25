@@ -826,5 +826,65 @@
     },
     "provisional": false,
     "note": "NAM-005: a parameter may not reuse a visible name. Before December 25, 2026 this printed 1."
+  },
+  {
+    "file": "74_ignored_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "9:5: T3012"
+    },
+    "provisional": false,
+    "note": "ERR-006: a statement cannot ignore a `Result`. Rust warns here."
+  },
+  {
+    "file": "75_discard_on_purpose.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "12"
+    },
+    "provisional": false,
+    "note": "ERR-006: discarding a result on purpose. Every text is freed once."
+  },
+  {
+    "file": "76_branch_owns_its_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:53: O4002"
+    },
+    "provisional": false,
+    "note": "OWN-003: read inside each branch, or move the value out with `take`."
+  },
+  {
+    "file": "77_changed_while_compared.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:15: O4004"
+    },
+    "provisional": false,
+    "note": "OP-003: an owned left side cannot change during a comparison."
+  },
+  {
+    "file": "78_float_too_large.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:20: T3002"
+    },
+    "provisional": false,
+    "note": "LIT-004: this literal used to become infinity. Rust and Java refuse it too."
+  },
+  {
+    "file": "79_empty_variant_list.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140"
+    },
+    "provisional": false,
+    "note": "Decision 0056: `Empty()` is a variant with no payload, built and matched with parentheses."
   }
 ]

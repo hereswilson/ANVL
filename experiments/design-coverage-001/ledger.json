@@ -7,9 +7,57 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-12-24",
+  "reviewed_on": "2026-12-25",
   "decision_root": "spec/decisions",
   "sources": [
+    {
+      "id": "S124",
+      "kind": "official_documentation",
+      "title": "Swift Evolution SE-0155: normalize enum case representation",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0155-normalize-enum-case-representation.md",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0056"
+      ],
+      "caution": "Swift removed the empty form because its type confused people. Rust keeps it."
+    },
+    {
+      "id": "S123",
+      "kind": "specification",
+      "title": "Java Language Specification 21, section 3.10.2: floating-point literals",
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0056"
+      ],
+      "caution": "Java also refuses a nonzero literal that rounds to zero, which this decision does not."
+    },
+    {
+      "id": "S122",
+      "kind": "official_documentation",
+      "title": "Rust compiler error E0382: use of a moved value",
+      "url": "https://doc.rust-lang.org/stable/error_codes/E0382.html",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0056"
+      ],
+      "caution": "Rust moves a value out of a branch without a marker. ANVL asks for `take`."
+    },
+    {
+      "id": "S121",
+      "kind": "paper",
+      "title": "Yuan et al., Simple Testing Can Prevent Most Critical Failures, OSDI 2014",
+      "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0056"
+      ],
+      "caution": "A study of failures in five distributed systems written mostly in Java. It does not measure a compiler rule."
+    },
     {
       "id": "S120",
       "kind": "official_documentation",
@@ -1246,6 +1294,42 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0056",
+      "path": "spec/decisions/0056-refuse-four-silent-mistakes.md",
+      "content_hash": "sha256:5595d3265553e14dc3593bc02664b61d27772d4eed3245217d750fe9faab540c",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S121",
+        "S122",
+        "S123",
+        "S124"
+      ],
+      "alternatives_reviewed": [
+        "Warn about an ignored Result, as Rust does",
+        "Carry a borrowed value out of a branch",
+        "Copy the left side of a comparison first",
+        "Keep a float literal that becomes infinity",
+        "Refuse an empty variant list, as Swift does"
+      ],
+      "executable_evidence": [
+        "crates/anvl-type/tests/access_checking.rs",
+        "crates/anvl-type/tests/type_checking.rs",
+        "crates/anvl-elaborate/tests/source_functions.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "One of 733 ANVL programs in eleven projects stopped compiling, the report of the ignored Result. Handle or discard a Result, read inside each branch, or write a smaller literal. Allowing any of these again breaks no accepted program.",
+      "revisit_triggers": [
+        "Before a borrowed value may leave a branch, decide how long the borrow lasts.",
+        "Before ANVL has warnings that stop a build, compare them with this error.",
+        "A program that passes every check still cannot be built."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-25. The rule text and the rule-set hash changed, so every function identity did too."
+    },
     {
       "id": "0055",
       "path": "spec/decisions/0055-private-struct-fields.md",

@@ -1478,9 +1478,27 @@ fn compile_pipeline_inner<'a, S>(
                     Some("This struct has a private field. End the pattern with `..` to skip it.")
                 }
                 Some("type_parts") => Some(TYPE_TOO_LARGE),
+                Some("branch_value") => Some(
+                    "A branch hands its value on, so it cannot end by only reading an owned value. Read it inside each branch, or move a whole variable with `take`.",
+                ),
                 _ => None,
             } {
                 report.message = message.into();
+            }
+            if let Some(conflict) = issue.access_conflict() {
+                // Both places start at one variable. Show only that, because a field
+                // inside a pattern may have no name.
+                let place = conflict.prior_place();
+                let root = place.split(['.', '[']).next().unwrap_or(place);
+                report.message = if conflict.prior_mode() == "read" {
+                    format!(
+                        "`{root}` is still being read here, so it cannot be changed, taken or passed as `inout` yet."
+                    )
+                } else {
+                    format!(
+                        "`{root}` is already passed as `inout` here, so nothing else can use it yet."
+                    )
+                };
             }
             if issue.reason() == Some("alias_cycle") {
                 report.message = "Type alias cycle has no finite expansion.".into();
@@ -2236,6 +2254,45 @@ fn source_diagnostic(code: &'static str, offset: usize) -> CompilationDiagnostic
             .map_or("Source was rejected.", |issue| issue.summary)
             .to_owned(),
     }
+}
+
+#[test]
+fn a_function_that_lowering_refuses_is_named() {
+    use anvl_type::PrimitiveType;
+    // Every program that passes the checks and stops here is a bug, and none is
+    // known. Give `pick` a result that its body does not have.
+    let source = b"module main; fn pick() -> u8 { 3_u8 } fn main() -> u8 { pick() }";
+    let compiled = compile_source(source, TargetPointerWidth::W64).unwrap();
+    let places = &compiled.function_places;
+    let signatures = compiled.graph.definitions().iter().enumerate();
+    let signatures = signatures
+        .map(|(index, definition)| {
+            let result = match places[definition.subject()].name.as_ref() {
+                "pick" => PrimitiveType::Bool,
+                _ => PrimitiveType::U8,
+            };
+            (
+                anvl_runtime::DefinitionIndex::new(index as u32),
+                LoweringSignature::new([], SsaType::Language(CanonicalType::Primitive(result)), []),
+            )
+        })
+        .collect();
+    let limits = CompilationLimits::default().ssa;
+    let issue = unbuilt_function(&compiled.graph, signatures, limits, places).unwrap();
+    assert_eq!((issue.code, issue.file), ("CLI0001", 0));
+    assert!(
+        source[issue.offset..]
+            .trim_ascii_start()
+            .starts_with(b"pick()")
+    );
+    assert!(
+        issue
+            .message
+            .starts_with("The compiler cannot build `pick` yet (")
+            && issue.message.ends_with("). This is a gap in the compiler."),
+        "{}",
+        issue.message
+    );
 }
 
 #[test]

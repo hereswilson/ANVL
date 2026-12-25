@@ -304,7 +304,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-type/tests/effect_contract_resource.rs 93AFF3757662274058A8B5722FB75CA5A5B24B8F63D057CAC90DAF6565D41117 -->
 <!-- test crates/anvl-elaborate/tests/source_guards.rs 2370F2D65F4D1F231F060A838F3B16C164C06974D6A17F3A8F415B5A6FF4A75D -->
 <!-- test crates/anvl-elaborate/tests/source_conversions.rs 25C73EFEF92A7D0D8C69DDAF88B9A610AD8F57D1FEBBC1F1CD928BCA4B371D4C -->
-<!-- test crates/anvl-elaborate/tests/source_functions.rs 5C548C00B2440C991A0675AFF8C27C5F49481D4DF34ECA98D1292D948938A5F9 -->
+<!-- test crates/anvl-elaborate/tests/source_functions.rs D2D7A876876E850C6AAEF80CEA2D9201D95A0C7E7607D22C0DB2F418B073F396 -->
 <!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
 <!-- test crates/anvl-ssa/tests/core_ssa.rs 9784931FB3BD44E406964D7F6F96B40695B63AE090C5D584572F5618F6196C2E -->
@@ -317,7 +317,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
 <!-- test crates/anvl-native/tests/shared_function.rs 95FBA5F970587B6862F72F21BE3AAAD92496C026984F4F48C7A6B83BB5F3C3A6 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/cli.rs 1BF3359424DFC79CBD80B00D6A47244B6EEA6AE477FAA92AE67DB6215E84ED98 -->
+<!-- test crates/anvl-elaborate/tests/cli.rs DE94433C5317F76DE9CE2D28DE55B648AB638CA5F58D3E8B2DC370664D3401E3 -->
 <!-- test crates/anvl-native/tests/native_scalar.rs 9F9513CA3380901B64DCE9D8DAA480A4471973A8BB9FBDEC4857BDDE2B10BC7F -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 06969330E93D393325E2BF594357184B2C8B60B94E1F8A9612CB0A461408AAA8 -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
@@ -436,7 +436,7 @@ and link back to the trial. The counts above cover the delivery table only.
 <!-- test crates/anvl-host/tests/worker_protocol.rs EB6DEAFE8006D3E66478282D42650D64B1E55585D9F821E12EA2024917CAA01F -->
 <!-- test crates/anvl-runtime/tests/live_dispatch.rs 2AA7F02FAAC62AEE36910E4CF6581C707876D1FDA9C7FA808ED412507A9E7837 -->
 <!-- test crates/anvl-elaborate/tests/testing_cli.rs 26AE0A68B6C491B027FA2F7AD42F6FADD5C48C260EF5ADC5D273A7A4901124A3 -->
-<!-- test crates/anvl-type/tests/affine_flow.rs 36D275D8D251E30CCD92D23732EE584EDD26ECE035F529985ADEDB7CD9660C42 -->
+<!-- test crates/anvl-type/tests/affine_flow.rs C1890045F43C44A7AF2415F90D506D9A04ACBC39117EDFF594FC21290EBF0E99 -->
 
 ## Open tasks
 

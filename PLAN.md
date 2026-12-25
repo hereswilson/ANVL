@@ -24,15 +24,10 @@ moves. `text` has no slice operation, so each word is copied one character at a
 time. An owned value cannot be moved out of an `inout` parameter, even to put an
 updated one back, so every function takes its maps and hands them back.
 
-The compiler cannot build these valid programs with owned values yet. The
-error names the function and its line:
-
-- Reading a value through a branch when something uses the result, as in
-  `text::byte_len(if c { a } else { b })`. The compiler has no way to carry a
-  borrowed value out of a branch. Until that is designed, put the read inside
-  each branch.
-- `a == { a = f(); g() }`, where the right side assigns or takes what the left
-  side reads.
+[Decision 0056](spec/decisions/0056-refuse-four-silent-mistakes.md) settled the
+last two kinds of program with owned values that passed the checks and then could
+not be built. Both are errors now. If the compiler ever says it cannot build a
+function yet, that is a new bug, and the error names the function and its line.
 
 The exact identity of a function ([Decision 0027](spec/decisions/0027-layered-typed-semantic-graph-identities.md))
 covers its expressions, but not which variable a statement assigns, `break` or

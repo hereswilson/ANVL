@@ -182,7 +182,8 @@ fn expect(cases: &[(&str, &[&str])]) {
         fn two(a: u8, b: u8) -> u8 !{} { b }
         fn look(t: text, b: u8) -> u8 !{} { b }
         fn change(inout a: u8, b: u8) -> u8 !{} { b }
-        fn both(a: text, inout b: text) -> u8 !{} { 1_u8 }"#;
+        fn both(a: text, inout b: text) -> u8 !{} { 1_u8 }
+        fn note(inout a: text, same: bool) -> u8 !{} { 1_u8 }"#;
     for (body, wanted) in cases {
         let source = format!(
             "{items} fn run(p: P, take o: Option<text>, c: bool, n: u8) -> u8 !{{panic}} {{ {body} }}"
@@ -270,10 +271,6 @@ fn a_value_that_is_only_read_cannot_outlive_its_variable() {
         ("look({ let q = make(); q.name }, 1_u8)", &["O4005"]),
         ("look({ let t = \"x\"; t }, 1_u8)", &["O4005"]),
         (
-            "look({ let t = \"x\"; if c { t } else { \"y\" } }, 1_u8)",
-            &["O4005"],
-        ),
-        (
             "look(match o { Option::Some(t) => t, _ => \"y\", }, 1_u8)",
             &["O4005"],
         ),
@@ -288,6 +285,108 @@ fn a_value_that_is_only_read_cannot_outlive_its_variable() {
             &[],
         ),
         ("look({ let k = 1_u8; p.name }, 1_u8)", &[]),
+    ]);
+}
+
+#[test]
+fn a_branch_gives_up_the_value_it_hands_on() {
+    // OWN-003 and Decision 0056, item 3.
+    expect(&[
+        (
+            "let a = \"x\"; let b = \"y\"; look(if c { a } else { b }, 1_u8)",
+            &["O4002", "O4002"],
+        ),
+        (
+            "let a = \"x\"; look(match n { 0_u8 => a, _ => \"y\", }, 1_u8)",
+            &["O4002"],
+        ),
+        (
+            "let a = \"x\"; look(if c { \"y\" } else if n > 1_u8 { { a } } else { \"z\" }, 1_u8)",
+            &["O4002"],
+        ),
+        (
+            "look({ let t = \"x\"; if c { t } else { \"y\" } }, 1_u8)",
+            &["O4002"],
+        ),
+        (
+            "let a = \"x\"; if (if c { a } else { \"y\" }) == \"y\" { 1_u8 } else { 0_u8 }",
+            &["O4002"],
+        ),
+        // So is a field, even the same one in both branches.
+        (
+            "let q = make(); look(if c { q.name } else { q.name }, 1_u8)",
+            &["O4002", "O4002"],
+        ),
+        ("look(if c { p.name } else { \"y\" }, 1_u8)", &["O4005"]),
+        (
+            "look(if c { make().name } else { \"y\" }, 1_u8)",
+            &["O4006"],
+        ),
+        ("(if c { p } else { make() }).n", &["O4005"]),
+        // Moving it out is fine, and then it is gone.
+        (
+            "let a = \"x\"; look(if c { take a } else { \"y\" }, 1_u8)",
+            &[],
+        ),
+        (
+            "let a = \"x\"; look(if c { take a } else { \"y\" }, 1_u8); eat(take a)",
+            &["O4001"],
+        ),
+        // So is a number, a read inside the branch, a plain block, and a
+        // statement whose value nothing uses.
+        ("two(if c { p.n } else { n }, 1_u8)", &[]),
+        ("if c { look(p.name, 1_u8) } else { 0_u8 }", &[]),
+        ("let a = \"x\"; look({ a }, 1_u8); eat(take a)", &[]),
+        (
+            "let a = \"x\"; if c { a } else { p.name }; eat(take a)",
+            &[],
+        ),
+    ]);
+}
+
+#[test]
+fn an_owned_left_side_stays_as_it_is_during_a_comparison() {
+    // OP-003 and Decision 0056, item 4.
+    for operator in ["==", "!="] {
+        for (left, change) in [
+            ("a", "a = \"y\";"),
+            ("a", "eat(take a);"),
+            ("a", "note(inout a, true);"),
+            ("(a)", "a = \"y\";"),
+            ("({ let k = 1_u8; a })", "a = \"y\";"),
+            ("q.name", "q = make();"),
+            ("q.name", "q.name = \"y\";"),
+            ("a", "if c { a = \"y\"; };"),
+        ] {
+            let body = format!(
+                "var a = \"x\"; var q = make(); let r = {left} {operator} {{ {change} \"x\" }}; 1_u8"
+            );
+            expect(&[(&body, &["O4004"])]);
+        }
+    }
+    expect(&[
+        // Another field, a number and a finished comparison are free.
+        (
+            "var q = make(); let r = q.name == { q.m = 5_u8; \"x\" }; q.m",
+            &[],
+        ),
+        ("var k = 1_u8; let r = k == { k = 2_u8; 1_u8 }; k", &[]),
+        (
+            "var q = make(); let r = q.n == { q = make(); 1_u8 }; q.n",
+            &[],
+        ),
+        ("var a = \"x\"; let r = a == \"x\"; a = \"y\"; 1_u8", &[]),
+        // The third operand is compared with a `bool`.
+        (
+            "var a = \"x\"; let r = a == \"x\" == { a = \"y\"; true }; 1_u8",
+            &[],
+        ),
+        (
+            "var a = \"x\"; let r = a == \"x\" && { a = \"y\"; true }; 1_u8",
+            &[],
+        ),
+        // Reading beside an `inout` argument was allowed, and still is.
+        ("var a = \"x\"; note(inout a, a == \"x\")", &[]),
     ]);
 }
 

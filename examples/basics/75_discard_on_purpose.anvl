@@ -1,0 +1,18 @@
+module main;
+
+fn save(n: u32) -> Result<text, text> !{alloc} {
+    if n < 10_u32 { Result::Ok(text::clone("saved")) } else { Result::Err(text::clone("too large")) }
+}
+
+// `let _ =` drops a value at once and binds no name, so it can repeat.
+fn main() -> u32 !{alloc, panic} {
+    let word = text::clone("spare");
+    let _ = take word;
+    var n = 8_u32;
+    while n < 12_u32 {
+        let _ = save(n);
+        let _ = save(n + 1_u32);
+        n = n + 1_u32;
+    };
+    n
+}

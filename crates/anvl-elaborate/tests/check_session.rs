@@ -149,11 +149,9 @@ fn a_session_covers_functions_that_main_does_not_reach() {
     // The compiler cannot build `pick` yet.
     let broken = "module main;
 fn identity<T>(take value: T) -> T { take value }
-fn full() -> text !{alloc} { text::clone(\"a\") }
-fn pick(first: bool) -> bool !{alloc} {
-    let a = full();
-    let b = full();
-    (if first { a } else { b }) == \"a\"
+fn pick(second: bool) -> u8 {
+    let words = [\"a\", \"b\"];
+    if second { 2_u8 } else { 1_u8 }
 }
 fn main() -> u8 { identity(3_u8) }
 ";
@@ -162,9 +160,9 @@ fn main() -> u8 { identity(3_u8) }
     let row = request(&mut child, &mut out, "run");
     assert_eq!(row["status"], "incomplete", "{row}");
     let error = row["error"].as_str().unwrap();
-    assert!(error.contains(":4:4: CLI0001: "), "{error}");
-    assert!(error.contains("`pick`"), "{error}");
-    fs::write(&path, broken.replace("(if first { a } else { b })", "a")).unwrap();
+    assert!(error.contains(":4:17: CLI0001: "), "{error}");
+    assert!(error.contains("Keep text and boxes in a Vec"), "{error}");
+    fs::write(&path, broken.replace("[\"a\", \"b\"]", "[1_u8, 2_u8]")).unwrap();
     assert_eq!(request(&mut child, &mut out, "run")["status"], "pass");
     drop(child.stdin.take());
     child.wait().unwrap();

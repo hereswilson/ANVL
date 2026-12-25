@@ -266,6 +266,11 @@
       "summary": "`null`/`nil`/`undefined` is not a language value."
     },
     {
+      "category": "ignored_result",
+      "code": "T3012",
+      "summary": "A `Result` is ignored. Handle it with `match` or `?`, or discard it with `let _ = value;`."
+    },
+    {
       "category": "non_exhaustive_match",
       "code": "T3020",
       "summary": "A match has one deterministic source-shaped unhandled-value witness."

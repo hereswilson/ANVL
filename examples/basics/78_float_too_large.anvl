@@ -1,0 +1,4 @@
+module main;
+
+// The largest f32 is about 3.4e38.
+fn main() -> f32 { 1e39 }

@@ -1,0 +1,11 @@
+module main;
+
+fn save(n: u32) -> Result<u32, text> {
+    if n < 10_u32 { Result::Ok(n) } else { Result::Err("too large") }
+}
+
+// The first save fails. Its error must not vanish without a trace.
+fn main() -> u32 {
+    save(12_u32);
+    7_u32
+}

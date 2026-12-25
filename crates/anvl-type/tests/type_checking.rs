@@ -1743,3 +1743,129 @@ fn failed_nested_expression_does_not_leave_ranges_on_later_expressions() {
         text[expression.key().start()..expression.key().end()].trim() == "256"
     }));
 }
+
+#[test]
+fn a_result_cannot_be_ignored() {
+    // ERR-006 and Decision 0056, items 1 and 2.
+    let codes = |body: &str| {
+        let source = format!(
+            "module test; type Outcome = Result<u8, text>;
+             fn risky(n: u8) -> Result<u8, u8> !{{}} {{ Result::Ok(n) }}
+             fn named() -> Outcome !{{}} {{ Result::Ok(1_u8) }}
+             fn maybe() -> Option<u8> !{{}} {{ Option::None }}
+             fn keep<T>(take value: T) -> T !{{}} {{ take value }}
+             fn run(c: bool) -> Result<u8, u8> !{{}} {{ {body} }}"
+        );
+        let checked = check_source(&source, CheckMode::Build);
+        // Each error marks the ignored value.
+        let marked = checked
+            .diagnostics()
+            .iter()
+            .map(|issue| {
+                let mut ends = issue.expression().rsplit(':');
+                let end: usize = ends.next().unwrap().parse().unwrap();
+                let start: usize = ends.next().unwrap().parse().unwrap();
+                source[start..end].trim().to_owned()
+            })
+            .collect::<Vec<_>>();
+        (checked.diagnostic_codes(), marked)
+    };
+    for (body, ignored) in [
+        ("risky(1_u8); risky(2_u8)", "risky(1_u8)"),
+        ("named(); risky(2_u8)", "named()"),
+        ("keep(risky(1_u8)); risky(2_u8)", "keep(risky(1_u8))"),
+        ("{ named() }; risky(2_u8)", "{ named() }"),
+        (
+            "if c { risky(1_u8) } else { risky(3_u8) }; risky(2_u8)",
+            "if c { risky(1_u8) } else { risky(3_u8) }",
+        ),
+        (
+            "match c { true => risky(1_u8), false => risky(3_u8), }; risky(2_u8)",
+            "match c { true => risky(1_u8), false => risky(3_u8), }",
+        ),
+        (
+            "loop { break risky(1_u8); }; risky(2_u8)",
+            "loop { break risky(1_u8); }",
+        ),
+        ("loop { if c { break; }; named() }; risky(2_u8)", "named()"),
+        ("let r = risky(1_u8); r; r", "r"),
+        ("if c { risky(1_u8); }; risky(2_u8)", "risky(1_u8)"),
+    ] {
+        assert_eq!(
+            codes(body),
+            (vec!["T3012"], vec![ignored.to_owned()]),
+            "{body}"
+        );
+    }
+    for body in [
+        "let _ = risky(1_u8); let _ = named(); risky(2_u8)",
+        "let unread = risky(1_u8); risky(2_u8)",
+        "risky(1_u8)?; risky(2_u8)",
+        "match risky(1_u8) { Result::Ok(_) => (), Result::Err(_) => (), }; risky(2_u8)",
+        "maybe(); keep(1_u8); risky(2_u8)",
+        "loop { return risky(1_u8); }",
+    ] {
+        assert_eq!(codes(body), (vec![], vec![]), "{body}");
+    }
+}
+
+#[test]
+fn an_unnamed_binding_still_checks_its_value() {
+    for (body, wanted) in [
+        ("let _ = missing(1_u8); 1_u8", vec!["N2001"]),
+        ("let _: u8 = \"x\"; 1_u8", vec!["T3001"]),
+        ("let _: u8 = 256; 1_u8", vec!["T3002"]),
+        ("let t = \"x\"; let _ = t; 1_u8", vec!["O4002"]),
+        (
+            "let t = \"x\"; let _ = take t; let _ = take t; 1_u8",
+            vec!["O4001"],
+        ),
+        // It binds nothing, so it can repeat and hides no name.
+        ("let k = 1_u8; let _ = 2_u8; var _ = 3_u8; k", vec![]),
+        ("let t = \"x\"; let _ = take t; 1_u8", vec![]),
+    ] {
+        let source = format!("module test; fn run() -> u8 !{{}} {{ {body} }}");
+        let checked = check_source(&source, CheckMode::Build);
+        assert_eq!(checked.diagnostic_codes(), wanted, "{body}");
+    }
+}
+
+#[test]
+fn a_float_literal_needs_a_finite_value() {
+    // LIT-004 and Decision 0056, item 5. Halfway from the largest f32 to 2^128
+    // is 2^128 - 2^103, and from the largest f64 to 2^1024 it is 2^1024 - 2^970.
+    // A literal exactly halfway rounds to the even side, which is infinite.
+    for (ty, literal, fits) in [
+        ("f32", "340282346638528859811704183484516925440.0", true),
+        ("f32", "340282356779733661637539395458142568447.9", true),
+        ("f32", "340282356779733661637539395458142568448.0", false),
+        ("f32", "1e39", false),
+        ("f32", "1e39_f32", false),
+        ("f32", "1_0.0e3_8", false),
+        ("f32", "1e-60", true),
+        ("f64", "1e39", true),
+        ("f64", "1.797693134862315807e308", true),
+        ("f64", "1.797693134862315808e308", false),
+        ("f64", "1e309_f64", false),
+        ("f64", "1e-400", true),
+        ("f64", "0.0", true),
+    ] {
+        let wanted = if fits { vec![] } else { vec!["T3002"] };
+        for source in [
+            format!("module test; fn run() -> {ty} !{{}} {{ {literal} }}"),
+            format!("module test; fn run() -> {ty} !{{}} {{ -{literal} }}"),
+            format!(
+                "module test; const LIMIT: {ty} = {literal}; fn run() -> {ty} !{{}} {{ LIMIT }}"
+            ),
+            format!(
+                "module test; fn run(x: {ty}) -> u8 !{{}} {{ match x {{ {literal} => 1_u8, _ => 2_u8, }} }}"
+            ),
+        ] {
+            let checked = check_source(&source, CheckMode::Build);
+            assert_eq!(checked.diagnostic_codes(), wanted, "{source}");
+        }
+    }
+    // Only a literal is refused. Arithmetic keeps its IEEE answer.
+    let source = "module test; const BIG: f64 = 1e308 * 10.0; fn run() -> f64 !{} { BIG * 1e308 }";
+    assert!(check_source(source, CheckMode::Build).is_build_accepted());
+}

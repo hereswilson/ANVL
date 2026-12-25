@@ -969,7 +969,10 @@ impl Lowerer<'_> {
                     terminal = Some(self.lower_control_statement(&binding_node, depth + 1)?);
                     break;
                 }
-                if syntax_kind(&binding_node) == Some(SyntaxKind::ExpressionStatement) {
+                let unnamed = child(&binding_node, SyntaxKind::Pattern)
+                    .is_some_and(|pattern| anvl_type::is_wildcard_pattern(&pattern));
+                // `let _ = value;` drops its value at once, like a statement.
+                if unnamed || syntax_kind(&binding_node) == Some(SyntaxKind::ExpressionStatement) {
                     let value = self.lower_expression(
                         &child(&binding_node, SyntaxKind::Expression)
                             .ok_or(ElaborationError::InvalidInput)?,

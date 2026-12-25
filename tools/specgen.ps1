@@ -586,6 +586,7 @@ function Build-Bundle([string]$OutputRoot) {
                 hexadecimal = $false
                 normalization = "separator-free digits with lowercase e plus separate suffix"
                 malformed_diagnostic = "L1007"
+                range_diagnostic = "T3002"
             }
             character = [ordered]@{
                 delimiter = "'"

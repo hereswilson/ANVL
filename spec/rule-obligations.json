@@ -771,6 +771,13 @@
       "rule_id": "ERR-005"
     },
     {
+      "expectation": "Ignored results. A `Result` that is the value of an expression statement or the final value of a `loop` body is T3012. `let _ = value;` discards one on purpose: it binds nothing and drops the value at once.",
+      "id": "OBL-ERR-006",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ERR-006"
+    },
+    {
       "expectation": "Every design experiment MUST separate proposal data from evaluation data and retain private or sealed holdout cases.",
       "id": "OBL-EVAL-001",
       "kind": "review",
@@ -1261,7 +1268,7 @@
       "rule_id": "LIT-003"
     },
     {
-      "expectation": "Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. Malformed literals preserve their original token span and expose no normalized value.",
+      "expectation": "Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. A float literal whose nearest value in its type is infinite reports T3002; one too small to represent rounds to zero. Malformed literals preserve their original token span and expose no normalized value.",
       "id": "OBL-LIT-004",
       "kind": "property",
       "milestone": "M1A",
@@ -1513,7 +1520,7 @@
       "rule_id": "OP-002"
     },
     {
-      "expectation": "Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch.",
+      "expectation": "Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch. An affine left operand is a `read` access that lasts until the comparison ends, so a right operand that assigns it, takes it or passes it as `inout` is O4004.",
       "id": "OBL-OP-003",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -1562,7 +1569,7 @@
       "rule_id": "OWN-002"
     },
     {
-      "expectation": "Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002.",
+      "expectation": "Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, the value of an `if` branch or `match` arm that anything uses, even if only to read it, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002.",
       "id": "OBL-OWN-003",
       "kind": "acceptance_rejection",
       "milestone": "M1B",

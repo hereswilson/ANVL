@@ -101,10 +101,10 @@ same depth in all three modes.
 
 ## For the owner to decide
 
-A call that returns `Result` can stand alone as a statement and its error is
-dropped with no warning. [ignored_result](reports/ignored_result.anvl) prints `7`.
-Rust warns here, and this page's safety checklist marks ANVL down for it. A
-warning, an error or `let _ =` are all possible. Nothing here assumes one.
+A call that returns `Result` could stand alone as a statement, and its error was
+dropped with no warning. [Decision 0056](../../../spec/decisions/0056-refuse-four-silent-mistakes.md)
+made that an error on December 25, 2026. `let _ =` discards a result on purpose.
+[ignored_result](reports/ignored_result.anvl) used to print `7`.
 
 Reading files, using the network and keeping data (F, G and H) widen what an ANVL
 program can do on the computer. Each needs the owner's decision on which files or

@@ -39,13 +39,11 @@ fn codes(source: &str) -> Vec<&'static str> {
 }
 
 #[test]
-fn grouping_a_read_only_conditional_does_not_create_an_owning_tuple() {
-    for expression in [
-        "if flag { value } else { Pair { value: \"fallback\", count: 1_u8, } }",
-        "(if flag { value } else { Pair { value: \"fallback\", count: 1_u8, } })",
-    ] {
+fn grouping_a_value_that_is_only_read_does_not_create_an_owning_tuple() {
+    // A branch would have to own the value it hands on (Decision 0056).
+    for expression in ["value", "(value)", "{ value }", "({ value })"] {
         let source = format!(
-            "module test; struct Pair {{ value: text, count: u8, }} fn inspect(value: Pair) -> unit !{{}} {{ () }} fn reader(value: Pair, flag: bool) -> unit !{{}} {{ inspect({expression}); }}"
+            "module test; struct Pair {{ value: text, count: u8, }} fn inspect(value: Pair) -> unit !{{}} {{ () }} fn reader(value: Pair) -> unit !{{}} {{ inspect({expression}); }}"
         );
         let checked = check(&source, 100_000);
         assert!(

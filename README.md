@@ -110,6 +110,20 @@ set, build or match on it, so a file can guarantee how its values are made.
 Patterns elsewhere skip private fields with `..`. See
 [Decision 0055](spec/decisions/0055-private-struct-fields.md).
 
+### Mistakes the compiler refuses
+
+These four used to pass without a word or fail with an internal error. Each is
+now an error at its own line. See
+[Decision 0056](spec/decisions/0056-refuse-four-silent-mistakes.md).
+
+- Ignoring a `Result`. Handle it with `match` or `?`, or discard it with
+  `let _ = value;`.
+- Reading an owned value through a branch, as in
+  `text::byte_len(if c { a } else { b })`. Read it inside each branch, or move it
+  out with `take`.
+- Changing the left side of `==` while the right side is worked out.
+- A float literal too large for its type. It used to become infinity.
+
 ### See which callers might change
 
 Try a stricter lower bound on a temporary copy of the telemetry validator.

@@ -486,10 +486,13 @@ fn check_tick_guard(ir: &str) {
 #[test]
 fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
     // Hand sums of fixed events. Sum debits but take maxima of frame heights.
-    for (source, id, individual, run, lanes) in [
+    // Ticks are counted from the first one in the named function.
+    for (log, source, name, id, individual, run, lanes) in [
         // CSV 14 charges eight bytes. Run has 3 x 8 and 5 x 1 bytes.
         (
+            false,
             stream::tests::admitted_csv(),
+            "main",
             14,
             [2, 1, 8, 5, 3],
             13..=21,
@@ -497,7 +500,9 @@ fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
         ),
         // LOG 51 charges two eight-byte values. Run includes a zero-byte value.
         (
+            true,
             admitted_log(),
+            "preflight",
             51,
             [4, 2, 16, 6, 6],
             23..=26,
@@ -515,6 +520,23 @@ fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
         let p = &verified.program;
         let (identity, starts) = codegen::artifact_identity(p).unwrap();
         let (hooks, _) = stream_meter::hooks(p, &source).unwrap();
+        let names = stream::tests::function_names(log);
+        let index = |name: &str| {
+            let mut functions = p.functions.iter();
+            functions.position(|f| &*names[&f.subject] == name).unwrap()
+        };
+        let first_tick = |function: usize| {
+            let source = p.functions[function].source_index;
+            let points = hooks.iter().filter(|((f, ..), _)| *f == source);
+            let ticks = points.flat_map(|(_, group)| group).map(|hook| match hook {
+                Hook::Tick(n, _) => *n,
+                Hook::Shape(..) => usize::MAX,
+            });
+            ticks.min().unwrap()
+        };
+        let function = index(name);
+        let base = first_tick(function);
+        let (id, run) = (base + id, base + run.start()..=base + run.end());
         assert!(
             hooks
                 .values()
@@ -528,7 +550,7 @@ fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
         // replay or disappear from the common continuation.
         let [t, e, b, c, l] = lanes;
         let tick = |n: usize| format!("call void @anvl_tick(i64 {n})");
-        let caller = body(&ir, 0);
+        let caller = body(&ir, function);
         let lines: Vec<_> = caller
             .lines()
             .map(str::trim)
@@ -561,10 +583,10 @@ fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
             .map_while(|s| s.strip_prefix("store "))
             .map(|s| s.split_once(',').unwrap().0)
             .collect::<Vec<_>>();
-        let expected = if id == 14 {
-            "i64 0,i64 0,i64 0,i8 0,i8 0,i8 0,i8 1,i8 1,i64 0"
-        } else {
+        let expected = if log {
             "i8 1"
+        } else {
+            "i64 0,i64 0,i64 0,i8 0,i8 0,i8 0,i8 1,i8 1,i64 0"
         };
         assert_eq!(stores.join(","), expected);
 
@@ -588,13 +610,14 @@ fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
                 "conditional tick {n}"
             );
         };
-        if id == 14 {
-            plain(22); // enter f14
-            plain(23); // exit f14
+        if log {
+            let scan = index("scan_value");
+            plain(id); // isolated before checked subtraction
+            plain(first_tick(scan)); // ordinary-looking transitions inside recursive scan
+            assert!(!body(&ir, scan).contains("@try_tick("));
         } else {
-            plain(51); // isolated before checked subtraction
-            plain(1794); // ordinary-looking transitions inside recursive scan
-            assert!(!body(&ir, 16).contains("@try_tick("));
+            plain(base + 22); // enter csv_fields_begin
+            plain(base + 23); // exit csv_fields_begin
         }
         let mut shapes = 0;
         for group in hooks
@@ -608,7 +631,7 @@ fn stream_ticks_speculate_only_plain_groups_and_replay_unpaid() {
                 }
             }
         }
-        assert_eq!(shapes, if id == 14 { 4 } else { 6 });
+        assert_eq!(shapes, if log { 6 } else { 4 });
         assert_eq!(ir.matches("call void @anvl_shape(").count(), shapes);
     }
 }

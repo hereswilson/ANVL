@@ -4,5 +4,6 @@ fn check(n: i64) -> Result<i64, i64> {
     if n > 0_i64 { Result::Ok(n) } else { Result::Err(n) }
 }
 
-// The failure is dropped without a warning. Prints 7.
+// Error T3012 at `check(0_i64)`. Before December 25, 2026 the failure was
+// dropped without a warning, and this printed 7.
 fn main() -> i64 { check(0_i64); 7_i64 }

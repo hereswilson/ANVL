@@ -1,0 +1,8 @@
+module main;
+
+// A branch hands its value on, so it cannot end by only reading `a`.
+fn main() -> usize {
+    let a = "one";
+    let b = "three";
+    text::byte_len(if text::byte_len(a) > 2_usize { a } else { b })
+}

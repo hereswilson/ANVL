@@ -210,11 +210,9 @@ fn cli_reports_readable_source_errors_with_locations() {
 
 /// The compiler cannot build `pick` yet. When it can, use another such function.
 const UNREACHED: &str = "module main;
-fn full() -> text !{alloc} { text::clone(\"a\") }
-fn pick(first: bool) -> bool !{alloc} {
-    let a = full();
-    let b = full();
-    (if first { a } else { b }) == \"a\"
+fn pick(second: bool) -> u8 {
+    let words = [\"a\", \"b\"];
+    if second { 2_u8 } else { 1_u8 }
 }
 fn spare<T>(take value: T) -> T { take value }
 fn main() -> usize !{alloc, panic} { identity(vec_len(vec_push(vec_new(), 3_u8))) }
@@ -239,12 +237,9 @@ fn check_covers_functions_that_main_does_not_reach() {
     };
     let (output, error) = anvl("check");
     assert_eq!(output, "");
-    let place = format!("{}:3:4: CLI0001: ", path.display());
+    let place = format!("{}:3:17: CLI0001: ", path.display());
     assert!(error.contains(&place), "{error}");
-    assert!(
-        error.contains("The compiler cannot build `pick` yet"),
-        "{error}"
-    );
+    assert!(error.contains("Keep text and boxes in a Vec"), "{error}");
 
     // `run` builds what `main` needs. It reports the program's own generic
     // functions, and those of the library that the program uses.
@@ -262,7 +257,7 @@ fn check_covers_functions_that_main_does_not_reach() {
         "{error}"
     );
 
-    std::fs::write(&path, UNREACHED.replace("(if first { a } else { b })", "a")).unwrap();
+    std::fs::write(&path, UNREACHED.replace("[\"a\", \"b\"]", "[1_u8, 2_u8]")).unwrap();
     let (output, error) = anvl("check");
     assert_eq!(output, "checked: main\n", "{error}");
     std::fs::remove_file(&path).unwrap();

@@ -4,12 +4,9 @@ module main;
 // does not call it. Before December 25, 2026 it printed `checked: main`.
 fn identity<T>(take value: T) -> T { take value }
 
-fn word() -> text !{alloc} { text::clone("a") }
-
-fn pick(first: bool) -> bool !{alloc} {
-  let a = word();
-  let b = word();
-  (if first { a } else { b }) == "a"
+fn pick(second: bool) -> u8 {
+  let words = ["a", "b"];
+  if second { 2_u8 } else { 1_u8 }
 }
 
 fn main() -> u8 { identity(3_u8) }

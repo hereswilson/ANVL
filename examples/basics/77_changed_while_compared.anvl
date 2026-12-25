@@ -1,0 +1,9 @@
+module main;
+
+fn next() -> text !{alloc} { text::clone("two") }
+
+// The left side is still being read while the right side runs.
+fn main() -> bool !{alloc} {
+    var word = "one";
+    word == { word = next(); "one" }
+}

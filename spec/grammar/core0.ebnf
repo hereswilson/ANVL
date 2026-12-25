@@ -1,4 +1,4 @@
-(* ANVL Core-0 normative grammar, version 0.3.4, 2026-10-01. *)
+(* ANVL Core-0 normative grammar, version 0.3.4, 2026-12-25. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
@@ -10,7 +10,7 @@ item             = ["pub"], (struct-decl | enum-decl | type-alias | const-decl |
 struct-decl      = "struct", identifier, [generic-params], "{", {field-decl}, "}" ;
 field-decl       = ["pub"], identifier, ":", type, "," ;
 enum-decl        = "enum", identifier, [generic-params], "{", {variant-decl}, "}" ;
-variant-decl     = identifier, ["(", type-list, [","], ")" | "{", {field-decl}, "}"], "," ;
+variant-decl     = identifier, ["(", [type-list, [","]], ")" | "{", {field-decl}, "}"], "," ;
 type-alias       = "type", identifier, [generic-params], "=", type, ";" ;
 const-decl       = "const", identifier, ":", type, "=", expression, ";" ;
 

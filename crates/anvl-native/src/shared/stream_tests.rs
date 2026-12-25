@@ -11,8 +11,8 @@ mod csv;
 #[path = "../../../../crates/anvl-host/examples/support/log_cli_program.rs"]
 mod log;
 
-fn admitted(source: &str) -> VerifiedProgram {
-    let limits = CompilationLimits {
+fn limits() -> CompilationLimits {
+    CompilationLimits {
         max_source_bytes: 131_072,
         max_declarations: 128,
         max_resolution_input_bytes: 131_072,
@@ -25,7 +25,11 @@ fn admitted(source: &str) -> VerifiedProgram {
         .unwrap(),
         elaboration: ElaborationLimits::new(64, 8192, 128),
         ..CompilationLimits::default()
-    };
+    }
+}
+
+fn admitted(source: &str) -> VerifiedProgram {
+    let limits = limits();
     let mut budget = AdmissionBudget::new(AdmissionLimits::new(16_000_000, 10_000, 128).unwrap());
     let c =
         compile_log_stream_source_with_shared(source.as_bytes(), TargetPointerWidth::W64, limits)
@@ -68,6 +72,25 @@ fn admitted(source: &str) -> VerifiedProgram {
 const WIN: Target = Target::WindowsX64V2;
 const ONE: NonZeroUsize = NonZeroUsize::MIN;
 
+/// Names for the functions of the CSV or LOG controller. Functions are ordered
+/// by identity, so every rule change moves them.
+#[cfg(feature = "native-dev")]
+pub(in crate::shared) fn function_names(
+    log: bool,
+) -> std::collections::BTreeMap<DigestDescriptor, Box<str>> {
+    let source = if log {
+        log::application_source().unwrap().to_string()
+    } else {
+        csv::controller_source().unwrap().to_string()
+    };
+    let compiled =
+        compile_log_stream_source_with_shared(source.as_bytes(), TargetPointerWidth::W64, limits());
+    let places = compiled.unwrap().function_places.into_iter();
+    places
+        .map(|(subject, place)| (subject, place.name))
+        .collect()
+}
+
 #[cfg(feature = "native-dev")]
 pub(in crate::shared) fn admitted_log() -> VerifiedProgram {
     admitted(&log::application_source().unwrap())
@@ -84,11 +107,11 @@ fn only_fixed_stream_lowering_accepts_current_controllers() {
     for (source, sites) in [
         (
             csv::controller_source().unwrap(),
-            vec![(0, 15, 1), (0, 234, 3), (1, 9, 2), (3, 31, 3), (8, 4, 2)],
+            vec![(0, 4, 2), (6, 9, 2), (11, 15, 1), (11, 234, 3), (15, 31, 3)],
         ),
         (
             log::application_source().unwrap(),
-            vec![(4, 45, 3), (6, 9, 2), (30, 4, 1), (30, 175, 3)],
+            vec![(20, 45, 3), (21, 9, 2), (46, 4, 1), (46, 175, 3)],
         ),
     ] {
         let p = admitted(&source);

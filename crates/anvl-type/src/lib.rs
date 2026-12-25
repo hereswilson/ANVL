@@ -1536,6 +1536,18 @@ impl TypeChecker {
         if !self.validate_depth(&actual) {
             return None;
         }
+        // LIT-004. The nearest value of the type must be finite.
+        if let Some(NormalizedValue::Float { spelling, .. }) = pattern::normalized_literal(literal)
+            && match actual {
+                CanonicalType::Primitive(PrimitiveType::F32) => {
+                    spelling.parse::<f32>().is_ok_and(f32::is_infinite)
+                }
+                _ => spelling.parse::<f64>().is_ok_and(f64::is_infinite),
+            }
+        {
+            self.emit("T3002", expression, Some(actual), None, true);
+            return None;
+        }
         if (explicit.is_some() || contextual.is_none())
             && let Some(expected) = expected
         {
@@ -4410,10 +4422,34 @@ fn check_source_statement(
         terminated = ty
             .as_ref()
             .is_some_and(|ty| *ty == CanonicalType::Primitive(PrimitiveType::Never));
+        refuse_ignored_result(ty, &expression, module, checker);
     } else if let Some(assignment) = child(node, SyntaxKind::AssignmentStatement) {
         check_source_assignment(&assignment, module, generics, environment, checker);
     }
     terminated
+}
+
+/// Whether `pattern` is `_` on its own, which binds nothing.
+pub fn is_wildcard_pattern(pattern: &SyntaxNode) -> bool {
+    pattern
+        .direct_tokens()
+        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Underscore))
+}
+
+/// ERR-006. Nothing receives this value, so a `Result` would lose its error.
+fn refuse_ignored_result(
+    ty: Option<CanonicalType>,
+    value: &SyntaxNode,
+    module: &ResolvedModule,
+    checker: &mut TypeChecker,
+) {
+    let ignored = matches!(&ty, Some(CanonicalType::Nominal { symbol, .. })
+        if PRELUDE_NOMINAL_TYPES
+            .iter()
+            .any(|nominal| nominal.name == "Result" && nominal.symbol == symbol.as_ref()));
+    if ignored {
+        checker.emit("T3012", &expression_id(module, value), None, ty, true);
+    }
 }
 
 fn check_source_binding(
@@ -4426,13 +4462,14 @@ fn check_source_binding(
     let Some(pattern) = child(binding, SyntaxKind::Pattern) else {
         return;
     };
-    let Some(name) = child(&pattern, SyntaxKind::Identifier)
-        .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from))
-    else {
+    let name = child(&pattern, SyntaxKind::Identifier)
+        .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from));
+    if name.is_none() && !is_wildcard_pattern(&pattern) {
         return;
-    };
-    let normalized = normalize_identifier(&name);
-    if visible_name_conflict(environment, generics, &normalized) {
+    }
+    if let Some(normalized) = name.as_deref().map(normalize_identifier)
+        && visible_name_conflict(environment, generics, &normalized)
+    {
         let suggested_name = suggest_name(environment, generics, &normalized);
         checker.emit_name_conflict(&expression_id(module, binding), suggested_name);
         return;
@@ -4463,7 +4500,7 @@ fn check_source_binding(
             checker,
         )
     });
-    if let Some(value) = value {
+    if let (Some(name), Some(value)) = (name, value) {
         let declaration = expression_id(module, binding);
         if let Some(descriptor) = environment.binder_descriptors.get(&declaration) {
             checker
@@ -5321,7 +5358,7 @@ fn check_source_expression_inner(
             let exit = std::rc::Rc::new(std::cell::RefCell::new(None));
             loop_environment.loop_results.push(exit.clone());
             if let Some(block) = child(node, SyntaxKind::Block) {
-                let _ = check_source_block(
+                let ty = check_source_block(
                     &block,
                     None,
                     module,
@@ -5329,6 +5366,9 @@ fn check_source_expression_inner(
                     &mut loop_environment,
                     checker,
                 );
+                if let Some(value) = children_vec(&block, SyntaxKind::Expression).last() {
+                    refuse_ignored_result(ty, value, module, checker);
+                }
             }
             let result = exit
                 .borrow()

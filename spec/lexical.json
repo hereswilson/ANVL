@@ -131,6 +131,7 @@
       "hexadecimal": false,
       "malformed_diagnostic": "L1007",
       "normalization": "separator-free digits with lowercase e plus separate suffix",
+      "range_diagnostic": "T3002",
       "special_literals": false,
       "suffixes": [
         "_f32",
