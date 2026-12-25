@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1141,
+    "code_files": 1143,
     "exact_change_mentions": 207,
-    "declared_scope_only": 934,
+    "declared_scope_only": 936,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -1313,6 +1313,18 @@
         "PROCESS-016",
         "PROCESS-018"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/library.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -7007,6 +7019,46 @@
       ]
     },
     {
+      "path": "examples/basics/63_sign_after_a_suffix.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/64_match_usize_literal.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/65_match_usize_literal_nested.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/66_match_text_length.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/67_usize_to_i64.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7335,30 +7387,6 @@
       ]
     },
     {
-      "path": "examples/basics/app_feedback/01_match_usize_literal.anvl",
-      "exact_evidence": [],
-      "declared_outputs": [],
-      "declared_changes": [
-        "M1-CLOSE-001"
-      ]
-    },
-    {
-      "path": "examples/basics/app_feedback/02_match_usize_literal_nested.anvl",
-      "exact_evidence": [],
-      "declared_outputs": [],
-      "declared_changes": [
-        "M1-CLOSE-001"
-      ]
-    },
-    {
-      "path": "examples/basics/app_feedback/03_match_text_length.anvl",
-      "exact_evidence": [],
-      "declared_outputs": [],
-      "declared_changes": [
-        "M1-CLOSE-001"
-      ]
-    },
-    {
       "path": "examples/basics/app_feedback/reports/browser_array.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7376,14 +7404,6 @@
     },
     {
       "path": "examples/basics/app_feedback/reports/browser_diagnostic.anvl",
-      "exact_evidence": [],
-      "declared_outputs": [],
-      "declared_changes": [
-        "M1-CLOSE-001"
-      ]
-    },
-    {
-      "path": "examples/basics/app_feedback/reports/browser_usize_to_i64.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12698,6 +12718,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/tests/core_ssa.rs",
           "expected": "2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
           "missing": false
@@ -13369,6 +13394,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/tests/core_ssa.rs",
           "expected": "2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
           "missing": false
@@ -14005,6 +14035,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/tests/core_ssa.rs",
           "expected": "2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
           "missing": false
@@ -14638,6 +14673,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/tests/core_ssa.rs",
           "expected": "2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
           "missing": false
@@ -15116,6 +15156,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/tests/core_ssa.rs",
           "expected": "2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
           "missing": false
@@ -15524,6 +15569,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/tests/core_ssa.rs",
           "expected": "2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
           "missing": false
@@ -15817,6 +15867,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/src/instantiation.rs",
+          "expected": "8e6af43531a152744f57ae4edcdcb678d825a6f3f77dc380117e0fd195f1e3f0",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/src/lib.rs",
           "expected": "1dbc5a2433bc5a527f7e521f81adcc190ebf80637873406472e52c57374bd05f",
           "missing": false
@@ -15837,13 +15892,28 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-semantic/src/lib.rs",
+          "expected": "9706589452fb9e7da3c17d4e6d5d5ca463950e7fb0c9e869b8187c6b3290aa9d",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-spec/src/generated.rs",
           "expected": "0a4585d06b51dc7e8c67ccd66e6a936e67805775bd6a62a4a7c5291e12d8f892",
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/interpreter.rs",
+          "expected": "a65cb64362cf3cacc2690507697dfcb7014d30d9799fb3ebd2429eada1ec637d",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-ssa/src/lib.rs",
           "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-ssa/src/pattern_admission.rs",
+          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
           "missing": false
         },
         {
@@ -15864,6 +15934,11 @@
         {
           "path": "crates/anvl-type/src/conversion.rs",
           "expected": "ea651133c2f0d13eeeef3203dc16de2bd39d69a9849c9ef89cd1d7003cb3f442",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/src/instantiation.rs",
+          "expected": "6657a7eff57b378ad1cbeb580ebdddc80863a61bd453165b909e99e18894d48b",
           "missing": false
         },
         {
@@ -15899,6 +15974,11 @@
       "required_before": "Live-layout requalification and dependent native claims",
       "inputs": 9,
       "stale": [
+        {
+          "path": "crates/anvl-semantic/src/lib.rs",
+          "expected": "9706589452fb9e7da3c17d4e6d5d5ca463950e7fb0c9e869b8187c6b3290aa9d",
+          "missing": false
+        },
         {
           "path": "crates/anvl-ssa/src/lib.rs",
           "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",

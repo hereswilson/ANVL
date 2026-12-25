@@ -304,10 +304,10 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-type/tests/effect_contract_resource.rs 93AFF3757662274058A8B5722FB75CA5A5B24B8F63D057CAC90DAF6565D41117 -->
 <!-- test crates/anvl-elaborate/tests/source_guards.rs A2D6CABCB0927FA1DF53B98AC99F769435C10175F28AAF0D8FF9139CC51FD591 -->
 <!-- test crates/anvl-elaborate/tests/source_conversions.rs 25C73EFEF92A7D0D8C69DDAF88B9A610AD8F57D1FEBBC1F1CD928BCA4B371D4C -->
-<!-- test crates/anvl-elaborate/tests/source_functions.rs 480BC6D92FE6D50A34AF544CDCD0A0475BCDCC9F96B5A8A24A7C10CF94413E3E -->
+<!-- test crates/anvl-elaborate/tests/source_functions.rs 399E578AC0186CF98D8DB677297A8A400E3FE9B7427CAE80A6E3395A457C1A86 -->
 <!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
-<!-- test crates/anvl-ssa/tests/core_ssa.rs C118C209437327463242ED0732C4DC817C6A02B2C33D1A6ECBE6F3F42D61CF6A -->
+<!-- test crates/anvl-ssa/tests/core_ssa.rs 9784931FB3BD44E406964D7F6F96B40695B63AE090C5D584572F5618F6196C2E -->
 <!-- test crates/anvl-ssa/tests/ssa_execution.rs D8244B9FEB8EDB111E06AB1BD1EA9B4E29781A4CC9F8DD3F9F701A9C40A0E858 -->
 <!-- test crates/anvl-service/tests/protocol_service.rs 86DDB84C9B1859DF6CBE65F6B2B7D069FA2242E9CD17E418B95FC9A7D189B04C -->
 <!-- test crates/anvl-ssa/tests/independent_semantics.rs A58EC8F88B194368A28C7846F580B49B8C8E5891291A1BB2D8F65F434D66F793 -->
@@ -318,7 +318,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_function.rs 95FBA5F970587B6862F72F21BE3AAAD92496C026984F4F48C7A6B83BB5F3C3A6 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
 <!-- test crates/anvl-elaborate/tests/cli.rs D41AE672B00091BFC5D5450D1E0936DD0BE747CE736FFAE3667E4D89DEE3CAAD -->
-<!-- test crates/anvl-native/tests/native_scalar.rs 9AB60E683CF335A194952F1C374A4510ABC0BACB38C257631C261DFC0F35F55B -->
+<!-- test crates/anvl-native/tests/native_scalar.rs 9F9513CA3380901B64DCE9D8DAA480A4471973A8BB9FBDEC4857BDDE2B10BC7F -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 06969330E93D393325E2BF594357184B2C8B60B94E1F8A9612CB0A461408AAA8 -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
 <!-- test crates/anvl-elaborate/tests/llvm_host.rs 22F51675DC34671438F0F34336F13EA10180253C6B5609E91250046148880198 -->
