@@ -1,21 +1,21 @@
 {
   "schema": "anvl-traceability/1",
   "summary": {
-    "research_files": 408,
+    "research_files": 409,
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1137,
+    "code_files": 1141,
     "exact_change_mentions": 207,
-    "declared_scope_only": 930,
+    "declared_scope_only": 934,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 439,
-  "linked_files": 1413,
+  "markdown_pages": 441,
+  "linked_files": 1426,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -392,6 +392,7 @@
     "research/languages/haskell.md",
     "research/languages/hazel.md",
     "research/languages/idris2.md",
+    "research/languages/index-targets.md",
     "research/languages/interlisp.md",
     "research/languages/java.md",
     "research/languages/javascript.md",
@@ -6982,6 +6983,30 @@
       ]
     },
     {
+      "path": "examples/basics/60_inout_keeps_copies_apart.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/61_walk_owned_list.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/62_owned_values_across_calls.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7367,6 +7392,14 @@
     },
     {
       "path": "examples/basics/app_feedback/reports/ignored_result.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/inout_move_out.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12795,6 +12828,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/access_checking.rs",
+          "expected": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/affine_flow.rs",
           "expected": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
           "missing": false
@@ -13461,6 +13499,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/access_checking.rs",
+          "expected": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/affine_flow.rs",
           "expected": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
           "missing": false
@@ -14092,6 +14135,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/access_checking.rs",
+          "expected": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/affine_flow.rs",
           "expected": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
           "missing": false
@@ -14720,6 +14768,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/access_checking.rs",
+          "expected": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/affine_flow.rs",
           "expected": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
           "missing": false
@@ -15193,6 +15246,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/access_checking.rs",
+          "expected": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/affine_flow.rs",
           "expected": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
           "missing": false
@@ -15596,6 +15654,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/access_checking.rs",
+          "expected": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/affine_flow.rs",
           "expected": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
           "missing": false
@@ -15806,6 +15869,11 @@
         {
           "path": "crates/anvl-type/src/lib.rs",
           "expected": "91e96fe857aa1d187c8d45de3d15bf219e810dba8a38f2ceb35dede70c8477f5",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/src/ownership.rs",
+          "expected": "6819575eed039ff7ac20f26f4e1dfbd95f41f69c502344783ecbcbeddbd6115b",
           "missing": false
         },
         {

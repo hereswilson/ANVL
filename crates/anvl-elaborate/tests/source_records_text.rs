@@ -472,6 +472,11 @@ fn pick(c: bool) -> Option<text> !{alloc} { if c { Option::Some(made(1_u32)) } e
 fn two(take t: text) -> bool !{} { text::byte_len(t) == 2_usize }
 struct Named { name: text, n: u8, }
 struct Row { note: Option<text>, }
+struct Outer { inner: Named, }
+fn named() -> Named !{alloc} { Named { name: made(1_u32), n: 5_u8 } }
+fn add(inout t: text, n: u32) !{alloc} { if n == 1_u32 { t = text::concat(t, "c"); }; }
+fn never() -> never !{panic} { panic("never") }
+fn may(n: u32) -> u32 !{panic} { n + 0_u32 }
 "#;
 
 #[test]
@@ -547,6 +552,111 @@ fn unused_owned_values_are_dropped_and_read_ones_are_kept() {
         .err()
         .unwrap();
     assert!(error.contains("O4001"), "{error}");
+}
+
+fn check_number(body: &str, expected: u128) {
+    check(
+        &format!("{OWNED} fn main() -> u32 !{{alloc, panic}} {{ {body} }}"),
+        RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W32,
+            value: expected,
+        },
+    );
+}
+
+#[test]
+fn owned_operands_survive_later_operands_that_branch_or_leave() {
+    // `may(n)` returns n, but its addition gives every call a panic path.
+    for (body, expected) in [
+        (
+            "let a = made(1_u32); if a == made(may(1_u32)) { 1_u32 } else { 0_u32 }",
+            1,
+        ),
+        (
+            "let a = made(1_u32); if a == (if a == \"ab\" { \"x\" } else { \"ab\" }) { 1_u32 } else { 2_u32 }",
+            2,
+        ),
+        (
+            "var a = made(1_u32); add(inout a, may(1_u32)); u32(text::byte_len(a))",
+            3,
+        ),
+        (
+            "var a = made(1_u32); add(inout a, if a == \"\" { 0_u32 } else { 1_u32 }); u32(text::byte_len(a))",
+            3,
+        ),
+        // A field of a field, and a number from a record that has no name.
+        (
+            "let o = Outer { inner: Named { name: made(1_u32), n: 5_u8 } }; u32(o.inner.n) + u32(text::byte_len(o.inner.name))",
+            7,
+        ),
+        ("u32(named().n)", 5),
+        // Nothing after an operand that returns, or a call that never does.
+        ("7_u32 + { return 4_u32; }", 4),
+        (
+            "let a = made(1_u32); if a == { return 6_u32; } { 1_u32 } else { 2_u32 }",
+            6,
+        ),
+        ("if two(made(1_u32)) { 3_u32 } else { never() }", 3),
+        (
+            "match pick(true) { Option::Some(t) => u32(text::byte_len(t)), Option::None => never(), }",
+            2,
+        ),
+    ] {
+        check_number(body, expected);
+    }
+    // Native code reads a field in place, so its record must outlive the read.
+    for unsafe_read in [
+        "if p.name == { take p; made(1_u32) } { 1_u32 } else { 0_u32 }",
+        "if p.name == { p = Named { name: made(0_u32), n: 1_u8 }; made(1_u32) } { 1_u32 } else { 0_u32 }",
+        "if a == { a = made(0_u32); made(1_u32) } { 1_u32 } else { 0_u32 }",
+    ] {
+        let source = format!(
+            "{OWNED} fn main() -> u32 !{{alloc}} {{ var a = made(1_u32); var p = Named {{ name: made(1_u32), n: 5_u8 }}; {unsafe_read} }}"
+        );
+        assert!(
+            compile_source(source.as_bytes(), TargetPointerWidth::W64).is_err(),
+            "{unsafe_read}"
+        );
+    }
+}
+
+#[test]
+fn a_loop_can_leave_or_repeat_with_different_variables_full() {
+    for (body, expected) in [
+        (
+            "let a = made(1_u32); let b = loop { break take a; }; u32(text::byte_len(b))",
+            2,
+        ),
+        // One way out has used `a` up, the other has not.
+        (
+            "let a = made(1_u32); var i = 0_u32; loop { i = i + 1_u32; if i == 3_u32 { break; }; if i == 9_u32 { take a; break; }; }; i",
+            3,
+        ),
+        (
+            "var a = made(1_u32); var i = 0_u32; while i < 3_u32 && two(take a) { a = made(1_u32); i = i + 1_u32; }; i",
+            3,
+        ),
+        (
+            "var a = made(1_u32); var i = 0_u32; while i < 5_u32 { i = i + 1_u32; if i == 2_u32 { take a; break; }; }; i",
+            2,
+        ),
+        // Empty at the start, filled on each pass, and usable after a `break`.
+        (
+            "var a = made(1_u32); take a; var i = 0_u32; while i < 3_u32 { a = made(i); i = i + 1_u32; }; i",
+            3,
+        ),
+        (
+            "var a = made(1_u32); take a; var i = 0_u32; loop { a = made(i); i = i + 1_u32; if i == 2_u32 { break; }; }; i + u32(text::byte_len(a))",
+            4,
+        ),
+        (
+            "var a = made(1_u32); take a; var i = 0_u32; loop { i = i + 1_u32; a = made(1_u32); if i < 4_u32 { continue; }; break; }; i + u32(text::byte_len(a))",
+            6,
+        ),
+        ("loop { break { return 8_u32; }; }", 8),
+    ] {
+        check_number(body, expected);
+    }
 }
 
 #[test]

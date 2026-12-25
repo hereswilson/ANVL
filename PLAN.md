@@ -24,10 +24,19 @@ moves. `text` has no slice operation, so each word is copied one character at a
 time. An owned value cannot be moved out of an `inout` parameter, even to put an
 updated one back, so every function takes its maps and hands them back.
 
-Reading an owned value through a branch still fails with an internal error when
-something uses the result, as in `text::byte_len(if c { a } else { b })`. The
-compiler has no way to carry a borrowed value out of a branch. Until that is
-designed, put the read inside each branch.
+These valid programs with owned values still stop with an internal error:
+
+- Reading a value through a branch when something uses the result, as in
+  `text::byte_len(if c { a } else { b })`. The compiler has no way to carry a
+  borrowed value out of a branch. Until that is designed, put the read inside
+  each branch.
+- Reading an owned field of a value that has no name, as in
+  `text::byte_len(make().name)`. Bind the value with `let` first.
+- `a == { a = f(); g() }`, where the right side assigns or takes what the left
+  side reads.
+- A match guard that takes or fills a variable from outside the match.
+- A loop that starts with a full variable, assigns it first on each pass and
+  leaves it empty at the end of the pass.
 
 The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
 redundant prefix parses and exposed a duplicate copy in recovery. It is not

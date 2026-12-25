@@ -1,0 +1,32 @@
+module main;
+
+enum Words { End, Word(text, Box<Words>), }
+
+fn before(word: text, take rest: Words) -> Words !{alloc} {
+    Words::Word(text::clone(word), box(take rest))
+}
+
+// Each pass empties `rest` and fills it again. The loop ends with nothing in
+// it, or at "stop" with the words that were not read.
+fn letters(take words: Words) -> usize !{panic} {
+    var rest = take words;
+    var count = 0_usize;
+    loop {
+        match take rest {
+            Words::End => { break; },
+            Words::Word(word, next) => {
+                rest = unbox(take next);
+                if word == "stop" { break; };
+                count = count + text::byte_len(word);
+            },
+        };
+    };
+    count
+}
+
+// 2 + 3 letters, then 2 before "stop".
+fn main() -> usize !{alloc, panic} {
+    let all = before("de", before("abc", Words::End));
+    let some = before("de", before("stop", before("abc", Words::End)));
+    letters(take all) * 10_usize + letters(take some)
+}

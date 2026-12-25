@@ -2828,10 +2828,13 @@ impl LoweringCallee {
 #[derive(Clone)]
 struct LoopContext {
     header: BlockId,
-    exit: Option<BlockId>,
     binders: Box<[LoweringBinding]>,
     cleanup_depth: usize,
+    // Each `break`, with its result and what is still bound there.
+    exits: Vec<LoopExit>,
 }
+
+type LoopExit = (BlockId, ValueId, LoweringEnvironment);
 
 #[derive(Clone)]
 struct ReturnFinalizer {
@@ -2862,6 +2865,10 @@ struct Lowerer<'graph> {
     loops: Vec<LoopContext>,
     source_subjects: BTreeMap<u32, NodeSubject>,
     cleanup_scopes: Vec<LoweringBinding>,
+    // Variables in the order they were assigned.
+    writes: Vec<BinderId>,
+    // Variables that this function receives or passes on by `inout`.
+    inout_places: BTreeSet<BinderId>,
     entry_inout: Box<[BinderId]>,
     return_finalizer: Option<ReturnFinalizer>,
 }
@@ -2870,6 +2877,17 @@ struct LoweredBody {
     csv: Option<Box<csv_meter::Trace>>,
     blocks: Box<[Block]>,
     source_subjects: Box<[NodeSubject]>,
+}
+
+/// Take the open end of an expression. If it left the function or loop,
+/// nothing after it runs, so the enclosing expression ends there too.
+macro_rules! open_flow {
+    ($flow:expr) => {
+        match $flow {
+            CompileFlow::Open(block, value) => (block, value),
+            CompileFlow::Terminated => return Ok(CompileFlow::Terminated),
+        }
+    };
 }
 
 impl<'graph> Lowerer<'graph> {
@@ -2898,6 +2916,8 @@ impl<'graph> Lowerer<'graph> {
             loops: Vec::new(),
             source_subjects: BTreeMap::new(),
             cleanup_scopes: Vec::new(),
+            writes: Vec::new(),
+            inout_places: BTreeSet::new(),
             entry_inout: entry_inout.into_iter().collect(),
             return_finalizer: None,
         }
@@ -3321,11 +3341,12 @@ impl<'graph> Lowerer<'graph> {
             } else {
                 None
             };
-            bindings.push(binding);
+            bindings.push(binding.map(|binding| (binding, self.writes.len())));
             values.push(value);
         }
         for (value, binding) in values.iter_mut().zip(bindings) {
-            if let Some(binding) = binding {
+            if let Some((binding, read)) = binding {
+                self.unchanged_since(&binding, read)?;
                 *value = *environment.get(&binding).ok_or(LoweringError::Signature)?;
             }
         }
@@ -3334,6 +3355,16 @@ impl<'graph> Lowerer<'graph> {
         }
         self.cleanup_scopes.truncate(depth);
         Ok(CompileFlow::Open(current, values.into_boxed_slice()))
+    }
+
+    /// An operand that is only read is loaded again after later operands, so
+    /// refuse a later operand that gives its variable another value.
+    fn unchanged_since(&self, binding: &LoweringBinding, read: usize) -> Result<(), LoweringError> {
+        let written = |binder: &BinderId| *binding == LoweringBinding::Source(binder.clone());
+        if self.writes[read..].iter().any(written) {
+            return Err(LoweringError::UnsupportedOperation);
+        }
+        Ok(())
     }
 
     fn drop_read_temporaries(
@@ -3356,6 +3387,66 @@ impl<'graph> Lowerer<'graph> {
             }
         }
         Ok(())
+    }
+
+    /// Give a variable its own copy of a number or other copied value that
+    /// another variable also holds. Passing either one by `inout` hands over
+    /// its storage, so they cannot share it.
+    fn unshared(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        source: NodeIndex,
+        value: ValueId,
+        target: &BinderId,
+        environment: &LoweringEnvironment,
+    ) -> Result<ValueId, LoweringError> {
+        let Some(definition) = self
+            .value_definition(value)
+            .filter(|value| value.ownership == Ownership::Copy)
+            .cloned()
+        else {
+            return Ok(value);
+        };
+        let passed = self.inout_places.contains(target);
+        let shared = environment.iter().any(|(binding, held)| {
+            matches!(binding, LoweringBinding::Source(other)
+                if *held == value && other != target && (passed || self.inout_places.contains(other)))
+        });
+        // A branch can also end by reading another variable.
+        let joined = passed
+            && matches!(
+                self.graph.nodes()[source.get() as usize].operation(),
+                SemanticOp::If { .. }
+                    | SemanticOp::Match { .. }
+                    | SemanticOp::Loop { .. }
+                    | SemanticOp::Block { .. }
+                    | SemanticOp::Let { .. }
+            );
+        if !shared && !joined {
+            return Ok(value);
+        }
+        self.emit(
+            block,
+            node,
+            Operation::Copy { value },
+            definition.ty().clone(),
+            Ownership::Copy,
+        )
+    }
+
+    /// Drop what a binding still holds, if anything.
+    fn drop_binding(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        environment: &mut LoweringEnvironment,
+        binding: &LoweringBinding,
+    ) -> Result<(), LoweringError> {
+        match environment.remove(binding) {
+            Some(value) => self.emit_no_result(block, node, Operation::Drop { value }),
+            None => Ok(()),
+        }
     }
 
     fn emit_no_result(
@@ -3507,7 +3598,8 @@ impl<'graph> Lowerer<'graph> {
                         | SemanticOp::Index { .. }
                         | SemanticOp::ProjectField { .. }
                 );
-                let (current, mut value) = self.compile(*value, block, environment)?.open()?;
+                let source = *value;
+                let (current, mut value) = open_flow!(self.compile(source, block, environment)?);
                 if source_copy
                     && let Some(definition) = self.value_definition(value)
                     && definition.ownership() == Ownership::Copy
@@ -3526,7 +3618,9 @@ impl<'graph> Lowerer<'graph> {
                         Ownership::Copy,
                     )?;
                 }
+                value = self.unshared(current, node, source, value, binder, environment)?;
                 environment.insert(LoweringBinding::Source(binder.clone()), value);
+                self.writes.push(binder.clone());
                 self.commit_entry_inout(current, node, binder, value)?;
                 let unit = self.emit(
                     current,
@@ -3542,8 +3636,8 @@ impl<'graph> Lowerer<'graph> {
                 value,
                 index,
             } => {
-                let (current, value) = self.compile(*value, block, environment)?.open()?;
-                let (current, index) = self.compile(*index, current, environment)?.open()?;
+                let (current, value) = open_flow!(self.compile(*value, block, environment)?);
+                let (current, index) = open_flow!(self.compile(*index, current, environment)?);
                 let base = *environment
                     .get(&LoweringBinding::Source(binder.clone()))
                     .ok_or(LoweringError::Signature)?;
@@ -3563,6 +3657,7 @@ impl<'graph> Lowerer<'graph> {
                     )?
                     .open()?;
                 environment.insert(LoweringBinding::Source(binder.clone()), updated);
+                self.writes.push(binder.clone());
                 self.commit_entry_inout(current, node, binder, updated)?;
                 let unit = self.emit(
                     current,
@@ -3578,7 +3673,7 @@ impl<'graph> Lowerer<'graph> {
                 value,
                 projections,
             } => {
-                let (mut current, value) = self.compile(*value, block, environment)?.open()?;
+                let (mut current, value) = open_flow!(self.compile(*value, block, environment)?);
                 let mut path = Vec::new();
                 let mut indices = Vec::new();
                 for step in projections {
@@ -3588,7 +3683,7 @@ impl<'graph> Lowerer<'graph> {
                         }
                         anvl_runtime::PlaceProjection::Index(index) => {
                             let (next, index) =
-                                self.compile(*index, current, environment)?.open()?;
+                                open_flow!(self.compile(*index, current, environment)?);
                             current = next;
                             indices.push(index);
                             path.push(ProjectionKind::Index);
@@ -3634,6 +3729,7 @@ impl<'graph> Lowerer<'graph> {
                     )?
                     .open()?;
                 environment.insert(LoweringBinding::Source(binder.clone()), updated);
+                self.writes.push(binder.clone());
                 self.commit_entry_inout(current, node, binder, updated)?;
                 let unit = self.emit(
                     current,
@@ -3699,8 +3795,9 @@ impl<'graph> Lowerer<'graph> {
                         | SemanticOp::Index { .. }
                         | SemanticOp::ProjectField { .. }
                 );
+                let source = *initializer;
                 let CompileFlow::Open(current, mut initializer) =
-                    self.compile(*initializer, block, environment)?
+                    self.compile(source, block, environment)?
                 else {
                     return Ok(CompileFlow::Terminated);
                 };
@@ -3722,6 +3819,8 @@ impl<'graph> Lowerer<'graph> {
                         Ownership::Copy,
                     )?;
                 }
+                initializer =
+                    self.unshared(current, node, source, initializer, binder, environment)?;
                 let cleanup_depth = self.cleanup_scopes.len();
                 if *affine {
                     self.set_value_ownership(initializer, Ownership::Affine)?;
@@ -3747,7 +3846,7 @@ impl<'graph> Lowerer<'graph> {
                 Ok(result)
             }
             SemanticOp::Copy { operand } => {
-                let (current, source) = self.compile(*operand, block, environment)?.open()?;
+                let (current, source) = open_flow!(self.compile(*operand, block, environment)?);
                 let ownership = self
                     .value_definition(source)
                     .map(|definition| definition.ownership)
@@ -3795,9 +3894,11 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Open(block, unit))
             }
             SemanticOp::ReplaceDrop { binder, value } => {
-                let (current, replacement) = self.compile(*value, block, environment)?.open()?;
+                let (current, replacement) =
+                    open_flow!(self.compile(*value, block, environment)?);
                 let previous =
                     environment.insert(LoweringBinding::Source(binder.clone()), replacement);
+                self.writes.push(binder.clone());
                 self.commit_entry_inout(current, node, binder, replacement)?;
                 if let Some(previous) = previous {
                     self.emit_no_result(current, node, Operation::Drop { value: previous })?;
@@ -3822,7 +3923,7 @@ impl<'graph> Lowerer<'graph> {
                     .cloned()
                     .ok_or(LoweringError::InvalidNode)?;
                 let (current, result) = if let Some(value) = value {
-                    self.compile(*value, block, environment)?.open()?
+                    open_flow!(self.compile(*value, block, environment)?)
                 } else {
                     let unit = self.emit(
                         block,
@@ -3833,18 +3934,13 @@ impl<'graph> Lowerer<'graph> {
                     )?;
                     (block, unit)
                 };
-                let mut arguments = vec![EdgeArgument::Value(result)];
-                for binder in &context.binders {
-                    arguments.push(EdgeArgument::Value(
-                        *environment.get(binder).ok_or(LoweringError::Signature)?,
-                    ));
-                }
                 self.emit_scope_cleanup(current, node, environment, context.cleanup_depth)?;
-                self.block_mut(current)?.terminator = Some(Terminator::Jump(Edge::new(
-                    EdgeId::new(0),
-                    context.exit.ok_or(LoweringError::InvalidNode)?,
-                    arguments,
-                )));
+                let kept = self.outer_bindings(environment, &context);
+                self.loops
+                    .last_mut()
+                    .ok_or(LoweringError::InvalidNode)?
+                    .exits
+                    .push((current, result, kept));
                 Ok(CompileFlow::Terminated)
             }
             SemanticOp::Continue => {
@@ -3865,6 +3961,7 @@ impl<'graph> Lowerer<'graph> {
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 self.emit_scope_cleanup(block, node, environment, context.cleanup_depth)?;
+                self.drop_refilled(block, node, environment, &context)?;
                 self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
                     EdgeId::new(0),
                     context.header,
@@ -3891,8 +3988,12 @@ impl<'graph> Lowerer<'graph> {
                 left,
                 right,
             } => {
-                let (current, left) = self.compile(*left, block, environment)?.open()?;
-                let (current, right) = self.compile(*right, current, environment)?.open()?;
+                let CompileFlow::Open(current, operands) =
+                    self.compile_operands(&[*left, *right], block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
+                let (left, right) = (operands[0], operands[1]);
                 let operand_type = self
                     .value_definition(left)
                     .map(|definition| definition.ty())
@@ -3957,7 +4058,7 @@ impl<'graph> Lowerer<'graph> {
                 }
             }
             SemanticOp::Unary { operator, operand } => {
-                let (current, operand) = self.compile(*operand, block, environment)?.open()?;
+                let (current, operand) = open_flow!(self.compile(*operand, block, environment)?);
                 let operand_type = self
                     .value_definition(operand)
                     .map(|definition| definition.ty())
@@ -4072,7 +4173,11 @@ impl<'graph> Lowerer<'graph> {
                 base,
                 field_ordinal,
             } => {
-                let (current, base) = self.compile(*base, block, environment)?.open()?;
+                let nested = matches!(
+                    self.graph.nodes()[base.get() as usize].operation(),
+                    SemanticOp::ProjectField { .. }
+                );
+                let (current, base) = open_flow!(self.compile(*base, block, environment)?);
                 let result = self.emit(
                     current,
                     node,
@@ -4086,6 +4191,14 @@ impl<'graph> Lowerer<'graph> {
                     ty,
                     Ownership::Copy,
                 )?;
+                let copied = self
+                    .value_definition(result)
+                    .is_some_and(|value| value.ownership == Ownership::Copy);
+                // An owned field points into its record, so keep a fresh record.
+                // Reading through another field leaves the outer record in place.
+                if nested || copied {
+                    self.drop_read_temporaries(current, node, [base], environment)?;
+                }
                 Ok(CompileFlow::Open(current, result))
             }
             SemanticOp::ConstructVariant {
@@ -4123,7 +4236,7 @@ impl<'graph> Lowerer<'graph> {
                 self.compile_match(node, *scrutinee, arms, block, environment, ty, used)
             }
             SemanticOp::Unbox { operand } => {
-                let (current, value) = self.compile(*operand, block, environment)?.open()?;
+                let (current, value) = open_flow!(self.compile(*operand, block, environment)?);
                 let result = self.emit(
                     current,
                     node,
@@ -4142,7 +4255,8 @@ impl<'graph> Lowerer<'graph> {
                 text,
                 index,
             } => {
-                let (mut current, mut text) = self.compile(*text, block, environment)?.open()?;
+                let (mut current, mut text) =
+                    open_flow!(self.compile(*text, block, environment)?);
                 let existing = environment
                     .iter()
                     .find(|(_, value)| **value == text)
@@ -4159,7 +4273,7 @@ impl<'graph> Lowerer<'graph> {
                 }
                 let mut arguments = Vec::new();
                 if let Some(index) = index {
-                    let (next, index) = self.compile(*index, current, environment)?.open()?;
+                    let (next, index) = open_flow!(self.compile(*index, current, environment)?);
                     current = next;
                     arguments.push(index);
                 }
@@ -4187,7 +4301,7 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Open(current, value))
             }
             SemanticOp::Index { base, index } => {
-                let (current, base) = self.compile(*base, block, environment)?.open()?;
+                let (current, base) = open_flow!(self.compile(*base, block, environment)?);
                 let base_type = self
                     .value_definition(base)
                     .ok_or(LoweringError::Signature)?
@@ -4212,7 +4326,7 @@ impl<'graph> Lowerer<'graph> {
                 } else {
                     base
                 };
-                let (current, index) = self.compile(*index, current, environment)?.open()?;
+                let (current, index) = open_flow!(self.compile(*index, current, environment)?);
                 self.compile_checked(
                     node,
                     current,
@@ -4223,7 +4337,7 @@ impl<'graph> Lowerer<'graph> {
                 )
             }
             SemanticOp::Propagate { family, operand } => {
-                let (current, operand) = self.compile(*operand, block, environment)?.open()?;
+                let (current, operand) = open_flow!(self.compile(*operand, block, environment)?);
                 let (definition, success_ordinal) = match family {
                     PropagationFamily::Option {
                         definition,
@@ -4346,7 +4460,7 @@ impl<'graph> Lowerer<'graph> {
                 )
             }
             SemanticOp::FunctionView { operand } => {
-                let (current, value) = self.compile(*operand, block, environment)?.open()?;
+                let (current, value) = open_flow!(self.compile(*operand, block, environment)?);
                 let result = self.emit(
                     current,
                     node,
@@ -4370,7 +4484,8 @@ impl<'graph> Lowerer<'graph> {
                 let mut current = block;
                 let mut values = Vec::with_capacity(arguments.len());
                 for argument in arguments {
-                    let (next, value) = self.compile(*argument, current, environment)?.open()?;
+                    let (next, value) =
+                        open_flow!(self.compile(*argument, current, environment)?);
                     current = next;
                     values.push(value);
                 }
@@ -4449,7 +4564,8 @@ impl<'graph> Lowerer<'graph> {
                 condition,
                 ..
             } => {
-                let (current, condition) = self.compile(*condition, block, environment)?.open()?;
+                let (current, condition) =
+                    open_flow!(self.compile(*condition, block, environment)?);
                 self.compile_checked(
                     node,
                     current,
@@ -4501,7 +4617,7 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Terminated)
             }
             SemanticOp::Return(value) => {
-                let (current, value) = self.compile(*value, block, environment)?.open()?;
+                let (current, value) = open_flow!(self.compile(*value, block, environment)?);
                 self.emit_return_cleanup(current, node, value, environment)?;
                 let terminator = self.return_terminator(value, environment)?;
                 self.block_mut(current)?.terminator = Some(terminator);
@@ -4829,7 +4945,7 @@ impl<'graph> Lowerer<'graph> {
             self.graph.nodes()[scrutinee.get() as usize].operation(),
             SemanticOp::ProjectField { .. }
         );
-        let (mut cursor, scrutinee) = self.compile(scrutinee, block, environment)?.open()?;
+        let (mut cursor, scrutinee) = open_flow!(self.compile(scrutinee, block, environment)?);
         let cleanup_depth = self.cleanup_scopes.len();
         let affine = self
             .value_definition(scrutinee)
@@ -5011,6 +5127,9 @@ impl<'graph> Lowerer<'graph> {
                 };
                 if owned {
                     arm_environment.remove(&scrutinee_binding);
+                } else if temporary && bindings.is_empty() {
+                    // With nothing bound, the arm may replace or take the record.
+                    self.drop_binding(body_start, node, &mut arm_environment, &scrutinee_binding)?;
                 }
                 let previous_bindings = self.bind_match_pattern(
                     node,
@@ -5037,10 +5156,7 @@ impl<'graph> Lowerer<'graph> {
                     && !owned
                     && let Some(end) = end
                 {
-                    let value = arm_environment
-                        .remove(&scrutinee_binding)
-                        .ok_or(LoweringError::Signature)?;
-                    self.emit_no_result(end, node, Operation::Drop { value })?;
+                    self.drop_binding(end, node, &mut arm_environment, &scrutinee_binding)?;
                 }
                 if let CompileFlow::Open(end, value) = flow {
                     outcomes.push((end, value, arm_environment));
@@ -5196,50 +5312,147 @@ impl<'graph> Lowerer<'graph> {
         {
             return Err(LoweringError::Signature);
         }
-        let exit_data = if has_break {
-            let exit = self.new_block(Some((result_type, Ownership::Copy)))?;
-            let result = self.block_mut(exit)?.parameters[0].id;
-            let mut exit_environment = BTreeMap::new();
-            for (binder, (_, ty, ownership)) in binders.iter().zip(carried.iter()) {
-                let parameter = self.add_parameter(exit, ty.clone(), *ownership)?;
-                exit_environment.insert(binder.clone(), parameter);
-            }
-            Some((exit, result, exit_environment))
+        let exit = if has_break {
+            Some(self.new_block(Some((result_type, Ownership::Copy)))?)
         } else {
             None
         };
         self.loops.push(LoopContext {
             header,
-            exit: exit_data.as_ref().map(|(exit, _, _)| *exit),
             binders: binders.clone().into_boxed_slice(),
             cleanup_depth: self.cleanup_scopes.len(),
+            exits: Vec::new(),
         });
         *environment = header_environment;
         let body_flow = self.compile_use(body, header, environment, false)?;
-        self.loops.pop();
+        let context = self.loops.pop().ok_or(LoweringError::InvalidNode)?;
         if let CompileFlow::Open(end, _) = body_flow {
-            let arguments = binders
-                .iter()
-                .map(|binder| {
-                    environment
-                        .get(binder)
-                        .copied()
-                        .map(EdgeArgument::Value)
-                        .ok_or(LoweringError::Signature)
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
-                EdgeId::new(0),
-                header,
-                arguments,
-            )));
+            self.repeat_loop(end, body, environment, &context)?;
         }
-        if let Some((exit, result, exit_environment)) = exit_data {
-            *environment = exit_environment;
-            Ok(CompileFlow::Open(exit, result))
+        let Some(exit) = exit else {
+            return Ok(CompileFlow::Terminated);
+        };
+        let result = self.block_mut(exit)?.parameters[0].id;
+        if context.exits.is_empty() {
+            // Every `break` is unreachable, and so is what follows the loop.
+            environment.clear();
+            for (binder, (_, ty, ownership)) in binders.iter().zip(carried) {
+                let parameter = self.add_parameter(exit, ty, ownership)?;
+                environment.insert(binder.clone(), parameter);
+            }
         } else {
-            Ok(CompileFlow::Terminated)
+            *environment = self.join_exits(body, exit, &binders, context.exits)?;
         }
+        Ok(CompileFlow::Open(exit, result))
+    }
+
+    /// The bindings declared outside the current loop that still hold a value.
+    fn outer_bindings(
+        &self,
+        environment: &LoweringEnvironment,
+        context: &LoopContext,
+    ) -> LoweringEnvironment {
+        let outer = &self.cleanup_scopes[..context.cleanup_depth];
+        environment
+            .iter()
+            .filter(|(binding, _)| context.binders.contains(binding) || outer.contains(binding))
+            .map(|(binding, value)| (binding.clone(), *value))
+            .collect()
+    }
+
+    /// A variable that was empty when the loop began is empty again at each
+    /// repeat, so drop what the body put into it.
+    fn drop_refilled(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        environment: &mut LoweringEnvironment,
+        context: &LoopContext,
+    ) -> Result<(), LoweringError> {
+        let refilled = self.cleanup_scopes[..context.cleanup_depth]
+            .iter()
+            .filter(|binding| !context.binders.contains(binding))
+            .cloned()
+            .collect::<Vec<_>>();
+        for binding in refilled.iter().rev() {
+            self.drop_binding(block, node, environment, binding)?;
+        }
+        Ok(())
+    }
+
+    fn repeat_loop(
+        &mut self,
+        end: BlockId,
+        node: NodeIndex,
+        environment: &mut LoweringEnvironment,
+        context: &LoopContext,
+    ) -> Result<(), LoweringError> {
+        self.drop_refilled(end, node, environment, context)?;
+        let arguments = context
+            .binders
+            .iter()
+            .map(|binder| {
+                environment
+                    .get(binder)
+                    .copied()
+                    .map(EdgeArgument::Value)
+                    .ok_or(LoweringError::Signature)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            context.header,
+            arguments,
+        )));
+        Ok(())
+    }
+
+    /// Join every way out of a loop. A value that one of them has used up is
+    /// dropped on the others.
+    fn join_exits(
+        &mut self,
+        node: NodeIndex,
+        exit: BlockId,
+        binders: &[LoweringBinding],
+        mut exits: Vec<LoopExit>,
+    ) -> Result<LoweringEnvironment, LoweringError> {
+        self.drop_partial_moves(
+            node,
+            &mut exits
+                .iter_mut()
+                .map(|(block, _, values)| (*block, values))
+                .collect::<Vec<_>>(),
+        )?;
+        let kept = &exits.first().ok_or(LoweringError::Signature)?.2;
+        let keys = binders
+            .iter()
+            .filter(|binder| kept.contains_key(*binder))
+            .chain(kept.keys().filter(|binder| !binders.contains(binder)))
+            .map(|binder| (binder.clone(), kept[binder]))
+            .collect::<Vec<_>>();
+        let mut environment = LoweringEnvironment::new();
+        for (binder, value) in &keys {
+            let definition = self
+                .value_definition(*value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            let parameter =
+                self.add_parameter(exit, definition.ty().clone(), definition.ownership)?;
+            environment.insert(binder.clone(), parameter);
+        }
+        for (block, result, values) in exits {
+            let arguments = std::iter::once(result)
+                .chain(keys.iter().map(|(binder, _)| values[binder]))
+                .map(EdgeArgument::Value)
+                .collect::<Vec<_>>();
+            let edge = Edge::new(EdgeId::new(0), exit, arguments);
+            match &mut self.block_mut(block)?.terminator {
+                // The false side of a `while` condition already branches here.
+                Some(Terminator::Branch { else_edge, .. }) => *else_edge = edge,
+                terminator => *terminator = Some(Terminator::Jump(edge)),
+            }
+        }
+        Ok(environment)
     }
 
     fn contains_current_loop_break(&mut self, root: NodeIndex) -> Result<bool, LoweringError> {
@@ -5256,6 +5469,15 @@ impl<'graph> Lowerer<'graph> {
                 .map(|node| node.operation())
                 .ok_or(LoweringError::InvalidNode)?;
             match operation {
+                // `break { return x; }` never reaches the end of the loop.
+                SemanticOp::Break(Some(value))
+                    if *self.graph.nodes()[value.get() as usize]
+                        .facts()
+                        .canonical_type()
+                        == CanonicalType::Primitive(PrimitiveType::Never) =>
+                {
+                    pending.push(*value);
+                }
                 SemanticOp::Break(_) => return Ok(true),
                 SemanticOp::ProjectedWrite {
                     value, projections, ..
@@ -5397,15 +5619,10 @@ impl<'graph> Lowerer<'graph> {
         )));
         *environment = header_environment;
         let (condition_end, condition_value) =
-            self.compile(condition, header, environment)?.open()?;
+            open_flow!(self.compile(condition, header, environment)?);
         let body_block = self.new_block(None)?;
         let exit = self.new_block(Some((unit_type.clone(), Ownership::Copy)))?;
         let result = self.block_mut(exit)?.parameters[0].id;
-        let mut exit_environment = BTreeMap::new();
-        for (binder, (_, ty, ownership)) in binders.iter().zip(carried.iter()) {
-            let parameter = self.add_parameter(exit, ty.clone(), *ownership)?;
-            exit_environment.insert(binder.clone(), parameter);
-        }
         let unit = self.emit(
             condition_end,
             node,
@@ -5413,46 +5630,41 @@ impl<'graph> Lowerer<'graph> {
             unit_type,
             Ownership::Copy,
         )?;
-        let mut exit_arguments = vec![EdgeArgument::Value(unit)];
-        for binder in &binders {
-            exit_arguments.push(EdgeArgument::Value(
-                *environment.get(binder).ok_or(LoweringError::Signature)?,
-            ));
+        let mut finished = environment.clone();
+        let body_arguments = self.transfer_affine(body_block, environment)?;
+        self.loops.push(LoopContext {
+            header,
+            binders: binders.clone().into_boxed_slice(),
+            cleanup_depth: self.cleanup_scopes.len(),
+            exits: Vec::new(),
+        });
+        let body_flow = self.compile(body, body_block, environment)?;
+        let context = self.loops.pop().ok_or(LoweringError::InvalidNode)?;
+        if let CompileFlow::Open(end, _) = body_flow {
+            self.repeat_loop(end, node, environment, &context)?;
         }
-        let mut body_environment = environment.clone();
-        let body_arguments = self.transfer_affine(body_block, &mut body_environment)?;
+        // If some `break` used up a value, the false condition drops it in a
+        // block of its own, because the body still owns it.
+        let mut exits = context.exits;
+        let separate = finished.keys().any(|binding| {
+            exits
+                .iter()
+                .any(|(_, _, values)| !values.contains_key(binding))
+        });
+        let (leave, leave_arguments) = if separate {
+            let leave = self.new_block(None)?;
+            (leave, self.transfer_affine(leave, &mut finished)?)
+        } else {
+            (exit, Vec::new())
+        };
         self.block_mut(condition_end)?.terminator = Some(Terminator::Branch {
             condition: condition_value,
             then_edge: Edge::new(EdgeId::new(0), body_block, body_arguments),
-            else_edge: Edge::new(EdgeId::new(0), exit, exit_arguments),
+            else_edge: Edge::new(EdgeId::new(0), leave, leave_arguments),
         });
-        *environment = body_environment;
-        self.loops.push(LoopContext {
-            header,
-            exit: Some(exit),
-            binders: binders.clone().into_boxed_slice(),
-            cleanup_depth: self.cleanup_scopes.len(),
-        });
-        let body_flow = self.compile(body, body_block, environment)?;
-        self.loops.pop();
-        if let CompileFlow::Open(end, _) = body_flow {
-            let backedge_arguments = binders
-                .iter()
-                .map(|binder| {
-                    environment
-                        .get(binder)
-                        .copied()
-                        .map(EdgeArgument::Value)
-                        .ok_or(LoweringError::Signature)
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
-                EdgeId::new(0),
-                header,
-                backedge_arguments,
-            )));
-        }
-        *environment = exit_environment;
+        let end = if separate { leave } else { condition_end };
+        exits.push((end, unit, finished));
+        *environment = self.join_exits(node, exit, &binders, exits)?;
         Ok(CompileFlow::Open(exit, result))
     }
 
@@ -5507,7 +5719,8 @@ impl<'graph> Lowerer<'graph> {
         ty: SsaType,
         used: bool,
     ) -> Result<CompileFlow, LoweringError> {
-        let (condition_block, condition) = self.compile(condition, block, environment)?.open()?;
+        let (condition_block, condition) =
+            open_flow!(self.compile(condition, block, environment)?);
         let then_block = self.new_block(None)?;
         let else_block = self.new_block(None)?;
         let mut then_environment = environment.clone();
@@ -5596,7 +5809,7 @@ impl<'graph> Lowerer<'graph> {
         if ty != bool_type {
             return Err(LoweringError::Signature);
         }
-        let (condition_block, left_value) = self.compile(left, block, environment)?.open()?;
+        let (condition_block, left_value) = open_flow!(self.compile(left, block, environment)?);
         let right_block = self.new_block(None)?;
         let short_block = self.new_block(None)?;
         self.csv_charge(short_block, 1, 1);
@@ -5770,6 +5983,14 @@ impl<'graph> Lowerer<'graph> {
         callee: LoweringCallee,
         arguments: &[anvl_runtime::CallArgument],
     ) -> Result<CompileFlow, LoweringError> {
+        // The checker gives a call that never returns the type its place expects.
+        let never = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Never));
+        let ty = if self.never_returns(&callee) {
+            never.clone()
+        } else {
+            ty
+        };
+        let never = ty == never;
         let cleanup_depth = self.cleanup_scopes.len();
         let mut current = block;
         let mut values = Vec::with_capacity(arguments.len());
@@ -5778,6 +5999,7 @@ impl<'graph> Lowerer<'graph> {
         let mut inout_places = Vec::new();
         let mut read_bindings = Vec::new();
         let mut take_bindings = Vec::new();
+        let mut inout_bindings = Vec::new();
         for argument in arguments {
             let (next, mut value) = match self.compile(argument.value(), current, environment)? {
                 CompileFlow::Open(next, value) => (next, value),
@@ -5809,7 +6031,7 @@ impl<'graph> Lowerer<'graph> {
                             self.cleanup_scopes.push(binding.clone());
                             binding
                         });
-                        read_bindings.push((values.len(), binding));
+                        read_bindings.push((values.len(), binding, self.writes.len()));
                     }
                 }
                 RuntimeParameterMode::Take => {
@@ -5844,6 +6066,13 @@ impl<'graph> Lowerer<'graph> {
                 }
                 RuntimeParameterMode::Inout => {
                     let place = argument.place().cloned().ok_or(LoweringError::Signature)?;
+                    if self
+                        .value_definition(value)
+                        .is_some_and(|value| value.ownership == Ownership::Affine)
+                    {
+                        let binding = LoweringBinding::Source(place.clone());
+                        inout_bindings.push((values.len(), binding, self.writes.len()));
+                    }
                     let token = self.emit(
                         current,
                         node,
@@ -5880,7 +6109,8 @@ impl<'graph> Lowerer<'graph> {
             .effects()
             .to_vec()
             .into_boxed_slice();
-        for (ordinal, binding) in &read_bindings {
+        for (ordinal, binding, read) in read_bindings.iter().chain(&inout_bindings) {
+            self.unchanged_since(binding, *read)?;
             values[*ordinal] = *environment.get(binding).ok_or(LoweringError::Signature)?;
         }
         for (ordinal, binding) in take_bindings {
@@ -5928,6 +6158,7 @@ impl<'graph> Lowerer<'graph> {
             let result = results[0];
             for (place, value) in inout_places.into_iter().zip(results.iter().skip(1)) {
                 self.commit_entry_inout(current, node, &place, *value)?;
+                self.writes.push(place.clone());
                 environment.insert(LoweringBinding::Source(place), *value);
             }
             for token in access_tokens.into_iter().rev().flatten() {
@@ -5938,13 +6169,33 @@ impl<'graph> Lowerer<'graph> {
         if let Ok(CompileFlow::Open(block, _)) = &result {
             self.emit_scope_cleanup(*block, node, environment, cleanup_depth)?;
         }
-        for (_, binding) in read_bindings {
+        for (_, binding, _) in read_bindings {
             if matches!(binding, LoweringBinding::Temporary(_)) {
                 environment.remove(&binding);
             }
         }
         self.cleanup_scopes.truncate(cleanup_depth);
+        if never && let Ok(CompileFlow::Open(block, _)) = result {
+            // The call does not come back, so close the block that would follow it.
+            self.terminate_match_failure(block, node, environment)?;
+            return Ok(CompileFlow::Terminated);
+        }
         result
+    }
+
+    fn never_returns(&self, callee: &LoweringCallee) -> bool {
+        let context = self.graph.nominal_context();
+        let signature = match callee {
+            LoweringCallee::Direct(subject) => context
+                .as_ref()
+                .and_then(|context| context.function_type(subject)),
+            LoweringCallee::Indirect(signature) => Some(signature),
+        };
+        matches!(
+            signature,
+            Some(CanonicalType::Function { result, .. })
+                if **result == CanonicalType::Primitive(PrimitiveType::Never)
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -6027,6 +6278,7 @@ impl<'graph> Lowerer<'graph> {
             });
             self.commit_entry_inout(success, node, place, success_update)?;
             self.commit_entry_inout(panic, node, place, panic_update)?;
+            self.writes.push(place.clone());
             environment.insert(LoweringBinding::Source(place.clone()), success_update);
             panic_environment.insert(LoweringBinding::Source(place.clone()), panic_update);
         }
@@ -6377,6 +6629,32 @@ pub fn lower_definition(
     })
 }
 
+/// Find the variables that a function body passes by `inout`.
+fn inout_places(graph: &ExecutableGraph, body: NodeIndex) -> BTreeSet<BinderId> {
+    let mut places = BTreeSet::new();
+    let mut seen = BTreeSet::from([body]);
+    let mut pending = vec![body];
+    while let Some(node) = pending.pop() {
+        let operation = graph.nodes()[node.get() as usize].operation();
+        if let SemanticOp::Call { arguments, .. } | SemanticOp::IndirectCall { arguments, .. } =
+            operation
+        {
+            places.extend(
+                arguments
+                    .iter()
+                    .filter(|argument| argument.mode() == RuntimeParameterMode::Inout)
+                    .filter_map(|argument| argument.place().cloned()),
+            );
+        }
+        pending.extend(
+            operation
+                .child_indexes()
+                .filter(|child| seen.insert(*child)),
+        );
+    }
+    places
+}
+
 fn lower_function(
     graph: &ExecutableGraph,
     definition: DefinitionIndex,
@@ -6424,6 +6702,10 @@ fn lower_function(
         signature.result.clone(),
     );
     lowerer.csv = csv;
+    lowerer.inout_places = inout_places(graph, definition.body());
+    lowerer
+        .inout_places
+        .extend(lowerer.entry_inout.iter().cloned());
     let mut environment = BTreeMap::new();
     for parameter in &signature.parameters {
         let id =
@@ -9452,6 +9734,118 @@ fn pattern_borrow_origins(
     Ok(origins)
 }
 
+type ViewOwners = BTreeMap<ValueId, BTreeSet<Option<ValueId>>>;
+
+/// Find the owned values that are only views, and what each one points into.
+/// Native code reads a field or a `read` parameter in place, so the owner must
+/// outlive the view. `None` stands for a value that the caller owns.
+fn view_owners(
+    function: &Function,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    budget: &mut Budget,
+) -> Result<ViewOwners, VerificationError> {
+    let mut fields = BTreeMap::<ValueId, Vec<ValueId>>::new();
+    let mut views = Vec::new();
+    let parameters = function.blocks[0].parameters.iter();
+    for (parameter, mode) in parameters.zip(function.signature.parameter_modes()) {
+        if parameter.ownership == Ownership::Affine && *mode == RuntimeParameterMode::Read {
+            views.push(parameter.id);
+        }
+    }
+    let parameters = views.clone();
+    let mut edges = Vec::<BTreeMap<ValueId, Vec<ValueId>>>::new();
+    let mut passed = BTreeMap::<ValueId, Vec<usize>>::new();
+    for block in &function.blocks {
+        for instruction in &block.instructions {
+            budget.charge()?;
+            if let Operation::Pure {
+                operation: PureOperation::ProjectField { .. },
+                arguments,
+                ..
+            } = instruction.operation()
+                && instruction.results[0].ownership == Ownership::Affine
+            {
+                let field = instruction.results[0].id;
+                fields.entry(arguments[0]).or_default().push(field);
+                views.push(field);
+            }
+        }
+    }
+    if views.is_empty() {
+        return Ok(ViewOwners::new());
+    }
+    for block in &function.blocks {
+        for edge in block.terminator.edges() {
+            let targets = &function.blocks[edge.target.get() as usize].parameters;
+            let mut renamed = BTreeMap::<ValueId, Vec<ValueId>>::new();
+            for (argument, parameter) in edge.arguments.iter().zip(targets) {
+                budget.charge()?;
+                let argument = edge_argument_id(argument);
+                if parameter.ownership == Ownership::Affine && definitions.contains_key(&argument) {
+                    renamed.entry(argument).or_default().push(parameter.id);
+                    passed.entry(argument).or_default().push(edges.len());
+                }
+            }
+            edges.push(renamed);
+        }
+    }
+
+    // First find every view, so that a field of a view points at its owner.
+    let mut found = views.iter().copied().collect::<BTreeSet<_>>();
+    while let Some(view) = views.pop() {
+        for edge in passed.get(&view).into_iter().flatten() {
+            for parameter in &edges[*edge][&view] {
+                budget.charge()?;
+                if found.insert(*parameter) {
+                    views.push(*parameter);
+                }
+            }
+        }
+    }
+    let mut owners = ViewOwners::new();
+    let mut pending = parameters
+        .into_iter()
+        .map(|view| (view, None))
+        .collect::<Vec<_>>();
+    for (base, fields) in &fields {
+        if !found.contains(base) {
+            pending.extend(fields.iter().map(|field| (*field, Some(*base))));
+        }
+    }
+    while let Some((view, owner)) = pending.pop() {
+        budget.charge()?;
+        if !owners.entry(view).or_default().insert(owner) {
+            continue;
+        }
+        pending.extend(
+            fields
+                .get(&view)
+                .into_iter()
+                .flatten()
+                .map(|field| (*field, owner)),
+        );
+        for edge in passed.get(&view).into_iter().flatten() {
+            let edge = &edges[*edge];
+            let renamed = match owner {
+                None => vec![None],
+                Some(owner) => edge
+                    .get(&owner)
+                    .ok_or_else(|| invalid(VerificationCode::Access))?
+                    .iter()
+                    .map(|owner| Some(*owner))
+                    .collect(),
+            };
+            for parameter in &edge[&view] {
+                for owner in &renamed {
+                    budget.charge()?;
+                    pending.push((*parameter, *owner));
+                }
+            }
+        }
+    }
+    Ok(owners)
+}
+
 fn verify_ownership_and_access(
     function: &Function,
     definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
@@ -9466,6 +9860,24 @@ fn verify_ownership_and_access(
         BTreeMap::new()
     };
     let borrowed = pattern_borrow_origins(function, definitions, &origins, budget)?;
+    let views = view_owners(function, definitions, budget)?;
+    let mut viewed = BTreeMap::<ValueId, Vec<ValueId>>::new();
+    for (view, owners) in &views {
+        for owner in owners.iter().flatten() {
+            budget.charge()?;
+            viewed.entry(*owner).or_default().push(*view);
+        }
+    }
+    // Moving or dropping a value ends every view into it.
+    let still_viewed = |value: &ValueId, live: &BTreeSet<ValueId>, budget: &mut Budget| {
+        for view in viewed.get(value).into_iter().flatten() {
+            budget.charge()?;
+            if live.contains(view) {
+                return Err(invalid(VerificationCode::Access));
+            }
+        }
+        Ok(())
+    };
     for (block_index, block) in function.blocks.iter().enumerate() {
         let mut live = BTreeSet::new();
         let mut access_tokens = BTreeMap::<ValueId, BTreeSet<(ValueId, AccessMode)>>::new();
@@ -9521,10 +9933,11 @@ fn verify_ownership_and_access(
                         return Err(invalid(VerificationCode::Access));
                     }
                     if !matches!(*instruction.operation, Operation::Drop { .. })
-                        && borrowed.contains_key(value)
+                        && (borrowed.contains_key(value) || views.contains_key(value))
                     {
                         return Err(invalid(VerificationCode::Access));
                     }
+                    still_viewed(value, &live, budget)?;
                     if definitions.get(value).is_some_and(|definition| {
                         definition.1.block == block_index
                             && definition.0.ownership == Ownership::Affine
@@ -9574,9 +9987,10 @@ fn verify_ownership_and_access(
                     ..
                 } => {
                     for argument in arguments {
-                        if borrowed.contains_key(argument) {
+                        if borrowed.contains_key(argument) || views.contains_key(argument) {
                             return Err(invalid(VerificationCode::Access));
                         }
+                        still_viewed(argument, &live, budget)?;
                         if definitions
                             .get(argument)
                             .is_some_and(|definition| definition.0.ownership == Ownership::Affine)
@@ -9601,15 +10015,26 @@ fn verify_ownership_and_access(
                     argument_modes,
                     ..
                 } => {
+                    let read = arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Read)
+                        .map(|(argument, _)| *argument)
+                        .collect::<BTreeSet<_>>();
                     for argument in arguments
                         .iter()
                         .zip(argument_modes.iter())
                         .filter(|(_, mode)| **mode != RuntimeParameterMode::Read)
                         .map(|(argument, _)| argument)
                     {
-                        if borrowed.contains_key(argument) {
+                        // A call cannot read a value that it also takes or changes.
+                        if live.contains(argument) && read.contains(argument) {
                             return Err(invalid(VerificationCode::Access));
                         }
+                        if borrowed.contains_key(argument) || views.contains_key(argument) {
+                            return Err(invalid(VerificationCode::Access));
+                        }
+                        still_viewed(argument, &live, budget)?;
                         if definitions.get(argument).is_some_and(|definition| {
                             definition.1.block == block_index
                                 && definition.0.ownership == Ownership::Affine
@@ -9630,6 +10055,11 @@ fn verify_ownership_and_access(
                 .operands()
                 .iter()
                 .any(|value| borrowed.contains_key(value))
+            {
+                return Err(invalid(VerificationCode::Access));
+            }
+            if let Operation::CommitEntryInout { value, .. } = instruction.operation()
+                && views.contains_key(value)
             {
                 return Err(invalid(VerificationCode::Access));
             }
@@ -9686,7 +10116,7 @@ fn verify_ownership_and_access(
         ) {
             let mut transferred = BTreeSet::new();
             for value in block.terminator.direct_operands() {
-                if borrowed.contains_key(&value) {
+                if borrowed.contains_key(&value) || views.contains_key(&value) {
                     return Err(invalid(VerificationCode::Access));
                 }
                 if let Some(definition) = definitions.get(&value)

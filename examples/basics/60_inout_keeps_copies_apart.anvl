@@ -1,0 +1,34 @@
+module main;
+
+fn bump(inout n: u32) !{panic} { n = n + 1_u32; }
+
+// `own` starts as a copy of `x`, so raising it leaves `x` alone.
+fn raise_copy(inout x: u32) -> u32 !{panic} {
+    var own = x;
+    bump(inout own);
+    own
+}
+
+fn swap(inout a: u32, inout b: u32) {
+    let held = a;
+    a = b;
+    b = held;
+}
+
+fn widen(inout low: u32, inout high: u32) !{panic} {
+    low = low - 1_u32;
+    high = high + 1_u32;
+}
+
+// 4 with a raised copy of 5, then 7 and 2 swapped, then 5 widened to 4 and 6.
+fn main() -> u32 !{panic} {
+    var kept = 4_u32;
+    let raised = raise_copy(inout kept);
+    var a = 7_u32;
+    var b = 2_u32;
+    swap(inout a, inout b);
+    var low = 5_u32;
+    var high = low;
+    widen(inout low, inout high);
+    (kept * 10_u32 + raised) * 10000_u32 + (a * 10_u32 + b) * 100_u32 + low * 10_u32 + high
+}

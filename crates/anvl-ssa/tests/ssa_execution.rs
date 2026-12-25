@@ -9,9 +9,9 @@ use anvl_runtime::{
 use anvl_semantic::{AccessTransition, DigestDescriptor, ValueCategory};
 use anvl_ssa::{
     Block, BlockId, Constant, Edge, EdgeArgument, EdgeId, Function, FunctionSignature, Instruction,
-    LoweringParameter, LoweringSignature, Operation, Ownership, PureOperation, ResultDef,
-    SsaInterpreter, SsaLimits, SsaType, SwitchCase, Terminator, ValueId, link_program,
-    lower_program, verify,
+    LoweringError, LoweringParameter, LoweringSignature, Operation, Ownership, PureOperation,
+    ResultDef, SsaInterpreter, SsaLimits, SsaType, SwitchCase, Terminator, ValueId,
+    VerificationCode, VerificationError, link_program, lower_program, verify,
 };
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
@@ -1874,7 +1874,13 @@ fn frame_and_value_limits_are_explicit_and_deterministic() {
 
 #[test]
 fn read_and_take_calls_agree_for_affine_text() {
-    for mode in [ParameterMode::Read, ParameterMode::Take] {
+    // A callee can hand on text that it took, but only a copy of text it read.
+    for (mode, copied) in [
+        (ParameterMode::Read, false),
+        (ParameterMode::Read, true),
+        (ParameterMode::Take, false),
+    ] {
+        let effects = copied.then_some(Effect::Alloc);
         let (callee_owner, entry_owner) = if mode == ParameterMode::Read {
             (subject('c'), subject('d'))
         } else {
@@ -1883,7 +1889,7 @@ fn read_and_take_calls_agree_for_affine_text() {
         let callee_binder = BinderId::new(callee_owner.clone(), 0, 0);
         let local_binder = BinderId::new(entry_owner.clone(), 0, 0);
         let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
-        let callee_body = builder
+        let mut callee_body = builder
             .add_typed_node(
                 callee_owner.clone(),
                 facts(PrimitiveType::Text, [], 0),
@@ -1892,6 +1898,18 @@ fn read_and_take_calls_agree_for_affine_text() {
                 },
             )
             .unwrap();
+        if copied {
+            callee_body = builder
+                .add_typed_node(
+                    callee_owner.clone(),
+                    facts(PrimitiveType::Text, effects, 1),
+                    SemanticOp::Allocate {
+                        operation: AllocationOperation::TextClone,
+                        arguments: Box::new([callee_body]),
+                    },
+                )
+                .unwrap();
+        }
         let callee = builder
             .add_definition(ExecutableDefinition::new(
                 callee_owner,
@@ -1918,7 +1936,7 @@ fn read_and_take_calls_agree_for_affine_text() {
         let call = builder
             .add_typed_node(
                 entry_owner.clone(),
-                facts(PrimitiveType::Text, [], 2),
+                facts(PrimitiveType::Text, effects, 2),
                 SemanticOp::Call {
                     definition: callee,
                     arguments: Box::new([CallArgument::new(
@@ -1932,7 +1950,7 @@ fn read_and_take_calls_agree_for_affine_text() {
         let root = builder
             .add_typed_node(
                 entry_owner.clone(),
-                facts(PrimitiveType::Text, [], 3),
+                facts(PrimitiveType::Text, effects, 3),
                 SemanticOp::Let {
                     binder: local_binder,
                     initializer: text,
@@ -1960,17 +1978,22 @@ fn read_and_take_calls_agree_for_affine_text() {
                         )
                         .with_mode(mode)],
                         ty(PrimitiveType::Text),
-                        [],
+                        effects,
                     ),
                 ),
                 (
                     entry,
-                    LoweringSignature::new([], ty(PrimitiveType::Text), []),
+                    LoweringSignature::new([], ty(PrimitiveType::Text), effects),
                 ),
             ],
             limits(),
-        )
-        .unwrap_or_else(|error| panic!("{mode:?} lowering failed: {error:?}"));
+        );
+        if mode == ParameterMode::Read && !copied {
+            let access = VerificationError::Invalid(VerificationCode::Access);
+            assert_eq!(program.unwrap_err(), LoweringError::Verification(access));
+            continue;
+        }
+        let program = program.unwrap_or_else(|error| panic!("{mode:?} lowering failed: {error:?}"));
         let ssa = SsaInterpreter::new(&program, input).run();
         assert_eq!(source.semantic_observation(), ssa);
     }

@@ -1,0 +1,25 @@
+module main;
+
+struct Author { name: text, books: u32, }
+struct Book { author: Author, }
+
+fn fail() -> never !{panic} { panic("not picked") }
+fn pick(c: bool) -> u32 !{panic} { if c { 1_u32 } else { fail() } }
+
+// The addition can panic, so every call to `label` has two ways out.
+fn label(n: u32) -> text !{alloc, panic} {
+    if n + 1_u32 > 1_u32 { text::concat("a", "b") } else { "none" }
+}
+
+fn mark(inout line: text, times: u32) !{alloc} {
+    if times == 4_u32 { line = text::concat(line, "!"); };
+}
+
+// `line` becomes "ab!" because 3 + 1 = 4. Both comparisons hold: 3 * 10 + 1.
+fn main() -> u32 !{alloc, panic} {
+    let book = Book { author: Author { name: label(1_u32), books: 3_u32 } };
+    var line = label(2_u32);
+    mark(inout line, book.author.books + pick(true));
+    let same = book.author.name == label(4_u32);
+    if same && line == "ab!" { book.author.books * 10_u32 + pick(same) } else { 0_u32 }
+}

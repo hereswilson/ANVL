@@ -1803,7 +1803,7 @@ fn checked_signature_admission_rejects_forged_parameter_ownership() {
     use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimits};
     use anvl_ssa::{
         Block, BlockId, Function, FunctionSignature, Ownership, ResultDef, SsaLimits, SsaType,
-        Terminator, ValueId, verify,
+        Terminator, ValueId, VerificationCode, VerificationError, verify,
     };
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let compiled = compile_source(
@@ -1834,8 +1834,15 @@ fn checked_signature_admission_rejects_forged_parameter_ownership() {
             let verified = verify(
                 raw,
                 SsaLimits::new(100, 100, 100, 100, 100, 100, 100, 1000, 100, 100).unwrap(),
-            )
-            .unwrap();
+            );
+            if explicit && ownership == Ownership::Affine {
+                // The caller would still own this value, so the verifier
+                // already refuses to return it.
+                let access = VerificationError::Invalid(VerificationCode::Access);
+                assert_eq!(verified.unwrap_err(), access);
+                continue;
+            }
+            let verified = verified.unwrap();
             assert_eq!(
                 verified.admit_signature(
                     &context,

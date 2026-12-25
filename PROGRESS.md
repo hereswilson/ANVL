@@ -308,7 +308,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
 <!-- test crates/anvl-ssa/tests/core_ssa.rs C118C209437327463242ED0732C4DC817C6A02B2C33D1A6ECBE6F3F42D61CF6A -->
-<!-- test crates/anvl-ssa/tests/ssa_execution.rs F5782C8C4FC0FB82A71A4166E4963F3BD033F6DC791EDC979EC0285D67505F2A -->
+<!-- test crates/anvl-ssa/tests/ssa_execution.rs D8244B9FEB8EDB111E06AB1BD1EA9B4E29781A4CC9F8DD3F9F701A9C40A0E858 -->
 <!-- test crates/anvl-service/tests/protocol_service.rs 86DDB84C9B1859DF6CBE65F6B2B7D069FA2242E9CD17E418B95FC9A7D189B04C -->
 <!-- test crates/anvl-ssa/tests/independent_semantics.rs A58EC8F88B194368A28C7846F580B49B8C8E5891291A1BB2D8F65F434D66F793 -->
 <!-- test crates/anvl-wasm/tests/emitter.rs E0C0FF92F61BCA3DC524DA7D41136AE47495D339188D1D1410198CB833327E6B -->
@@ -323,7 +323,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
 <!-- test crates/anvl-elaborate/tests/llvm_host.rs 22F51675DC34671438F0F34336F13EA10180253C6B5609E91250046148880198 -->
 <!-- test crates/anvl-elaborate/tests/llvm.rs 613F88159FAA94639236A0F1BBAB3479E4C61BBE777C67DE953F99CF45CA6FBD -->
-<!-- test crates/anvl-elaborate/tests/programs.rs 9E6CE4B8C5CF49A8B53DAB91BD094451E020A40EF41FA9B1F9182A6430CFB960 -->
+<!-- test crates/anvl-elaborate/tests/programs.rs 4F4B8CC4B42929214996B8F2A96B50E81DED4C33F184B1176F21CBC3952D7BD5 -->
 
 <details>
 <summary>Original milestone exit gates and parallel workstreams from guide §§65 and 83</summary>
@@ -435,7 +435,7 @@ and link back to the trial. The counts above cover the delivery table only.
 <!-- test crates/anvl-host/tests/contract.rs 8263927B4BE8B3C71385DFE3EF2D652360339FF0A3C0941FD35F49CEF027797B -->
 <!-- test crates/anvl-host/tests/worker_protocol.rs EB6DEAFE8006D3E66478282D42650D64B1E55585D9F821E12EA2024917CAA01F -->
 <!-- test crates/anvl-runtime/tests/live_dispatch.rs 2AA7F02FAAC62AEE36910E4CF6581C707876D1FDA9C7FA808ED412507A9E7837 -->
-<!-- test crates/anvl-elaborate/tests/testing_cli.rs 1162E8C4834F5C10E940A5434D543434DD6AF9B849D8FE1310265D5060070316 -->
+<!-- test crates/anvl-elaborate/tests/testing_cli.rs 26AE0A68B6C491B027FA2F7AD42F6FADD5C48C260EF5ADC5D273A7A4901124A3 -->
 <!-- test crates/anvl-type/tests/affine_flow.rs 36D275D8D251E30CCD92D23732EE584EDD26ECE035F529985ADEDB7CD9660C42 -->
 
 ## Open tasks
