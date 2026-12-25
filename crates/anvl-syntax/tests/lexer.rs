@@ -295,6 +295,33 @@ fn a_sign_after_a_usize_suffix_is_an_operator() {
 }
 
 #[test]
+fn a_backslash_does_not_carry_a_literal_onto_the_next_line() {
+    // LIT-004: the literal ends before the line break and is unterminated.
+    // With nothing left to escape, its backslash is an invalid escape too.
+    for (quote, kind, code) in [
+        ('"', TokenKind::TextLiteral, "L1008"),
+        ('\'', TokenKind::CharacterLiteral, "L1009"),
+    ] {
+        for line_break in ["\n", "\r\n", "\r"] {
+            let source = SourceText::new(format!("{quote}a\\{line_break}b").into_bytes());
+            let lexed = lex(&source, LexLimits::new(source.bytes().len())).unwrap();
+            let next = 3 + line_break.len();
+            assert_eq!(
+                token_spans(&lexed),
+                [
+                    (kind, 0, 3),
+                    (TokenKind::Identifier, next, next + 1),
+                    (TokenKind::Eof, next + 1, next + 1),
+                ],
+                "{source:?}"
+            );
+            assert_eq!(error_spans(&lexed), [(code, 0, 3), ("L1010", 2, 3)]);
+            assert_reconstructs(&source, &lexed);
+        }
+    }
+}
+
+#[test]
 fn covers_literal_grammar_and_numeric_boundaries() {
     let valid = [
         "0",

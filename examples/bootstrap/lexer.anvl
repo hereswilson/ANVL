@@ -294,12 +294,13 @@ fn number(src: text, start: usize) -> Number !{panic} {
     Number { end: end, floating: floating, error: error }
 }
 
-// Consume one escape or its malformed candidate, stopping before any
-// closing delimiter or line boundary in a braced Unicode escape.
+// Consume one escape or its malformed candidate. Stop before a line break,
+// and inside a braced Unicode escape also before a closing delimiter.
 pub fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
     ascii_step(1_usize, inout cur);
     if cur.offset == text::byte_len(src) { return Option::None; };
     let c = at(src, cur.pos);
+    if c == '\r' || c == '\n' { return Option::None; };
     advance(c, inout cur);
     if c != 'u' || at(src, cur.pos) != '{' {
         return match c {

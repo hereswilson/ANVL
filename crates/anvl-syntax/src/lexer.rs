@@ -727,8 +727,13 @@ fn normalize_digits(digits: &str, radix: u32) -> Option<String> {
 
 fn decode_escape(text: &str, start: usize) -> Result<(char, usize), usize> {
     let bytes = text.as_bytes();
-    let Some(next) = text[start + 1..].chars().next() else {
-        return Err(bytes.len());
+    // The literal ends at a line break, so a backslash there escapes nothing.
+    let Some(next) = text[start + 1..]
+        .chars()
+        .next()
+        .filter(|next| !matches!(next, '\r' | '\n'))
+    else {
+        return Err(start + 1);
     };
     let simple = match next {
         '\\' => Some('\\'),

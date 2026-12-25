@@ -677,6 +677,7 @@ fn recovery_limits_and_unicode_boundaries_match_the_rust_lexer() {
         "0b1e1 0o1E7 0x1e+2 0xFF_f32 0xFF_F32 127_i8 128_i8",
         "0x1_f32 0xE_f64_u32 0b1_f32 0o7_f64 0x_f32 0xf32 2_f64",
         "3_usize+1 3_usize-1_usize 0x3_usize+1 1e+2 1E-3_f64 1_e+2 1__0_usize+1 1.5_usize-2 3usize+1",
+        "\"a\\\nb 'a\\\r\nb \"\\\rb '\\\n'",
         "requires_ continued continue0 ifé _\0 /* /* */",
         "340282366920938463463374607431768211455_u128 340282366920938463463374607431768211456",
         include_str!("../../../examples/quickstart.anvl"),
@@ -690,6 +691,12 @@ fn recovery_limits_and_unicode_boundaries_match_the_rust_lexer() {
     assert_eq!(
         run(&compiled, "3_usize+1", 65536),
         "token integer_literal 7\ntoken plus 1\ntoken integer_literal 1\ntoken eof 0"
+    );
+    // LIT-004: a backslash does not carry a literal past its line.
+    assert_eq!(
+        run(&compiled, "\"a\\\r\nb", 65536),
+        "error L1010 2 3\nerror L1008 0 3\ntoken text_literal 3\n\
+         trivia line_break 2\ntoken identifier 1\ntoken eof 0"
     );
     assert_eq!(run(&compiled, "\u{feff}x", 10), "error L1003 0 3");
     assert_eq!(
