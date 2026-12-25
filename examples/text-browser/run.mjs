@@ -32,6 +32,26 @@ function quoted(value, quote) {
     ch => escapes[ch] ?? (ch === "'" || ch === '"' ? ch : "\\u{" + ch.codePointAt(0).toString(16) + "}")) + quote;
 }
 
+// The shortest digits that read back as the same number, written the way the
+// command line writes them: 0.25, 3.0 or 1e21, whichever form is shorter.
+function float(value, single) {
+  if (!Number.isFinite(value)) return Number.isNaN(value) ? "NaN" : value < 0 ? "-inf" : "inf";
+  let short = value.toExponential();
+  for (let digits = 0; single && digits < 9; digits++) {
+    short = value.toExponential(digits);
+    if (Math.fround(Number(short)) === value) break;
+  }
+  let [, digits, exponent] = /^-?([\d.]+)e([+-]\d+)$/.exec(short);
+  const sign = value < 0 || Object.is(value, -0) ? "-" : "";
+  const scientific = `${sign}${digits}e${Number(exponent)}`;
+  digits = digits.replace(".", "");
+  const point = Number(exponent) + 1;
+  const decimal = sign + (point <= 0 ? "0." + "0".repeat(-point) + digits
+    : digits.length <= point ? digits.padEnd(point, "0") + ".0"
+    : digits.slice(0, point) + "." + digits.slice(point));
+  return scientific.length < decimal.length ? scientific : decimal;
+}
+
 export function load(bytes) {
   const module = new WebAssembly.Module(bytes);
   const [metadata] = WebAssembly.Module.customSections(module, "anvl.text.result.v1");
@@ -73,6 +93,10 @@ export function load(bytes) {
         if (shape === "Bool") return String(n !== 0n);
         if (shape === "Unit") return "()";
         if (shape === "U64") return BigInt.asUintN(64, n).toString();
+        if (shape === "I128") return (word() << 64n | BigInt.asUintN(64, n)).toString();
+        if (shape === "U128") return (BigInt.asUintN(64, word()) << 64n | BigInt.asUintN(64, n)).toString();
+        if (shape === "F32") return float(view.getFloat32(offset - 8, true), true);
+        if (shape === "F64") return float(view.getFloat64(offset - 8, true), false);
         if (shape === "Char" || shape === "Text") {
           const text = shape === "Text" ? readText(view, n) : String.fromCodePoint(Number(n));
           return nested ? quoted(text, shape === "Char" ? "'" : '"') : text;

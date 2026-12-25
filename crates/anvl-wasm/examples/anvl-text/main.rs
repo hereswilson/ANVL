@@ -43,7 +43,8 @@ const ALLOC: u32 = 1;
 const FROM_CHAR: u32 = 2;
 const CONCAT: u32 = 3;
 const EQUAL: u32 = 4;
-const FIRST_USER: u32 = 5;
+const WIDE_TO_FLOAT: u32 = 5;
+const FIRST_USER: u32 = 6;
 
 fn entry(index: u32, start: u32, globals: u32) -> Function {
     let mut f = Function::new([]);
@@ -135,6 +136,7 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
         (&[I64], I64, heap::from_char()),
         (&[I64, I64], I64, heap::concat()),
         (&[I64, I64], I32, heap::equal()),
+        (&[I64, I64, I32, I32], I64, numeric::wide_to_float()),
     ] {
         functions.function(types.len());
         types.ty().function(params.iter().copied(), [result]);

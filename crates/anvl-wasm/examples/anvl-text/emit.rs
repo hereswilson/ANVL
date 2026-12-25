@@ -38,6 +38,7 @@ struct Frame<'a> {
     verified: &'a anvl_ssa::VerifiedFunction,
     slots: BTreeMap<ValueId, Slot>,
     pc: u32,
+    // The first of two cells that hold a value within one instruction.
     scratch: u32,
 }
 
@@ -55,16 +56,21 @@ fn test(c: &mut InstructionSink<'_>, local: u32, shape: &Shape, pattern: &Patter
             c.i32_const(1);
         }
         Pattern::Literal(value) => {
-            let n = match value {
-                PatternValue::Character(v) => *v as i64,
-                PatternValue::Bool(v) => i64::from(*v),
-                PatternValue::Signed { value, .. } => *value as i64,
+            let value = match value {
+                PatternValue::Character(v) => *v as i128,
+                PatternValue::Bool(v) => i128::from(*v),
+                PatternValue::Signed { value, .. } => *value,
                 PatternValue::Unsigned { value, .. } | PatternValue::Usize { value, .. } => {
-                    *value as i64
+                    *value as i128
                 }
                 _ => return Err("unsupported literal pattern".into()),
             };
-            c.local_get(local).i64_const(n).i64_eq();
+            for (i, n) in (0..shape.words()).zip(numeric::cells(value)) {
+                c.local_get(local + i).i64_const(n).i64_eq();
+                if i > 0 {
+                    c.i32_and();
+                }
+            }
         }
         Pattern::Variant {
             variant_ordinal,
@@ -109,8 +115,16 @@ fn equal(c: &mut InstructionSink<'_>, a: u32, b: u32, shape: &Shape) -> Result<(
         Shape::Scalar(PrimitiveType::Text) => {
             c.local_get(a).local_get(b).call(EQUAL);
         }
+        Shape::Scalar(ty @ (PrimitiveType::F32 | PrimitiveType::F64)) => {
+            numeric::float_equal(c, *ty == PrimitiveType::F32, a, b);
+        }
         Shape::Scalar(_) => {
-            c.local_get(a).local_get(b).i64_eq();
+            for i in 0..shape.words() {
+                c.local_get(a + i).local_get(b + i).i64_eq();
+                if i > 0 {
+                    c.i32_and();
+                }
+            }
         }
         Shape::Tuple(parts) | Shape::Arguments(parts) => equal_fields(c, a, b, parts.iter())?,
         Shape::Record(_, fields) => equal_fields(c, a, b, fields.iter().map(|(_, field)| field))?,
@@ -153,15 +167,26 @@ fn equal_fields<'a>(
     Ok(())
 }
 
-fn constant(value: &Constant) -> Result<i64> {
-    Ok(match value {
+fn constant(value: &Constant) -> Result<[i64; 2]> {
+    Ok(numeric::cells(match value {
         Constant::Unit => 0,
-        Constant::Bool(v) => i64::from(*v),
-        Constant::Character(v) => *v as i64,
-        Constant::Signed { value, .. } => *value as i64,
-        Constant::Unsigned { value, .. } | Constant::Usize { value, .. } => *value as i64,
+        Constant::Bool(v) => i128::from(*v),
+        Constant::Character(v) => *v as i128,
+        Constant::Signed { value, .. } => *value,
+        Constant::Unsigned { value, .. } | Constant::Usize { value, .. } => *value as i128,
+        Constant::Float32(bits) => i128::from(*bits),
+        Constant::Float64(bits) => i128::from(*bits),
         _ => return Err("only scalar constants are supported".into()),
-    })
+    }))
+}
+
+/// Which case of an Option holds a value.
+fn some_ordinal(shape: &Shape) -> Result<i64> {
+    let Shape::Enum(_, variants) = shape else {
+        return Err("expected Option".into());
+    };
+    let ordinal = variants.iter().position(|(name, _)| name == "Some");
+    Ok(ordinal.ok_or("missing Some")? as i64)
 }
 
 impl Frame<'_> {
@@ -387,7 +412,8 @@ impl Frame<'_> {
             c.i64_extend_i32_u();
             Ok(())
         } else if let Shape::Scalar(ty) = &a.shape {
-            numeric::binary(f, op, ty, a.first, b.first, self.scratch)
+            let [a, b] = [a, b].map(|slot| slot.cells().collect::<Vec<_>>());
+            numeric::binary(f, op, ty, &a, &b, self.scratch)
         } else {
             Err("expected numeric operands".into())
         }
@@ -470,7 +496,9 @@ impl Frame<'_> {
                 c.i64_const(self.symbols.literals[value.as_ref()].into());
             }
             Op::Constant(k) => {
-                c.i64_const(constant(k)?);
+                for (_, n) in out.cells().zip(constant(k)?) {
+                    c.i64_const(n);
+                }
             }
             Op::Move { value } | Op::Copy { value } => self.slots[value].get(&mut c),
             Op::Allocate {
@@ -502,7 +530,12 @@ impl Frame<'_> {
                 arguments,
                 ..
             } => {
-                numeric::convert(f, conv, self.slots[&arguments[0]].first)?;
+                let value = self.slots[&arguments[0]].cells().collect::<Vec<_>>();
+                let some = match conv.policy {
+                    anvl_type::ConversionPolicy::Checked => some_ordinal(&out.shape)?,
+                    _ => 0,
+                };
+                numeric::convert(f, conv, &value, some, self.scratch)?;
             }
             Op::Pure {
                 operation: P::Binary(op),
@@ -530,7 +563,7 @@ impl Frame<'_> {
                 let Shape::Scalar(ty) = &arg.shape else {
                     return Err("expected scalar operand".into());
                 };
-                numeric::unary(f, *op, ty, arg.first)?;
+                numeric::unary(f, *op, ty, &arg.cells().collect::<Vec<_>>())?;
             }
             Op::Pure {
                 operation,
@@ -624,18 +657,11 @@ impl Frame<'_> {
                     .i64_extend_i32_u();
                 if let TextQuery::ScalarAt { .. } = operation {
                     let index = arg(1).first;
-                    let Shape::Enum(_, variants) = &out.shape else {
-                        return Err("expected Option".into());
-                    };
-                    let some = variants
-                        .iter()
-                        .position(|(name, _)| name == "Some")
-                        .ok_or("missing Some")?;
                     c.local_get(index)
                         .i64_gt_u()
                         .i64_extend_i32_u()
                         .local_tee(self.scratch);
-                    if some == 0 {
+                    if some_ordinal(&out.shape)? == 0 {
                         c.i64_eqz().i64_extend_i32_u();
                     }
                     c.local_get(self.scratch)
@@ -712,10 +738,10 @@ pub fn function(
         symbols,
         verified,
         slots,
-        pc: next + 1,
+        pc: next + 2,
         scratch: next,
     };
-    let mut f = Function::new([(next + 1 - params, I64), (1, I32)]);
+    let mut f = Function::new([(next + 2 - params, I64), (1, I32)]);
     let mut c = f.instructions();
     c.global_get(DEPTH)
         .i32_const(64)

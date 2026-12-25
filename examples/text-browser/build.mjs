@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { run as corpus } from "./corpus.mjs";
 import { load } from "./run.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -225,6 +226,26 @@ try {
     }`);
   for (const s of ["", "x", "xx"]) assert.throws(() => unsigned(s), /program panicked: Overflow$/);
   assert.equal(unsigned("🦀"), "4611686018427387906");
+
+  // Here usize has 32 bits, so 2^32 + 1 fails, wraps to 1 or stops at the
+  // greatest usize. The command line's 64-bit usize would keep it.
+  const sizes = probe("sizes", `
+    fn fits(n: u64) -> bool { match usize::checked_from(n) { Option::Some(_) => true, Option::None => false, } }
+    fn main(input: text) -> (i64, usize, usize, bool, usize) !{panic} {
+        let n = text::byte_len(input);
+        let wide = 4294967295_u64 + u64(n);
+        let exact = if n < 3_usize { 0_usize } else { usize(wide) };
+        (i64(n) - 5_i64, usize::wrapping_from(wide), usize::saturating_from(wide), fits(wide), exact)
+    }`);
+  assert.equal(sizes(""), "(-5, 4294967295, 4294967295, true, 0)");
+  assert.equal(sizes("ab"), "(-3, 1, 4294967295, false, 0)");
+  assert.throws(() => sizes("abc"), /program panicked: Overflow$/);
+
+  // The command line's conversion probes and their answers. Every numeric type
+  // and policy must compile. Six probes need a 64-bit usize and one an array.
+  const conversions = corpus(compiler, [join(root, "examples/basics/conversions")]);
+  assert.deepEqual(conversions.filter(({ status }) => status === "failed"), []);
+  assert.equal(conversions.filter(({ status }) => status !== "passed").length, 7);
 
   writeFileSync(join(scratch, "text-programs.html"), page);
   for (const file of ["calculator.wasm", "stats.wasm", "word_frequency.wasm", "text-programs.html"]) {

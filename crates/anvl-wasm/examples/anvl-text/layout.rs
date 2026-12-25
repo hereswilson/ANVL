@@ -22,6 +22,7 @@ pub enum Shape {
 impl Shape {
     pub fn words(&self) -> u32 {
         match self {
+            Self::Scalar(PrimitiveType::I128 | PrimitiveType::U128) => 2,
             Self::Record(_, fields) => fields.iter().map(|(_, f)| f.words()).sum::<u32>().max(1),
             Self::Enum(_, cases) => {
                 1 + cases
@@ -124,17 +125,7 @@ impl Layouts<'_> {
             return Err("nested type budget exceeded".into());
         }
         let layout = match ty {
-            CanonicalType::Primitive(
-                p @ (PrimitiveType::Unit
-                | PrimitiveType::U8
-                | PrimitiveType::I64
-                | PrimitiveType::U64
-                | PrimitiveType::U32
-                | PrimitiveType::Usize
-                | PrimitiveType::Bool
-                | PrimitiveType::Char
-                | PrimitiveType::Text),
-            ) => Shape::Scalar(*p),
+            CanonicalType::Primitive(p) if *p != PrimitiveType::Never => Shape::Scalar(*p),
             CanonicalType::Function { .. } => Shape::Function,
             CanonicalType::Tuple(parts) => Shape::Tuple(
                 parts

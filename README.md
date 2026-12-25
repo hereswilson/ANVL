@@ -225,8 +225,10 @@ cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- ex
 ```
 
 This [experimental Core Wasm compiler](crates/anvl-wasm/examples/anvl-text/main.rs)
-handles one read-only text input, checked integers, text construction, tuples,
-records, variants, boxes, callbacks, loops and recursion. Its private interface
+handles one read-only text input, all numeric types and conversions, text
+construction, tuples, records, variants, boxes, callbacks, loops and recursion.
+Here `usize` has 32 bits. Shifts and multiplying or dividing 128-bit integers
+are not supported yet. Its private interface
 limits input to 64 KiB and call depth to 64. Each invocation has two million
 units of work shared by basic block visits and text equality comparisons.
 Modules that allocate use 16 MiB of fixed memory including input, literals

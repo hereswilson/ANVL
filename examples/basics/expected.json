@@ -754,5 +754,17 @@
     },
     "provisional": false,
     "note": "MAT-001: the third of four arms, so always taking the first or last arm fails."
+  },
+  {
+    "file": "67_usize_to_i64.anvl",
+    "args": [
+      "水ab"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "Decision 0051 C1. Five UTF-8 bytes. The browser compiler rejected this conversion before December 25, 2026."
   }
 ]
