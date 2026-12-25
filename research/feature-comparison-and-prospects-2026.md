@@ -1576,6 +1576,44 @@ both the work it removes and its upkeep.
   changes winner with resolution. Fix scene, camera, thread count and an
   image error target. Report scene preparation and rendering separately.
 
+### Faster builds and proved optimizations, 2026-12-25
+
+Four posts raised what ANVL should copy. These are proposals, not approved work,
+and all speedups below are the authors' own. To judge them we timed ANVL
+`01f339c` on one Windows computer with a generated program of 1,000 functions and
+7,000 lines, taking medians of three runs:
+
+| Step | Development build | With `--llvm` |
+|---|---:|---:|
+| Check and lower the source | 300 ms | 293 ms |
+| Generate machine code | 54 ms | 3,617 ms |
+| Check the toolchain files | 97 ms | 81 ms |
+| Link | 71 ms | 64 ms |
+| Start and run the program | 165 ms | 154 ms |
+
+- **Reuse optimized code: worth a small trial.** [One team](https://x.com/corentinanjuna/status/2135855926619816388)
+  reports optimized rebuilds of a very large program 41 to 72 times faster by
+  managing LLVM's work itself. ANVL hands every build to a single Clang process.
+  Split the module, compile the parts side by side and reuse those whose IR did
+  not change. Keep it if a one-function edit takes under 1 s at this size and the
+  program runs as fast as before.
+- **A backend of our own: no.** [Pulse](https://x.com/LukeParkerDev/status/2136389857496948837)
+  replaces LLVM for Blood and reports development builds 25 times faster. ANVL
+  already avoids LLVM there, and Cranelift takes 54 ms. Shorten the front end and
+  the fixed costs first.
+- **Let a proof remove a check: after self-hosting.** In [lean-native](https://github.com/lfglabs-dev/lean-native)
+  an untrusted search proposes a faster form, and a small checker accepts it or
+  keeps the plain one. Its best result, 1.44 ms against 1.51 ms for tuned C, is a
+  prototype. Its main branch takes 105.3 ms on that program. Clang vectorizes a
+  plain sum over an array but not the same sum with overflow checks, which ANVL
+  always has. Start with a range proof for one counted loop.
+- **Derive a compiler step from the rules: one small trial.** [Meijer's thesis](https://repository.ubn.ru.nl/handle/2066/114054)
+  of 1992 calculates compilers from the meaning of a language. Most memory faults
+  found this month were in how lowering decides when to drop an owned value.
+  Extend the [small Lean model](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md)
+  to say that every path drops each value exactly once. Then check the rules for
+  branches, matches and loops against it.
+
 ### Which faults could the checks see? 2026-12-21
 
 This audit changed temporary copies of the [AnTT model](AnvlProofs.antt)
