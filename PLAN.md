@@ -24,7 +24,8 @@ moves. `text` has no slice operation, so each word is copied one character at a
 time. An owned value cannot be moved out of an `inout` parameter, even to put an
 updated one back, so every function takes its maps and hands them back.
 
-These valid programs with owned values still stop with an internal error:
+The compiler cannot build these valid programs with owned values yet. The
+error names the function and its line:
 
 - Reading a value through a branch when something uses the result, as in
   `text::byte_len(if c { a } else { b })`. The compiler has no way to carry a
