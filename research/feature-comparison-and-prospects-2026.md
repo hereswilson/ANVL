@@ -1465,6 +1465,25 @@ invariants and report the first difference on a shortest failing trace.
 complements theorem proving. This bounded trial needs no new syntax,
 external checker or runtime.
 
+Proposed on 2026-12-25, after [two prompts](https://x.com/rodydavis/status/2136215262227468634)
+that people give coding agents. One asks for the implicit state machines in an
+app, the other for the dependencies that custom code could replace. ANVL could
+answer both from the checked program. Neither is approved work.
+
+- **Loose flags.** Booleans and optional fields that always change together are a
+  state machine that nobody wrote down. Report a record whose fields allow
+  combinations that no code creates, and suggest an enum that keeps each state's
+  data in its own case. `match` then finds every place that forgets a state, and
+  the [bounded trace search](../examples/testing/README.md#explore-traces-with-bounded-model-based-testing)
+  could read its events from an enum. First mark the hidden states in three
+  existing programs by hand. Count what a simple rule finds, misses and reports
+  wrongly before adding a warning.
+- **Barely used packages.** Once ANVL has packages, show how much of each one a
+  program reaches, including those it brings along. Offer to copy a small part
+  with its source, version and licence noted. A copy no longer receives security
+  fixes, so list copies where an audit will see them, and keep code that handles
+  untrusted input or cryptography as a package.
+
 On 2026-12-21 we rejected the lightweight stop hook after 10/12 correct
 CSV exits versus 12/12 with the unchanged baseline, despite matching bytes.
 
