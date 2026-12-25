@@ -688,8 +688,9 @@ fn csv_delivery(cap: usize, mode: adapter::Controller, expected_nodes: usize) {
 }
 
 // W64 program admission alone, measured before any I/O. Keeping line state
-// in the scanner loop saves 177 nodes. Stream charges are unchanged.
-const CSV_SETUP_NODES: usize = 19_627;
+// in the scanner loop saves 177 nodes, and looking back from each match arm
+// for its own test saves 44. Stream charges are unchanged.
+const CSV_SETUP_NODES: usize = 19_583;
 
 #[test]
 fn fragmented_csv_contiguous_control() {
