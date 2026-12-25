@@ -1,0 +1,19 @@
+module shapes;
+
+pub struct Rect { pub wide: u32, pub high: u32, }
+
+pub enum Shape { Empty, Square(u32), Block(Rect), }
+
+pub const SCALE: u32 = 3_u32;
+
+pub type Area = u32;
+
+pub fn area(s: Shape) -> Area !{panic} {
+    match s {
+        Shape::Empty => 0_u32,
+        Shape::Square(n) => n * n,
+        Shape::Block(r) => r.wide * r.high,
+    }
+}
+
+fn secret() -> u32 { 1_u32 }

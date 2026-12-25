@@ -4678,12 +4678,9 @@ fn check_source_record(
     let id = expression_id(module, node);
     let path = child(node, SyntaxKind::Path)?;
     let segments = pattern::path_segments(&path);
-    let symbol = segments.first().and_then(|name| module.symbol(name));
-    let Some(symbol) = symbol.filter(|symbol| match segments.len() {
-        1 => symbol.kind() == DeclarationKind::Struct,
-        2 => symbol.kind() == DeclarationKind::Enum,
-        _ => false,
-    }) else {
+    let Some(symbol) =
+        pattern::record_constructor(&environment.pattern_definitions, module, &segments)
+    else {
         checker.emit("N2001", &id, expected.cloned(), None, true);
         return None;
     };
@@ -4693,9 +4690,9 @@ fn check_source_record(
                 symbol: expected_symbol,
                 ..
             },
-        ) if expected_symbol.as_ref() == symbol.id() => ty.clone(),
+        ) if expected_symbol.as_ref() == symbol => ty.clone(),
         _ => CanonicalType::Nominal {
-            symbol: symbol.id().into(),
+            symbol: symbol.into(),
             arguments: Box::new([]),
         },
     };
@@ -4775,7 +4772,7 @@ fn check_source_record(
         checker.source_variant_constructors.insert(
             id,
             CheckedVariantConstructor {
-                symbol: symbol.id().into(),
+                symbol: symbol.into(),
                 ordinal,
                 tuple_payload: false,
             },

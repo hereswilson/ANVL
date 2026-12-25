@@ -1249,6 +1249,28 @@ fn resolve_nominal<'a>(module: &'a ResolvedModule, name: &str) -> Option<&'a str
         })
 }
 
+/// The struct, or the enum of a record variant, that a constructor names. It
+/// may be declared in this module or imported.
+pub(super) fn record_constructor<'a>(
+    definitions: &[Definition],
+    module: &'a ResolvedModule,
+    segments: &[Box<str>],
+) -> Option<&'a str> {
+    let name = segments.first()?;
+    let symbol = module
+        .symbol(name)
+        .map(|symbol| symbol.id())
+        .or_else(|| module.binding(name).map(|binding| binding.target_id()))?;
+    let index = definitions
+        .binary_search_by(|definition| definition.symbol.as_ref().cmp(symbol))
+        .ok()?;
+    matches!(
+        (&definitions[index].kind, segments.len()),
+        (DefinitionKind::Struct(_), 1) | (DefinitionKind::Enum(_), 2)
+    )
+    .then_some(symbol)
+}
+
 fn definition<'a>(environment: &'a SourceEnvironment, symbol: &str) -> Option<&'a Definition> {
     environment
         .pattern_definitions

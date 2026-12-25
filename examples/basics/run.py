@@ -8,6 +8,7 @@ For a change, BEFORE's filename selects settled cases in expected.json beside
 BEFORE or in CORPUS. Each "expect" applies to both versions unless the case
 supplies a separate "expect_after" for the intended change. Both use literal
 "args". Requested backends must confirm agreement on every executable case.
+An ordinary corpus case can add "modules", a map of module names to files.
 The JSON report covers only these checks. Exit 0 means all pairs
 passed, 1 means an expectation failed, and 2 means verification was incomplete.
 
@@ -279,6 +280,8 @@ def main() -> int:
             command.append("--compare-native")
         if options.llvm:
             command.append("--llvm")
+        for name, file in case.get("modules", {}).items():
+            command.extend(["--module", f"{name}={corpus / file}"])
         command.extend(case["args"])
         if case["expect"]["kind"] in ("value", "panic"):
             executable += 1

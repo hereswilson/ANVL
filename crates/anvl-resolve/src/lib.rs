@@ -1150,6 +1150,18 @@ fn collect_symbol(input: &ModuleInput<'_>, item: &SyntaxNode) -> Option<Symbol> 
     })
 }
 
+/// The module named by the `use` declaration at a source offset, if it names one.
+pub fn imported_module_path(parsed: &Parsed, offset: usize) -> Option<Box<str>> {
+    let declaration = parsed.root().view().children().find(|node| {
+        let span = node.text_range();
+        syntax_kind(node) == Some(SyntaxKind::UseDecl) && (span.start..span.end).contains(&offset)
+    })?;
+    collect_imports(&declaration)
+        .into_iter()
+        .map(|import| import.target_module)
+        .find(|path| !path.is_empty())
+}
+
 fn collect_imports(node: &SyntaxNode) -> Vec<Import> {
     let public = direct_has_token(node, TokenKind::KwPub);
     let path = node
@@ -1510,7 +1522,8 @@ fn direct_has_token(node: &SyntaxNode, expected: TokenKind) -> bool {
     })
 }
 
-fn valid_module_path(path: &str) -> bool {
+/// Whether every `::` segment is a lowercase ASCII identifier that is not a keyword.
+pub fn valid_module_path(path: &str) -> bool {
     !path.is_empty()
         && path.split("::").all(|segment| {
             let mut bytes = segment.bytes();

@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1099,
+    "code_files": 1110,
     "exact_change_mentions": 207,
-    "declared_scope_only": 892,
+    "declared_scope_only": 903,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
-    "stale_watchpoints": 7,
+    "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 437,
-  "linked_files": 1402,
+  "linked_files": 1405,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -1507,6 +1507,18 @@
     },
     {
       "path": "crates/anvl-elaborate/tests/cli_display.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/cli_modules.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -10862,6 +10874,86 @@
       ]
     },
     {
+      "path": "examples/basics/modules/01_shapes.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/02_generic.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/03_mutual_recursion.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/04_imported_overflow.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/05_private_rejected.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/06_unlisted_rejected.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/even.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/odd.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/pairs.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/shapes.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/programs/01_gcd_lcm.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -15407,8 +15499,43 @@
       "inputs": 78,
       "stale": [
         {
+          "path": "crates/anvl-elaborate/Cargo.toml",
+          "expected": "1cd471a6bbdd003b2c6cbfb936e6096686d1f6725923feaee7e5f25704179487",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/src/lib.rs",
+          "expected": "1dbc5a2433bc5a527f7e521f81adcc190ebf80637873406472e52c57374bd05f",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/src/pipeline.rs",
+          "expected": "c4460922b0a995f9d3c07fa49148e67539d7451b86f97b03963c3ee525021d86",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-resolve/src/lib.rs",
+          "expected": "75e8653afd71b05921e6f7e9bc3e2f4ce41def8f559ae51ef57e24d1105b5062",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-runtime/src/text.rs",
           "expected": "3d9f91d50ef6fe96d584118be9ec299f0bf9f633835a6cd719cd08cffd0196b5",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/src/conversion.rs",
+          "expected": "ea651133c2f0d13eeeef3203dc16de2bd39d69a9849c9ef89cd1d7003cb3f442",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/src/lib.rs",
+          "expected": "91e96fe857aa1d187c8d45de3d15bf219e810dba8a38f2ceb35dede70c8477f5",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/src/pattern.rs",
+          "expected": "33980a9a27a8d294418a39ca7d703bed4bda5d9a20a7679523042878bc27264e",
           "missing": false
         }
       ],
@@ -15423,9 +15550,15 @@
       ],
       "required_before": "Live-layout requalification and dependent native claims",
       "inputs": 9,
-      "stale": [],
+      "stale": [
+        {
+          "path": "crates/anvl-type/src/lib.rs",
+          "expected": "91e96fe857aa1d187c8d45de3d15bf219e810dba8a38f2ceb35dede70c8477f5",
+          "missing": false
+        }
+      ],
       "unverified": [],
-      "status": "inputs_match_not_requalified"
+      "status": "stale_before_reuse"
     }
   ]
 }

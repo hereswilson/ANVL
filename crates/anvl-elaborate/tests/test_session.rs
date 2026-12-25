@@ -156,7 +156,7 @@ fn external_import_is_incomplete_and_invalidates_the_suite() {
     let bad = s.request("run", "incomplete", [0, 1, 0]);
     let error = bad["results"][1]["error"].as_str().unwrap();
     assert!(
-        error.contains("CLI0001") && error.contains("cannot load user modules"),
+        error.contains("CLI0001") && error.contains("Module `digits` was not supplied."),
         "{error}"
     );
     fs::write(&other, PASS).unwrap();

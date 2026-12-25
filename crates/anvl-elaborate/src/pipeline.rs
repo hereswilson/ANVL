@@ -1,9 +1,10 @@
 use crate::{
-    ElaborationLimits, elaborate_checked_module_with_source_locations, elaborate_log_stream_module,
-    runtime_parameter_mode,
+    ElaborationLimits, elaborate_checked_module_with_source_locations,
+    elaborate_checked_modules_with_workers, elaborate_log_stream_module, runtime_parameter_mode,
 };
 use anvl_resolve::{
-    ModuleInput, ResolveLimits, TrustedLogStream, resolve_graph, resolve_graph_with_log_stream,
+    ModuleInput, ResolveLimits, TrustedLogStream, imported_module_path, resolve_graph,
+    resolve_graph_with_log_stream,
 };
 use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::{
@@ -85,8 +86,22 @@ pub enum DisplayPayload {
 #[derive(Clone, Debug)]
 pub struct CompilationDiagnostic {
     pub code: &'static str,
+    /// Zero is the program file. Module sources count from one in caller order.
+    pub file: usize,
     pub offset: usize,
     pub message: String,
+}
+
+/// Program files in one compilation, including the one that defines `main`.
+pub const MAX_PROGRAM_FILES: usize = 64;
+const MAX_PROGRAM_IMPORTS: usize = 4_096;
+
+/// A module the caller supplies beside the program file. The compiler never
+/// looks for one (NAM-006). The path must match any `module` declaration.
+#[derive(Clone, Copy, Debug)]
+pub struct ModuleSource<'a> {
+    pub path: &'a str,
+    pub bytes: &'a [u8],
 }
 
 /// The CLI shares compilation/admission, retaining a source location on failure.
@@ -276,12 +291,25 @@ pub fn compile_source_for_process_exit_with_workers(
     diagnostic: &mut Option<CompilationDiagnostic>,
     workers: std::num::NonZeroUsize,
 ) -> Result<Compilation<()>, CheckedCompilationError> {
+    compile_modules_for_process_exit_with_workers(bytes, &[], target, budget, diagnostic, workers)
+}
+
+/// The same one-shot compilation for a program split across listed modules.
+/// All files together share the single-file source limits.
+pub fn compile_modules_for_process_exit_with_workers(
+    bytes: &[u8],
+    modules: &[ModuleSource<'_>],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation<()>, CheckedCompilationError> {
     *diagnostic = None;
     let mut compiled = compile_pipeline_inner(
         bytes,
         target,
         CompilationLimits::ordinary_programs(),
-        false,
+        modules,
         diagnostic,
         |_, _, _, _| Ok(()),
         workers,
@@ -305,12 +333,25 @@ pub fn compile_source_for_native_with_workers(
     diagnostic: &mut Option<CompilationDiagnostic>,
     workers: std::num::NonZeroUsize,
 ) -> Result<Compilation<()>, CheckedCompilationError> {
+    compile_modules_for_native_with_workers(bytes, &[], target, budget, diagnostic, workers)
+}
+
+/// Native compilation for listed modules. Debug lines name one file, so
+/// `source_locations` stays empty when any module is supplied.
+pub fn compile_modules_for_native_with_workers(
+    bytes: &[u8],
+    modules: &[ModuleSource<'_>],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation<()>, CheckedCompilationError> {
     *diagnostic = None;
     let mut compiled = compile_pipeline_inner(
         bytes,
         target,
         CompilationLimits::ordinary_programs(),
-        false,
+        modules,
         diagnostic,
         |_, _, _, _| Ok(()),
         workers,
@@ -970,6 +1011,7 @@ fn parse_source(
 // log stream cannot carry a cache, even accidentally.
 enum SourceMode<'a> {
     Standalone,
+    Modules(&'a [ModuleSource<'a>]),
     LogStream,
     LogStreamWithShared,
     #[cfg(feature = "cli")]
@@ -983,6 +1025,16 @@ impl From<bool> for SourceMode<'_> {
             Self::LogStream
         } else {
             Self::Standalone
+        }
+    }
+}
+
+impl<'a> From<&'a [ModuleSource<'a>]> for SourceMode<'a> {
+    fn from(modules: &'a [ModuleSource<'a>]) -> Self {
+        if modules.is_empty() {
+            Self::Standalone
+        } else {
+            Self::Modules(modules)
         }
     }
 }
@@ -1038,14 +1090,63 @@ fn compile_pipeline_inner<'a, S>(
             limits.max_source_bytes
         ));
     }
+    let modules = match &mode {
+        SourceMode::Modules(modules) => *modules,
+        _ => &[],
+    };
+    if !modules.is_empty()
+        && modules
+            .iter()
+            .try_fold(bytes.len(), |total, module| {
+                total.checked_add(module.bytes.len())
+            })
+            .is_none_or(|total| total > limits.max_source_bytes)
+    {
+        return Err(format!(
+            "source files exceed {} bytes in total",
+            limits.max_source_bytes
+        ));
+    }
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
+    let mut parsed_modules = Vec::with_capacity(modules.len());
+    for (index, module) in modules.iter().enumerate() {
+        parsed_modules.push(
+            parse_source(module.bytes, limits.max_source_bytes, diagnostic).inspect_err(|_| {
+                if let Some(issue) = diagnostic {
+                    issue.file = index + 1;
+                }
+            })?,
+        );
+    }
     timer.finish("parse");
-    let diagnostic_offset = |code: &str, offset: usize| {
+    // Resolver and checker facts name a module. Reports need the caller's file.
+    let file_of = |path: &str| {
+        modules
+            .iter()
+            .position(|module| module.path == path)
+            .map_or(0, |index| index + 1)
+    };
+    let syntax_of = |file: usize| match file {
+        0 => &parsed,
+        _ => &parsed_modules[file - 1],
+    };
+    let unlisted_module = |file: usize, offset: usize| {
+        imported_module_path(syntax_of(file), offset)
+            .filter(|path| {
+                path.as_ref() != "main" && modules.iter().all(|m| m.path != path.as_ref())
+            })
+            .map(|path| {
+                format!(
+                    "Module `{path}` was not supplied. Add --module {path}=FILE to check or run."
+                )
+            })
+    };
+    let diagnostic_offset = |code: &str, file: usize, offset: usize| {
         if code != "N2002" {
             return offset;
         }
-        parsed
+        syntax_of(file)
             .root()
             .tokens()
             .find(|token| {
@@ -1067,6 +1168,9 @@ fn compile_pipeline_inner<'a, S>(
     let mut inputs = vec![input];
     if let Some(shared) = &shared {
         inputs.push(ModuleInput::new("pkg:cli", "shared", shared));
+    }
+    for (module, parsed) in modules.iter().zip(&parsed_modules) {
+        inputs.push(ModuleInput::new("pkg:cli", module.path, parsed));
     }
     let trusted = library
         .as_ref()
@@ -1096,9 +1200,17 @@ fn compile_pipeline_inner<'a, S>(
         resolve_graph(
             &inputs,
             ResolveLimits::new(
-                1,
+                if modules.is_empty() {
+                    1
+                } else {
+                    MAX_PROGRAM_FILES
+                },
                 limits.max_declarations,
-                0,
+                if modules.is_empty() {
+                    0
+                } else {
+                    MAX_PROGRAM_IMPORTS
+                },
                 100_000,
                 64,
                 limits.max_resolution_input_bytes,
@@ -1112,6 +1224,7 @@ fn compile_pipeline_inner<'a, S>(
         ) {
             *diagnostic = Some(CompilationDiagnostic {
                 code: "CLI0001",
+                file: 0,
                 offset: 0,
                 message: format!(
                     "Source exceeds the limit of {} declarations.",
@@ -1127,21 +1240,35 @@ fn compile_pipeline_inner<'a, S>(
                 token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::KwUse)
             })
         {
+            let offset = token.text_range().start;
             *diagnostic = Some(CompilationDiagnostic {
                 code: "CLI0001",
-                offset: token.text_range().start,
-                message: "This CLI cannot load user modules yet. Remove the import and put the definitions in this file.".into(),
+                file: 0,
+                offset,
+                message: unlisted_module(0, offset).unwrap_or_else(|| {
+                    "An import must name a module, as in use module::name.".into()
+                }),
             });
         }
         debug(error)
     })?;
     timer.finish("resolve");
     if !resolved.is_build_accepted() {
-        if let Some(issue) = resolved.diagnostics().first() {
-            *diagnostic = Some(source_diagnostic(
-                issue.code(),
-                diagnostic_offset(issue.code(), issue.span().start),
-            ));
+        if let Some(issue) = resolved
+            .diagnostics()
+            .iter()
+            .find(|issue| issue.severity() == anvl_resolve::Severity::Error)
+        {
+            let file = file_of(issue.module_path());
+            let offset = diagnostic_offset(issue.code(), file, issue.span().start);
+            let mut report = source_diagnostic(issue.code(), offset);
+            report.file = file;
+            if issue.code() == "N2001"
+                && let Some(message) = unlisted_module(file, offset)
+            {
+                report.message = message;
+            }
+            *diagnostic = Some(report);
         }
         return Err("source name resolution rejected the program".into());
     }
@@ -1169,25 +1296,24 @@ fn compile_pipeline_inner<'a, S>(
     timer.finish("type check");
     if !checked.is_build_accepted() {
         if let Some(issue) = checked.diagnostics().first() {
-            let offset = issue
-                .expression()
-                .rsplit(':')
-                .nth(1)
-                .and_then(|offset| offset.parse().ok())
+            let (file, offset) = source_label(issue.expression())
+                .map(|(path, offset)| (file_of(path), offset))
                 .or_else(|| {
-                    resolved
-                        .modules()
-                        .iter()
-                        .flat_map(|module| module.symbols())
-                        .find(|symbol| {
-                            symbol.id() == issue.expression()
-                                || Some(symbol.id()) == issue.declaration()
-                        })
-                        .map(|symbol| symbol.span().start)
+                    resolved.modules().iter().find_map(|module| {
+                        module
+                            .symbols()
+                            .iter()
+                            .find(|symbol| {
+                                symbol.id() == issue.expression()
+                                    || Some(symbol.id()) == issue.declaration()
+                            })
+                            .map(|symbol| (file_of(module.module_path()), symbol.span().start))
+                    })
                 })
-                .unwrap_or(0);
+                .unwrap_or((0, 0));
             let mut report =
-                source_diagnostic(issue.code(), diagnostic_offset(issue.code(), offset));
+                source_diagnostic(issue.code(), diagnostic_offset(issue.code(), file, offset));
+            report.file = file;
             if let Some(name) = issue.suggested_name() {
                 report
                     .message
@@ -1411,6 +1537,17 @@ fn compile_pipeline_inner<'a, S>(
             target,
             limits.elaboration,
         )
+    } else if !modules.is_empty() {
+        elaborate_checked_modules_with_workers(
+            &inputs,
+            &resolved,
+            &checked,
+            &elaboration,
+            entry,
+            target,
+            limits.elaboration,
+            workers,
+        )
     } else {
         elaborate_checked_module_with_source_locations(
             input,
@@ -1426,57 +1563,69 @@ fn compile_pipeline_inner<'a, S>(
     }
     .map_err(|error| {
         if let crate::ElaborationError::GenericLimit { definition, expression, count, total } = &error {
-            let offset = expression.rsplit(':').nth(1).and_then(|offset| offset.parse().ok()).unwrap_or(0);
+            let (path, offset) = source_label(expression).unwrap_or(("main", 0));
             let mut issue = source_diagnostic("T3009", offset);
+            issue.file = file_of(path);
             issue.message = format!("generic instantiation limit reached for {definition}: {count} copies (8,192 per definition; {total} total, limit {}).", limits.elaboration.max_instantiations);
             *diagnostic = Some(issue);
         }
         if let crate::ElaborationError::Unsupported(feature) = &error {
-            let mut pending = vec![parsed.root().view()];
-            let mut offset: Option<usize> = None;
-            while let Some(node) = pending.pop() {
-                let guarded_match = *feature == "guarded_match"
-                    && node.kind()
-                        == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchExpression)
-                    && node.children().any(|arm| {
-                        arm.kind()
-                            == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchArm)
-                            && arm
-                                .children()
-                                .filter(|part| {
-                                    part.kind()
-                                        == anvl_syntax::NodeKind::Syntax(
-                                            anvl_spec::SyntaxKind::Expression,
-                                        )
-                                })
-                                .count()
-                                > 1
-                    });
-                let unsupported_call = *feature == "call_result_type"
-                    && node.kind() == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::Postfix)
-                    && checked
-                        .source_expression(&anvl_type::source_expression_id(module, &node))
-                        .is_some_and(|expression| {
-                            matches!(expression.ty(), CanonicalType::Nominal { .. })
-                                && crate::supported_copy_type(
-                                    expression.ty(),
-                                    &elaboration,
-                                    limits.elaboration.max_nodes,
-                                    limits.elaboration.max_depth,
-                                ).is_ok_and(|supported| !supported)
+            let locate = |parsed: &anvl_syntax::Parsed, module: &anvl_resolve::ResolvedModule| {
+                let mut pending = vec![parsed.root().view()];
+                let mut offset: Option<usize> = None;
+                while let Some(node) = pending.pop() {
+                    let guarded_match = *feature == "guarded_match"
+                        && node.kind()
+                            == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchExpression)
+                        && node.children().any(|arm| {
+                            arm.kind()
+                                == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchArm)
+                                && arm
+                                    .children()
+                                    .filter(|part| {
+                                        part.kind()
+                                            == anvl_syntax::NodeKind::Syntax(
+                                                anvl_spec::SyntaxKind::Expression,
+                                            )
+                                    })
+                                    .count()
+                                    > 1
                         });
-                if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
-                    if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
-                        && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) || unsupported_call || guarded_match {
-                    let start = node.text_range().start;
-                    offset = Some(offset.map_or(start, |previous| previous.min(start)));
+                    let unsupported_call = *feature == "call_result_type"
+                        && node.kind() == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::Postfix)
+                        && checked
+                            .source_expression(&anvl_type::source_expression_id(module, &node))
+                            .is_some_and(|expression| {
+                                matches!(expression.ty(), CanonicalType::Nominal { .. })
+                                    && crate::supported_copy_type(
+                                        expression.ty(),
+                                        &elaboration,
+                                        limits.elaboration.max_nodes,
+                                        limits.elaboration.max_depth,
+                                    ).is_ok_and(|supported| !supported)
+                            });
+                    if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
+                        if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
+                            && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) || unsupported_call || guarded_match {
+                        let start = node.text_range().start;
+                        offset = Some(offset.map_or(start, |previous| previous.min(start)));
+                    }
+                    pending.extend(node.children());
                 }
-                pending.extend(node.children());
-            }
+                offset
+            };
+            let (file, offset) = (0..=modules.len())
+                .find_map(|file| {
+                    let path = if file == 0 { "main" } else { modules[file - 1].path };
+                    let module = resolved.module("pkg:cli", path)?;
+                    Some((file, locate(syntax_of(file), module)?))
+                })
+                .unwrap_or((0, 0));
             *diagnostic = Some(CompilationDiagnostic {
                 // CLI presentation code, not a new Core language diagnostic.
                 code: "CLI0001",
-                offset: offset.unwrap_or(0),
+                file,
+                offset,
                 message: format!("{} is not yet supported by source execution.", feature.replace('_', " ")),
             });
         }
@@ -1517,6 +1666,7 @@ fn compile_pipeline_inner<'a, S>(
     drop(shared);
     drop(library);
     drop(parsed);
+    drop(parsed_modules);
     drop(checked);
     drop(resolved);
     let signatures = graph
@@ -1830,9 +1980,18 @@ fn debug(error: impl std::fmt::Debug) -> String {
     format!("{error:?}")
 }
 
+/// Split a checker label, `module::path:start:end`, into its module and start.
+fn source_label(label: &str) -> Option<(&str, usize)> {
+    let mut parts = label.rsplitn(3, ':');
+    let _end = parts.next()?;
+    let start = parts.next()?.parse().ok()?;
+    Some((parts.next()?, start))
+}
+
 fn source_diagnostic(code: &'static str, offset: usize) -> CompilationDiagnostic {
     CompilationDiagnostic {
         code,
+        file: 0,
         offset,
         message: anvl_spec::DIAGNOSTICS
             .iter()

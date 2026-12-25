@@ -317,7 +317,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
 <!-- test crates/anvl-native/tests/shared_function.rs 95FBA5F970587B6862F72F21BE3AAAD92496C026984F4F48C7A6B83BB5F3C3A6 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/cli.rs E72FA2366B47C76EBF11EAA991E11869A21C3EF18DE3F5882AE2B615FE6B9514 -->
+<!-- test crates/anvl-elaborate/tests/cli.rs D41AE672B00091BFC5D5450D1E0936DD0BE747CE736FFAE3667E4D89DEE3CAAD -->
 <!-- test crates/anvl-native/tests/native_scalar.rs 9AB60E683CF335A194952F1C374A4510ABC0BACB38C257631C261DFC0F35F55B -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 06969330E93D393325E2BF594357184B2C8B60B94E1F8A9612CB0A461408AAA8 -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
@@ -891,23 +891,22 @@ Each question counts once. Questions without an individual claim count as `unsel
 
 | Intent | bounded | specified | deferred | unassessed | excluded | Total |
 | --- | --- | --- | --- | --- | --- | --- |
-| retain | 72 | 13 | 0 | 0 | 0 | 85 |
+| retain | 73 | 12 | 0 | 0 | 0 | 85 |
 | candidate | 7 | 0 | 0 | 40 | 0 | 47 |
 | deferred | 0 | 1 | 28 | 0 | 0 | 29 |
 | unselected | 12 | 6 | 23 | 159 | 2 | 202 |
 | exclude | 0 | 0 | 0 | 0 | 2 | 2 |
-| Total | 91 | 20 | 51 | 199 | 4 | 365 |
+| Total | 92 | 19 | 51 | 199 | 4 | 365 |
 
 <details>
-<summary>Retained questions without bounded evidence (13)</summary>
+<summary>Retained questions without bounded evidence (12)</summary>
 
 | Subfeature | Current evidence | Remaining work |
 | --- | --- | --- |
 | [F01.definite_initialization](research/language-matrix/detail-features/f01.md#f01definite_initialization) Definite initialization | specified | Keep branch/loop and source-execution evidence distinct when qualifying additional forms. |
 | [F10.field_visibility](research/language-matrix/detail-features/f10.md#f10field_visibility) Field visibility | specified | Test an external client with successful permitted access and exact private read and construction failures. |
 | [F16.nominal_typing](research/language-matrix/detail-features/f16.md#f16nominal_typing) Nominal type identity | specified | B4/B9: preserve wrong-identity/shape controls and qualify a usable external client before claiming independent public nominal interfaces or stable ABI. |
-| [F18.modules](research/language-matrix/detail-features/f18.md#f18modules) Modules and imports | specified | B9: qualify a usable multi-module source library/client, then dependency errors and exact provider identity; retain hermetic explicit graph inputs. |
-| [F18.visibility](research/language-matrix/detail-features/f18.md#f18visibility) Module visibility | specified | Pair successful external client execution with exact private-item and private-field failures. |
+| [F18.visibility](research/language-matrix/detail-features/f18.md#f18visibility) Module visibility | specified | Decide whether a private field blocks reading or construction in another file, then add exact failures. |
 | [F18.namespaces](research/language-matrix/detail-features/f18.md#f18namespaces) Namespaces and qualified names | specified | B9: preserve name-collision and source-order controls; compare same path under distinct package instances before any package/interface evolution. |
 | [F19.shared_borrow](research/language-matrix/detail-features/f19.md#f19shared_borrow) Shared read borrows | specified | At B5 qualify source/backend call-duration behavior and retained-view pressure; first-class borrowing remains separately gated. |
 | [F19.exclusive_borrow](research/language-matrix/detail-features/f19.md#f19exclusive_borrow) Exclusive mutable borrows | specified | Keep disjoint positive and overlapping negative witnesses together when extending place normalization or introducing foreign aliases. |
@@ -918,7 +917,7 @@ Each question counts once. Questions without an individual claim count as `unsel
 | [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
 
 </details>
-<!-- anvl-details.json 0739F34579072B28B03DDCA4F7A9303057A04193D4B99CE65651106BE09AD406 -->
+<!-- anvl-details.json 21993F2E91EA5343D13D77E43E16417685A79AFFF57E6786BA1E5136FC571815 -->
 <!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
 
 [All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)
@@ -999,7 +998,7 @@ Evidence keys used below:
 | F15 | Generic reuse, inference and specialization; Rust, Java, OCaml, Zig | B for local inference, generic enums including Option/Result, [generic records and functions](examples/basics/programs/11_generic_helpers.anvl), and [monomorphic copies](crates/anvl-elaborate/tests/source_functions.rs) for inferred argument types, recursive calls and function values. Specialization has per-definition limits. Core-0 excludes implicit generalization and trait constraints (G, T, E). | Combine generic recursion with an owned record and verify diagnostics at the specialization limit. |
 | F16 | Structural/union typing, narrowing and nullable values; TypeScript, Kotlin, Scala | B for matching Option values with Copy payloads and [owned text](examples/basics/generics/17_affine_unwrap_or_text.anvl), including the absent case. L for nominal identity and structural tuple, array and function contracts. U for broader structural-record typing, subtyping and narrowing (G, T, E). | Validate an external JSON-shaped value and narrow safely without unchecked casts. |
 | F17 | Advanced type relations, associated types, GADTs and type-level computation; Rust, OCaml, Scala, Haskell | U beyond the bounded core type system; traits remain D (G, T, H). | Typed expression evaluator or typed pipeline; measure proof burden and checker cost. |
-| F18 | Modules, visibility, namespaces and abstraction boundaries; OCaml, Java, Rust, Perl | B for [public types](crates/anvl-elaborate/tests/source_public_nominals.rs) and [constants](crates/anvl-elaborate/tests/source_constants.rs) within a module. L for [import resolution, aliases, private access and re-exports](crates/anvl-resolve/tests/resolution.rs). The [provisional library](README.md#try-the-collections-library) shares the application module. U for general multi-module application delivery. | Multi-module API with private implementation, aliases and dependency errors. |
+| F18 | Modules, visibility, namespaces and abstraction boundaries; OCaml, Java, Rust, Perl | B for [public types](crates/anvl-elaborate/tests/source_public_nominals.rs) and [constants](crates/anvl-elaborate/tests/source_constants.rs) within a module. B for [programs split across listed files](crates/anvl-elaborate/tests/cli_modules.rs) with `check` and `run`, including aliases, re-exports, private items and errors in the right file. L for the remaining [resolution cases](crates/anvl-resolve/tests/resolution.rs). The [provisional library](README.md#try-the-collections-library) shares the application module. U for multi-file packages, private fields across files and package delivery. | Split the ANVL parser into modules. Decide whether private fields block other files, then build a multi-file package. |
 | F19 | Ownership, borrowing and alias control; Rust, C++, Swift | B for [explicit text moves, rejected reuse and selected-arm transfers](crates/anvl-elaborate/tests/source_records_text.rs), plus [read and inout calls](crates/anvl-elaborate/tests/inout.rs) with alias rejection and copyback of completed mutations on panic. L for the broader access model (M). | Combine a nested inout call with an affine move and a failing later argument, then check the surviving values. |
 | F20 | Deterministic resource cleanup; C++, Zig, Python, Go | B for dropping unused owned fields (E) and [cleanup on a failed precondition](crates/anvl-elaborate/tests/source_contracts.rs). L for the wider unwind contract. D for custom destructors and U for general user-facing cleanup (G, M, H). | Acquire two resources; verify release on success/failure; separately qualify cancellation and abort boundaries. |
 | F21 | Shared/cyclic data and automatic memory management; Java, C#, OCaml, Swift | D for broader memory families; existing directions are not production support (M, H). | Cyclic object graph with bounded retention and reclamation measurements. |

@@ -1,0 +1,6 @@
+module main;
+
+use shapes::{Shape, area};
+
+// 65,536 * 65,536 = 2^32, one more than u32 holds
+fn main() -> u32 !{panic} { area(Shape::Square(65536_u32)) }

@@ -1,0 +1,9 @@
+module main;
+
+use shapes::{Rect, Shape, SCALE, Area as Size, area};
+
+// 3 * (6 * 6 + 4 * 5 + 0) = 168
+fn main() -> Size !{panic} {
+    let r = Rect { wide: 4_u32, high: 5_u32 };
+    SCALE * (area(Shape::Square(6_u32)) + area(Shape::Block(r)) + area(Shape::Empty))
+}

@@ -698,33 +698,45 @@ mod shared_source_modules {
     }
 
     #[test]
-    fn c2_local_record_does_not_authorize_an_unrelated_import() {
-        let app = parsed(
-            b"module main; use digits::Item as External;
-              pub struct Item { pub value: u8, }
-              fn main() -> u8 !{} { 0_u8 }",
-        );
-        for source in [
-            "module digits; pub enum Item { Pending, }",
-            "module digits; pub type Item = u8;",
-            "module digits; pub const Item: u8 = 1_u8;",
+    fn c2_local_record_does_not_replace_an_unrelated_import() {
+        // `Item` is a local record and `External` is the other file's item.
+        // Confusing them makes each body ill-typed or changes the 7.
+        for (source, body) in [
+            (
+                "module digits; pub enum Item { Pending, }",
+                "match External::Pending { External::Pending => 7_u8, }",
+            ),
+            (
+                "module digits; pub type Item = u8;",
+                "let x: External = 7_u8; x",
+            ),
+            ("module digits; pub const Item: u8 = 7_u8;", "External"),
         ] {
+            let app = parsed(
+                format!(
+                    "module main; use digits::Item as External;
+                     pub struct Item {{ pub value: u8, }}
+                     fn main() -> u8 !{{}} {{ {body} }}"
+                )
+                .as_bytes(),
+            );
             let digits = parsed(source.as_bytes());
             let inputs = modules(&digits, &app);
             let (resolved, checked, semantic) = frontend(&inputs, false, 64);
             let main = resolved.module("pkg:r03", "main").unwrap();
+            let graph = elaborate_checked_modules(
+                &inputs,
+                &resolved,
+                &checked,
+                &semantic,
+                main.symbol("main").unwrap().id(),
+                TargetPointerWidth::W64,
+                CompilationLimits::default().elaboration,
+            )
+            .unwrap();
             assert_eq!(
-                elaborate_checked_modules(
-                    &inputs,
-                    &resolved,
-                    &checked,
-                    &semantic,
-                    main.symbol("main").unwrap().id(),
-                    TargetPointerWidth::W64,
-                    CompilationLimits::default().elaboration,
-                )
-                .unwrap_err(),
-                ElaborationError::Unsupported("module_shape"),
+                c2_observe(&graph, vec![]).outcome(),
+                Some(&Outcome::Return(c2_byte(7))),
                 "{source}"
             );
         }

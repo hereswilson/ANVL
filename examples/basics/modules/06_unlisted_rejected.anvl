@@ -1,0 +1,6 @@
+module main;
+
+// shapes.anvl is in this folder, but the command does not list it.
+use shapes::SCALE;
+
+fn main() -> u32 !{} { SCALE }

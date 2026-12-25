@@ -1,0 +1,5 @@
+module main;
+
+use shapes::{SCALE, secret};
+
+fn main() -> u32 !{} { secret() }

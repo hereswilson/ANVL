@@ -21,7 +21,10 @@ mod testing;
 
 use std::{env, fs, path::Path, process::ExitCode};
 
-use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit_with_workers};
+use anvl_elaborate::{
+    CompilationLimits, MAX_PROGRAM_FILES, ModuleSource,
+    compile_modules_for_process_exit_with_workers,
+};
 use anvl_native::shared;
 use anvl_runtime::{
     Interpreter, MachineInput, MachineLimits, ParameterMode, ReferenceCostPolicy,
@@ -37,6 +40,46 @@ const DEFAULT_ADMISSION: [usize; 3] = [100_000_000, 10_000_000, 256];
 
 fn main() -> ExitCode {
     runtime::finish(run())
+}
+
+/// A file named by `--module NAME=FILE`. Nothing else is read or searched for.
+struct ModuleFile {
+    name: String,
+    path: std::path::PathBuf,
+}
+
+fn module_option(
+    value: Option<std::ffi::OsString>,
+    listed: &[ModuleFile],
+) -> Result<ModuleFile, String> {
+    const FORM: &str = "--module requires NAME=FILE, for example --module tokens=tokens.anvl";
+    let value = value
+        .and_then(|value| value.into_string().ok())
+        .ok_or(FORM)?;
+    let (name, path) = value
+        .split_once('=')
+        .filter(|(_, path)| !path.is_empty())
+        .ok_or(FORM)?;
+    if !anvl_resolve::valid_module_path(name) {
+        return Err(format!(
+            "invalid module name `{name}`. Use lowercase names such as tokens or syntax::tokens"
+        ));
+    }
+    if name == "main" {
+        return Err("`main` names the program file and cannot be a listed module".into());
+    }
+    if listed.iter().any(|module| module.name == name) {
+        return Err(format!("module `{name}` is listed twice"));
+    }
+    if listed.len() + 1 == MAX_PROGRAM_FILES {
+        return Err(format!(
+            "a program can have at most {MAX_PROGRAM_FILES} files"
+        ));
+    }
+    Ok(ModuleFile {
+        name: name.into(),
+        path: path.into(),
+    })
 }
 
 enum BuildMode {
@@ -116,6 +159,7 @@ fn run() -> Result<(), String> {
     let mut listen = None;
     let mut unwrap = false;
     let mut with_std = false;
+    let mut module_files = Vec::new();
     let serving = command == "serve";
     let mut limits = DEFAULT_ADMISSION;
     let mut machine_limits = if serving {
@@ -137,6 +181,13 @@ fn run() -> Result<(), String> {
     let mut positional = false;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
+        if !positional && text == "--module" && embedded.is_none() {
+            if !matches!(command.as_str(), "check" | "run") {
+                return Err("--module is available on check and run".into());
+            }
+            module_files.push(module_option(arguments.next(), &module_files)?);
+            continue;
+        }
         if candidate.is_some() {
             if !positional && text == "--case" {
                 if cases.len() == 16 {
@@ -461,26 +512,64 @@ fn run() -> Result<(), String> {
         }
         bytes
     };
+    // The files share one allowance, so listing more never reads much more.
+    let max_source_bytes = CompilationLimits::ordinary_programs().max_source_bytes;
+    let mut remaining = max_source_bytes.saturating_sub(bytes.len());
+    let mut module_bytes = Vec::with_capacity(module_files.len());
+    for module in &module_files {
+        let source = read_limited(&module.path, remaining).map_err(|error| {
+            format!(
+                "cannot read module `{}` from {}: {error}",
+                module.name,
+                module.path.display()
+            )
+        })?;
+        if source.len() > remaining {
+            return Err(format!(
+                "source files exceed {max_source_bytes} bytes in total"
+            ));
+        }
+        remaining -= source.len();
+        module_bytes.push(source);
+    }
+    let modules = module_files
+        .iter()
+        .zip(&module_bytes)
+        .map(|(file, bytes)| ModuleSource {
+            path: &file.name,
+            bytes,
+        })
+        .collect::<Vec<_>>();
     let mut diagnostic = None;
     let compile = if native || compare_native {
-        anvl_elaborate::compile_source_for_native_with_workers(
+        anvl_elaborate::compile_modules_for_native_with_workers(
             &bytes,
+            &modules,
             object_target.map_or(TargetPointerWidth::W64, shared::Target::pointer_width),
             &mut budget,
             &mut diagnostic,
             workers,
         )
     } else {
-        compile_source_for_process_exit_with_workers(
+        compile_modules_for_process_exit_with_workers(
             &bytes,
+            &modules,
             TargetPointerWidth::W64,
             &mut budget,
             &mut diagnostic,
             workers,
         )
     };
-    let compiled =
-        compile.map_err(|error| source_error(error, diagnostic, &bytes, Path::new(&path)))?;
+    let compiled = compile.map_err(|error| {
+        let (bytes, path) = match diagnostic.as_ref().map_or(0, |issue| issue.file) {
+            0 => (&bytes, Path::new(&path)),
+            file => (
+                &module_bytes[file - 1],
+                module_files[file - 1].path.as_path(),
+            ),
+        };
+        source_error(error, diagnostic, bytes, path)
+    })?;
     report_generic_copies(&compiled.generic_copies);
     if command == "check" {
         if compare_lowered {
@@ -750,13 +839,19 @@ fn report_generic_copies(copies: &std::collections::BTreeMap<Box<str>, usize>) {
 }
 
 fn read_source(path: &Path) -> Result<Vec<u8>, String> {
+    read_limited(
+        path,
+        CompilationLimits::ordinary_programs().max_source_bytes,
+    )
+    .map_err(|error| format!("cannot read source: {error}"))
+}
+
+/// One extra byte lets the caller tell a full file from one that is too large.
+fn read_limited(path: &Path, limit: usize) -> std::io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    fs::File::open(path)
-        .and_then(|file| {
-            file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
-                .read_to_end(&mut bytes)
-        })
-        .map_err(|error| format!("cannot read source: {error}"))?;
+    fs::File::open(path)?
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)?;
     Ok(bytes)
 }
 
@@ -1208,6 +1303,7 @@ BUILD: anvl build FILE.anvl --mode development|native-release|isolated-release [
   isolated-release builds an optimized LLVM package with an isolated worker and input and result checks.
   Use one --mode or the existing flags below. Testing and assurance remain separate.
 BUILD: anvl build FILE.anvl --native [[--llvm] [--release [--minimal] [--single-process]] | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] [--workers N] -o OUT
+MODULES: --module NAME=FILE adds one source file to check or run. Repeat it per file. Imports never search for files.
 LIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build
 NATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution)
 COMPARISON: run uses the reference interpreter by default. --compare-ssa also runs checked SSA and reports agreement on stderr.

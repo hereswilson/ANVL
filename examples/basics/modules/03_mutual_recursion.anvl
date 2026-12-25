@@ -1,0 +1,5 @@
+module main;
+
+use even::is_even;
+
+fn main() -> bool !{panic} { is_even(10_u32) && !is_even(7_u32) }

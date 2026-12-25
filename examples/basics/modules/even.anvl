@@ -1,0 +1,7 @@
+module even;
+
+use odd::is_odd;
+
+pub fn is_even(n: u32) -> bool !{panic} {
+    if n == 0_u32 { true } else { is_odd(n - 1_u32) }
+}

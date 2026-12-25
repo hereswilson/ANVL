@@ -82,6 +82,28 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
    the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
    embeds the same validator compiled to Core WebAssembly. It needs no server.
 
+### Split a program across files
+
+List each extra file with `--module NAME=FILE` on `check` or `run`. This
+program imports a struct, an enum, a constant, a type alias and a function
+from [shapes.anvl](examples/basics/modules/shapes.anvl) and prints `168`.
+
+```sh
+./target/release/anvl run examples/basics/modules/01_shapes.anvl \
+  --module shapes=examples/basics/modules/shapes.anvl
+```
+
+Imports are explicit, as in `use shapes::{Shape, area};`. Mark a declaration
+`pub` to share it. Everything else stays private to its file. A `module`
+line is optional, but it must match the name you give the file. The compiler
+never searches for files, so a missing one is an error that names the option
+to add. Files may import each other.
+
+All files together share the 4 MiB source limit, with at most 64 files.
+`--std` adds its declarations to the main file only. `build`, `serve`, `test`
+and `impact` still take one file. Private fields are not enforced between
+files yet, so another file can read or set them.
+
 ### See which callers might change
 
 Try a stricter lower bound on a temporary copy of the telemetry validator.

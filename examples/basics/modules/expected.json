@@ -1,0 +1,78 @@
+[
+  {
+    "file": "01_shapes.anvl",
+    "args": [],
+    "modules": {
+      "shapes": "shapes.anvl"
+    },
+    "expect": {
+      "kind": "value",
+      "value": "168"
+    },
+    "provisional": false,
+    "note": "Struct, enum, constant, alias and function imports."
+  },
+  {
+    "file": "02_generic.anvl",
+    "args": [],
+    "modules": {
+      "pairs": "pairs.anvl"
+    },
+    "expect": {
+      "kind": "value",
+      "value": "83"
+    },
+    "provisional": false,
+    "note": "A generic type and function instantiated by the importing file."
+  },
+  {
+    "file": "03_mutual_recursion.anvl",
+    "args": [],
+    "modules": {
+      "even": "even.anvl",
+      "odd": "odd.anvl"
+    },
+    "expect": {
+      "kind": "value",
+      "value": "true"
+    },
+    "provisional": false,
+    "note": "Two files that import each other."
+  },
+  {
+    "file": "04_imported_overflow.anvl",
+    "args": [],
+    "modules": {
+      "shapes": "shapes.anvl"
+    },
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "The panic happens inside the imported function."
+  },
+  {
+    "file": "05_private_rejected.anvl",
+    "args": [],
+    "modules": {
+      "shapes": "shapes.anvl"
+    },
+    "expect": {
+      "kind": "reject",
+      "value": "3:21: N2005"
+    },
+    "provisional": false,
+    "note": "The span is the private item, not the whole import."
+  },
+  {
+    "file": "06_unlisted_rejected.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:1: CLI0001"
+    },
+    "provisional": false,
+    "note": "A file with the right name beside the program is never searched for."
+  }
+]

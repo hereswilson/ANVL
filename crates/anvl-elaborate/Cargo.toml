@@ -36,6 +36,10 @@ required-features = ["cli"]
 name = "cli_display"
 required-features = ["cli"]
 
+[[test]]
+name = "cli_modules"
+required-features = ["cli"]
+
 [dependencies]
 anvl-alloc-config = { path = "../anvl-alloc-config", optional = true }
 anvl-native = { path = "../anvl-native", optional = true }

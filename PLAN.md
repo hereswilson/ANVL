@@ -10,6 +10,13 @@ at EOF, including UTF-8 spans and the caller after repair. Strict execution
 still rejects both omissions. Broader recovery, lossless locations and
 incremental edits remain open before adopting the ANVL front end.
 
+Programs can now [span several files](README.md#split-a-program-across-files).
+Next split the scanner, parser and string builder into modules. The joined
+parser is 64,368 bytes against a 65,536-byte input limit, so it has almost
+no room to grow as one file. Check that each module still parses to Rust's
+exact node order and that the split parser gives the same results as the
+joined one. Then prototype name resolution on those modules.
+
 The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
 redundant prefix parses and exposed a duplicate copy in recovery. It is not
 an [analyzer](research/feature-comparison-and-prospects-2026.md#complexity-regressions-in-the-bootstrap-front-end).

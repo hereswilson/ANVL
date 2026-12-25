@@ -941,6 +941,18 @@
       "path": "crates/anvl-elaborate/tests/testing_cli.rs",
       "kind": "test",
       "inspected": "Exercises the public CLI with filtered discovery, seeded cases, shrinking, replay, exhaustive bytes, shortest failing traces and resource stops."
+    },
+    {
+      "id": "A158",
+      "path": "crates/anvl-elaborate/tests/cli_modules.rs",
+      "kind": "test",
+      "inspected": "Public CLI programs split across listed files: hand answers in both interpreters, either file order, one and four workers, errors in the right file, private and unlisted imports, and shared size and count limits."
+    },
+    {
+      "id": "A159",
+      "path": "crates/anvl-elaborate/src/pipeline.rs",
+      "kind": "implementation",
+      "inspected": "Compiles the program file and each listed module through one resolver graph, with shared source limits and file-specific diagnostics. No filesystem search."
     }
   ],
   "claims": [
@@ -3692,15 +3704,17 @@
       "ids": [
         "F18.modules"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Named module/use syntax and finite explicit resolver graphs support module imports and aliases at the checking layer. This is not independent package discovery, linking or execution qualification.",
+      "note": "The CLI checks and runs programs whose extra files are listed with --module NAME=FILE. Functions, structs, enums, constants, aliases and generics import across files. It never searches for a file. This is not package discovery, separate compilation or multi-file packaging.",
       "sources": [
         "A1",
         "A49",
-        "A53"
+        "A53",
+        "A158",
+        "A159"
       ],
-      "remaining": "B9: qualify a usable multi-module source library/client, then dependency errors and exact provider identity; retain hermetic explicit graph inputs."
+      "remaining": "B9: split the ANVL parser and shared library into modules, build a multi-file package, then test exact provider identity; retain hermetic explicit graph inputs."
     },
     {
       "ids": [
@@ -3708,16 +3722,18 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "The resolver checks private items, public imports and reexports. Public records and enums now execute within one module and their shape affects the public interface fingerprint. External client execution remains unqualified.",
+      "note": "The resolver checks private items, public imports and reexports. Public records and enums execute within one module and their shape affects the public interface fingerprint. Importing files run with public items and private items fail with N2005. Private fields are not enforced between files.",
       "sources": [
         "A1",
         "A49",
         "A53",
         "A50",
         "A118",
-        "A122"
+        "A122",
+        "A158",
+        "A159"
       ],
-      "remaining": "Pair successful external client execution with exact private-item and private-field failures."
+      "remaining": "Decide whether a private field blocks reading or construction in another file, then add exact failures."
     },
     {
       "ids": [

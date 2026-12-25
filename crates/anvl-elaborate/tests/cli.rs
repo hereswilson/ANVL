@@ -154,14 +154,14 @@ fn cli_reports_readable_source_errors_with_locations() {
             "module main;\n// use a comment, not an import\n  use digits::is_digit;\nfn main(b: u8) -> bool !{} { is_digit(b) }\n",
             "CLI0001",
             ":3:3:",
-            "This CLI cannot load user modules yet. Remove the import and put the definitions in this file.",
+            "Module `digits` was not supplied. Add --module digits=FILE to check or run.",
         ),
         (
             "pub-use",
             "module main;\npub /* use */ use digits::is_digit;\nfn main() -> bool { true }\n",
             "CLI0001",
             ":2:15:",
-            "This CLI cannot load user modules yet.",
+            "Module `digits` was not supplied.",
         ),
         (
             "missing-pattern",

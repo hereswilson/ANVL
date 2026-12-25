@@ -658,13 +658,13 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain hermetic modules and nominal identity; complete usable separate-build and abstraction workflows.
 
-**Current:** B for [public types](../../crates/anvl-elaborate/tests/source_public_nominals.rs) and [constants](../../crates/anvl-elaborate/tests/source_constants.rs) within a module. L for [import resolution, aliases, private access and re-exports](../../crates/anvl-resolve/tests/resolution.rs). The [provisional library](../../README.md#try-the-collections-library) shares the application module. U for general multi-module application delivery.
+**Current:** B for [public types](../../crates/anvl-elaborate/tests/source_public_nominals.rs) and [constants](../../crates/anvl-elaborate/tests/source_constants.rs) within a module. B for [programs split across listed files](../../crates/anvl-elaborate/tests/cli_modules.rs) with `check` and `run`, including aliases, re-exports, private items and errors in the right file. L for the remaining [resolution cases](../../crates/anvl-resolve/tests/resolution.rs). The [provisional library](../../README.md#try-the-collections-library) shares the application module. U for multi-file packages, private fields across files and package delivery.
 
 **Remaining implementation or evidence:** E/M: hermetic modules and identity; broader separate-build/evolution not implied. At a7f55af source execution still runs one module and admits imports only for the trusted log stream ([elaborator](../../crates/anvl-elaborate/src/lib.rs)).
 
 **Decision comparison:** Conflict: content, name, domain-type and compatible-version identities differ ([live tooling](../../experiments/process-018/live-tooling-screening.md)); retain accepted exact identity.
 
-**Route:** B9. **Acceptance probe:** Multi-module API with private implementation, aliases and dependency errors.
+**Route:** B9. **Acceptance probe:** Split the ANVL parser into modules. Decide whether private fields block other files, then build a multi-file package.
 
 ### ANVL F19
 

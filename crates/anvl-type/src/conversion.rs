@@ -33,12 +33,16 @@ pub(super) fn target(
         _ => return None,
     };
     let primitive = PrimitiveType::parse(name).or_else(|| {
-        let symbol = module
-            .symbol(name)
-            .filter(|symbol| symbol.kind() == DeclarationKind::Type)?;
+        // An imported name that is not an alias expands to itself and is not
+        // a primitive, so it falls through like any other call.
+        let symbol = match module.symbol(name) {
+            Some(symbol) if symbol.kind() == DeclarationKind::Type => symbol.id(),
+            Some(_) => return None,
+            None => module.binding(name)?.target_id(),
+        };
         let ty = expand_alias_type(
             &CanonicalType::Nominal {
-                symbol: symbol.id().into(),
+                symbol: symbol.into(),
                 arguments: Box::new([]),
             },
             aliases,

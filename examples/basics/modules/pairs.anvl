@@ -1,0 +1,9 @@
+module pairs;
+
+pub struct Pair<T> { pub left: T, pub right: T, }
+
+pub fn swap<T>(take p: Pair<T>) -> Pair<T> !{} {
+    match take p {
+        Pair { left, right } => Pair { left: take right, right: take left },
+    }
+}

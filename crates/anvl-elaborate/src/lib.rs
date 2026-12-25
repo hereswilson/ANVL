@@ -22,8 +22,10 @@ pub use pipeline::compile_log_stream_source_with_shared;
 pub use pipeline::compile_native_stream_source_with_shared;
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
-    DisplayShape, NominalDisplay, PreparedSourceReference, ResidentCompiler, SourceExecutionError,
-    SourceReferenceOutput, VariantDisplay, compile_log_stream_source, compile_source,
+    DisplayShape, MAX_PROGRAM_FILES, ModuleSource, NominalDisplay, PreparedSourceReference,
+    ResidentCompiler, SourceExecutionError, SourceReferenceOutput, VariantDisplay,
+    compile_log_stream_source, compile_modules_for_native_with_workers,
+    compile_modules_for_process_exit_with_workers, compile_source,
     compile_source_for_native_with_workers, compile_source_for_process_exit,
     compile_source_for_process_exit_with_workers, compile_source_with_admission,
     compile_source_with_admission_and_compilation_limits,
@@ -179,8 +181,8 @@ pub fn elaborate_checked_module_with_source_locations(
     )
 }
 
-/// Elaborate ordinary same-package function and non-generic public struct imports.
-/// The single-source and authenticated log-stream entry points remain separate.
+/// Elaborate an ordinary same-package module graph. The single-source and
+/// authenticated log-stream entry points remain separate.
 pub fn elaborate_checked_modules(
     inputs: &[ModuleInput<'_>],
     resolved: &ResolvedGraph,
@@ -189,6 +191,29 @@ pub fn elaborate_checked_modules(
     entry_symbol: &str,
     target: TargetPointerWidth,
     limits: ElaborationLimits,
+) -> Result<ExecutableGraph, ElaborationError> {
+    elaborate_checked_modules_with_workers(
+        inputs,
+        resolved,
+        checked,
+        semantic.as_ref(),
+        entry_symbol,
+        target,
+        limits,
+        std::num::NonZeroUsize::MIN,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn elaborate_checked_modules_with_workers(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &BuildMetadata,
+    entry_symbol: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+    workers: std::num::NonZeroUsize,
 ) -> Result<ExecutableGraph, ElaborationError> {
     if inputs.len() < 2
         || inputs.len() != resolved.modules().len()
@@ -211,11 +236,11 @@ pub fn elaborate_checked_modules(
         &ordered,
         resolved,
         checked,
-        semantic.as_ref(),
+        semantic,
         entry_symbol,
         target,
         limits,
-        std::num::NonZeroUsize::MIN,
+        workers,
         None,
     )
 }
@@ -401,12 +426,13 @@ fn elaborate_modules(
     if functions.is_empty() {
         return Err(ElaborationError::LimitExceeded("definitions"));
     }
-    if inputs.len() > 1 {
-        // Only the authenticated three-source route may also refer to
-        // bodyless stream declarations. Its shared module has no imports.
-        let stream = resolved
-            .trusted_log_stream()
-            .and_then(|_| resolved.module("pkg:anvl-log-stream-0.1", "log_stream"));
+    // Every module of an ordinary graph is an input here, and resolution has
+    // already rejected missing and private targets. Only the authenticated
+    // three-source route needs this narrower list of importable declarations.
+    if inputs.len() > 1 && resolved.trusted_log_stream().is_some() {
+        // It may also refer to bodyless stream declarations. Its shared
+        // module has no imports.
+        let stream = resolved.module("pkg:anvl-log-stream-0.1", "log_stream");
         let public_records = resolved
             .modules()
             .iter()
