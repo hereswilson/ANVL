@@ -571,7 +571,9 @@ fn number_candidate_end(bytes: &[u8], start: usize) -> usize {
             || !nondecimal
                 && matches!(byte, b'+' | b'-')
                 && end > start
-                && matches!(bytes[end - 1], b'e' | b'E');
+                && matches!(bytes[end - 1], b'e' | b'E')
+                // The `e` that ends a `_usize` suffix starts no exponent.
+                && !bytes[start..end].ends_with(b"_usize");
         if !continues {
             break;
         }

@@ -676,6 +676,7 @@ fn recovery_limits_and_unicode_boundaries_match_the_rust_lexer() {
         "0XAb_Cd 1..3 1.2e-3_f64 1e+ 1__2 0b2 255_u8 256_u8 1_usize 1_f32",
         "0b1e1 0o1E7 0x1e+2 0xFF_f32 0xFF_F32 127_i8 128_i8",
         "0x1_f32 0xE_f64_u32 0b1_f32 0o7_f64 0x_f32 0xf32 2_f64",
+        "3_usize+1 3_usize-1_usize 0x3_usize+1 1e+2 1E-3_f64 1_e+2 1__0_usize+1 1.5_usize-2 3usize+1",
         "requires_ continued continue0 ifé _\0 /* /* */",
         "340282366920938463463374607431768211455_u128 340282366920938463463374607431768211456",
         include_str!("../../../examples/quickstart.anvl"),
@@ -685,6 +686,11 @@ fn recovery_limits_and_unicode_boundaries_match_the_rust_lexer() {
     assert_eq!(run(&compiled, "é", 2), "token identifier 2\ntoken eof 0");
     compare(&compiled, "é", 1);
     compare(&compiled, "é\r", 1);
+    // Section 3.1: the last letter of `_usize` starts no exponent.
+    assert_eq!(
+        run(&compiled, "3_usize+1", 65536),
+        "token integer_literal 7\ntoken plus 1\ntoken integer_literal 1\ntoken eof 0"
+    );
     assert_eq!(run(&compiled, "\u{feff}x", 10), "error L1003 0 3");
     assert_eq!(
         run(&compiled, "\u{feff}\r", 10),

@@ -714,5 +714,15 @@
     },
     "provisional": false,
     "note": "DYN-001 and ACC-003: operands stay owned while later operands branch or panic."
+  },
+  {
+    "file": "63_sign_after_a_suffix.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4"
+    },
+    "provisional": false,
+    "note": "Section 3.1: `5_usize` is a complete integer, so the sign after it is an operator."
   }
 ]

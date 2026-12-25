@@ -1,0 +1,4 @@
+module main;
+
+// The `e` that ends `_usize` starts no exponent, so this is (5 - 2) + 1.
+fn main() -> usize !{panic} { 5_usize-2_usize+1_usize }

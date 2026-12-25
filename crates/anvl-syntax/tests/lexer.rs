@@ -22,6 +22,27 @@ fn token_kinds(lexed: &Lexed) -> Vec<TokenKind> {
         .collect()
 }
 
+/// Every token with its byte range, ending with `eof`.
+fn token_spans(lexed: &Lexed) -> Vec<(TokenKind, usize, usize)> {
+    lexed
+        .items()
+        .iter()
+        .filter_map(|item| match item.kind {
+            LexicalKind::Token(kind) => Some((kind, item.span.start, item.span.end)),
+            LexicalKind::Trivia(_) => None,
+        })
+        .collect()
+}
+
+fn error_spans(lexed: &Lexed) -> Vec<(&'static str, usize, usize)> {
+    lexed
+        .diagnostics()
+        .iter()
+        .filter(|diagnostic| diagnostic.severity == anvl_syntax::Severity::Error)
+        .map(|diagnostic| (diagnostic.code, diagnostic.span.start, diagnostic.span.end))
+        .collect()
+}
+
 fn assert_reconstructs(source: &SourceText, lexed: &Lexed) {
     let mut cursor = 0;
     for item in lexed.items() {
@@ -238,6 +259,39 @@ fn malformed_recovery_stays_on_scalar_boundaries_and_respects_radix_operators() 
     );
     assert_eq!(lexed.diagnostics()[0].code, "L1010");
     assert_reconstructs(&source, &lexed);
+}
+
+#[test]
+fn a_sign_after_a_usize_suffix_is_an_operator() {
+    use TokenKind::{Eof, FloatLiteral, IntegerLiteral, Minus, Plus};
+    // Section 3.1: `3_usize` is a complete integer. Its last letter starts no exponent.
+    for (text, sign) in [("3_usize+1", Plus), ("3_usize-1", Minus)] {
+        let lexed = lex_text(text);
+        assert_eq!(
+            token_spans(&lexed),
+            [
+                (IntegerLiteral, 0, 7),
+                (sign, 7, 8),
+                (IntegerLiteral, 8, 9),
+                (Eof, 9, 9)
+            ],
+            "{text}"
+        );
+        assert!(lexed.diagnostics().is_empty(), "{text}");
+    }
+    // An exponent keeps its sign, and so does a malformed one (LIT-003).
+    for (text, errors) in [
+        ("1e+2", &[][..]),
+        ("1_0E-3_f64", &[]),
+        ("1_e+2", &[("L1007", 0, 5)]),
+    ] {
+        let lexed = lex_text(text);
+        assert_eq!(
+            token_spans(&lexed),
+            [(FloatLiteral, 0, text.len()), (Eof, text.len(), text.len())]
+        );
+        assert_eq!(error_spans(&lexed), errors, "{text}");
+    }
 }
 
 #[test]

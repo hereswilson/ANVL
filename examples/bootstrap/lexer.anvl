@@ -268,6 +268,8 @@ fn number(src: text, start: usize) -> Number !{panic} {
             } else if c == '+' || c == '-' {
                 let prev = at(src, end - 1_usize);
                 if prev != 'e' && prev != 'E' { break; };
+                // The 'e' that ends a _usize suffix starts no exponent.
+                if separator != start && ascii_word(src, separator + 1_usize, end, "usize") { break; };
             } else { break; };
         };
         if marker == start && (c == '.' || c == 'e' || c == 'E') { marker = end; };
