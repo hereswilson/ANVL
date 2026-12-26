@@ -288,6 +288,18 @@ pub(super) fn validate_source_types(
                 continue;
             }
             let generics = generic_names(declaration);
+            // NAM-004. The item and its parameters are different scopes.
+            let sites = child(declaration, SyntaxKind::GenericParams);
+            let sites = sites.map(|list| children_vec(&list, SyntaxKind::Identifier));
+            for (index, site) in sites.unwrap_or_default().iter().enumerate() {
+                if generics[..index].contains(&generics[index]) {
+                    let previous = checker.current_declaration.replace(symbol.id().into());
+                    let visible = generics.iter().cloned().collect();
+                    let other = distinct_source_name(&generics[index], &visible);
+                    checker.emit_name_conflict(&expression_id(module, site), other);
+                    checker.current_declaration = previous;
+                }
+            }
             for ty in &declaration.primary_types {
                 if !checker.charge_operations(1) {
                     return;
@@ -295,7 +307,7 @@ pub(super) fn validate_source_types(
                 let Some(path) = child(ty, SyntaxKind::Path) else {
                     continue;
                 };
-                let name = path.code();
+                let name = path_name(&path);
                 let local = local_name(&name, module).unwrap_or_default();
                 let target = module.symbol(local).or_else(|| {
                     module.binding(local).and_then(|binding| {
@@ -326,21 +338,23 @@ pub(super) fn validate_source_types(
                 let count = child(ty, SyntaxKind::TypeArguments).map_or(0, |arguments| {
                     children_vec(&arguments, SyntaxKind::Type).len()
                 });
-                let code = match arity {
-                    None => Some(if target.is_some() { "T3001" } else { "N2001" }),
-                    Some(arity) if arity != count => Some("T3001"),
-                    _ => None,
+                let mistake = match arity {
+                    None if target.is_some() => Some(TypeMistake::NotAType),
+                    Some(wanted) if wanted != count => Some(TypeMistake::TypeCount {
+                        wanted,
+                        given: count,
+                    }),
+                    Some(_) => continue,
+                    None => None,
                 };
-                if let Some(code) = code {
-                    let previous = checker.current_declaration.replace(symbol.id().into());
-                    let place = expression_id(module, &path);
-                    if code == "N2001" {
-                        checker.emit_no_type(&place, &name, None, module, &generics);
-                    } else {
-                        checker.emit(code, &place, None, None, true);
-                    }
-                    checker.current_declaration = previous;
+                let previous = checker.current_declaration.replace(symbol.id().into());
+                let place = expression_id(module, &path);
+                if let Some(mistake) = mistake {
+                    checker.emit_mistake("T3001", &place, (None, None), |_| mistake);
+                } else {
+                    checker.emit_no_type(&place, &name, None, module, &generics);
                 }
+                checker.current_declaration = previous;
             }
         }
     }

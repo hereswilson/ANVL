@@ -32,7 +32,6 @@ pub(super) fn measure(
         aliases,
         pattern_definitions,
         pattern_names,
-        module_nfc_names,
         pointer_width,
         ..
     } = environment;
@@ -47,7 +46,6 @@ pub(super) fn measure(
             aliases: aliases.clone(),
             pattern_definitions: pattern_definitions.clone(),
             pattern_names: pattern_names.clone(),
-            module_nfc_names: module_nfc_names.clone(),
             pointer_width: *pointer_width,
             ..SourceEnvironment::default()
         };

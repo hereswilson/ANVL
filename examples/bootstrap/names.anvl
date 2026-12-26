@@ -231,14 +231,14 @@ fn declare_item(keyword: Kind, name: usize, inout names: Names) !{panic} {
     if !typed { names[spelling].value = u32(name) + 1; };
 }
 
-// Declare a name in the innermost scope. A local variable must not have a name that is
-// taken. If it does, the name still means the new one from here on, so that the mistake
-// is reported once.
+// Declare a name in the innermost scope. A variable must not have a name that is taken,
+// and a type parameter not the one of another. If it does, the name still means the new
+// one from here on, so that the mistake is reported once.
 fn declare(tokens: Tokens, name: usize, typed: bool, inout names: Names, inout scope: Scope) !{panic} {
     let spelling = usize(names[name].first);
     let before = names[spelling];
     let code = u32(name) + 1;
-    let taken = if typed { 0_u32 } else if before.value != 0 { before.value }
+    let taken = if !typed && before.value != 0 { before.value }
         else if is_type_parameter(tokens, before.typed, scope) { before.typed } else { 0_u32 };
     names[name].meaning = if taken == 0 { Meaning::Declared } else { Meaning::Taken(taken) };
     names[name].hidden = if typed { before.typed } else { before.value };
@@ -291,7 +291,7 @@ fn show(tokens: Tokens, first: u32, inout names: Names, inout scope: Scope) !{pa
 // ---- Uses ----
 
 // A case belongs to a type, and so do the functions of `text`. A record can be a struct
-// or the case of an enum. Neither can be named through a type alias.
+// or the case of an enum.
 enum Want { Value, Type, Record, Case, }
 
 fn look_up(tokens: Tokens, first: usize, want: Want, scope: Scope, inout names: Names) !{panic} {
@@ -316,13 +316,12 @@ fn named(code: u32) -> Meaning !{panic} {
 // come before a name, and only where the name is an item or an import.
 fn stands_for(tokens: Tokens, first: usize, last: usize, want: Want, scope: Scope, names: Names) -> u32 !{panic} {
     let spelling = names[usize(names[last].first)];
-    let code = if want == Want::Value { spelling.value } else { spelling.typed };
-    if code == 0 { return 0; };
-    if code == BUILT_IN { return if first == last { code } else { 0 }; };
+    let typed = want != Want::Value || (spelling.value == 0 && is_alias(tokens, spelling.typed));
+    let code = if typed { spelling.typed } else { spelling.value };
+    if first == last || code == 0 { return code; };
+    if code == BUILT_IN { return 0; };
     let name = usize(code) - 1;
     let keyword = tokens[name - 1].kind;
-    if want == Want::Record && keyword == Kind::KwType { return 0; };
-    if first == last { return code; };
     var start = name;
     if code <= scope.imports {
         // An import with a new name has no path.
@@ -348,6 +347,11 @@ fn stands_for(tokens: Tokens, first: usize, last: usize, want: Want, scope: Scop
         i = i + 2;
     };
     code
+}
+
+// An alias of a number type is also its conversion, as in `type Size = u32; Size(5)`.
+fn is_alias(tokens: Tokens, code: u32) -> bool !{panic} {
+    code != 0 && code != BUILT_IN && tokens[usize(code) - 2].kind == Kind::KwType
 }
 
 // In an `ensures`, `result` is what the function returns, whatever else has that name.

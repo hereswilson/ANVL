@@ -191,8 +191,20 @@ fn a_path_leads_to_the_name_or_is_refused() {
             "N2001: Nothing here is named `lib::other`. Did you mean `other`?",
         ),
         (
-            "fn g() -> i64 { let q = ^main::P { x: 1, n: \"a\" }; 1 }",
-            "N2001: Nothing here is named `main::P`. Did you mean `P`?",
+            "fn g() -> i64 { let q = ^zebra::P { x: 1, n: \"a\" }; 1 }",
+            "N2001: Nothing here is named `zebra::P`. Did you mean `P`?",
+        ),
+        (
+            "fn g() -> E { ^zebra::E::Ready }",
+            "N2001: Nothing here is named `zebra::E::Ready`.",
+        ),
+        (
+            "struct S { x: i64, } const C: S = ^zebra::S { x: 1 };",
+            "N2001: Nothing here is named `zebra::S`. Did you mean `S`?",
+        ),
+        (
+            "const C: E = ^zebra::E::Ready;",
+            "N2001: Nothing here is named `zebra::E::Ready`.",
         ),
         (
             "const N: i64 = 4; fn g() -> i64 { ^lib::N }",
@@ -245,6 +257,10 @@ fn a_path_leads_to_the_name_or_is_refused() {
         "fn g(q: main::P, r: Option<main::E>) -> i64 { 1 }",
         "fn g(e: E) -> i64 { match e { main::E::Ready => 1, main::E::Box { w, .. } => w, _ => 2, } }",
         "fn g(q: P) -> i64 { match q { main::P { x, .. } => x, } }",
+        "fn g() -> i64 { let q = main::P { x: 1, n: \"a\" }; q.x }",
+        "fn g() -> E { main::E::Ready } fn h() -> E { main::E::Busy(2) } fn i() -> E { main::E::Box { w: 1, h: 2 } }",
+        "struct S { x: i64, } const C: S = main::S { x: 1 }; const D: E = main::E::Box { h: 1, w: 2 }; const F: E = main::E::Busy(1);",
+        "use lib::{Q, G}; fn g() -> lib::Q { lib::Q { x: 1 } } fn h() -> G { lib::G::On }",
         "use lib::f; fn g() -> i64 { lib::f() }",
         "use lib::{f, N, Q, G}; fn g(q: lib::Q, h: lib::G) -> i64 !{panic} { match h { lib::G::On => q.x + lib::f(), lib::G::Off => lib::N, } }",
         "use lib::N; const M: i64 = lib::N;",
@@ -342,6 +358,202 @@ fn records_and_cases_say_which_part_is_wrong() {
         ),
     ] {
         check(program, message);
+    }
+}
+
+#[test]
+fn a_wrong_target_of_a_change_says_what_is_wrong() {
+    for (program, message) in [
+        (
+            "fn f() { ^count = 2; }",
+            "N2001: Nothing here is named `count`.",
+        ),
+        (
+            "fn f() { ^count.x = 2; }",
+            "N2001: Nothing here is named `count`.",
+        ),
+        (
+            "fn f() { ^count[0] = 2; }",
+            "N2001: Nothing here is named `count`.",
+        ),
+        (
+            "fn f() { ^count = total; }",
+            "N2001: Nothing here is named `count`.",
+        ),
+        (
+            "struct S { a: i64, } fn f(take s: S) -> i64 { var r = take s; r.^b = 2; r.a }",
+            "T3001: `S` has no field `b`. It has `a`.",
+        ),
+        (
+            "struct S { a: [i64; 2], } fn f(take s: S) -> i64 { var r = take s; r.a[0].^b = 2; 1 }",
+            "T3001: `i64` has no field `b`.",
+        ),
+        (
+            "fn f() -> i64 { var n = 1_i64; n[^0] = 2; n }",
+            "T3001: Only an array has numbered elements, and this is `i64`.",
+        ),
+        (
+            "fn f(q: i64) -> i64 { q^[0] }",
+            "T3001: Only an array has numbered elements, and this is `i64`.",
+        ),
+        (
+            "fn f(q: text) -> i64 { let c = q^[0]; 1 }",
+            "T3001: Only an array has numbered elements, and this is `text`. `text::scalar_at` gives one of its characters.",
+        ),
+        // These exist, but they are no variables.
+        (
+            "const N: i64 = 4; fn f() { ^N = 2; }",
+            "O4007: `N` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one.",
+        ),
+        (
+            "fn f() { ^box = 2; }",
+            "O4007: `box` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+#[test]
+fn a_name_that_is_no_type_or_another_kind_of_type_says_so() {
+    for (program, message) in [
+        (
+            "fn f(q: ^add) {}",
+            "T3001: `add` is a function, not a type.",
+        ),
+        (
+            "const N: i64 = 4; struct S { q: [^N; 2], }",
+            "T3001: `N` is a constant, not a type.",
+        ),
+        (
+            "use lib::f; fn g(q: ^f) {}",
+            "T3001: `f` is a function, not a type.",
+        ),
+        (
+            "fn f(q: ^Option) {}",
+            "T3001: `Option` takes 1 type, and none is given here.",
+        ),
+        (
+            "fn f(q: ^Result<i64>) {}",
+            "T3001: `Result` takes 2 types, and 1 is given here.",
+        ),
+        (
+            "fn f(q: ^P<i64, i64>) {}",
+            "T3001: `P` takes no types, and 2 are given here.",
+        ),
+        // MAT-002 asks for the declared name.
+        (
+            "type Q = P; fn f() { ^Q { x: 1, n: \"a\" }; }",
+            "N2001: `Q` is another name for `P`. Write `P` here.",
+        ),
+        (
+            "type F = E; fn f() { ^F::Ready; }",
+            "N2001: `F` is another name for `E`. Write `E` here.",
+        ),
+        (
+            "type F = E; fn f(e: E) -> i64 { match e { ^F::Ready => 1, _ => 2, } }",
+            "T3001: `F` is another name for `E`. Write `E` here.",
+        ),
+        (
+            "type M = Option<i64>; const C: M = ^M::None;",
+            "N2001: `M` is another name for `Option`. Write `Option` here.",
+        ),
+        (
+            "fn f() { ^u32 { x: 1 }; }",
+            "N2001: `u32` is a type without named fields, so it cannot be used like this.",
+        ),
+        (
+            "struct S<T> { t: T, } fn f() { let s = ^S { t: 1 }; }",
+            "T3004: Nothing here says which type this is. Write it down, as in `let x: Option<i64> = ...;`.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+#[test]
+fn constants_report_the_same_mistakes_as_functions() {
+    for (program, message) in [
+        (
+            "const C: E = ^E::Raedy;",
+            "N2001: `E` has no case `Raedy`. Did you mean `Ready`?",
+        ),
+        (
+            "const C: E = ^E::Busy;",
+            "T3001: This case holds 1 value, and none is given here.",
+        ),
+        (
+            "const C: E = E::Busy^(1, 2);",
+            "T3001: This case holds 1 value, and 2 are given here.",
+        ),
+        (
+            "const C: E = ^E::Busy { w: 1 };",
+            "T3001: This case has no named fields. Write its values in parentheses, as in `Shape::Round(1)`, or nothing if it has none.",
+        ),
+        (
+            "const C: E = E::Box^(1, 2);",
+            "T3001: This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`.",
+        ),
+        (
+            "const C: i64 = ^E::Ready;",
+            "T3001: Expected `i64`, found `E`.",
+        ),
+        (
+            "struct S { a: i64, } const C: S = S { ^b: 1 };",
+            "T3001: `S` has no field `b`. It has `a`.",
+        ),
+        (
+            "struct S { a: i64, b: i64, } const C: S = S ^{ a: 1 };",
+            "T3001: `S` also has `b`.",
+        ),
+        (
+            "struct S { a: i64, } const C: S = S { a: 1, ^a: 2 };",
+            "T3001: `a` is given twice.",
+        ),
+        (
+            "struct S { a: i64, } struct T { a: i64, } const C: S = ^T { a: 1 };",
+            "T3001: Expected `S`, found `T`.",
+        ),
+        (
+            "const C: i64 = ^Colour { a: 1 };",
+            "N2001: Nothing here is named `Colour`.",
+        ),
+        (
+            "const C: bool = ^Option::None == Option::None;",
+            "T3004: Nothing here says which type this is. Write it down, as in `let x: Option<i64> = ...;`.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+/// NAM-004 and NAM-005.
+#[test]
+fn a_name_is_declared_once() {
+    let taken = |other: &str| {
+        format!(
+            "N2002: Declaration duplicates or shadows a visible name. Choose a distinct name, for example `{other}`."
+        )
+    };
+    for (program, other) in [
+        ("fn f<T, ^T>(take t: T) {}", "T_1"),
+        ("struct S<T, U, ^T> { t: T, u: U, }", "T_1"),
+        ("enum C<T, ^T> { A(T), }", "T_1"),
+        ("type A<T, ^T> = Option<T>;", "T_1"),
+        // One name in two spellings.
+        ("fn f<\u{e9}, ^e\u{301}>(take t: \u{e9}) {}", "\u{e9}_1"),
+        ("fn f() { let \u{e9} = 1; ^let e\u{301} = 2; }", "\u{e9}_1"),
+    ] {
+        check(program, &taken(other));
+    }
+    // A constant can have the name of a built-in function, as a function can.
+    for program in [
+        "const unbox: i64 = 4; fn g() -> i64 { unbox + 1 }",
+        "fn box() -> i64 { 4 } fn g() -> i64 { box() }",
+    ] {
+        let source = format!("module main; {program}{DECLARED}");
+        let result = compile(&source);
+        assert!(result.is_ok(), "{program}: {:?}", result.unwrap_err());
     }
 }
 

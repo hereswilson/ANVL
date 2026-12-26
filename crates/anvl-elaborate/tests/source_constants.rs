@@ -71,6 +71,23 @@ fn aliases_and_forward_constant_dependencies_execute_the_checked_value() {
 }
 
 #[test]
+fn a_type_of_the_program_can_have_the_name_of_a_built_in_one() {
+    check(
+        "module main; struct Box { side: u8, } const UNIT: Box = Box { side: 4 }; fn main() -> bool !{} { let same = Box { side: 4 }; UNIT == same && UNIT.side == 4 }",
+        |_, _| RuntimeValue::Bool(true),
+    );
+    for source in [
+        "module main; fn main() -> bool !{alloc} { box(1_u8) == box(1_u8) }",
+        "module main; const C: Option<Box<u8>> = Option::None; fn main() -> u8 !{} { 1 }",
+    ] {
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+        let target = TargetPointerWidth::W64;
+        let refused = compile_source_with_admission(source.as_bytes(), target, &mut budget);
+        assert!(refused.is_err(), "{source}");
+    }
+}
+
+#[test]
 fn aggregate_constants_preserve_field_order_and_nested_payloads() {
     check(
         "module main; struct Pair { left:u8, right:u8, } enum Choice { None, Some(u8), Pair(u8,u8), Named { value:u8, }, } const DATA:(Pair,[u8;2],Choice)=(Pair { right:5_u8, left:4_u8, },[2_u8,3_u8],Choice::Pair(6_u8,7_u8)); fn main()->u8 !{panic} { match DATA { (point,values,Choice::Pair(a,b))=>point.left+point.right+values[0_usize]+values[1_usize]+a+b, _=>0_u8, } }",

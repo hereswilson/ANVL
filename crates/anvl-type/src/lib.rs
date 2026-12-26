@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 use std::{error::Error, fmt};
@@ -3830,8 +3831,6 @@ struct SourceEnvironment {
     aliases: Arc<BTreeMap<Box<str>, AliasDefinition>>,
     pattern_definitions: Arc<[pattern::Definition]>,
     pattern_names: Arc<BTreeMap<Box<str>, Box<str>>>,
-    /// NFC forms of the non-ASCII module-level names, for binding conflicts.
-    module_nfc_names: Arc<BTreeSet<Box<str>>>,
     return_type: Option<CanonicalType>,
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
@@ -3904,6 +3903,27 @@ fn token_text(node: &SyntaxNode, kind: TokenKind) -> Option<&str> {
     node.first_token_text(LeafKind::Token(kind))
 }
 
+/// Two spellings with one normal form are the same name (SRC-003), so names are only
+/// compared in that form.
+fn normal_form(name: &str) -> Cow<'_, str> {
+    if name.is_ascii() {
+        name.into()
+    } else {
+        normalize_identifier(name).into()
+    }
+}
+
+/// The name of an identifier, to compare with others.
+fn identifier(node: &SyntaxNode) -> Option<Cow<'_, str>> {
+    token_text(node, TokenKind::Identifier).map(normal_form)
+}
+
+/// The names of a path, to compare with others.
+fn path_name(path: &SyntaxNode) -> String {
+    normal_form(&path.code()).into_owned()
+}
+
+/// The declared name as it is spelled, for display.
 fn declaration_name(node: &SyntaxNode) -> Option<Box<str>> {
     child(node, SyntaxKind::Identifier)
         .and_then(|identifier| token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from))
@@ -3912,9 +3932,7 @@ fn declaration_name(node: &SyntaxNode) -> Option<Box<str>> {
 fn generic_names(node: &SyntaxNode) -> Box<[Box<str>]> {
     child(node, SyntaxKind::GenericParams).map_or_else(Box::<[Box<str>]>::default, |parameters| {
         children(&parameters, SyntaxKind::Identifier)
-            .filter_map(|identifier| {
-                token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
-            })
+            .filter_map(|name| identifier(&name).map(Box::<str>::from))
             .collect()
     })
 }
@@ -3942,7 +3960,7 @@ fn parse_source_type(
                 return parse_source_type(&array, module, generics);
             }
             let path = child(node, SyntaxKind::Path).ok_or(TypeError::InvalidCanonicalType)?;
-            let name = path.code();
+            let name = path_name(&path);
             if let Some(ordinal) = generics.iter().position(|generic| generic.as_ref() == name) {
                 return Ok(TypeTemplate::Parameter(ordinal as u32));
             }
@@ -4083,9 +4101,7 @@ fn parse_source_function(
     for parameter in parameter_nodes {
         parameter_names.push(
             child(&parameter, SyntaxKind::Identifier)
-                .and_then(|identifier| {
-                    token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
-                })
+                .and_then(|name| identifier(&name).map(Box::<str>::from))
                 .ok_or(TypeError::InvalidCanonicalType)?,
         );
         let ty = child(&parameter, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
@@ -4281,13 +4297,10 @@ fn check_source_function_body(
         .zip(parameter_nodes)
     {
         // NAM-005. Conversion names are reported with the declarations.
-        let normalized = normalize_identifier(name);
         let generics = &function.generic.generic_names;
-        if !conversion::reserved_name(&normalized)
-            && visible_name_conflict(&environment, generics, &normalized)
-        {
+        if !conversion::reserved_name(name) && visible_name_conflict(&environment, generics, name) {
             let place = child(&parameter, SyntaxKind::Identifier).unwrap_or(parameter.clone());
-            let suggested_name = suggest_name(&environment, generics, &normalized);
+            let suggested_name = suggest_name(&environment, generics, name);
             checker.emit_name_conflict(&expression_id(module, &place), suggested_name);
         }
         if let Ok(ty) = template.canonical_parameterized() {
@@ -4502,14 +4515,14 @@ fn check_source_binding(
         return;
     };
     let name = child(&pattern, SyntaxKind::Identifier)
-        .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from));
+        .and_then(|name| identifier(&name).map(Box::<str>::from));
     if name.is_none() && !is_wildcard_pattern(&pattern) {
         return;
     }
-    if let Some(normalized) = name.as_deref().map(normalize_identifier)
-        && visible_name_conflict(environment, generics, &normalized)
+    if let Some(name) = name.as_deref()
+        && visible_name_conflict(environment, generics, name)
     {
-        let suggested_name = suggest_name(environment, generics, &normalized);
+        let suggested_name = suggest_name(environment, generics, name);
         checker.emit_name_conflict(&expression_id(module, binding), suggested_name);
         return;
     }
@@ -4553,52 +4566,25 @@ fn check_source_binding(
     }
 }
 
-/// Whether `normalized` (already NFC) equals the NFC form of any visible name.
-/// Equivalent to building `normalized_source_names` and testing membership,
-/// without normalizing every name for every binding.
+/// Whether a new variable must not have this name. The names of types are free.
 fn visible_name_conflict(
     environment: &SourceEnvironment,
     generics: &[Box<str>],
-    normalized: &str,
+    name: &str,
 ) -> bool {
-    if conversion::reserved_name(normalized) {
-        return true;
-    }
-    environment.values.contains_key(normalized)
-        || environment.functions.contains_key(normalized)
-        || environment.aliases.contains_key(normalized)
-        || environment.pattern_names.contains_key(normalized)
-        || generics
-            .iter()
-            .any(|name| normalize_identifier(name) == normalized)
-        // ASCII names are their own NFC form, so only the others need
-        // normalizing: module-level ones once per module, locals here.
-        || environment.module_nfc_names.contains(normalized)
-        || environment
-            .values
-            .local
-            .keys()
-            .filter(|name| !name.is_ascii())
-            .any(|name| normalize_identifier(name) == normalized)
+    conversion::reserved_name(name)
+        || environment.values.contains_key(name)
+        || environment.functions.contains_key(name)
+        || generics.iter().any(|generic| generic.as_ref() == name)
 }
 
-/// Only a conflict needs every visible name in normal form.
-fn suggest_name(
-    environment: &SourceEnvironment,
-    generics: &[Box<str>],
-    normalized: &str,
-) -> Box<str> {
-    let visible = normalized_source_names(
-        environment
-            .values
-            .keys()
-            .map(|name| name.as_ref())
-            .chain(environment.functions.keys().map(|name| name.as_ref()))
-            .chain(environment.aliases.keys().map(|name| name.as_ref()))
-            .chain(environment.pattern_names.keys().map(|name| name.as_ref()))
-            .chain(generics.iter().map(|name| name.as_ref())),
-    );
-    distinct_source_name(normalized, &visible)
+fn suggest_name(environment: &SourceEnvironment, generics: &[Box<str>], name: &str) -> Box<str> {
+    let visible = environment
+        .values
+        .keys()
+        .chain(environment.functions.keys())
+        .chain(generics);
+    distinct_source_name(name, &visible.cloned().collect())
 }
 
 fn normalized_source_names<'a>(names: impl IntoIterator<Item = &'a str>) -> BTreeSet<Box<str>> {
@@ -4634,9 +4620,7 @@ fn local_name<'a>(path: &'a str, module: &ResolvedModule) -> Option<&'a str> {
 
 fn place_root(place: &SyntaxNode) -> Option<(Box<str>, bool)> {
     let identifiers = children_vec(place, SyntaxKind::Identifier);
-    let name = identifiers
-        .first()
-        .and_then(|identifier| token_text(identifier, TokenKind::Identifier))?;
+    let name = identifiers.first().and_then(identifier)?;
     let projection = identifiers.len() > 1 || child(place, SyntaxKind::Expression).is_some();
     Some((name.into(), projection))
 }
@@ -4650,23 +4634,21 @@ fn check_source_place_type(
 ) -> Option<CanonicalType> {
     let mut elements = place.children();
     let root = elements.next()?;
-    let name = token_text(&root, TokenKind::Identifier)?;
-    let mut ty = environment.values.get(name)?.clone();
+    let name = identifier(&root)?;
+    let Some(mut ty) = environment.values.get(&name).cloned() else {
+        // The ownership check refuses a built-in function.
+        if !environment.functions.contains_key(name.as_ref()) {
+            checker.emit_no_value(&expression_id(module, &root), &name, None, environment);
+        }
+        return None;
+    };
     for element in elements {
         match syntax_kind(&element)? {
             SyntaxKind::Identifier => {
                 let field = token_text(&element, TokenKind::Identifier)?;
-                if pattern::private_field(
-                    &environment.pattern_definitions,
-                    module,
-                    &ty,
-                    Some(field),
-                ) {
-                    let id = expression_id(module, &element);
-                    checker.emit_reason("N2005", &id, "private_field");
-                    return None;
-                }
-                ty = pattern::field_type(&environment.pattern_definitions, &ty, field)?;
+                let place = expression_id(module, &element);
+                let (_, field) = check_field(&ty, field, &place, module, environment, checker)?;
+                ty = field;
             }
             SyntaxKind::Expression => {
                 let diagnostics_before = checker.diagnostics.len();
@@ -4685,15 +4667,51 @@ fn check_source_place_type(
                 }
                 index_type?;
                 check_source_index_effect(&ty, &element, place, module, environment, checker);
-                ty = match ty {
-                    CanonicalType::Array { element, .. } => *element,
-                    _ => return None,
-                };
+                ty = element_type(ty, &expression_id(module, &element), checker)?;
             }
             _ => return None,
         }
     }
     Some(ty)
+}
+
+/// The position and type of a field that this module can use.
+fn check_field(
+    base: &CanonicalType,
+    field: &str,
+    place: &SourceExpressionId,
+    module: &ResolvedModule,
+    environment: &SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<(usize, CanonicalType)> {
+    let definitions = &environment.pattern_definitions;
+    if pattern::private_field(definitions, module, base, Some(field)) {
+        checker.emit_reason("N2005", place, "private_field");
+        return None;
+    }
+    let found = pattern::field_with_ordinal(definitions, base, field);
+    if found.is_none() {
+        let fields = pattern::record_fields(definitions, base).unwrap_or_default();
+        let fields = fields.iter().map(|(name, _)| name.as_ref());
+        checker.emit_mistake("T3001", place, (None, Some(base.clone())), |checker| {
+            TypeMistake::NoField(checker.unknown_name(field, fields))
+        });
+    }
+    found
+}
+
+fn element_type(
+    base: CanonicalType,
+    place: &SourceExpressionId,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    if let CanonicalType::Array { element, .. } = base {
+        return Some(*element);
+    }
+    checker.emit_mistake("T3001", place, (None, Some(base)), |_| {
+        TypeMistake::NotAnArray
+    });
+    None
 }
 
 fn check_source_assignment(
@@ -4870,6 +4888,60 @@ fn check_source_index_effect(
     }
 }
 
+/// The position of the field that each initializer gives. All fields need one.
+fn field_ordinals(
+    initializers: &[SyntaxNode],
+    fields: &[(Box<str>, CanonicalType)],
+    ty: &CanonicalType,
+    record: &SourceExpressionId,
+    module: &ResolvedModule,
+    checker: &mut TypeChecker,
+) -> Option<Vec<u32>> {
+    // Avoid hashing small records, but cap repeated linear scans at 32 fields.
+    let field_index = (fields.len() > 32).then(|| {
+        let mut index = std::collections::HashMap::<&str, usize>::with_capacity(fields.len());
+        for (ordinal, (name, _)) in fields.iter().enumerate() {
+            index.entry(name.as_ref()).or_insert(ordinal);
+        }
+        index
+    });
+    let mut seen = vec![false; fields.len()];
+    let mut ordinals = Vec::with_capacity(initializers.len());
+    for field in initializers {
+        let site = child(field, SyntaxKind::Identifier)?;
+        let name = identifier(&site)?;
+        let ordinal = match &field_index {
+            Some(index) => index.get(name.as_ref()).copied(),
+            None => fields.iter().position(|(field, _)| **field == *name),
+        };
+        let Some(ordinal) = ordinal.filter(|ordinal| !seen[*ordinal]) else {
+            let place = expression_id(module, field);
+            checker.emit_mistake("T3001", &place, (None, Some(ty.clone())), |checker| {
+                if ordinal.is_some() {
+                    return TypeMistake::FieldTwice(name.as_ref().into());
+                }
+                let fields = fields.iter().map(|(field, _)| field.as_ref());
+                TypeMistake::NoField(checker.unknown_name(&name, fields))
+            });
+            return None;
+        };
+        seen[ordinal] = true;
+        ordinals.push(ordinal as u32);
+    }
+    if ordinals.len() != fields.len() {
+        let missing = fields.iter().zip(&seen).filter(|(_, seen)| !**seen);
+        let missing = missing.map(|((name, _), _)| name.clone()).collect();
+        checker.emit_mistake("T3001", record, (None, Some(ty.clone())), |_| {
+            TypeMistake::MissingFields {
+                fields: missing,
+                pattern: false,
+            }
+        });
+        return None;
+    }
+    Some(ordinals)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn check_source_record(
     node: &SyntaxNode,
@@ -4883,10 +4955,10 @@ fn check_source_record(
     let id = expression_id(module, node);
     let path = child(node, SyntaxKind::Path)?;
     let segments = pattern::path_segments(&path);
-    let Some(symbol) =
+    let Some((symbol, case)) =
         pattern::record_constructor(&environment.pattern_definitions, module, &segments)
     else {
-        checker.emit_no_type(&id, &path.code(), expected, module, &[]);
+        checker.emit_no_type(&id, &segments.join("::"), expected, module, &[]);
         return None;
     };
     let ty = match expected {
@@ -4905,62 +4977,25 @@ fn check_source_record(
         checker.emit_reason("N2005", &id, "private_field_build");
         return None;
     }
-    let (variant, fields) = if segments.len() == 2 {
-        pattern::record_variant_fields(&environment.pattern_definitions, &ty, &segments[1])
-            .map(|(ordinal, fields)| (Some(ordinal), Some(fields)))
-            .unwrap_or((None, None))
-    } else {
-        (
-            None,
-            pattern::record_fields(&environment.pattern_definitions, &ty),
-        )
+    let definitions = &environment.pattern_definitions;
+    let found = match case.map(|case| pattern::record_variant_fields(definitions, &ty, case)) {
+        None => pattern::record_fields(definitions, &ty).map(|fields| (None, fields)),
+        Some(Some(Err(problem))) => {
+            pattern::emit_not_a_variant(problem, &id, expected, checker);
+            return None;
+        }
+        Some(found) => found
+            .and_then(Result::ok)
+            .map(|(ordinal, fields)| (Some(ordinal), fields)),
     };
-    let Some(fields) = fields else {
-        checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
+    let Some((variant, fields)) = found else {
+        // A generic record takes its types from the place that expects it.
+        let code = if expected.is_none() { "T3004" } else { "T3001" };
+        checker.emit(code, &id, expected.cloned(), Some(ty), true);
         return None;
     };
     let initializers = children_vec(initializer, SyntaxKind::FieldInit);
-    // Avoid hashing small records, but cap repeated linear scans at 32 fields.
-    let field_index = (fields.len() > 32).then(|| {
-        let mut index = std::collections::HashMap::<&str, usize>::with_capacity(fields.len());
-        for (ordinal, (name, _)) in fields.iter().enumerate() {
-            index.entry(name.as_ref()).or_insert(ordinal);
-        }
-        index
-    });
-    let mut seen = vec![false; fields.len()];
-    let mut ordinals = Vec::with_capacity(initializers.len());
-    for field in &initializers {
-        let name = normalize_identifier(&declaration_name(field)?);
-        let ordinal = match &field_index {
-            Some(index) => index.get(name.as_str()).copied(),
-            None => fields.iter().position(|(field, _)| field.as_ref() == name),
-        };
-        let Some(ordinal) = ordinal.filter(|ordinal| !seen[*ordinal]) else {
-            let place = expression_id(module, field);
-            checker.emit_mistake("T3001", &place, (None, Some(ty)), |checker| {
-                if ordinal.is_some() {
-                    return TypeMistake::FieldTwice(name.as_str().into());
-                }
-                let fields = fields.iter().map(|(field, _)| field.as_ref());
-                TypeMistake::NoField(checker.unknown_name(&name, fields))
-            });
-            return None;
-        };
-        seen[ordinal] = true;
-        ordinals.push(ordinal as u32);
-    }
-    if ordinals.len() != fields.len() {
-        let missing = fields.iter().zip(&seen).filter(|(_, seen)| !**seen);
-        let missing = missing.map(|((name, _), _)| name.clone()).collect();
-        checker.emit_mistake("T3001", &id, (None, Some(ty)), |_| {
-            TypeMistake::MissingFields {
-                fields: missing,
-                pattern: false,
-            }
-        });
-        return None;
-    }
+    let ordinals = field_ordinals(&initializers, &fields, &ty, &id, module, checker)?;
     for (field, ordinal) in initializers.iter().zip(&ordinals) {
         let expected = &fields[*ordinal as usize].1;
         if let Some(value) = child(field, SyntaxKind::Expression) {
@@ -4973,17 +5008,18 @@ fn check_source_record(
                 checker,
             )?;
         } else {
-            let name = declaration_name(field)?;
+            let site = child(field, SyntaxKind::Identifier)?;
+            let name = identifier(&site)?;
             let field_id = expression_id(module, field);
-            let Some(actual) = environment.values.get(&name).cloned() else {
+            let Some(actual) = environment.values.get(name.as_ref()).cloned() else {
                 checker.emit_no_value(&field_id, &name, Some(expected), environment);
                 return None;
             };
             let actual = check_synthesized(actual, Some(expected), &field_id, checker)?;
             checker.source_types.insert(field_id, actual);
-            if let Some(binder) = environment.local_binders.get(&name) {
+            if let Some(binder) = environment.local_binders.get(name.as_ref()) {
                 checker.source_local_reads.insert(field_id, binder.clone());
-            } else if let Some(symbol) = environment.constant_symbols.get(&name) {
+            } else if let Some(symbol) = environment.constant_symbols.get(name.as_ref()) {
                 checker
                     .source_constant_reads
                     .insert(field_id, symbol.clone());
@@ -5302,9 +5338,11 @@ fn check_source_expression_inner(
                 checker.emit("T3011", &id, None, None, true);
                 return None;
             }
-            if let Some(constructor) =
-                pattern::variant_constructor(module, environment, &pattern::path_segments(&path))
-            {
+            if let Some(constructor) = pattern::variant_constructor(
+                module,
+                &environment.pattern_definitions,
+                &pattern::path_segments(&path),
+            ) {
                 return pattern::check_variant_constructor(
                     constructor,
                     None,
@@ -5519,11 +5557,10 @@ fn check_source_for(
     check_source_expression(second, Some(&ty), module, generics, environment, checker)?;
     let mut inner = environment.clone();
     if let Some(site) = child(node, SyntaxKind::Identifier) {
-        let name: Box<str> = token_text(&site, TokenKind::Identifier)?.into();
-        let normalized = normalize_identifier(&name);
+        let name: Box<str> = identifier(&site)?.into();
         let id = expression_id(module, &site);
-        if visible_name_conflict(environment, generics, &normalized) {
-            let suggested_name = suggest_name(environment, generics, &normalized);
+        if visible_name_conflict(environment, generics, &name) {
+            let suggested_name = suggest_name(environment, generics, &name);
             checker.emit_name_conflict(&id, suggested_name);
             return None;
         }
@@ -5612,7 +5649,7 @@ fn needs_context(node: &SyntaxNode, environment: &SourceEnvironment) -> bool {
     let mut paths = Vec::new();
     descendants(node, SyntaxKind::Path, &mut paths);
     paths.iter().any(|path| {
-        let name = path.code();
+        let name = path_name(path);
         let local = name.rsplit("::").next().unwrap_or(&name);
         let functions = &environment.functions;
         let function = functions
@@ -5686,7 +5723,7 @@ fn shift_count_context(
             }
             SyntaxKind::PathPrimary => {
                 let path = child(&current, SyntaxKind::Path)?;
-                let name = path.code();
+                let name = path_name(&path);
                 return environment?.values.get(name.as_str()).cloned();
             }
             SyntaxKind::Postfix => {
@@ -5704,7 +5741,7 @@ fn shift_count_context(
                 }
                 let mut paths = Vec::new();
                 descendants(&primary, SyntaxKind::Path, &mut paths);
-                let name = paths.first()?.code();
+                let name = path_name(paths.first()?);
                 let scope = environment?;
                 let local = name.rsplit("::").next().unwrap_or(&name);
                 let Some(function) = scope
@@ -5994,7 +6031,7 @@ fn check_source_postfix(
         current = match syntax_kind(suffix)? {
             SyntaxKind::CallSuffix => {
                 let path = (index == 0).then(|| direct_source_path(&primary)).flatten();
-                let name = path.as_ref().map(|path| path.code()).unwrap_or_default();
+                let name = path.as_ref().map(path_name).unwrap_or_default();
                 let local_name = local_name(&name, module).unwrap_or_default();
                 let arguments = child(suffix, SyntaxKind::ArgumentList)
                     .map(|list| children_vec(&list, SyntaxKind::Argument))
@@ -6020,7 +6057,11 @@ fn check_source_postfix(
                         checker,
                     )
                 } else if let Some(constructor) = path.as_ref().and_then(|path| {
-                    pattern::variant_constructor(module, environment, &pattern::path_segments(path))
+                    pattern::variant_constructor(
+                        module,
+                        &environment.pattern_definitions,
+                        &pattern::path_segments(path),
+                    )
                 }) {
                     pattern::check_variant_constructor(
                         constructor,
@@ -6088,31 +6129,12 @@ fn check_source_postfix(
                     )?,
                 };
                 let field = token_text(suffix, TokenKind::Identifier)?;
-                if pattern::private_field(
-                    &environment.pattern_definitions,
-                    module,
-                    &base,
-                    Some(field),
-                ) {
-                    let id = expression_id(module, suffix);
-                    checker.emit_reason("N2005", &id, "private_field");
-                    return None;
-                }
-                let Some((ordinal, field_type)) =
-                    pattern::field_with_ordinal(&environment.pattern_definitions, &base, field)
-                else {
-                    let fields = pattern::record_fields(&environment.pattern_definitions, &base);
-                    let fields = fields.unwrap_or_default();
-                    let fields = fields.iter().map(|(name, _)| name.as_ref());
-                    let place = expression_id(module, suffix);
-                    checker.emit_mistake("T3001", &place, (None, Some(base)), |checker| {
-                        TypeMistake::NoField(checker.unknown_name(field, fields))
-                    });
-                    return None;
-                };
+                let place = expression_id(module, suffix);
+                let (ordinal, field_type) =
+                    check_field(&base, field, &place, module, environment, checker)?;
                 checker
                     .source_field_projections
-                    .insert(expression_id(module, suffix), ordinal as u32);
+                    .insert(place, ordinal as u32);
                 Some(field_type)
             }
             SyntaxKind::IndexSuffix => {
@@ -6151,15 +6173,10 @@ fn check_source_postfix(
                     environment,
                     checker,
                 );
-                match base {
-                    CanonicalType::Array { element, .. } => {
-                        checker
-                            .source_types
-                            .insert(expression_id(module, suffix), (*element).clone());
-                        Some(*element)
-                    }
-                    _ => None,
-                }
+                let place = expression_id(module, suffix);
+                let element = element_type(base, &place, checker)?;
+                checker.source_types.insert(place, element.clone());
+                Some(element)
             }
             SyntaxKind::TrySuffix => {
                 let base = match current.take() {
@@ -6395,7 +6412,7 @@ fn check_source_call_inner(
         let contextual = checker.instantiate(template, &substitutions);
         if contextual.is_none()
             && direct_source_path(&argument_expression).is_some_and(|path| {
-                let name = path.code();
+                let name = path_name(&path);
                 let functions = &environment.functions;
                 functions
                     .get(name.as_str())
@@ -7247,10 +7264,6 @@ fn check_modules_inner(
                 DeclarationKind::Struct | DeclarationKind::Enum
             )
         }) {
-            if symbol.name() == "Box" {
-                equality_definitions.push(EqualityDefinition::excluded(symbol.id()));
-                continue;
-            }
             let declaration = declarations_for_module
                 .get(symbol.name())
                 .filter(|node| {
@@ -7441,24 +7454,26 @@ fn check_modules_inner(
             for symbol in module.symbols() {
                 if let Some(function) = functions_by_id.get(symbol.id()) {
                     Arc::make_mut(&mut environment.functions)
-                        .insert(symbol.name().into(), function.clone());
+                        .insert(symbol.normalized_name().into(), function.clone());
                     environment
                         .values
-                        .insert_module(symbol.name().into(), function.canonical.clone());
+                        .insert_module(symbol.normalized_name().into(), function.canonical.clone());
                 }
                 if let Some(value) = values_by_id.get(symbol.id()) {
+                    // A constant of this file comes before a built-in function.
+                    Arc::make_mut(&mut environment.functions).remove(symbol.normalized_name());
                     environment
                         .values
-                        .insert_module(symbol.name().into(), value.clone());
+                        .insert_module(symbol.normalized_name().into(), value.clone());
                 }
                 if let Some(constant) = constants
                     .iter()
                     .find(|constant| constant.symbol.as_ref() == symbol.id())
                 {
                     Arc::make_mut(&mut environment.constant_values)
-                        .insert(symbol.name().into(), constant.value.clone());
+                        .insert(symbol.normalized_name().into(), constant.value.clone());
                     Arc::make_mut(&mut environment.constant_symbols)
-                        .insert(symbol.name().into(), symbol.id().into());
+                        .insert(symbol.normalized_name().into(), symbol.id().into());
                 }
                 if matches!(
                     symbol.kind(),
@@ -7471,24 +7486,26 @@ fn check_modules_inner(
             for binding in module.bindings() {
                 if let Some(function) = functions_by_id.get(binding.target_id()) {
                     Arc::make_mut(&mut environment.functions)
-                        .insert(binding.name().into(), function.clone());
-                    environment
-                        .values
-                        .insert_module(binding.name().into(), function.canonical.clone());
+                        .insert(binding.normalized_name().into(), function.clone());
+                    environment.values.insert_module(
+                        binding.normalized_name().into(),
+                        function.canonical.clone(),
+                    );
                 }
                 if let Some(value) = values_by_id.get(binding.target_id()) {
+                    Arc::make_mut(&mut environment.functions).remove(binding.normalized_name());
                     environment
                         .values
-                        .insert_module(binding.name().into(), value.clone());
+                        .insert_module(binding.normalized_name().into(), value.clone());
                 }
                 if let Some(constant) = constants
                     .iter()
                     .find(|constant| constant.symbol.as_ref() == binding.target_id())
                 {
                     Arc::make_mut(&mut environment.constant_values)
-                        .insert(binding.name().into(), constant.value.clone());
+                        .insert(binding.normalized_name().into(), constant.value.clone());
                     Arc::make_mut(&mut environment.constant_symbols)
-                        .insert(binding.name().into(), binding.target_id().into());
+                        .insert(binding.normalized_name().into(), binding.target_id().into());
                 }
                 if pattern_definitions
                     .iter()
@@ -7498,18 +7515,6 @@ fn check_modules_inner(
                         .insert(binding.target_id().into(), binding.name().into());
                 }
             }
-            environment.module_nfc_names = Arc::new(
-                environment
-                    .values
-                    .module
-                    .keys()
-                    .chain(environment.functions.keys())
-                    .chain(environment.aliases.keys())
-                    .chain(environment.pattern_names.keys())
-                    .filter(|name| !name.is_ascii())
-                    .map(|name| normalize_identifier(name).into_boxed_str())
-                    .collect(),
-            );
             #[cfg(test)]
             body_parallel_bench::measure(module, &environment, checker, functions_by_id);
             parallel_bodies::check(

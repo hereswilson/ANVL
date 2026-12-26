@@ -733,7 +733,7 @@ impl Walker<'_> {
             return true;
         };
         let Some(name) = child(&pattern, SyntaxKind::Identifier)
-            .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from))
+            .and_then(|name| identifier(&name).map(Box::<str>::from))
         else {
             return true;
         };
@@ -769,7 +769,11 @@ impl Walker<'_> {
             return false;
         };
         let Some(root) = flow.roots.get(&name) else {
-            self.emit("O4007", &place);
+            // The type checker has reported a name that does not exist.
+            let environment = self.environment;
+            if environment.values.contains_key(&name) || environment.functions.contains_key(&name) {
+                self.emit("O4007", &place);
+            }
             return false;
         };
         if root
@@ -829,7 +833,7 @@ impl Walker<'_> {
         for segment in place.children().skip(1) {
             assigned.segments.push(match syntax_kind(&segment) {
                 Some(SyntaxKind::Identifier) => {
-                    let field = token_text(&segment, TokenKind::Identifier).unwrap_or_default();
+                    let field = identifier(&segment).unwrap_or_default();
                     PlaceSegment::Field(field.into())
                 }
                 _ => PlaceSegment::Index(self.known_usize(&segment, flow)),
@@ -944,15 +948,17 @@ impl Walker<'_> {
                     if let Some(value) = child(field, SyntaxKind::Expression) {
                         self.walk_expression(&value, UseContext::Own, flow)
                     } else {
-                        declaration_name(field)
-                            .is_some_and(|name| self.use_root(&name, UseContext::Own, field, flow))
+                        child(field, SyntaxKind::Identifier).is_some_and(|name| {
+                            let name = identifier(&name).unwrap_or_default();
+                            self.use_root(&name, UseContext::Own, field, flow)
+                        })
                     }
                 });
         }
         let Some(path) = child(node, SyntaxKind::Path) else {
             return true;
         };
-        let name = path.code();
+        let name = path_name(&path);
         let name = name.rsplit("::").next().unwrap_or(&name);
         self.use_root(name, context, node, flow)
     }
@@ -1132,7 +1138,7 @@ impl Walker<'_> {
                 let Some(path) = child(node, SyntaxKind::Path) else {
                     return PlaceDesignation::NotPlace;
                 };
-                let name = path.code();
+                let name = path_name(&path);
                 let name: Box<str> = name.rsplit("::").next().unwrap_or(&name).into();
                 let Some(root) = flow.roots.get(name.as_ref()) else {
                     return PlaceDesignation::NotPlace;
@@ -1380,14 +1386,14 @@ impl Walker<'_> {
             // Constructors own their payloads; a same-named function is not their signature.
             if pattern::variant_constructor(
                 self.module,
-                self.environment,
+                &self.environment.pattern_definitions,
                 &pattern::path_segments(path),
             )
             .is_some()
             {
                 return None;
             }
-            let name = path.code();
+            let name = path_name(path);
             self.environment.functions.get(name.as_str()).or_else(|| {
                 name.rsplit("::")
                     .next()
@@ -1663,10 +1669,10 @@ impl Walker<'_> {
         descendants(pattern, SyntaxKind::Identifier, &mut identifiers);
         identifiers
             .into_iter()
-            .filter_map(|identifier| {
-                let id = expression_id(self.module, &identifier);
+            .filter_map(|site| {
+                let id = expression_id(self.module, &site);
                 let ty = self.checker.source_pattern_bindings.get(&id)?;
-                let name = token_text(&identifier, TokenKind::Identifier)?;
+                let name = identifier(&site)?;
                 Some((name.into(), ty.clone()))
             })
             .collect()
@@ -1741,7 +1747,7 @@ impl Walker<'_> {
             return valid;
         }
         let counter = child(node, SyntaxKind::Identifier)
-            .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from));
+            .and_then(|name| identifier(&name).map(Box::<str>::from));
         let preheader = flow.clone();
         let mut header = preheader.clone();
         let mut exits = Vec::new();
@@ -1915,20 +1921,18 @@ fn collect_pattern_binding_places(
             }
         }
         Some(SyntaxKind::Identifier) => {
-            if let Some(name) = token_text(pattern, TokenKind::Identifier) {
+            if let Some(name) = identifier(pattern) {
                 output.insert(name.into(), source.clone());
             }
         }
         Some(SyntaxKind::RecordPattern) => {
             for field in children(pattern, SyntaxKind::FieldPattern) {
-                let Some(name) = child(&field, SyntaxKind::Identifier).and_then(|identifier| {
-                    token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
-                }) else {
+                let Some(name) = child(&field, SyntaxKind::Identifier)
+                    .and_then(|name| identifier(&name).map(Box::<str>::from))
+                else {
                     continue;
                 };
-                let projected = source
-                    .clone()
-                    .field(normalize_identifier(&name).into_boxed_str());
+                let projected = source.clone().field(name.clone());
                 if let Some(nested) = child(&field, SyntaxKind::Pattern) {
                     collect_pattern_binding_places(&nested, &projected, output);
                 } else {
@@ -2001,7 +2005,7 @@ fn takes_operand(unary: &SyntaxNode) -> bool {
 fn root_name(node: &SyntaxNode) -> Option<Box<str>> {
     let primary = child(node, SyntaxKind::Primary);
     let path = direct_source_path(primary.as_ref().unwrap_or(node))?;
-    let name = path.code();
+    let name = path_name(&path);
     name.rsplit("::").next().map(Into::into)
 }
 

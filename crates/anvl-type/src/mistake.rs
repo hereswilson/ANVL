@@ -27,6 +27,8 @@ pub enum TypeMistake {
     },
     /// A case with named fields is used like one with a list of values.
     CaseHasFields,
+    /// A case is given named fields, and it has none.
+    CaseHasNoFields,
     /// The parameter is `inout`, and the argument does not say so.
     NeedsInout,
     /// The argument says `inout`, and the parameter does not.
@@ -34,6 +36,15 @@ pub enum TypeMistake {
     NotAFunction,
     /// The operator with this sign does not take the type found.
     NoOperator(Box<str>),
+    /// The type found has no elements to number.
+    NotAnArray,
+    /// A type is wanted here, and the name is one of a function or a constant.
+    NotAType,
+    /// A type with `<...>` takes another number of types.
+    TypeCount {
+        wanted: usize,
+        given: usize,
+    },
     /// `?` on the type found would return from a function that gives the type
     /// expected, which cannot hold what it returns.
     CannotReturnEarly,

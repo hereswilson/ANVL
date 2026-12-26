@@ -1,0 +1,10 @@
+module main;
+
+// The struct is accepted, but in a type its name still means the built-in `text`. So
+// the error reads "Expected `text`, found `text`".
+struct text { length: u32, }
+
+fn main() -> u32 !{} {
+    let title: text = text { length: 5 };
+    title.length
+}

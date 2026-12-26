@@ -1,6 +1,6 @@
 //! Say in plain words what the type checker found and how to fix it.
 mod plain;
-use anvl_resolve::ResolvedModule;
+use anvl_resolve::{DeclarationKind, ResolvedModule};
 use anvl_spec::TokenKind;
 use anvl_syntax::{LeafKind, SyntaxToken};
 use anvl_type::{
@@ -55,6 +55,7 @@ impl Explained<'_> {
                 (Some(expected), Some(actual)) if actual == "unit" && self.at_block() => {
                     format!("Expected `{expected}`, but this block ends without a value.")
                 }
+                (Some(_), Some(actual)) if self.is_alias(&actual) => self.alias(&actual),
                 (Some(expected), Some(actual)) => {
                     format!("Expected `{expected}`, found `{actual}`.")
                 }
@@ -212,6 +213,10 @@ impl Explained<'_> {
                 "This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`."
                     .into()
             }
+            M::CaseHasNoFields => {
+                "This case has no named fields. Write its values in parentheses, as in `Shape::Round(1)`, or nothing if it has none."
+                    .into()
+            }
             M::NeedsInout => {
                 "The function may change this argument, so write `inout` in front of it.".into()
             }
@@ -219,6 +224,33 @@ impl Explained<'_> {
                 "The function does not change this argument, so leave out `inout`.".into()
             }
             M::NotAFunction => format!("`{}` is not a function.", actual()?),
+            M::NotAnArray => {
+                let ty = actual()?;
+                let hint = match &*ty {
+                    "text" => " `text::scalar_at` gives one of its characters.",
+                    _ => "",
+                };
+                format!("Only an array has numbered elements, and this is `{ty}`.{hint}")
+            }
+            M::NotAType => {
+                let name = self.found()?;
+                let last = name.rsplit("::").next().unwrap_or(&name);
+                let what = match self.declared(last)? {
+                    DeclarationKind::Fn => "function",
+                    _ => "constant",
+                };
+                format!("`{name}` is a {what}, not a type.")
+            }
+            M::TypeCount { wanted, given } => format!(
+                "`{}` takes {}, and {} given here.",
+                self.found()?,
+                count(*wanted, "type"),
+                match given {
+                    0 => "none is".into(),
+                    1 => "1 is".into(),
+                    _ => format!("{given} are"),
+                }
+            ),
             M::NoOperator(sign) => {
                 let ty = actual()?;
                 let hint = match (&**sign, &*ty) {
@@ -259,6 +291,18 @@ impl Explained<'_> {
             Some((front, last)) => (Some(front), last),
             None => (None, name),
         };
+        // The name exists here, but it is another kind of type than the one needed.
+        let known = unknown.near.as_deref() == Some(name);
+        match front {
+            None if known && self.is_alias(name) => return self.alias(name),
+            None if known => {
+                return format!(
+                    "`{name}` is a type without named fields, so it cannot be used like this."
+                );
+            }
+            Some(front) if self.is_alias(front) => return self.alias(front),
+            _ => {}
+        }
         let this = self.issue.expression().rsplitn(3, ':').nth(2);
         let others = self.modules.iter().filter(|module| {
             let path = module.module_path();
@@ -298,8 +342,46 @@ impl Explained<'_> {
         }
     }
 
+    /// What the file with the error declares or imports by this name.
+    fn declared(&self, name: &str) -> Option<DeclarationKind> {
+        let this = self.issue.expression().rsplitn(3, ':').nth(2)?;
+        let mut modules = self.modules.iter();
+        let module = modules.find(|module| module.module_path() == this)?;
+        if let Some(symbol) = module.symbol(name) {
+            return Some(symbol.kind());
+        }
+        let target = module.binding(name)?.target_id();
+        let mut symbols = self.modules.iter().flat_map(|module| module.symbols());
+        Some(symbols.find(|symbol| symbol.id() == target)?.kind())
+    }
+
+    fn is_alias(&self, name: &str) -> bool {
+        self.declared(name) == Some(DeclarationKind::Type)
+    }
+
+    /// MAT-002 asks for the declared name of a type to build or match its values.
+    fn alias(&self, name: &str) -> String {
+        let is_this = |position: usize| {
+            self.kind(position) == Some(TokenKind::KwType)
+                && self.tokens[position + 1].text() == name
+        };
+        // An imported alias has no declaration here, and one with parameters is longer.
+        let target = (0..self.tokens.len())
+            .find(|position| is_this(*position))
+            .filter(|position| self.kind(position + 2) == Some(TokenKind::Assign))
+            .filter(|position| self.kind(position + 3) == Some(TokenKind::Identifier))
+            .filter(|position| self.kind(position + 4) != Some(TokenKind::PathSeparator))
+            .map(|position| self.tokens[position + 3].text());
+        match target {
+            Some(target) => {
+                format!("`{name}` is another name for `{target}`. Write `{target}` here.")
+            }
+            None => format!("`{name}` is another name for a type. Use the type's own name here."),
+        }
+    }
+
     fn is_type(&self, name: &str) -> bool {
-        use anvl_resolve::DeclarationKind::{Enum, Struct, Type};
+        use DeclarationKind::{Enum, Struct, Type};
         let mut declared = self.modules.iter().filter_map(|module| module.symbol(name));
         declared.any(|symbol| matches!(symbol.kind(), Struct | Enum | Type))
     }

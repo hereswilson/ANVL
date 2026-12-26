@@ -146,6 +146,16 @@ fn names_follow_the_rules() {
         "+T.1 +f.1 +T.2 +U.1 +a.2 T.3=T.2 U.2=U.1 +b.1 T.4=T.2 a.3=a.2 b.2=b.1
          +g.1 +a.4 T.5=T.1 +b.3 ?U.3",
     );
+    check(
+        "struct S<T, U, T> { a: T, } fn f<S>(a: S) {}",
+        "+S.1 +T.1 +U.1 +T.2!T.1 T.3=T.2 +f.1 +S.2 +a.2 S.3=S.2",
+    );
+    // An alias of a number type can be called. The step that knows types says which can.
+    check(
+        "type Size = u32;
+        fn main(a: u64) { Size(a); Size::checked_from(a); let Size = 1; Size; }",
+        "+Size.1 +main.1 +a.1 Size.2=Size.1 a.2=a.1 Size.3=Size.1 -checked_from.1 a.3=a.1 +Size.4 Size.5=Size.4",
+    );
     // Fields need the type of their record, so they are left out.
     check(
         "struct P { x: u32, y: Q, }
@@ -180,8 +190,7 @@ fn paths_must_lead_to_their_name() {
         let expected: Vec<_> = expected.split_whitespace().collect();
         assert_eq!(found, expected, "{source}");
     };
-    // The path of an import is the one in its `use`, and a new name has none. MAT-002
-    // asks for the declared name of an enum, not an alias.
+    // The path of an import is the one in its `use`, and a new name has none.
     check(
         "module app::one;
         use lib::shapes::{area, Shape, Shape as Form};
@@ -195,7 +204,7 @@ fn paths_must_lead_to_their_name() {
         "+area.1 +Shape.1 +Form.1 +most.1 +Alias.1 Shape.3=Shape.1 +main.1
          area.2=area.1 ?shapes::area.3 Shape.4=Shape.1 -Round.1
          ?lib::shapes::Form::Round.2 Form.3=Form.1 -Round.3 ?lib::limit.2 ?lib::most.2 most.3=most.1
-         main.2=main.1 ?one::main.3 ?main::main.5 ?Alias::Round.4 ?nothing::Shape.5",
+         main.2=main.1 ?one::main.3 ?main::main.5 Alias.2=Alias.1 -Round.4 ?nothing::Shape.5",
     );
     // A file without a declaration is `main`.
     check(
@@ -381,9 +390,8 @@ fn main(count: u32) -> u32 !{panic} {
         };
         shared += usize::from(errors.iter().any(|error| covers(&error)));
     }
-    // The checker has other errors for two of them: a new value for a name that does not
-    // exist, and a record that has no such field.
-    assert_eq!((shared, uses.len()), (25, 27));
+    // For the checker, the field without a value is one that the record does not have.
+    assert_eq!((shared, uses.len()), (26, 27));
 }
 
 #[test]

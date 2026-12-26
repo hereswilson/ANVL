@@ -349,38 +349,33 @@ pub(super) fn record_variant_fields(
     definitions: &[Definition],
     ty: &CanonicalType,
     name: &str,
-) -> Option<(u32, RecordFields)> {
+) -> Option<Result<(u32, RecordFields), NotAVariant>> {
     let CanonicalType::Nominal { symbol, arguments } = ty else {
         return None;
     };
-    let definition = definitions
-        .iter()
-        .find(|definition| &definition.symbol == symbol)?;
+    let definition = definition_of(definitions, symbol)?;
     let DefinitionKind::Enum(variants) = &definition.kind else {
         return None;
     };
     let normalized = normalize_identifier(name);
-    let (ordinal, variant) = variants
-        .iter()
-        .enumerate()
-        .find(|(_, variant)| variant.normalized_name.as_ref() == normalized)?;
+    let mut cases = variants.iter().enumerate();
+    let Some((ordinal, variant)) =
+        cases.find(|(_, variant)| variant.normalized_name.as_ref() == normalized)
+    else {
+        return Some(Err(NotAVariant::no_case(definition, normalized, variants)));
+    };
     let Shape::Record(fields) = &variant.shape else {
-        return None;
+        return Some(Err(NotAVariant::HasNoFields));
     };
     let types = instantiate_fields(fields, arguments, definition.generic_arity)?;
-    Some((
-        ordinal as u32,
-        fields
-            .iter()
-            .zip(types)
-            .map(|(field, ty)| (field.normalized_name.clone(), ty))
-            .collect(),
-    ))
+    let fields = fields.iter().zip(types);
+    let fields = fields.map(|(field, ty)| (field.normalized_name.clone(), ty));
+    Some(Ok((ordinal as u32, fields.collect())))
 }
 
 pub(super) struct VariantConstructor {
-    symbol: Box<str>,
-    ordinal: u32,
+    pub(super) symbol: Box<str>,
+    pub(super) ordinal: u32,
     generic_arity: usize,
     tuple_payload: bool,
     parameters: Box<[TypeTemplate]>,
@@ -394,35 +389,57 @@ pub(super) enum NotAVariant {
         cases: Box<[Box<str>]>,
     },
     HasFields,
+    HasNoFields,
+}
+
+impl NotAVariant {
+    fn no_case(definition: &Definition, name: String, variants: &[Variant]) -> Self {
+        Self::NoCase {
+            symbol: definition.symbol.clone(),
+            name,
+            cases: variants.iter().map(|case| case.name.clone()).collect(),
+        }
+    }
+}
+
+pub(super) fn emit_not_a_variant(
+    problem: NotAVariant,
+    expression: &SourceExpressionId,
+    expected: Option<&CanonicalType>,
+    checker: &mut TypeChecker,
+) {
+    let mistake = match problem {
+        NotAVariant::NoCase {
+            symbol,
+            name,
+            cases,
+        } => return emit_no_case(expression, &symbol, &name, &cases, expected, checker),
+        NotAVariant::HasFields => TypeMistake::CaseHasFields,
+        NotAVariant::HasNoFields => TypeMistake::CaseHasNoFields,
+    };
+    checker.emit_mistake("T3001", expression, (expected.cloned(), None), |_| mistake);
 }
 
 pub(super) fn variant_constructor(
     module: &ResolvedModule,
-    environment: &SourceEnvironment,
+    definitions: &[Definition],
     segments: &[Box<str>],
 ) -> Option<Result<VariantConstructor, NotAVariant>> {
-    if segments.len() != 2 {
-        return None;
-    }
-    let symbol = resolve_nominal(module, &segments[0])?;
-    let definition = definition(environment, symbol)?;
+    let (name, parent) = segments
+        .split_last()
+        .filter(|(_, parent)| !parent.is_empty())?;
+    let symbol = resolve_nominal(module, &parent.join("::"))?;
+    let definition = definition_of(definitions, symbol)?;
     let DefinitionKind::Enum(variants) = &definition.kind else {
         return None;
     };
-    let name = normalize_identifier(&segments[1]);
+    let name = normalize_identifier(name);
     let Some((ordinal, variant)) = variants
         .iter()
         .enumerate()
         .find(|(_, variant)| variant.normalized_name.as_ref() == name)
     else {
-        return Some(Err(NotAVariant::NoCase {
-            symbol: definition.symbol.clone(),
-            name,
-            cases: variants
-                .iter()
-                .map(|variant| variant.name.clone())
-                .collect(),
-        }));
+        return Some(Err(NotAVariant::no_case(definition, name, variants)));
     };
     let (tuple_payload, parameters) = match &variant.shape {
         Shape::Unit => (false, Box::default()),
@@ -438,6 +455,52 @@ pub(super) fn variant_constructor(
     }))
 }
 
+/// The case that a path builds here, with the number of values in its parentheses.
+pub(super) fn usable_case(
+    constructor: Result<VariantConstructor, NotAVariant>,
+    given: Option<usize>,
+    expected: Option<&CanonicalType>,
+    expression: &SourceExpressionId,
+    checker: &mut TypeChecker,
+) -> Option<VariantConstructor> {
+    let constructor = match constructor {
+        Ok(constructor) => constructor,
+        Err(problem) => {
+            emit_not_a_variant(problem, expression, expected, checker);
+            return None;
+        }
+    };
+    let wanted = constructor.parameters.len();
+    if constructor.tuple_payload != given.is_some() || given.unwrap_or_default() != wanted {
+        let types = (expected.cloned(), None);
+        checker.emit_mistake("T3001", expression, types, |_| TypeMistake::CaseValues {
+            wanted,
+            given: given.unwrap_or_default(),
+        });
+        return None;
+    }
+    expect_nominal(&constructor.symbol, expected, expression, checker)?;
+    Some(constructor)
+}
+
+/// Refuse a value of this declared type where another type is expected.
+pub(super) fn expect_nominal(
+    symbol: &str,
+    expected: Option<&CanonicalType>,
+    expression: &SourceExpressionId,
+    checker: &mut TypeChecker,
+) -> Option<()> {
+    match expected {
+        None => Some(()),
+        Some(CanonicalType::Nominal { symbol: wanted, .. }) if **wanted == *symbol => Some(()),
+        Some(wanted) => {
+            let types = (Some(wanted.clone()), Some(bare_type(symbol)));
+            checker.emit("T3001", expression, types.0, types.1, true);
+            None
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn check_variant_constructor(
     constructor: Result<VariantConstructor, NotAVariant>,
@@ -449,41 +512,8 @@ pub(super) fn check_variant_constructor(
     checker: &mut TypeChecker,
     expression: &SourceExpressionId,
 ) -> Option<CanonicalType> {
-    let constructor = match constructor {
-        Ok(constructor) => constructor,
-        Err(NotAVariant::NoCase {
-            symbol,
-            name,
-            cases,
-        }) => {
-            emit_no_case(expression, &symbol, &name, &cases, expected, checker);
-            return None;
-        }
-        Err(NotAVariant::HasFields) => {
-            let types = (expected.cloned(), None);
-            checker.emit_mistake("T3001", expression, types, |_| TypeMistake::CaseHasFields);
-            return None;
-        }
-    };
-    let (wanted, given) = (
-        constructor.parameters.len(),
-        arguments.unwrap_or_default().len(),
-    );
-    if constructor.tuple_payload != arguments.is_some() || given != wanted {
-        let types = (expected.cloned(), None);
-        checker.emit_mistake("T3001", expression, types, |_| TypeMistake::CaseValues {
-            wanted,
-            given,
-        });
-        return None;
-    }
-    if let Some(expected) = expected
-        && !matches!(expected, CanonicalType::Nominal { symbol, .. } if *symbol == constructor.symbol)
-    {
-        let types = (Some(expected.clone()), Some(bare_type(&constructor.symbol)));
-        checker.emit("T3001", expression, types.0, types.1, true);
-        return None;
-    }
+    let given = arguments.map(<[_]>::len);
+    let constructor = usable_case(constructor, given, expected, expression, checker)?;
     if !checker.begin_inference(constructor.generic_arity) {
         return None;
     }
@@ -807,9 +837,8 @@ fn build_pattern(
             )
         }
         SyntaxKind::Identifier => {
-            let name = token_text(node, TokenKind::Identifier)?;
             bind(
-                name,
+                &identifier(node)?,
                 expected,
                 node,
                 module,
@@ -868,13 +897,12 @@ fn bind(
     bindings: &mut BTreeSet<Box<str>>,
     checker: &mut TypeChecker,
 ) -> Option<()> {
-    let normalized = normalize_identifier(name).into_boxed_str();
-    if visible_name_conflict(environment, generics, &normalized) {
-        let suggested_name = suggest_name(environment, generics, &normalized);
+    if visible_name_conflict(environment, generics, name) {
+        let suggested_name = suggest_name(environment, generics, name);
         checker.emit_name_conflict(&expression_id(module, node), suggested_name);
         return None;
     }
-    bindings.insert(normalized);
+    bindings.insert(name.into());
     environment.values.insert(name.into(), ty.clone());
     checker
         .source_pattern_bindings
@@ -1315,7 +1343,7 @@ fn record_pattern(
             )?);
         } else {
             bind(
-                &field.name,
+                &field.normalized_name,
                 ty,
                 field_pattern,
                 module,
@@ -1444,13 +1472,11 @@ fn bare_type(symbol: &str) -> CanonicalType {
 pub(super) fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {
     children_vec(node, SyntaxKind::Identifier)
         .into_iter()
-        .filter_map(|identifier| {
-            token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
-        })
+        .filter_map(|name| identifier(&name).map(Box::<str>::from))
         .collect()
 }
 
-fn resolve_nominal<'a>(module: &'a ResolvedModule, path: &str) -> Option<&'a str> {
+pub(super) fn resolve_nominal<'a>(module: &'a ResolvedModule, path: &str) -> Option<&'a str> {
     let name = local_name(path, module)?;
     module
         .symbol(name)
@@ -1464,34 +1490,34 @@ fn resolve_nominal<'a>(module: &'a ResolvedModule, path: &str) -> Option<&'a str
         })
 }
 
-/// The struct, or the enum of a record variant, that a constructor names. It
-/// may be declared in this module or imported.
-pub(super) fn record_constructor<'a>(
+/// The struct that a constructor names, or an enum and its case. It may be declared in
+/// this module or imported.
+pub(super) fn record_constructor<'a, 'b>(
     definitions: &[Definition],
     module: &'a ResolvedModule,
-    segments: &[Box<str>],
-) -> Option<&'a str> {
-    let name = segments.first()?;
-    let symbol = module
-        .symbol(name)
-        .map(|symbol| symbol.id())
-        .or_else(|| module.binding(name).map(|binding| binding.target_id()))?;
-    let index = definitions
-        .binary_search_by(|definition| definition.symbol.as_ref().cmp(symbol))
-        .ok()?;
-    matches!(
-        (&definitions[index].kind, segments.len()),
-        (DefinitionKind::Struct(_), 1) | (DefinitionKind::Enum(_), 2)
-    )
-    .then_some(symbol)
+    segments: &'b [Box<str>],
+) -> Option<(&'a str, Option<&'b str>)> {
+    let declared = |path: &[Box<str>]| {
+        let symbol = resolve_nominal(module, &path.join("::"))?;
+        Some((symbol, &definition_of(definitions, symbol)?.kind))
+    };
+    if let Some((symbol, kind)) = declared(segments) {
+        return matches!(kind, DefinitionKind::Struct(_)).then_some((symbol, None));
+    }
+    let (case, parent) = segments.split_last()?;
+    let (symbol, kind) = declared(parent)?;
+    matches!(kind, DefinitionKind::Enum(_)).then_some((symbol, Some(case)))
 }
 
 fn definition<'a>(environment: &'a SourceEnvironment, symbol: &str) -> Option<&'a Definition> {
-    environment
-        .pattern_definitions
+    definition_of(&environment.pattern_definitions, symbol)
+}
+
+fn definition_of<'a>(definitions: &'a [Definition], symbol: &str) -> Option<&'a Definition> {
+    definitions
         .binary_search_by(|definition| definition.symbol.as_ref().cmp(symbol))
         .ok()
-        .map(|index| &environment.pattern_definitions[index])
+        .map(|index| &definitions[index])
 }
 
 fn display_name<'a>(environment: &'a SourceEnvironment, definition: &'a Definition) -> &'a str {

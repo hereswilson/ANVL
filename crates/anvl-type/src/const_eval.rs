@@ -1,27 +1,21 @@
 use super::*;
 
 #[derive(Clone)]
-struct ConstFieldDefinition {
-    name: Option<Box<str>>,
-    ty: TypeTemplate,
-}
-
-#[derive(Clone)]
 struct ConstVariantDefinition {
     name: Box<str>,
-    fields: Box<[ConstFieldDefinition]>,
+    fields: Box<[TypeTemplate]>,
 }
 
+/// The types that a declared type stores.
 #[derive(Clone)]
 enum ConstNominalShape {
-    Record(Box<[ConstFieldDefinition]>),
+    Record(Box<[TypeTemplate]>),
     Variants(Box<[ConstVariantDefinition]>),
 }
 
 #[derive(Clone)]
 struct ConstNominalDefinition {
     generic_arity: usize,
-    excluded: bool,
     shape: ConstNominalShape,
 }
 
@@ -263,7 +257,8 @@ pub(super) fn check_constants(
                 None
             } else {
                 source_expression.and_then(|node| {
-                    ConstBuilder {
+                    let reported = checker.diagnostics.len();
+                    let built = ConstBuilder {
                         module,
                         environment: &environment,
                         aliases,
@@ -274,7 +269,15 @@ pub(super) fn check_constants(
                         checker,
                         dependencies: &mut dependencies,
                     }
-                    .build(&node, Some(&ty), 1)
+                    .build(&node, Some(&ty), 1);
+                    // A constant without a value must not get past the check. Nothing
+                    // more is reported after a limit.
+                    let limit = state.exhausted || checker.exhausted;
+                    if built.is_none() && !limit && checker.diagnostics.len() == reported {
+                        let place = super::expression_id(module, &node);
+                        checker.emit("T3001", &place, Some(ty.clone()), None, true);
+                    }
+                    built
                 })
             };
             checker.current_declaration = previous;
@@ -305,15 +308,16 @@ fn const_environment(
         if symbol.kind() == DeclarationKind::Const
             && let Some(ty) = values_by_id.get(symbol.id())
         {
-            environment
-                .constants
-                .insert(symbol.name().into(), (symbol.id().into(), ty.clone()));
+            environment.constants.insert(
+                symbol.normalized_name().into(),
+                (symbol.id().into(), ty.clone()),
+            );
         }
     }
     for binding in module.bindings() {
         if let Some(ty) = values_by_id.get(binding.target_id()) {
             environment.constants.insert(
-                binding.name().into(),
+                binding.normalized_name().into(),
                 (binding.target_id().into(), ty.clone()),
             );
         }
@@ -330,7 +334,7 @@ fn collect_dependencies(
         && child(node, SyntaxKind::RecordInitializer).is_none()
         && let Some(path) = child(node, SyntaxKind::Path)
     {
-        let segments = path_segments(&path);
+        let segments = pattern::path_segments(&path);
         if segments.len() == 1
             && let Some((symbol, _)) = environment.constants.get(segments[0].as_ref())
         {
@@ -339,7 +343,8 @@ fn collect_dependencies(
     }
     if syntax_kind(node) == Some(SyntaxKind::FieldInit)
         && child(node, SyntaxKind::Expression).is_none()
-        && let Some(name) = declaration_name(node)
+        && let Some(name) = child(node, SyntaxKind::Identifier)
+        && let Some(name) = identifier(&name)
         && let Some((symbol, _)) = environment.constants.get(name.as_ref())
     {
         output.insert(symbol.clone());
@@ -364,7 +369,6 @@ fn collect_nominals(
             nominal.symbol.into(),
             ConstNominalDefinition {
                 generic_arity: nominal.generic_arity,
-                excluded: false,
                 shape: ConstNominalShape::Variants(
                     nominal
                         .variants
@@ -374,10 +378,7 @@ fn collect_nominals(
                             fields: variant
                                 .parameter_ordinals
                                 .iter()
-                                .map(|ordinal| ConstFieldDefinition {
-                                    name: None,
-                                    ty: TypeTemplate::Parameter(*ordinal),
-                                })
+                                .map(|ordinal| TypeTemplate::Parameter(*ordinal))
                                 .collect(),
                         })
                         .collect(),
@@ -404,79 +405,41 @@ fn collect_nominals(
                 return Err(TypeError::RejectedInput);
             }
             let generics = generic_names(declaration);
-            let shape = match symbol.kind() {
-                DeclarationKind::Struct => ConstNominalShape::Record(
-                    parse_named_fields(declaration, module, &generics, aliases, max_depth)?
-                        .into_boxed_slice(),
-                ),
-                DeclarationKind::Enum => ConstNominalShape::Variants(
-                    children_vec(declaration, SyntaxKind::VariantDecl)
-                        .into_iter()
-                        .map(|variant| {
-                            let name = declaration_name(&variant)
-                                .ok_or(TypeError::InvalidCanonicalType)?;
-                            let fields = if let Some(types) = child(&variant, SyntaxKind::TypeList)
-                            {
-                                children_vec(&types, SyntaxKind::Type)
-                                    .into_iter()
-                                    .map(|ty| {
-                                        Ok(ConstFieldDefinition {
-                                            name: None,
-                                            ty: expand_alias_template(
-                                                &parse_source_type(&ty, module, &generics)?,
-                                                aliases,
-                                                &mut AliasExpansion::new(),
-                                                max_depth,
-                                            )?,
-                                        })
-                                    })
-                                    .collect::<Result<Box<[_]>, TypeError>>()?
-                            } else {
-                                parse_named_fields(&variant, module, &generics, aliases, max_depth)?
-                                    .into_boxed_slice()
-                            };
-                            Ok(ConstVariantDefinition { name, fields })
-                        })
-                        .collect::<Result<Box<[_]>, TypeError>>()?,
-                ),
-                _ => unreachable!(),
+            // The types of its fields, or of the values of a case.
+            let stored = |node: &SyntaxNode| {
+                let fields = children(node, SyntaxKind::FieldDecl);
+                let fields = fields.filter_map(|field| child(&field, SyntaxKind::Type));
+                let values = children(node, SyntaxKind::TypeList);
+                let values = values.flat_map(|list| children_vec(&list, SyntaxKind::Type));
+                let expanded = fields.chain(values).map(|ty| {
+                    let ty = parse_source_type(&ty, module, &generics)?;
+                    expand_alias_template(&ty, aliases, &mut AliasExpansion::new(), max_depth)
+                });
+                expanded.collect::<Result<Box<[_]>, TypeError>>()
+            };
+            let shape = if symbol.kind() == DeclarationKind::Struct {
+                ConstNominalShape::Record(stored(declaration)?)
+            } else {
+                let cases = children(declaration, SyntaxKind::VariantDecl).map(|case| {
+                    let site = child(&case, SyntaxKind::Identifier);
+                    let name = site.as_ref().and_then(identifier);
+                    Ok(ConstVariantDefinition {
+                        name: name.ok_or(TypeError::InvalidCanonicalType)?.into(),
+                        fields: stored(&case)?,
+                    })
+                });
+                ConstNominalShape::Variants(cases.collect::<Result<Box<[_]>, TypeError>>()?)
             };
             definitions.insert(
                 symbol.id().into(),
                 ConstNominalDefinition {
                     generic_arity: generics.len(),
-                    excluded: symbol.name() == "Box",
                     shape,
                 },
             );
         }
     }
     Ok(definitions)
-}
-
-fn parse_named_fields(
-    node: &SyntaxNode,
-    module: &ResolvedModule,
-    generics: &[Box<str>],
-    aliases: &BTreeMap<Box<str>, AliasDefinition>,
-    max_depth: usize,
-) -> Result<Vec<ConstFieldDefinition>, TypeError> {
-    children_vec(node, SyntaxKind::FieldDecl)
-        .into_iter()
-        .map(|field| {
-            let name = declaration_name(&field).ok_or(TypeError::InvalidCanonicalType)?;
-            let ty = child(&field, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
-            Ok(ConstFieldDefinition {
-                name: Some(name),
-                ty: expand_alias_template(
-                    &parse_source_type(&ty, module, generics)?,
-                    aliases,
-                    &mut AliasExpansion::new(),
-                    max_depth,
-                )?,
-            })
-        })
-        .collect()
 }
 
 fn copy_safe(
@@ -506,8 +469,7 @@ fn copy_safe(
                 return false;
             }
             let result = nominals.get(symbol).is_some_and(|definition| {
-                !definition.excluded
-                    && definition.generic_arity == arguments.len()
+                definition.generic_arity == arguments.len()
                     && stored_fields(definition).all(|field| {
                         instantiate_field(field, arguments).is_some_and(|field| {
                             copy_safe(&field, nominals, visiting, depth + 1, max_depth)
@@ -522,7 +484,7 @@ fn copy_safe(
 
 fn stored_fields(
     definition: &ConstNominalDefinition,
-) -> Box<dyn Iterator<Item = &ConstFieldDefinition> + '_> {
+) -> Box<dyn Iterator<Item = &TypeTemplate> + '_> {
     match &definition.shape {
         ConstNominalShape::Record(fields) => Box::new(fields.iter()),
         ConstNominalShape::Variants(variants) => {
@@ -531,12 +493,9 @@ fn stored_fields(
     }
 }
 
-fn instantiate_field(
-    field: &ConstFieldDefinition,
-    arguments: &[CanonicalType],
-) -> Option<CanonicalType> {
+fn instantiate_field(field: &TypeTemplate, arguments: &[CanonicalType]) -> Option<CanonicalType> {
     let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
-    field.ty.instantiate(&substitutions)
+    field.instantiate(&substitutions)
 }
 
 struct ConstBuilder<'a> {
@@ -1063,14 +1022,13 @@ impl ConstBuilder<'_> {
         if let Some(initializer) = child(node, SyntaxKind::RecordInitializer) {
             return self.build_record(&path, &initializer, expected, depth + 1);
         }
-        let segments = path_segments(&path);
+        let segments = pattern::path_segments(&path);
         if let Some(value) = self.build_prelude_integer(&segments, expected, node) {
             return Some(value);
         }
-        if let Some(value) = self.build_unit_variant(&segments, expected, node) {
-            return Some(value);
-        }
-        self.build_reference(&segments, expected, node)
+        let id = expression_id(self.module, node);
+        self.build_case(&segments, None, expected, &id, depth)
+            .unwrap_or_else(|| self.build_reference(&segments, expected, node))
     }
 
     fn build_reference(
@@ -1145,49 +1103,42 @@ impl ConstBuilder<'_> {
         })
     }
 
-    fn build_unit_variant(
+    /// A case of an enum, with the values of a call. The outer `None` says that the path
+    /// names something else.
+    fn build_case(
         &mut self,
         segments: &[Box<str>],
+        values: Option<&[SyntaxNode]>,
         expected: Option<&CanonicalType>,
-        node: &SyntaxNode,
-    ) -> Option<ConstExpr> {
-        if segments.len() < 2 {
-            return None;
-        }
-        let (symbol, arguments, definition) =
-            self.resolve_expected_nominal(&segments[..segments.len() - 1], expected)?;
-        let ConstNominalShape::Variants(variants) = &definition.shape else {
-            return None;
-        };
-        let variant = variants
-            .iter()
-            .find(|variant| variant.name == segments[segments.len() - 1])?;
-        if !variant.fields.is_empty() {
-            return None;
-        }
-        let id = expression_id(self.module, node);
-        let ty = check_synthesized(
-            CanonicalType::Nominal {
-                symbol: symbol.clone(),
-                arguments: arguments.clone(),
-            },
-            expected,
-            &id,
-            self.checker,
-        )?;
-        if arguments.len() != definition.generic_arity {
-            self.checker.emit("T3001", &id, Some(ty), None, true);
-            return None;
-        }
-        Some(ConstExpr {
-            ty,
-            expression: id.expression_text(&self.checker.source_modules),
-            kind: ConstExprKind::Variant {
-                symbol,
-                name: variant.name.clone(),
-                fields: Box::new([]),
-            },
-        })
+        id: &SourceExpressionId,
+        depth: usize,
+    ) -> Option<Option<ConstExpr>> {
+        let case = pattern::variant_constructor(self.module, self.definitions, segments)?;
+        let given = values.map(<[_]>::len);
+        let case = pattern::usable_case(case, given, expected, id, self.checker);
+        Some(case.and_then(|case| {
+            let (ty, arguments, definition) = self.nominal(&case.symbol, expected, id)?;
+            let ConstNominalShape::Variants(variants) = &definition.shape else {
+                return None;
+            };
+            let variant = &variants[case.ordinal as usize];
+            let fields = std::iter::zip(&variant.fields, values.unwrap_or_default());
+            let fields = fields.map(|(field, value)| {
+                let ty = instantiate_field(field, &arguments)?;
+                let value = child(value, SyntaxKind::Expression)?;
+                Some((None, self.build(&value, Some(&ty), depth + 1)?))
+            });
+            let fields = fields.collect::<Option<Box<[_]>>>()?;
+            Some(ConstExpr {
+                ty: check_synthesized(ty, expected, id, self.checker)?,
+                expression: id.expression_text(&self.checker.source_modules),
+                kind: ConstExprKind::Variant {
+                    symbol: case.symbol,
+                    name: variant.name.clone(),
+                    fields,
+                },
+            })
+        }))
     }
 
     fn build_variant_call(
@@ -1197,70 +1148,16 @@ impl ConstBuilder<'_> {
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
-        let mut paths = Vec::new();
-        descendants(primary, SyntaxKind::Path, &mut paths);
-        let path = paths.first()?;
-        let segments = path_segments(path);
         let id = expression_id(self.module, suffix);
-        if segments.len() < 2 {
-            return self.invalid(&id, "call");
-        }
-        let Some((symbol, arguments, definition)) =
-            self.resolve_expected_nominal(&segments[..segments.len() - 1], expected)
-        else {
-            return self.invalid(&id, "call");
-        };
-        let ConstNominalShape::Variants(variants) = &definition.shape else {
-            return self.invalid(&id, "call");
-        };
-        let Some(variant) = variants
-            .iter()
-            .find(|variant| variant.name == segments[segments.len() - 1])
-        else {
-            self.checker
-                .emit("T3001", &id, expected.cloned(), None, true);
-            return None;
-        };
-        if variant.fields.iter().any(|field| field.name.is_some()) {
-            self.checker
-                .emit("T3001", &id, expected.cloned(), None, true);
-            return None;
-        }
-        let arguments_nodes = child(suffix, SyntaxKind::ArgumentList)
+        let values = child(suffix, SyntaxKind::ArgumentList)
             .map(|list| children_vec(&list, SyntaxKind::Argument))
             .unwrap_or_default();
-        if arguments_nodes.len() != variant.fields.len() {
-            self.checker
-                .emit("T3001", &id, expected.cloned(), None, true);
-            return None;
-        }
-        let fields = variant
-            .fields
-            .iter()
-            .zip(arguments_nodes)
-            .map(|(field, argument)| {
-                let ty = instantiate_field(field, &arguments)?;
-                let expression = child(&argument, SyntaxKind::Expression)?;
-                Some((None, self.build(&expression, Some(&ty), depth + 1)?))
+        direct_source_path(primary)
+            .and_then(|path| {
+                let segments = pattern::path_segments(&path);
+                self.build_case(&segments, Some(&values), expected, &id, depth)
             })
-            .collect::<Option<Box<[_]>>>()?;
-        Some(ConstExpr {
-            ty: check_synthesized(
-                CanonicalType::Nominal {
-                    symbol: symbol.clone(),
-                    arguments: arguments.clone(),
-                },
-                expected,
-                &id,
-                self.checker,
-            )?,
-            expression: id.expression_text(&self.checker.source_modules),
-            kind: ConstExprKind::Variant {
-                symbol,
-                name: variant.name.clone(),
-                fields,
-            },
-        })
+            .unwrap_or_else(|| self.invalid(&id, "call"))
     }
 
     fn build_record(
@@ -1270,168 +1167,96 @@ impl ConstBuilder<'_> {
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
-        let segments = path_segments(path);
+        let segments = pattern::path_segments(path);
         let id = expression_id(self.module, initializer);
-        let (type_segments, variant_name) = if segments.len() >= 2 {
-            (
-                &segments[..segments.len() - 1],
-                Some(&segments[segments.len() - 1]),
-            )
-        } else {
-            (segments.as_slice(), None)
-        };
-        let (symbol, arguments, definition) =
-            if let Some(result) = self.resolve_expected_nominal(type_segments, expected) {
-                result
-            } else if variant_name.is_some() {
-                return None;
-            } else {
-                self.resolve_expected_nominal(&segments, expected)?
-            };
-        let built_type = CanonicalType::Nominal {
-            symbol: symbol.clone(),
-            arguments: arguments.clone(),
-        };
-        if pattern::private_field(self.definitions, self.module, &built_type, None) {
-            let id = expression_id(self.module, path);
+        let place = expression_id(self.module, path);
+        let Some((symbol, case)) =
+            pattern::record_constructor(self.definitions, self.module, &segments)
+        else {
+            let name = segments.join("::");
             self.checker
-                .emit_reason("N2005", &id, "private_field_build");
+                .emit_no_type(&place, &name, expected, self.module, &[]);
+            return None;
+        };
+        let (ty, _, definition) = self.nominal(symbol, expected, &place)?;
+        if pattern::private_field(self.definitions, self.module, &ty, None) {
+            self.checker
+                .emit_reason("N2005", &place, "private_field_build");
             return None;
         }
-        let (fields, variant) = match (&definition.shape, variant_name) {
-            (ConstNominalShape::Record(fields), None) => (fields.as_ref(), None),
-            (ConstNominalShape::Variants(variants), Some(name)) => {
-                let variant = variants.iter().find(|variant| &variant.name == name)?;
-                if variant.fields.iter().any(|field| field.name.is_none()) {
-                    self.checker
-                        .emit("T3001", &id, expected.cloned(), None, true);
+        let (case, fields) = match case {
+            None => (None, pattern::record_fields(self.definitions, &ty)?),
+            Some(case) => match pattern::record_variant_fields(self.definitions, &ty, case)? {
+                Ok((ordinal, fields)) => (Some(ordinal as usize), fields),
+                Err(problem) => {
+                    pattern::emit_not_a_variant(problem, &place, expected, self.checker);
                     return None;
                 }
-                (variant.fields.as_ref(), Some(variant.name.clone()))
-            }
-            _ => {
-                self.checker
-                    .emit("T3001", &id, expected.cloned(), None, true);
-                return None;
-            }
-        };
-        let mut initializers = BTreeMap::<Box<str>, Option<SyntaxNode>>::new();
-        for field in children(initializer, SyntaxKind::FieldInit) {
-            let name = declaration_name(&field)?;
-            if initializers
-                .insert(name, child(&field, SyntaxKind::Expression))
-                .is_some()
-            {
-                self.checker
-                    .emit("T3001", &id, expected.cloned(), None, true);
-                return None;
-            }
-        }
-        if initializers.len() != fields.len()
-            || fields.iter().any(|field| {
-                field
-                    .name
-                    .as_ref()
-                    .is_none_or(|name| !initializers.contains_key(name.as_ref()))
-            })
-        {
-            self.checker
-                .emit("T3001", &id, expected.cloned(), None, true);
-            return None;
-        }
-        let built = fields
-            .iter()
-            .map(|field| {
-                let name = field.name.as_ref()?;
-                let ty = instantiate_field(field, &arguments)?;
-                let expression = if let Some(node) = initializers.get(name.as_ref())?.as_ref() {
-                    self.build(node, Some(&ty), depth + 1)?
-                } else {
-                    self.build_reference(std::slice::from_ref(name), Some(&ty), initializer)?
-                };
-                Some((name.clone(), expression))
-            })
-            .collect::<Option<Box<[_]>>>()?;
-        let ty = check_synthesized(
-            CanonicalType::Nominal {
-                symbol: symbol.clone(),
-                arguments: arguments.clone(),
             },
-            expected,
-            &id,
-            self.checker,
-        )?;
+        };
+        let case = match (&definition.shape, case) {
+            (ConstNominalShape::Variants(cases), Some(case)) => Some(cases[case].name.clone()),
+            _ => None,
+        };
+        let sites = children_vec(initializer, SyntaxKind::FieldInit);
+        let ordinals = field_ordinals(&sites, &fields, &ty, &id, self.module, self.checker)?;
+        let mut given = vec![None; fields.len()];
+        for (site, ordinal) in sites.iter().zip(&ordinals) {
+            given[*ordinal as usize] = Some(site);
+        }
+        let built = fields.iter().zip(given).map(|((name, ty), site)| {
+            let value = match child(site?, SyntaxKind::Expression) {
+                Some(value) => self.build(&value, Some(ty), depth + 1)?,
+                None => self.build_reference(std::slice::from_ref(name), Some(ty), site?)?,
+            };
+            Some((name.clone(), value))
+        });
+        let built = built.collect::<Option<Box<[_]>>>()?;
+        let symbol = symbol.into();
         Some(ConstExpr {
-            ty,
+            ty: check_synthesized(ty, expected, &id, self.checker)?,
             expression: id.expression_text(&self.checker.source_modules),
-            kind: if let Some(name) = variant {
-                ConstExprKind::Variant {
+            kind: match case {
+                None => ConstExprKind::Record {
+                    symbol,
+                    fields: built,
+                },
+                Some(name) => ConstExprKind::Variant {
                     symbol,
                     name,
                     fields: built
                         .into_vec()
                         .into_iter()
-                        .map(|(name, expression)| (Some(name), expression))
+                        .map(|(name, value)| (Some(name), value))
                         .collect(),
-                }
-            } else {
-                ConstExprKind::Record {
-                    symbol,
-                    fields: built,
-                }
+                },
             },
         })
     }
 
-    fn resolve_expected_nominal(
-        &self,
-        path: &[Box<str>],
+    /// A declared type with the arguments that are expected here, and its definition.
+    fn nominal(
+        &mut self,
+        symbol: &str,
         expected: Option<&CanonicalType>,
-    ) -> Option<(Box<str>, Box<[CanonicalType]>, ConstNominalDefinition)> {
-        let local = path.last()?;
-        let resolved_symbol = self
-            .module
-            .symbol(local)
-            .map(|symbol| symbol.id())
-            .or_else(|| {
-                self.module
-                    .binding(local)
-                    .map(|binding| binding.target_id())
-            })
-            .or_else(|| {
-                if path.len() != 1 {
-                    return None;
-                }
-                PRELUDE_NOMINAL_TYPES
-                    .iter()
-                    .find(|nominal| nominal.name == local.as_ref())
-                    .map(|nominal| nominal.symbol)
-            })?;
-        let definition = self.nominals.get(resolved_symbol)?.clone();
+        place: &SourceExpressionId,
+    ) -> Option<(CanonicalType, Box<[CanonicalType]>, ConstNominalDefinition)> {
+        pattern::expect_nominal(symbol, expected, place, self.checker)?;
+        let definition = self.nominals.get(symbol)?.clone();
         let arguments = match expected {
-            Some(CanonicalType::Nominal { symbol, arguments })
-                if symbol.as_ref() == resolved_symbol =>
-            {
-                arguments.clone()
+            Some(CanonicalType::Nominal { arguments, .. }) => arguments.clone(),
+            _ if definition.generic_arity == 0 => Box::new([]),
+            _ => {
+                self.checker.emit("T3004", place, None, None, true);
+                return None;
             }
-            None if definition.generic_arity == 0 => Box::new([]),
-            _ => return None,
         };
-        (arguments.len() == definition.generic_arity).then_some((
-            resolved_symbol.into(),
-            arguments,
-            definition,
-        ))
+        let ty = CanonicalType::Nominal {
+            symbol: symbol.into(),
+            arguments: arguments.clone(),
+        };
+        Some((ty, arguments, definition))
     }
-}
-
-fn path_segments(path: &SyntaxNode) -> Vec<Box<str>> {
-    children_vec(path, SyntaxKind::Identifier)
-        .into_iter()
-        .filter_map(|identifier| {
-            token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
-        })
-        .collect()
 }
 
 fn normalized_literal(text: &str) -> Option<NormalizedValue> {

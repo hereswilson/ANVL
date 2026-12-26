@@ -167,7 +167,8 @@ Some questions need types or the other files, and are left to the next step:
   `Option::Some` as a member of `Option` without checking that it exists.
 - Whether an import is a type or a value. A variable with the name of an imported type is
   reported as taken, although the compiler allows it.
-- Whether a name may be used where it stands, such as a conversion without a call.
+- Whether a name may be used where it stands. A conversion must be called, and only the
+  declared name of a type can build a record or a case, not an alias.
 
 The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_names.rs) compare the
 result with hand-worked answers, and with what the Rust checker recorded for every

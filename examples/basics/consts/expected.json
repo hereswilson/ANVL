@@ -444,7 +444,7 @@
     "args": [],
     "expect": {
       "kind": "reject",
-      "value": "5:1: K6101"
+      "value": "6:1: K6101"
     },
     "provisional": false,
     "note": "CST-001 on the declared type: Maybe<Box<u8>> holds no Box in the value Maybe::No, but the type is not Copy."
