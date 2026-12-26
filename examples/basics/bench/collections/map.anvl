@@ -10,7 +10,7 @@ fn main(input: text) -> usize !{alloc, panic} {
     var sum = 0_usize;
     var i = n;
     while i > 0_usize {
-        match map_get(inout entries, i - 1_usize, map_usize_order, map_copy_usize) {
+        match map_get(entries, i - 1_usize, map_usize_order, map_copy_usize) {
             Option::Some(value) => { sum = sum + i * value; },
             Option::None => panic("missing key"),
         };

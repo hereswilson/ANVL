@@ -274,7 +274,7 @@ try {
     fn main(input: text) -> text !{alloc, panic} {
         var v: Vec<text> = vec_new();
         vec_push(inout v, text::clone(input));
-        let copy = match vec_get(inout v, 0_usize, map_copy_text) {
+        let copy = match vec_get(v, 0_usize, map_copy_text) {
             Option::Some(x) => take x,
             Option::None => panic("get"),
         };

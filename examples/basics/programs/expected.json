@@ -207,5 +207,19 @@
     "note": "Could only be parsed, not type-checked, on Oct 10 because of the constructor lookup bug; re-check with `anvl check` after that fix and correct the program if needed, keeping its intent.",
     "observed_2026_10_10": "fail: N2001",
     "observed_at_7056dd8": "fail: 25:23 T3004: A declared generic parameter has no consistent argument or expected-result evidence."
+  },
+  {
+    "file": "12_json_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "{\"a\":[-120,null,\"水\"],\"b\":true}"
+    },
+    "provisional": true,
+    "description": "Print a JSON value twice that the printer may only read",
+    "needs": [
+      "reading what a box holds in place"
+    ],
+    "note": "Part of a trial on its own branch. The language does not have this yet."
   }
 ]

@@ -1,0 +1,51 @@
+module main;
+
+// Prints a JSON value that it may only read. `unbox(value)` without `take` reads what
+// the box holds where it is, so the caller still has the value and prints it again.
+
+enum Json { Null, Bool(bool), Number(i64), Text(text), List(Items), Object(Members), }
+enum Items { End, Item(Box<Json>, Box<Items>), }
+enum Members { End, Member(text, Box<Json>, Box<Members>), }
+
+fn digits(n: i64) -> text !{alloc, panic} {
+  if n < 0 { return text::concat("-", digits(0 - n)); };
+  let last = match text::slice("0123456789", usize(n % 10), usize(n % 10) + 1) { Option::Some(t) => take t, Option::None => "?", };
+  if n < 10 { take last } else { text::concat(digits(n / 10), last) }
+}
+
+fn show(value: Json) -> text !{alloc, panic} {
+  match value {
+    Json::Null => "null",
+    Json::Bool(on) => if on { "true" } else { "false" },
+    Json::Number(n) => digits(n),
+    Json::Text(t) => text::concat("\"", text::concat(t, "\"")),
+    Json::List(items) => text::concat("[", text::concat(list(items, true), "]")),
+    Json::Object(members) => text::concat("{", text::concat(object(members, true), "}")),
+  }
+}
+fn list(items: Items, first: bool) -> text !{alloc, panic} {
+  match items {
+    Items::End => "",
+    Items::Item(value, rest) => {
+      let start = text::concat(if first { "" } else { "," }, show(unbox(value)));
+      text::concat(start, list(unbox(rest), false))
+    },
+  }
+}
+fn object(members: Members, first: bool) -> text !{alloc, panic} {
+  match members {
+    Members::End => "",
+    Members::Member(name, value, rest) => {
+      let start = text::concat(if first { "\"" } else { ",\"" }, text::concat(name, "\":"));
+      text::concat(text::concat(start, show(unbox(value))), object(unbox(rest), false))
+    },
+  }
+}
+fn main() -> text !{alloc, panic} {
+  let inner = Json::List(Items::Item(box(Json::Number(-120)), box(Items::Item(box(Json::Null), box(Items::Item(box(Json::Text("水")), box(Items::End)))))));
+  let value = Json::Object(Members::Member("a", box(take inner), box(Members::Member("b", box(Json::Bool(true)), box(Members::End)))));
+  let once = show(value);
+  let twice = show(value);
+  assert(once == twice);
+  take twice
+}

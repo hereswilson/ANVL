@@ -898,7 +898,7 @@ fn ordinary_lists_and_texts_need_no_flags() {
             var list: Vec<usize> = vec_new();
             for i in 0..n { vec_push(inout list, i); };
             var sum = 0_usize;
-            for i in 0..n { match vec_get(inout list, i, same) {
+            for i in 0..n { match vec_get(list, i, same) {
                 Option::Some(x) => { sum = sum + x; }, Option::None => { }, }; };
             sum }";
     assert_eq!(

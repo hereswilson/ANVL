@@ -12,10 +12,10 @@ fn check_owned_values() -> unit !{alloc, panic} {
     map_put(inout words, 3_usize, text::clone("three"), map_usize_order);
     // A transformed copy must not replace the value in the map. A miss on
     // the other side must skip the callback and preserve both subtrees.
-    assert(map_get(inout words, 1_usize, map_usize_order, annotate) == Option::Some("one!"));
-    assert(map_get(inout words, 4_usize, map_usize_order, unexpected_copy) == Option::None);
+    assert(map_get(words, 1_usize, map_usize_order, annotate) == Option::Some("one!"));
+    assert(map_get(words, 4_usize, map_usize_order, unexpected_copy) == Option::None);
     assert(words.len == 3_usize && words.height == 2_usize);
-    let copy = map_get(inout words, 2_usize, map_usize_order, map_copy_text);
+    let copy = map_get(words, 2_usize, map_usize_order, map_copy_text);
     assert(map_remove(inout words, 2_usize, map_usize_order) == Option::Some("two"));
     assert(copy == Option::Some("two"));
     assert(map_first(inout words) == Option::Some((1_usize, "one")));
@@ -51,8 +51,8 @@ fn main() -> usize !{alloc, panic} {
     map_put(inout names, "aa", 12_u32, map_text_order);
     map_put(inout names, "a", 45_u32, map_text_order);
     assert(names.len == 3_usize);
-    assert(map_get(inout names, "a", map_text_order, map_copy_u32) == Option::Some(45_u32));
-    assert(map_get(inout names, "?", map_text_order, map_copy_u32) == Option::None);
+    assert(map_get(names, "a", map_text_order, map_copy_u32) == Option::Some(45_u32));
+    assert(map_get(names, "?", map_text_order, map_copy_u32) == Option::None);
     assert(map_remove(inout names, "?", map_text_order) == Option::None);
     assert(map_first(inout names) == Option::Some(("a", 45_u32)));
     assert(names.len == 2_usize);

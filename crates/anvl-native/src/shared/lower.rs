@@ -2321,6 +2321,13 @@ impl Builder<'_> {
                 });
                 Ok(())
             }
+            P::Contents => {
+                ops.push(Op::Contents {
+                    result: r,
+                    boxed: args[0].get(),
+                });
+                Ok(())
+            }
             P::Unbox => {
                 ops.push(Op::Unbox {
                     result: r,

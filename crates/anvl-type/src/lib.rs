@@ -3384,6 +3384,8 @@ pub enum CheckedTextQuery {
 pub enum CheckedBuiltinCall {
     Box,
     Unbox,
+    /// `unbox(b)` without `take`: what the box holds, read where it is.
+    Contents,
     TextClone,
     TextFromChar,
     TextConcat,

@@ -319,7 +319,7 @@ use map::{Map, map_copy_u32, map_get, map_len, map_new, map_text_order};
 use tally::add;
 use vec::{Vec, vec_len, vec_new, vec_push};
 fn count(inout m: Map<text, u32>, word: text) -> u32 !{alloc, panic} {
-    match map_get(inout m, word, map_text_order, map_copy_u32) {
+    match map_get(m, word, map_text_order, map_copy_u32) {
         Option::Some(n) => n,
         Option::None => 0_u32,
     }
@@ -342,7 +342,7 @@ fn main() -> u32 !{alloc, panic} {
                 "module tally;
 use map::{Map, map_copy_u32, map_get, map_put, map_text_order};
 pub fn add(inout m: Map<text, u32>, word: text) !{alloc, panic} {
-    let next = match map_get(inout m, word, map_text_order, map_copy_u32) {
+    let next = match map_get(m, word, map_text_order, map_copy_u32) {
         Option::Some(n) => n + 1_u32,
         Option::None => 1_u32,
     };
@@ -599,12 +599,12 @@ fn a_name_the_library_also_uses_is_reported_where_the_program_declares_it() {
     for (case, main, position, name, distinct, file, line) in [
         (
             "pattern binding",
-            "module main;\n\nfn value(n: usize) -> usize { n }\nfn main() -> usize { value(3_usize) }\n",
+            "module main;\n\nfn left(n: usize) -> usize { n }\nfn main() -> usize { left(3_usize) }\n",
             "3:4",
-            "value",
-            "value_1",
+            "left",
+            "left_1",
             "library/vec.anvl",
-            "VecEdit::Set(value) =>",
+            "VecNode::Branch(left, right) =>",
         ),
         (
             "parameter, declared after its use",
@@ -613,7 +613,7 @@ fn a_name_the_library_also_uses_is_reported_where_the_program_declares_it() {
             "index",
             "index_1",
             "library/vec.anvl",
-            "fn vec_edit<T>(inout v: Vec<T>, index: usize",
+            "fn vec_set<T>(inout v: Vec<T>, index: usize",
         ),
         (
             "local variable",

@@ -1,8 +1,7 @@
 module main;
 
-// Adds up a tree without using it up. `total` may only read the tree, and
-// `unbox` takes its value, so this stops with O4005. Every list, map or JSON
-// value kept in a Box has the same problem.
+// Adds up a tree without using it up. `total` may only read the tree. This used
+// to stop with O4005, because `unbox` always took its value.
 enum Tree { Leaf, Node(Box<Tree>, i64), }
 
 fn total(tree: Tree) -> i64 !{panic} {

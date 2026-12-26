@@ -34,40 +34,29 @@ pub fn vec_push<T>(inout v: Vec<T>, take item: T) !{alloc, panic} {
     }
 }
 
-// Internal operation for the common indexed traversal.
-enum VecEdit<T> {
-    Set(T),
-    Get(fn(T) -> T !{alloc, panic}),
-}
-
-// An invalid index leaves the vector as it was and returns None.
-fn vec_edit<T>(inout v: Vec<T>, index: usize, take edit: VecEdit<T>) -> Option<T> !{alloc, panic} {
+// An invalid index leaves the vector as it was and returns None. On success the
+// caller regains ownership of the previous element.
+pub fn vec_set<T>(inout v: Vec<T>, index: usize, take value: T) -> Option<T> !{alloc, panic} {
     if index >= v.size { return Option::None; };
     match take v {
         Vec { size, root } => match take root {
             VecNode::Empty => panic("invalid vector"),
-            VecNode::Leaf(item) => match take edit {
-                VecEdit::Set(value) => {
-                    v = Vec { size: size, root: VecNode::Leaf(take value) };
-                    Option::Some(take item)
-                },
-                VecEdit::Get(copy) => {
-                    let found = copy(item);
-                    v = Vec { size: size, root: VecNode::Leaf(take item) };
-                    Option::Some(take found)
-                },
+            VecNode::Leaf(item) => {
+                v = Vec { size: size, root: VecNode::Leaf(take value) };
+                Option::Some(take item)
             },
             VecNode::Branch(left, right) => {
-                var first = unbox(take left);
-                if index < first.size {
-                    let found = vec_edit(inout first, index, take edit);
-                    v = Vec { size: size, root: VecNode::Branch(box(take first), take right) };
-                    take found
+                let first = unbox(left).size;
+                if index < first {
+                    var half = unbox(take left);
+                    let old = vec_set(inout half, index, take value);
+                    v = Vec { size: size, root: VecNode::Branch(box(take half), take right) };
+                    take old
                 } else {
-                    var second = unbox(take right);
-                    let found = vec_edit(inout second, index - first.size, take edit);
-                    v = Vec { size: size, root: VecNode::Branch(box(take first), box(take second)) };
-                    take found
+                    var half = unbox(take right);
+                    let old = vec_set(inout half, index - first, take value);
+                    v = Vec { size: size, root: VecNode::Branch(take left, box(take half)) };
+                    take old
                 }
             },
         },
@@ -93,12 +82,15 @@ pub fn vec_pop<T>(inout v: Vec<T>) -> Option<T> !{alloc, panic} {
     }
 }
 
-// The caller supplies an explicit copy operation, including for affine T.
-pub fn vec_get<T>(inout v: Vec<T>, index: usize, take copy: fn(T) -> T !{alloc, panic}) -> Option<T> !{alloc, panic} {
-    vec_edit(inout v, index, VecEdit::Get(take copy))
-}
-
-// On success the caller regains ownership of the previous element.
-pub fn vec_set<T>(inout v: Vec<T>, index: usize, take value: T) -> Option<T> !{alloc, panic} {
-    vec_edit(inout v, index, VecEdit::Set(take value))
+// Reads one element where it is. The caller supplies an explicit copy operation,
+// including for affine T.
+pub fn vec_get<T>(v: Vec<T>, index: usize, copy: fn(T) -> T !{alloc, panic}) -> Option<T> !{alloc, panic} {
+    match v.root {
+        VecNode::Empty => Option::None,
+        VecNode::Leaf(item) => if index == 0 { Option::Some(copy(item)) } else { Option::None },
+        VecNode::Branch(left, right) => {
+            let first = unbox(left).size;
+            if index < first { vec_get(unbox(left), index, copy) } else { vec_get(unbox(right), index - first, copy) }
+        },
+    }
 }

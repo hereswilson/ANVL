@@ -2532,7 +2532,7 @@ impl Lowerer<'_> {
                 anvl_runtime::AllocationOperation::TextSlice
             }
             anvl_type::CheckedBuiltinCall::Box => anvl_runtime::AllocationOperation::Box,
-            anvl_type::CheckedBuiltinCall::Unbox => {
+            anvl_type::CheckedBuiltinCall::Unbox | anvl_type::CheckedBuiltinCall::Contents => {
                 let values = arguments(suffix);
                 let [value] = values.as_slice() else {
                     return Err(ElaborationError::InvalidInput);
@@ -2541,8 +2541,14 @@ impl Lowerer<'_> {
                 return self.emit_postfix_step(
                     node,
                     suffix,
-                    SemanticOp::Unbox {
-                        operand: value.index,
+                    if call == anvl_type::CheckedBuiltinCall::Contents {
+                        SemanticOp::Contents {
+                            operand: value.index,
+                        }
+                    } else {
+                        SemanticOp::Unbox {
+                            operand: value.index,
+                        }
                     },
                 );
             }

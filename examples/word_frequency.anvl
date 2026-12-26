@@ -29,7 +29,7 @@ fn main(body: text) -> text !{alloc, panic} {
         match next_word(body, inout pos) {
             Option::None => { break; },
             Option::Some(word) => {
-                let count = match map_get(inout counts, word, map_text_order, map_copy_usize) {
+                let count = match map_get(counts, word, map_text_order, map_copy_usize) {
                     Option::None => {
                         vec_push(inout order, text::clone(word));
                         1_usize
@@ -43,7 +43,7 @@ fn main(body: text) -> text !{alloc, panic} {
 
     var output = builder_new();
     for i in 0..vec_len(order) {
-        let word = match vec_get(inout order, i, map_copy_text) {
+        let word = match vec_get(order, i, map_copy_text) {
             Option::Some(key) => take key,
             Option::None => panic("missing word"),
         };

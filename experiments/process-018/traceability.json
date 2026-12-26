@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1196,
+    "code_files": 1198,
     "exact_change_mentions": 207,
-    "declared_scope_only": 989,
+    "declared_scope_only": 991,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -2235,6 +2235,18 @@
         "LOG-002",
         "PROCESS-016"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/source_boxes.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -11744,6 +11756,14 @@
     },
     {
       "path": "examples/basics/programs/11_generic_helpers.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/programs/12_json_value.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

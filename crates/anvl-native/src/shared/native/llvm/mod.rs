@@ -499,6 +499,7 @@ impl Emitter<'_> {
             | Op::NewText { .. }
             | Op::NewSlice { .. }
             | Op::Unbox { .. }
+            | Op::Contents { .. }
             | Op::Drop { .. } => self.owned_op(op)?,
         }
         Ok(())

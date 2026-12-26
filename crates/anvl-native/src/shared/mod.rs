@@ -421,6 +421,11 @@ enum Op {
         result: Reg,
         boxed: Reg,
     },
+    /// Read what a box holds. The box keeps it, so nothing here is dropped.
+    Contents {
+        result: Reg,
+        boxed: Reg,
+    },
     Drop {
         value: Reg,
         keep: u32,

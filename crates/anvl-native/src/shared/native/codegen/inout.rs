@@ -224,6 +224,7 @@ pub(super) fn prove(
                 | Op::NewText { .. }
                 | Op::NewSlice { .. }
                 | Op::Unbox { .. }
+                | Op::Contents { .. }
                 | Op::Drop { .. }
                 | Op::Constant { .. }
                 | Op::Variant { payload: None, .. }
