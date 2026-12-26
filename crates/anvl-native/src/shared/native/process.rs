@@ -1,4 +1,9 @@
 use super::*;
+#[cfg(windows)]
+mod launch;
+#[cfg(all(test, windows, anvl_native_sdk))]
+#[path = "conformance/launch.rs"]
+mod launch_tests;
 mod native_release;
 pub use native_release::save_native_release;
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
@@ -219,13 +224,16 @@ pub struct Execution {
 }
 impl<'a> Artifact<'a> {
     pub fn link(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
+        self.link_runtime(workers, self.dev_runtime()?, false)
+    }
+
+    fn dev_runtime(&self) -> Result<&'static [u8], NativeError> {
         if self.minimal.is_some() {
             return Err(NativeError::Unsupported(
                 "minimal worker requires release linking",
             ));
         }
-        let runtime = RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
-        self.link_runtime(workers, runtime, false)
+        RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))
     }
     /// Omit unreferenced sections and symbol tables only in the deployed
     /// worker. Both runtime choices use the same admitted static linker.
@@ -249,6 +257,17 @@ impl<'a> Artifact<'a> {
         runtime: &[u8],
         release: bool,
     ) -> Result<LinkedProgram<'a>, NativeError> {
+        self.link_prepared(workers, runtime, release, |_, _| ())
+            .map(|(linked, (), _)| linked)
+    }
+
+    fn link_prepared<T>(
+        &self,
+        workers: NonZeroUsize,
+        runtime: &[u8],
+        release: bool,
+        prepare: impl FnOnce(&Directory, &Path) -> T,
+    ) -> Result<(LinkedProgram<'a>, T, Instant), NativeError> {
         let target = self.program.target();
         if target != host_target()? {
             return Err(NativeError::Unsupported("cross-target execution"));
@@ -302,13 +321,16 @@ impl<'a> Artifact<'a> {
                 .arg("-o")
                 .arg(&executable);
         }
-        let started = Instant::now();
         command.arg(object).arg(runtime);
         if self.minimal.is_none() {
             command.args(&sdk.link_after);
         }
+        // Dropped before the directory on every linker error.
+        let pending = prepare(&directory, &executable);
+        let started = Instant::now();
         let result = command.output().map_err(io_error)?;
-        let link_time = started.elapsed();
+        let finished = Instant::now();
+        let link_time = finished - started;
         if !result.status.success() {
             return Err(NativeError::Link(
                 String::from_utf8_lossy(&result.stderr)
@@ -320,7 +342,7 @@ impl<'a> Artifact<'a> {
         if !executable.is_file() {
             return Err(NativeError::Protocol("linker produced no executable"));
         }
-        Ok(LinkedProgram {
+        let linked = LinkedProgram {
             program: self.program,
             #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
             minimal: self.minimal.is_some(),
@@ -331,7 +353,8 @@ impl<'a> Artifact<'a> {
             sdk_time,
             staging_time,
             link_time,
-        })
+        };
+        Ok((linked, pending, finished))
     }
 }
 struct Running(Child);
@@ -491,6 +514,16 @@ impl LinkedProgram<'_> {
     /// Ordinary CLI only. An eligible run omits allocation events; use execute
     /// for comparisons, replay and any consumer requiring a complete transcript.
     pub fn execute_ordinary(&self, input: &MachineInput) -> Result<Execution, NativeError> {
+        self.run_ordinary(input, || {
+            Worker::launch(&self.directory, &self.executable, self.contract, false)
+        })
+    }
+
+    fn run_ordinary(
+        &self,
+        input: &MachineInput,
+        launch: impl FnOnce() -> Result<Worker, NativeError>,
+    ) -> Result<Execution, NativeError> {
         let program = self.lowered();
         // Composite results can contain boxes whose ordinals need the transcript.
         let result = self.result();
@@ -507,9 +540,7 @@ impl LinkedProgram<'_> {
             && input.limits().trace_events() != 0
             && !program.stream
             && self.only_infallible_requests();
-        self.run_worker(input, local, || {
-            Worker::launch(&self.directory, &self.executable, self.contract, false)
-        })
+        self.run_worker(input, local, launch)
     }
 
     fn only_infallible_requests(&self) -> bool {
@@ -600,25 +631,43 @@ impl Worker {
         contract: [u8; 32],
         prewarm: bool,
     ) -> Result<Self, NativeError> {
+        Self::launch_inner(
+            &directory.0,
+            executable,
+            contract,
+            prewarm,
+            #[cfg(windows)]
+            None,
+        )
+    }
+
+    fn launch_inner(
+        directory: &Path,
+        executable: &Path,
+        contract: [u8; 32],
+        prewarm: bool,
+        #[cfg(windows)] gate: Option<std::sync::mpsc::Receiver<()>>,
+    ) -> Result<Self, NativeError> {
         if prewarm && !cfg!(target_os = "linux") {
             return Err(NativeError::Unsupported("prewarming requires Linux"));
         }
         let nonce = nonce();
         #[cfg(windows)]
-        let profile_cleanup = ProfileCleanup {
-            launcher: directory.0.join("launcher.exe"),
+        let mut profile_cleanup = ProfileCleanup {
+            launcher: directory.join("launcher.exe"),
             nonce: hex(&nonce),
-            completed: false,
+            // No profile can exist before the one-shot release.
+            completed: gate.is_some(),
         };
         #[cfg(windows)]
         let mut command = {
-            let mut c = Command::new(directory.0.join("launcher.exe"));
+            let mut c = Command::new(directory.join("launcher.exe"));
             c.arg(executable);
             c
         };
         #[cfg(not(windows))]
         let mut command = Command::new(executable);
-        command.env_clear().current_dir(&directory.0);
+        command.env_clear().current_dir(directory);
         #[cfg(target_os = "linux")]
         let (mut socket, output) = {
             use rustix::pipe::{PipeFlags, pipe_with};
@@ -664,6 +713,9 @@ impl Worker {
         {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
+            if gate.is_some() {
+                command.arg("--await-link").stdin(Stdio::piped());
+            }
         }
         let started = Instant::now();
         let deadline = started + TIMEOUT;
@@ -671,6 +723,10 @@ impl Worker {
         #[cfg(not(target_os = "linux"))]
         let mut child = child;
         drop(command); // Close the parent's copies of the child endpoints.
+        #[cfg(windows)]
+        if let Some(gate) = gate {
+            launch::release(gate, deadline, &mut child, &mut profile_cleanup)?;
+        }
         #[cfg(not(target_os = "linux"))]
         let (stdout, stderr, mut socket) = {
             let stdout = child

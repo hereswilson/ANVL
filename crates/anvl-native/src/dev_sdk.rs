@@ -142,6 +142,9 @@ impl Sdk {
         Ok(())
     }
     pub fn check_link_inputs_with_workers(&self, workers: usize) -> Result<(), String> {
+        self.check_inputs::<true>(workers)
+    }
+    fn check_inputs<const READ_AHEAD: bool>(&self, workers: usize) -> Result<(), String> {
         if workers <= 1 {
             return self.check_link_inputs();
         }
@@ -149,6 +152,8 @@ impl Sdk {
             .chain(self.pins.iter().map(|(p, h)| (Path::new(p), h.as_str())))
             .collect::<Vec<_>>();
         let width = workers.min(inputs.len());
+        #[cfg(windows)]
+        let ahead = READ_AHEAD && workers > width && self.target == "x86_64-pc-windows-msvc";
         let mut ordered = std::iter::repeat_with(|| None)
             .take(inputs.len())
             .collect::<Vec<_>>();
@@ -159,7 +164,14 @@ impl Sdk {
                     scope.spawn(move || {
                         (worker..inputs.len())
                             .step_by(width)
-                            .map(|i| (i, check(inputs[i].0, inputs[i].1)))
+                            .map(|i| {
+                                let (path, pin) = inputs[i];
+                                #[cfg(windows)]
+                                if ahead && i == 0 {
+                                    return (i, check_with(path, pin, hash_ahead));
+                                }
+                                (i, check(path, pin))
+                            })
                             .collect::<Vec<_>>()
                     })
                 })
@@ -215,7 +227,56 @@ impl Pin {
         PathBuf::from(&self.path)
     }
 }
+// Keep one SHA-256 state in file order. Each read hands off one buffer and
+// takes the other back, so the final return always fits, even on a read error.
+#[cfg(windows)]
+fn hash_ahead(reader: &mut impl Read, hasher: &mut Sha256) -> std::io::Result<()> {
+    use std::sync::mpsc::sync_channel;
+    std::thread::scope(|scope| {
+        let (ready, pending) = sync_channel::<(Vec<u8>, usize)>(1);
+        let (recycle, spare) = sync_channel(1);
+        recycle.send(vec![0; 65536]).unwrap();
+        let hashing = scope.spawn(move || {
+            for (buffer, count) in pending {
+                hasher.update(&buffer[..count]);
+                recycle.send(buffer).unwrap();
+            }
+        });
+        let mut buffer = vec![0; 65536];
+        let result = loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => break Ok(()),
+                Err(error) => break Err(error),
+                Ok(count) => {
+                    ready.send((buffer, count)).unwrap();
+                    buffer = spare.recv().unwrap();
+                }
+            }
+        };
+        drop(ready);
+        hashing.join().expect("SDK hashing worker panicked");
+        result
+    })
+}
+
 fn check(path: &Path, expected: &str) -> Result<(), String> {
+    check_with(path, expected, |file, hasher| {
+        let mut buffer = [0; 65536];
+        loop {
+            let count = file.read(&mut buffer)?;
+            if count == 0 {
+                return Ok(());
+            }
+            hasher.update(&buffer[..count]);
+        }
+    })
+}
+
+fn check_with(
+    path: &Path,
+    expected: &str,
+    hash: impl FnOnce(&mut File, &mut Sha256) -> std::io::Result<()>,
+) -> Result<(), String> {
     if !path.is_absolute() || expected.len() != 64 {
         return Err("invalid embedded native SDK pin".into());
     }
@@ -226,14 +287,7 @@ fn check(path: &Path, expected: &str) -> Result<(), String> {
         return Err(format!("invalid native SDK file: {}", path.display()));
     }
     let mut hasher = Sha256::new();
-    let mut buffer = [0; 65536];
-    loop {
-        let count = file.read(&mut buffer).map_err(|e| e.to_string())?;
-        if count == 0 {
-            break;
-        }
-        hasher.update(&buffer[..count]);
-    }
+    hash(&mut file, &mut hasher).map_err(|e| e.to_string())?;
     let actual = hasher.finalize();
     let expected = expected.as_bytes();
     const HEX: &[u8] = b"0123456789abcdef";
@@ -279,6 +333,76 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn linker_reads_hash_short_chunks_through_eof_and_propagate_errors() {
+        // Independent SHA-256 answers from System.Security.Cryptography.SHA256.
+        let mut bytes = vec![0; 131073];
+        bytes[0] = 1;
+        bytes[65536] = 2;
+        bytes[131072] = 3;
+        let mut digest = Sha256::new();
+        hash_ahead(&mut &bytes[..], &mut digest).unwrap();
+        assert_eq!(
+            digest
+                .finalize()
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>(),
+            "5e5060e02534bc26ba1733387b2afd62ee40b6c62e08ed1435bfd76d66ccc765"
+        );
+        bytes[65535] = 3;
+        let mut digest = Sha256::new();
+        hash_ahead(&mut (&bytes[..7]).chain(&bytes[7..65536]), &mut digest).unwrap();
+        assert_eq!(
+            digest
+                .finalize()
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>(),
+            "02b84798348881f872c87395de50630d6dd85d8c6c144f8ca8ceb810b0ec9947"
+        );
+
+        struct Fault;
+        impl Read for Fault {
+            fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+                Err(std::io::Error::other("late linker read failure"))
+            }
+        }
+        let mut failing = (&bytes[..]).chain(Fault);
+        assert_eq!(
+            hash_ahead(&mut failing, &mut Sha256::new())
+                .unwrap_err()
+                .to_string(),
+            "late linker read failure"
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "interleaved Windows full SDK verification diagnostic"]
+    fn compare_windows_sdk_reads() {
+        let workers = std::thread::available_parallelism().unwrap().get();
+        for pair in 0..=16 {
+            for ahead in [pair % 2 == 0, pair % 2 != 0] {
+                let start = std::time::Instant::now();
+                let sdk = Sdk::admit(
+                    "x86_64-pc-windows-msvc",
+                    Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")),
+                )
+                .unwrap();
+                assert!(workers > sdk.pins.len() + 1, "no spare SDK worker");
+                if ahead {
+                    sdk.check_link_inputs_with_workers(workers).unwrap();
+                } else {
+                    sdk.check_inputs::<false>(workers).unwrap();
+                }
+                let ns = start.elapsed().as_nanos();
+                eprintln!("pair={pair} workers={workers} ahead={ahead} ns={ns}");
+            }
+        }
+    }
+
     #[test]
     fn parallel_checks_rehash_bytes_and_preserve_pin_error_order() {
         const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
@@ -320,7 +444,18 @@ mod tests {
         );
         for first in [1, 0, 2] {
             if first == 0 {
+                let modified = fs::metadata(&paths[0]).unwrap().modified().unwrap();
                 fs::write(&paths[0], b"abd").unwrap();
+                fs::OpenOptions::new()
+                    .write(true)
+                    .open(&paths[0])
+                    .unwrap()
+                    .set_times(fs::FileTimes::new().set_modified(modified))
+                    .unwrap();
+                assert_eq!(
+                    fs::metadata(&paths[0]).unwrap().modified().unwrap(),
+                    modified
+                );
             } else if first == 2 {
                 for path in &paths[..2] {
                     fs::write(path, b"abc").unwrap();

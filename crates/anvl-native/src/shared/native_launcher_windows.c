@@ -113,6 +113,17 @@ int wmain(int argc, wchar_t **argv) {
         if (!valid_nonce(argv[2])||swprintf(profile_name,64,L"ANVL-native-%ls",argv[2])<0) return 127;
         return cleanup_profile(profile_name)?0:127;
     }
+    if (argc==5 && !wcscmp(argv[4],L"--await-link")) {
+        /* A private pipe must contain exactly one release byte and EOF.
+           The worker still receives only NUL as its standard input. */
+        HANDLE gate=GetStdHandle(STD_INPUT_HANDLE);
+        unsigned char byte;
+        DWORD n;
+        if (GetFileType(gate)!=FILE_TYPE_PIPE ||
+            !ReadFile(gate,&byte,1,&n,NULL) || n!=1 || byte!='G' ||
+            ReadFile(gate,&byte,1,&n,NULL) || GetLastError()!=ERROR_BROKEN_PIPE) return 127;
+        --argc;
+    }
     if (argc != 4 || !valid_nonce(argv[3])) return 127;
     if (wcslen(argv[1])>=7&&!wcsncmp(argv[1],L"\\\\?\\",4) && argv[1][5]==L':') argv[1]+=4;
     unsigned port = 0;

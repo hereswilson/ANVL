@@ -111,7 +111,7 @@ fn host_target() -> Target {
         Target::LinuxX64V2
     }
 }
-fn lowered(source: &str) -> VerifiedLoweredProgram {
+pub(super) fn lowered(source: &str) -> VerifiedLoweredProgram {
     let mut budget = anvl_semantic::AdmissionBudget::new(
         anvl_semantic::AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap(),
     );

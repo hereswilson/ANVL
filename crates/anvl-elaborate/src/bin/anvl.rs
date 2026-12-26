@@ -1123,33 +1123,45 @@ fn execute_native(
         },
     )
     .map_err(|e| format!("native execution failed: {e:?}"))?;
-    let linked = artifact
-        .link(workers)
-        .map_err(|e| format!("native execution failed: {e:?}"))?;
-    if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
-        for (stage, time) in [
-            if llvm {
-                ("LLVM IR", artifact.times.llvm)
-            } else {
-                ("Cranelift", artifact.times.cranelift)
-            },
-            ("native object", artifact.times.object),
-            ("native SDK verification", linked.sdk_time),
-            ("native staging", linked.staging_time),
-            ("native link", linked.link_time),
-            ("clean native build", compilation_started.elapsed()),
-        ] {
-            eprintln!(
-                "compile stage: {stage}: {:.3} ms",
-                time.as_secs_f64() * 1000.
-            );
+    let report = |linked: &shared::native::LinkedProgram<'_>| {
+        if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+            for (stage, time) in [
+                if llvm {
+                    ("LLVM IR", artifact.times.llvm)
+                } else {
+                    ("Cranelift", artifact.times.cranelift)
+                },
+                ("native object", artifact.times.object),
+                ("native SDK verification", linked.sdk_time),
+                ("native staging", linked.staging_time),
+                ("native link", linked.link_time),
+                ("clean native build", compilation_started.elapsed()),
+            ] {
+                eprintln!(
+                    "compile stage: {stage}: {:.3} ms",
+                    time.as_secs_f64() * 1000.
+                );
+            }
         }
-    }
-    let execution = linked
-        .execute_ordinary(input)
+    };
+    #[cfg(windows)]
+    let (execution, overlap) = artifact
+        .link_and_execute_ordinary(workers, input, report)
         .map_err(|e| format!("native execution failed: {e:?}"))?;
+    #[cfg(not(windows))]
+    let execution = {
+        let linked = artifact
+            .link(workers)
+            .map_err(|e| format!("native execution failed: {e:?}"))?;
+        report(&linked);
+        linked
+            .execute_ordinary(input)
+            .map_err(|e| format!("native execution failed: {e:?}"))?
+    };
     if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         for (stage, time) in [
+            #[cfg(windows)]
+            ("native link child overlap", overlap),
             ("native child", execution.wall_time),
             ("native kernel", execution.kernel_time),
         ] {
