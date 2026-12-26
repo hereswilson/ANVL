@@ -1067,7 +1067,7 @@ impl ConstBuilder<'_> {
         }
         let segments = pattern::path_segments(&path);
         if let Some(value) = self.build_prelude_integer(&segments, expected, node) {
-            return Some(value);
+            return value;
         }
         let id = expression_id(self.module, node);
         self.build_case(&segments, None, expected, &id, depth)
@@ -1104,12 +1104,14 @@ impl ConstBuilder<'_> {
         })
     }
 
+    /// `u8::MAX` and the others like it. The outer `None` says that the path names something
+    /// else.
     fn build_prelude_integer(
         &mut self,
         segments: &[Box<str>],
         expected: Option<&CanonicalType>,
         node: &SyntaxNode,
-    ) -> Option<ConstExpr> {
+    ) -> Option<Option<ConstExpr>> {
         let path = segments
             .iter()
             .map(AsRef::as_ref)
@@ -1121,7 +1123,9 @@ impl ConstBuilder<'_> {
         let primitive = PrimitiveType::parse(binding.ty)?;
         let ty = CanonicalType::Primitive(primitive);
         let id = expression_id(self.module, node);
-        let ty = check_synthesized(ty, expected, &id, self.checker)?;
+        let Some(ty) = check_synthesized(ty, expected, &id, self.checker) else {
+            return Some(None);
+        };
         let text = if self.state.config.pointer_width == 32 {
             binding.value_32
         } else {
@@ -1139,11 +1143,11 @@ impl ConstBuilder<'_> {
         } else {
             ConstValue::Unsigned(text.parse().ok()?)
         };
-        Some(ConstExpr {
+        Some(Some(ConstExpr {
             ty,
             expression: id.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Literal(value),
-        })
+        }))
     }
 
     /// A case of an enum, with the values of a call. The outer `None` says that the path
@@ -1160,18 +1164,46 @@ impl ConstBuilder<'_> {
         let given = values.map(<[_]>::len);
         let case = pattern::usable_case(case, given, expected, id, self.checker);
         Some(case.and_then(|case| {
-            let (ty, arguments, definition) = self.nominal(&case.symbol, expected, id)?;
+            pattern::expect_nominal(&case.symbol, expected, id, self.checker)?;
+            let definition = self.nominals.get(&case.symbol)?.clone();
             let ConstNominalShape::Variants(variants) = &definition.shape else {
                 return None;
             };
             let variant = &variants[case.ordinal as usize];
-            let fields = std::iter::zip(&variant.fields, values.unwrap_or_default());
-            let fields = fields.map(|(field, value)| {
-                let ty = instantiate_field(field, &arguments)?;
+            let mut arguments = match expected {
+                Some(CanonicalType::Nominal { arguments, .. }) => {
+                    arguments.iter().cloned().map(Some).collect()
+                }
+                _ => vec![None; definition.generic_arity],
+            };
+            // As in a function, a value says what a type parameter stands for if nothing
+            // else does.
+            let mut fields = Vec::new();
+            for (field, value) in std::iter::zip(&variant.fields, values.unwrap_or_default()) {
+                let ty = field.instantiate(&arguments);
                 let value = child(value, SyntaxKind::Expression)?;
-                Some((None, self.build(&value, Some(&ty), depth + 1)?))
-            });
-            let fields = fields.collect::<Option<Box<[_]>>>()?;
+                let value = self.build(&value, ty.as_ref(), depth + 1)?;
+                if ty.is_none() {
+                    self.checker
+                        .begin_inference(arguments.len())
+                        .then_some(())?;
+                    let fits = self
+                        .checker
+                        .collect_evidence(field, &value.ty, id, &mut arguments);
+                    self.checker.end_inference(arguments.len());
+                    fits.then_some(())?;
+                }
+                fields.push((None, value));
+            }
+            let Some(arguments) = arguments.into_iter().collect() else {
+                self.checker.emit("T3004", id, None, None, true);
+                return None;
+            };
+            let ty = CanonicalType::Nominal {
+                symbol: case.symbol.clone(),
+                arguments,
+            };
+            let fields = fields.into_boxed_slice();
             Some(ConstExpr {
                 ty: check_synthesized(ty, expected, id, self.checker)?,
                 expression: id.expression_text(&self.checker.source_modules),

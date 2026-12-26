@@ -568,6 +568,10 @@ fn constants_report_the_same_mistakes_as_functions() {
             "N2001: Nothing here is named `Colour`.",
         ),
         (
+            "const C: u8 = ^u32::MAX;",
+            "T3003: Expected `u8`, found `u32`. Convert it with `u8(...)`.",
+        ),
+        (
             "const C: bool = ^Option::None == Option::None;",
             "T3004: Nothing here says which type this is. Write it down, as in `let x: Option<i64> = ...;`.",
         ),
@@ -1144,6 +1148,39 @@ fn what_cannot_be_built_yet_has_a_place_and_advice() {
         ),
     ] {
         check(program, message);
+    }
+}
+
+/// Each alias holds the one before, once or twice.
+#[test]
+fn a_type_that_is_too_large_or_too_deep_has_a_place() {
+    let aliases = |count: usize, next: &dyn Fn(usize) -> String| {
+        let lines = (1..=count).map(|i| format!("type A{i} = {}; ", next(i - 1)));
+        format!("type A0 = i64; {}", lines.collect::<String>())
+    };
+    let twice = aliases(14, &|i| format!("(A{i}, A{i})"));
+    let deep = aliases(127, &|i| format!("Option<A{i}>"));
+    let large = "T3007: A type here has more than 65,536 parts. A type that holds another one twice, as in `(T, T)`, doubles in size at every step.";
+    let levels = "T3007: A type here has too many levels inside each other. A type that holds another one, as in `Option<T>`, adds one. A struct in between starts again.";
+    for (before, declaration, message) in [
+        (&twice, "fn ^f(a: A14) -> i64 !{} { 1 }", large),
+        (&twice, "fn ^f() -> A14 !{} { loop {} }", large),
+        (
+            &twice,
+            "fn ^f(a: A12, b: A12, c: A12, d: A12, e: A12, f: A12, g: A12, h: A12, i: A12) !{} {}",
+            large,
+        ),
+        (&twice, "struct ^S { a: A14, }", large),
+        (&twice, "enum ^F { X(A14), }", large),
+        (&twice, "const ^C: (A14, A14) = 1;", large),
+        (&deep, "const ^C: Option<A127> = Option::None;", levels),
+        (
+            &deep,
+            "fn ^f() !{} { let a: Option<A127> = Option::None; }",
+            levels,
+        ),
+    ] {
+        check(&format!("{before}{declaration}"), message);
     }
 }
 

@@ -194,6 +194,9 @@ impl Explained<'_> {
                 "This struct has a private field. End the pattern with `..` to skip it.".into()
             }
             "type_parts" => crate::pipeline::TYPE_TOO_LARGE.into(),
+            "type_depth" => {
+                "A type here has too many levels inside each other. A type that holds another one, as in `Option<T>`, adds one. A struct in between starts again.".into()
+            }
             "range_of_integers" => {
                 "A `for` loop counts, so both ends of its range must be integers.".into()
             }

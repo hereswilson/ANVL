@@ -2387,6 +2387,20 @@ impl TypeChecker {
         }
     }
 
+    /// The result, or `None` if it breaks a limit. That ends the check at this declaration.
+    fn within_limits<T>(
+        &mut self,
+        symbol: &str,
+        result: Result<T, TypeError>,
+    ) -> Result<Option<T>, TypeError> {
+        let Err(TypeError::LimitExceeded(limit)) = result else {
+            return result.map(Some);
+        };
+        self.current_declaration = Some(symbol.into());
+        self.exhaust(limit);
+        Ok(None)
+    }
+
     fn exhaust(&mut self, limit: TypeLimit) {
         if self.exhausted {
             return;
@@ -2412,7 +2426,8 @@ impl TypeChecker {
             constant_detail: None,
             pattern_detail: None,
             access_conflict: None,
-            reason: (limit == TypeLimit::TypeParts).then_some(limit.as_str()),
+            reason: matches!(limit, TypeLimit::TypeParts | TypeLimit::TypeDepth)
+                .then_some(limit.as_str()),
             mistake: None,
             effect_detail: None,
         });
@@ -7384,13 +7399,14 @@ fn check_modules_inner(
         .map(|(key, root)| (key.clone(), index_declarations(root)))
         .collect::<BTreeMap<_, _>>();
     instantiation::validate_source_types(resolved, &declaration_nodes, &mut checker);
+    let rejected = |checker: TypeChecker| {
+        let width = const_config.pointer_width();
+        Ok(instantiation::rejected_graph(
+            inputs, resolved, checker, width,
+        ))
+    };
     if !checker.diagnostics.is_empty() || checker.exhausted {
-        return Ok(instantiation::rejected_graph(
-            inputs,
-            resolved,
-            checker,
-            const_config.pointer_width(),
-        ));
+        return rejected(checker);
     }
     let mut aliases = BTreeMap::<Box<str>, AliasDefinition>::new();
     for module in resolved.modules() {
@@ -7442,12 +7458,7 @@ fn check_modules_inner(
         }
     }
     if !checker.diagnostics.is_empty() || checker.exhausted {
-        return Ok(instantiation::rejected_graph(
-            inputs,
-            resolved,
-            checker,
-            const_config.pointer_width(),
-        ));
+        return rejected(checker);
     }
     let mut equality_definitions = Vec::new();
     for module in resolved.modules() {
@@ -7482,7 +7493,10 @@ fn check_modules_inner(
                         limits.max_type_depth,
                     )
                 })
-                .collect::<Result<Box<[_]>, _>>()?;
+                .collect::<Result<Box<[_]>, _>>();
+            let Some(fields) = checker.within_limits(symbol.id(), fields)? else {
+                return rejected(checker);
+            };
             equality_definitions.push(EqualityDefinition::structural(
                 symbol.id(),
                 generics.len(),
@@ -7501,12 +7515,7 @@ fn check_modules_inner(
     let endless = |diagnostic: &TypeDiagnostic| matches!(diagnostic.code, "T3006" | "T3008");
     if checker.exhausted || checker.diagnostics.iter().any(endless) {
         // The rest of the check expands these types, so it needs them to end.
-        return Ok(instantiation::rejected_graph(
-            inputs,
-            resolved,
-            checker,
-            const_config.pointer_width(),
-        ));
+        return rejected(checker);
     }
     let copy_definitions = ownership::copy_definitions(&equality_definitions)?;
     for module in resolved.modules() {
@@ -7562,13 +7571,17 @@ fn check_modules_inner(
                         .ok_or(TypeError::InvalidCanonicalType)?;
                     let raw =
                         parse_source_type(&annotation, module, &[])?.canonical_parameterized()?;
-                    expand_alias_type(
+                    let expanded = expand_alias_type(
                         &raw,
                         &aliases,
                         &mut AliasExpansion::new(),
                         1,
                         limits.max_type_depth,
-                    )?
+                    );
+                    let Some(ty) = checker.within_limits(symbol.id(), expanded)? else {
+                        return rejected(checker);
+                    };
+                    ty
                 }
                 DeclarationKind::Fn => {
                     let previous_declaration =
@@ -7581,11 +7594,14 @@ fn check_modules_inner(
                         &mut checker,
                     );
                     checker.current_declaration = previous_declaration;
-                    let function = expand_source_function_aliases(
+                    let expanded = expand_source_function_aliases(
                         parse_source_function(declaration_node, symbol.id(), module)?,
                         &aliases,
                         limits.max_type_depth,
-                    )?;
+                    );
+                    let Some(function) = checker.within_limits(symbol.id(), expanded)? else {
+                        return rejected(checker);
+                    };
                     let ty = function.canonical.clone();
                     effects::register_function(&function, &mut checker);
                     functions_by_id.insert(symbol.id().into(), function);
@@ -7595,7 +7611,10 @@ fn check_modules_inner(
             if symbol.kind() == DeclarationKind::Const {
                 values_by_id.insert(symbol.id().into(), ty.clone());
             }
+            // All parameters of a function together can still be too much.
+            let previous = checker.current_declaration.replace(symbol.id().into());
             let accepted = checker.accept(ty);
+            checker.current_declaration = previous;
             declarations.push(CheckedDeclaration {
                 symbol: symbol.id().into(),
                 ty: accepted,
