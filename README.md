@@ -685,7 +685,7 @@ The CLI also enables the opt-in native adapters. Cargo checks the compiler,
 linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
 Ubuntu 24.04 uses `gcc-13-x86-64-linux-gnu` and `libgcc-13-dev` at
-`13.3.0-6ubuntu2~24.04.2` with static glibc `2.39-0ubuntu8.13`. Both use the pinned
+`13.3.0-6ubuntu2~24.04.2` with static glibc `2.39-0ubuntu8.14`. Both use the pinned
 Rust toolchain's `rust-lld`. Missing files or SHA-256 mismatches at this
 check produce a warning. The CLI still supports `check`, `impact` and
 interpreted `run`, and native requests report the SDK failure. Once the checks pass,

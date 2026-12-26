@@ -3550,7 +3550,7 @@ cargo build --release --locked -p anvl-host --example anvl-log-worker
 
 Ubuntu 24.04 x86-64 under WSL2 requires a Linux-native source directory, systemd
 user manager, cgroup v2, gcc-13-x86-64-linux-gnu and libgcc-13-dev
-13.3.0-6ubuntu2~24.04.2, static glibc 2.39-0ubuntu8.13. Use a separate
+13.3.0-6ubuntu2~24.04.2, static glibc 2.39-0ubuntu8.14. Use a separate
 Linux target. The launcher requires the matching binary at a fixed
 checkout-relative path. In a fresh mirror with no worker there:
 
