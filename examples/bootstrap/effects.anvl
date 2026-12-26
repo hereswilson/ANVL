@@ -100,7 +100,10 @@ fn all_effects(pieces: Pieces, words: Words, types: Types, node: usize) -> u64 !
 }
 
 fn check_clause(inout pieces: Pieces, words: Words, types: Types, node: usize, allowed: u64) !{panic} {
-    for i in node + 1 - usize(pieces[node].size)..node + 1 { if pieces[i].mistake != Mistake::Nothing { return; }; };
+    for i in node + 1 - usize(pieces[node].size)..node + 1 {
+        let mistake = pieces[i].mistake;
+        if mistake != Mistake::Nothing && mistake != Mistake::MoreEffects { return; };
+    };
     let contract = find_part(pieces, node, Syntax::ContractClause);
     if contract != NONE && allowed & PANIC == 0 {
         report(inout pieces, usize(contract), Mistake::NeedsPanic, NONE, NONE);

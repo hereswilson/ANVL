@@ -336,8 +336,8 @@ pub fn fit(inout pieces: Pieces, types: Types, node: usize, ty: u32, wanted: u32
     let both = have.form == Form::Function && need.form == Form::Function;
     // A function that does less than it may fits as well.
     if both && have.of == need.of && have.parts == need.parts {
-        if have.size & need.size == have.size { return wanted; };
-        return report(inout pieces, node, Mistake::MoreEffects, wanted, ty);
+        if have.size & need.size != have.size { report(inout pieces, node, Mistake::MoreEffects, wanted, ty); };
+        return wanted;
     };
     report(inout pieces, node, Mistake::Mismatch, wanted, ty)
 }

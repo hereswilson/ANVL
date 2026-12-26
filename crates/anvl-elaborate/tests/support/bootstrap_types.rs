@@ -1252,6 +1252,44 @@ fn mistakes_are_found_where_they_are() {
     });
 }
 
+/// One mistake does not hide another that has nothing to do with it.
+#[test]
+fn several_mistakes_are_all_found() {
+    let compiled = compiled();
+    let start = "enum K { Red, Green, } fn eat(take t: text) -> u32 !{} { 1 }
+        fn loud(n: u32) -> u32 !{panic} { n + 1 } fn apply(f: fn(u32) -> u32 !{}) -> u32 !{} { f(1) }";
+    let programs: &[(&str, &[&str])] = &[
+        (
+            "fn main() -> u32 !{} { let t = \"x\"; let a = eat(take t); let b = eat(take t); apply(loud) }",
+            &["E5001 loud", "O4001 t"],
+        ),
+        (
+            "fn main() -> u32 !{} { let t = text::clone(\"x\"); apply(loud) }",
+            &["E5001 text::clone(\"x\")", "E5001 loud"],
+        ),
+        (
+            "fn main(k: K) -> u32 !{} { match k { K::Red => 1_u8, } }",
+            &["T3003 1_u8", "T3020 match k { K::Red => 1_u8, }"],
+        ),
+        (
+            "fn main(k: K) -> u8 !{} { match k { K::Red => 1, K::Green => (2 == 2), } }",
+            &["T3001 2 == 2"],
+        ),
+    ];
+    each(programs, |(source, expected)| {
+        let source = format!("{start}\n{source}");
+        let output = run(&compiled, &source, 0);
+        let found = described(&source, &output);
+        let wrong: Vec<_> = found.iter().filter(|line| !line.contains(": ")).collect();
+        for mistake in *expected {
+            let same = wrong.iter().filter(|line| line.as_str() == *mistake);
+            assert_eq!(same.count(), 1, "{source}: {wrong:?}");
+        }
+        assert_eq!(wrong.len(), expected.len(), "{source}: {wrong:?}");
+        assert_eq!(differs(&[("main", &source)], &output), None);
+    });
+}
+
 /// Each line of `type B = (A, A);` doubles a type, so 24 of them ask for 16 million parts.
 #[test]
 fn a_type_stays_within_the_limits() {

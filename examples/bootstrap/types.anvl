@@ -154,13 +154,15 @@ fn forget_blocks(inout pieces: Pieces, file: usize) !{panic} {
     };
 }
 
-// Whether there is a mistake, or one that leaves a type without an end.
+// Whether there is a mistake, or one that leaves a type without an end. A value that does too
+// much still has its type.
 fn is_wrong(pieces: Pieces, from: usize, to: usize, endless: bool) -> bool !{panic} {
     for i in from..to {
         match pieces[i].mistake {
             Mistake::Nothing => {},
             Mistake::Endless => { return true; },
             Mistake::Growing => { return true; },
+            Mistake::MoreEffects => {},
             _ => { if !endless { return true; }; },
         };
     };
