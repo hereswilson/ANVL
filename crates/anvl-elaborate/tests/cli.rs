@@ -132,6 +132,60 @@ fn cli_nested_records_fit_the_default_process_stack() {
 }
 
 #[test]
+fn very_long_and_very_deep_programs_get_an_answer() {
+    let sum = format!(
+        "const A: u32 = {};\nfn main() -> u32 !{{}} {{ A }}",
+        ["1"; 8_000].join(" + ")
+    );
+    let both = format!(
+        "const A: bool = {};\nfn main() -> bool !{{}} {{ A }}",
+        ["true"; 8_000].join(" && ")
+    );
+    let turned = format!(
+        "const A: bool = {}true;\nfn main() -> bool !{{}} {{ A }}",
+        "!".repeat(30_001)
+    );
+    let calls = |count: usize| {
+        format!(
+            "fn main() -> u8 !{{panic}} {{ {}1{} }}",
+            "u8(".repeat(count),
+            ")".repeat(count)
+        )
+    };
+    let too_deep = "The code nests too deeply for the compiler here.";
+    let mut programs = vec![(sum, "8000"), (both, "true"), (turned, "false")];
+    programs.push((calls(12), "1"));
+    programs.push((calls(250), too_deep));
+    // From 256 on, the parser stops.
+    programs.extend(
+        (256..264)
+            .chain([1_000])
+            .map(|n| (calls(n), "Did not expect `u8` here.")),
+    );
+    let path = std::env::temp_dir().join(format!("anvl-long-{}.anvl", std::process::id()));
+    for (source, expected) in programs {
+        std::fs::write(&path, &source).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(&path)
+            .output()
+            .unwrap();
+        let answer = String::from_utf8_lossy(if output.status.success() {
+            &output.stdout
+        } else {
+            &output.stderr
+        });
+        assert!(
+            matches!(output.status.code(), Some(0 | 1)) && answer.contains(expected),
+            "{:?} for `{}...`: {answer}",
+            output.status,
+            &source[..60]
+        );
+    }
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn cli_reports_readable_source_errors_with_locations() {
     use std::io::Write;
     for (name, source, code, position, message) in [

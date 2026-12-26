@@ -21,6 +21,11 @@ fn main() {
         println!("cargo:rerun-if-changed={}", path.display());
         println!("cargo:rustc-cfg=anvl_release_launcher");
     }
+    // The parser accepts 256 levels, and as many nested calls need about 1 MiB of stack. That
+    // is all Windows gives to a main thread. Take 8 MiB, as on Linux.
+    if std::env::var("TARGET").as_deref() == Ok("x86_64-pc-windows-msvc") {
+        println!("cargo:rustc-link-arg-bin=anvl=/STACK:8388608");
+    }
     println!("cargo:rustc-check-cfg=cfg(anvl_llvm_sdk)");
     println!("cargo:rerun-if-env-changed=DEP_ANVL_NATIVE_SDK_LLVM_AVAILABLE");
     if std::env::var("DEP_ANVL_NATIVE_SDK_LLVM_AVAILABLE").as_deref() == Ok("1") {

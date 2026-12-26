@@ -16995,6 +16995,11 @@
       "inputs": 78,
       "stale": [
         {
+          "path": "crates/anvl-elaborate/build.rs",
+          "expected": "0a7f1ba9c7d4b294018911133878a320f1f7f11ebcdc803277f9972f50976004",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/Cargo.toml",
           "expected": "1cd471a6bbdd003b2c6cbfb936e6096686d1f6725923feaee7e5f25704179487",
           "missing": false

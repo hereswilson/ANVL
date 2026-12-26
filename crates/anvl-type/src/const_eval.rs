@@ -45,15 +45,26 @@ enum ConstExprKind {
         name: Box<str>,
         fields: Box<[(Option<Box<str>>, ConstExpr)]>,
     },
-    Operator {
-        operator: TypedOperator,
-        operands: Box<[ConstExpr]>,
+    /// `first`, then each operator in turn. `1 + 2 + 3` is flat, so a long sum needs no
+    /// more stack than a short one.
+    Operators {
+        first: Box<ConstExpr>,
+        steps: Box<[ConstStep]>,
     },
     Conversion {
         target: PrimitiveType,
         policy: ConversionPolicy,
         operand: Box<ConstExpr>,
     },
+}
+
+/// An operator after what stands before it, with the type of its result. A sign has no
+/// right side.
+#[derive(Clone)]
+struct ConstStep {
+    operator: TypedOperator,
+    right: Option<ConstExpr>,
+    ty: CanonicalType,
 }
 
 struct ConstEntry {
@@ -732,7 +743,9 @@ impl ConstBuilder<'_> {
             left_context = numeric_type(&operand.ty).then(|| operand.ty.clone());
             decided = Some((position, operand));
         }
-        let mut current = self.build(first, left_context.as_ref(), depth + 1)?;
+        let first = self.build(first, left_context.as_ref(), depth + 1)?;
+        let mut ty = first.ty.clone();
+        let mut steps = Vec::with_capacity(symbols.len());
         for (position, (symbol, right)) in symbols.iter().zip(&operands[1..]).enumerate() {
             let binding = operator_binding(symbol, 2)?;
             let right_context = if binding
@@ -741,7 +754,7 @@ impl ConstBuilder<'_> {
             {
                 shift_count_context(right, None, self.checker)
             } else {
-                source_operand_context(binding, 1, &[current.ty.clone()], expected)
+                source_operand_context(binding, 1, &[ty.clone()], expected)
             };
             let right = match decided.take_if(|(at, _)| *at == position + 1) {
                 Some((_, mut operand)) => {
@@ -756,26 +769,42 @@ impl ConstBuilder<'_> {
             };
             let operator = self.checker.check_operator(
                 symbol,
-                &[current.ty.clone(), right.ty.clone()],
+                &[ty, right.ty.clone()],
                 self.equality_definitions,
                 &expression_id(self.module, node),
             )?;
-            current = ConstExpr {
-                ty: operator.result().clone(),
-                expression: expression_id(self.module, node)
-                    .expression_text(&self.checker.source_modules),
-                kind: ConstExprKind::Operator {
-                    operator,
-                    operands: vec![current, right].into_boxed_slice(),
-                },
-            };
+            ty = operator.result().clone();
+            steps.push(ConstStep {
+                operator,
+                right: Some(right),
+                ty: ty.clone(),
+            });
         }
+        self.operators(node, first, steps, expected)
+    }
+
+    fn operators(
+        &mut self,
+        node: &SyntaxNode,
+        first: ConstExpr,
+        mut steps: Vec<ConstStep>,
+        expected: Option<&CanonicalType>,
+    ) -> Option<ConstExpr> {
+        let expression =
+            expression_id(self.module, node).expression_text(&self.checker.source_modules);
+        let last = steps.last_mut()?;
         if let Some(expected) = expected {
-            self.checker
-                .check_value(&current.ty, expected, &current.expression)?;
-            current.ty = expected.clone();
+            self.checker.check_value(&last.ty, expected, &expression)?;
+            last.ty = expected.clone();
         }
-        Some(current)
+        Some(ConstExpr {
+            ty: last.ty.clone(),
+            expression,
+            kind: ConstExprKind::Operators {
+                first: Box::new(first),
+                steps: steps.into_boxed_slice(),
+            },
+        })
     }
 
     fn build_unary(
@@ -791,30 +820,24 @@ impl ConstBuilder<'_> {
         }
         let innermost = operator_binding(symbols.last()?, 1)?;
         let context = source_operand_context(innermost, 0, &[], expected);
-        let mut current = self.build(&operand, context.as_ref(), depth + 1)?;
+        let first = self.build(&operand, context.as_ref(), depth + 1)?;
+        let mut ty = first.ty.clone();
+        let mut steps = Vec::with_capacity(symbols.len());
         for symbol in symbols.iter().rev() {
             let operator = self.checker.check_operator(
                 symbol,
-                &[current.ty.clone()],
+                &[ty],
                 self.equality_definitions,
                 &expression_id(self.module, node),
             )?;
-            current = ConstExpr {
-                ty: operator.result().clone(),
-                expression: expression_id(self.module, node)
-                    .expression_text(&self.checker.source_modules),
-                kind: ConstExprKind::Operator {
-                    operator,
-                    operands: vec![current].into_boxed_slice(),
-                },
-            };
+            ty = operator.result().clone();
+            steps.push(ConstStep {
+                operator,
+                right: None,
+                ty: ty.clone(),
+            });
         }
-        if let Some(expected) = expected {
-            self.checker
-                .check_value(&current.ty, expected, &current.expression)?;
-            current.ty = expected.clone();
-        }
-        Some(current)
+        self.operators(node, first, steps, expected)
     }
 
     fn build_postfix(
@@ -1737,42 +1760,42 @@ fn evaluate(
                 checker,
             )
         }
-        ConstExprKind::Operator { operator, operands } => {
-            if operator.evaluation() == EvaluationMode::LeftToRightShortCircuit {
-                let left = evaluate(&operands[0], constants, state, checker)?;
-                let ConstValue::Bool(left_bool) = &*left else {
-                    return Err(EvalError::Poisoned);
-                };
-                if (operator.symbol() == "&&" && !left_bool)
-                    || (operator.symbol() == "||" && *left_bool)
-                {
-                    return state.value(
-                        ConstValue::Bool(*left_bool),
-                        &expression.expression,
-                        checker,
-                    );
-                }
-                let right = evaluate(&operands[1], constants, state, checker)?;
-                return apply_operator(expression, operator, &[left, right], state, checker);
+        ConstExprKind::Operators { first, steps } => {
+            let text = &expression.expression;
+            // One for the expression has been counted.
+            if !state.charge(ConstLimit::OperationSteps, steps.len() - 1, text, checker) {
+                return Err(EvalError::Limit);
             }
-            let values = operands
-                .iter()
-                .map(|operand| evaluate(operand, constants, state, checker))
-                .collect::<Result<Vec<_>, _>>()?;
-            apply_operator(expression, operator, &values, state, checker)
+            let mut value = evaluate(first, constants, state, checker)?;
+            for step in steps {
+                if step.operator.evaluation() == EvaluationMode::LeftToRightShortCircuit {
+                    let left = as_bool(&value).ok_or(EvalError::Poisoned)?;
+                    if left == (step.operator.symbol() == "||") {
+                        value = state.value(ConstValue::Bool(left), text, checker)?;
+                        continue;
+                    }
+                }
+                let mut operands = vec![value];
+                if let Some(right) = &step.right {
+                    operands.push(evaluate(right, constants, state, checker)?);
+                }
+                value = apply_operator(step, text, &operands, state, checker)?;
+            }
+            Ok(value)
         }
     }
 }
 
 fn apply_operator(
-    expression: &ConstExpr,
-    operator: &TypedOperator,
+    step: &ConstStep,
+    expression: &str,
     operands: &[Arc<ConstValue>],
     state: &mut ConstState,
     checker: &mut TypeChecker,
 ) -> Result<Arc<ConstValue>, EvalError> {
+    let operator = &step.operator;
     let failure = |reason: &str| EvalError::Failure {
-        expression: expression.expression.clone(),
+        expression: expression.into(),
         reason: reason.into(),
     };
     let value = match (operator.symbol(), operands) {
@@ -1786,7 +1809,7 @@ fn apply_operator(
                 || as_bool(right).ok_or(EvalError::Poisoned)?,
         ),
         ("==" | "!=", [left, right]) => {
-            let equal = const_equal(left, right, state, checker, &expression.expression)?;
+            let equal = const_equal(left, right, state, checker, expression)?;
             ConstValue::Bool(if operator.symbol() == "==" {
                 equal
             } else {
@@ -1799,7 +1822,7 @@ fn apply_operator(
         ("+" | "-" | "*" | "/" | "%" | "&" | "|" | "^" | "<<" | ">>", [left, right]) => {
             numeric_binary(
                 operator.symbol(),
-                &expression.ty,
+                &step.ty,
                 left,
                 right,
                 state.config.pointer_width,
@@ -1808,14 +1831,14 @@ fn apply_operator(
         }
         ("-" | "~", [operand]) => numeric_unary(
             operator.symbol(),
-            &expression.ty,
+            &step.ty,
             operand,
             state.config.pointer_width,
         )
         .map_err(failure)?,
         _ => return Err(EvalError::Poisoned),
     };
-    state.value(value, &expression.expression, checker)
+    state.value(value, expression, checker)
 }
 
 fn as_bool(value: &ConstValue) -> Option<bool> {
