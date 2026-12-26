@@ -492,6 +492,31 @@ const WRONG: &[(&str, &str)] = &[
         "fn main(n: u32) -> u32 !{} requires result > n; { n }",
         "C6002 requires result > n;",
     ),
+    // A type parameter has to stand for something, even if only the function uses it.
+    (
+        "fn count<T>(n: u32) -> u32 !{} { n } fn main() -> u32 !{} { count(1) }",
+        "T3004 count(1)",
+    ),
+    (
+        "fn first<A, B>(take a: A) -> A !{} { take a } fn main() -> u8 !{} { first(1) }",
+        "T3004 first(1)",
+    ),
+    (
+        "fn count<T>(n: u32) -> u32 !{} { n }
+         fn main() -> u32 !{} { let g: fn(u32) -> u32 !{} = count; 1 }",
+        "T3004 count",
+    ),
+    // As a value, all of a generic function has to fit, not only its type parameters.
+    (
+        "fn size<T>(value: T) -> u8 !{} { 1 }
+         fn main() -> u32 !{} { let g: fn(bool) -> bool !{} = size; 1 }",
+        "T3001 size",
+    ),
+    (
+        "fn size<T>(value: T, n: u8) -> u8 !{} { n }
+         fn main() -> u32 !{} { let g: fn(bool, u16) -> u8 !{} = size; 1 }",
+        "T3001 size",
+    ),
     // This takes a value apart, and only `match` can do that yet.
     (
         "fn main() -> u32 !{} { let (a, b) = (1, 2); 3 }",
@@ -809,6 +834,11 @@ const WRONG_EFFECTS: &[(&str, &str)] = &[
     (
         "fn main() -> u32 !{} { let f: fn(u32) -> u32 !{net} = g; 1 } fn g(n: u32) -> u32 !{} { n }",
         "E5003 net",
+    ),
+    (
+        "fn noisy<T>(value: T) -> u8 !{panic} { panic(\"x\") }
+         fn main() -> u32 !{} { let g: fn(bool) -> u8 !{} = noisy; 1 }",
+        "E5001 noisy",
     ),
 ];
 
@@ -1135,7 +1165,11 @@ fn joined(files: &[(&str, &str)]) -> String {
 #[test]
 fn an_import_has_the_types_of_its_file() {
     let compiled = compiled();
-    let programs: [&[(&str, &str)]; 5] = [
+    let generic = "module main; use lib::{size, zero}; fn main() -> u8 !{} { let a: Option<u8> = zero(); let g: fn(bool) -> u8 !{} = size; g(true) }";
+    let lib = "module lib; pub fn size<T>(value: T) -> u8 !{} { 1 } pub fn count<T>(n: u32) -> u32 !{} { n }
+        pub fn zero<T>() -> Option<T> !{} { Option::None }";
+    let programs: [&[(&str, &str)]; 6] = [
+        &[("main", generic), ("lib", lib)],
         &[("main", example!("modules/01_shapes.anvl")), SHAPES],
         &[
             ("main", example!("modules/02_generic.anvl")),
@@ -1209,6 +1243,12 @@ fn an_import_has_the_types_of_its_file() {
         ],
         "T3001 initial",
     );
+    // The type parameters of an imported function have to stand for something too.
+    let open = "module main; use lib::count; fn main() -> u32 !{} { count(1) }";
+    mistake(&[("main", open), ("lib", lib)], "T3004 count(1)");
+    let other = "module main; use lib::size;
+        fn main() -> u32 !{} { let g: fn(bool) -> bool !{} = size; 1 }";
+    mistake(&[("main", other), ("lib", lib)], "T3001 size");
     let pattern = "module main; use vault::Verified;
         fn main(v: Verified) -> u32 !{} { match v { Verified { level } => level, } }";
     mistake(&[("main", pattern), VAULT], "N2005 Verified { level }");

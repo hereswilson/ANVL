@@ -185,17 +185,16 @@ fn check_call(
             let taken = types[usize(parameter)];
             let need = filled(inout types, inout s, taken.of, given, count);
             let value = argument_value(pieces, argument);
-            let later = need == UNKNOWN && round == 0 && needs_context(pieces, words, types, value);
+            // So does a generic function, which says nothing about the types that this one has.
+            let named = is_generic_value(pieces, words, value);
+            let later = need == UNKNOWN && round == 0 && (named || needs_context(pieces, words, types, value));
             if later { waits = true; pieces[here].found = 0; }
             else if round == 0 || pieces[here].found == 0 {
                 pieces[here].found = NONE;
                 let marked = words[usize(pieces[here].first)].kind == Kind::KwInout;
                 if marked != (taken.size == 1) { report(inout pieces, here, Mistake::Mismatch, NONE, NONE); };
                 let hint = if need == UNKNOWN && wanted != UNKNOWN && taken.of != UNKNOWN { NONE } else { need };
-                // A generic function says nothing about the types that this one has.
-                if hint == NONE && is_generic_value(pieces, words, value) {
-                    return report(inout pieces, node, Mistake::NeedsType, NONE, NONE);
-                };
+                if hint == NONE && named { return report(inout pieces, node, Mistake::NeedsType, NONE, NONE); };
                 let got = check(inout pieces, inout words, inout types, inout s, value, hint);
                 if got == UNKNOWN { vague = true; };
                 // A loop without an end says nothing about a type parameter.
@@ -211,10 +210,15 @@ fn check_call(
     };
     pieces[node].given = given_list(inout types, inout s, given, 0, count);
     let result = filled(inout types, inout s, function.of, given, count);
-    if result == UNKNOWN && function.of != UNKNOWN && !vague {
-        report(inout pieces, node, Mistake::NeedsType, NONE, NONE);
-    };
+    if !vague && leaves_open(given, count) { report(inout pieces, node, Mistake::NeedsType, NONE, NONE); };
     result
+}
+
+// Whether a type parameter still stands for nothing. It has to, even if it is only used
+// inside the function.
+fn leaves_open(given: [u32; 16], count: u32) -> bool !{panic} {
+    for i in 0..usize(count) { if given[i] == UNKNOWN { return true; }; };
+    false
 }
 
 // Whether the expression is only the name of a generic function.
@@ -242,7 +246,7 @@ fn given_list(inout types: Types, inout s: State, given: [u32; 16], from: u32, c
 }
 
 // Find out what the type parameters of `pattern` stand for. The result is whether it can
-// describe `ty` at all. Effects do not matter here.
+// describe `ty` where it has type parameters. The rest has to be compared after this.
 fn infer(types: Types, pattern: u32, ty: u32, inout given: [u32; 16]) -> bool !{panic} {
     let whole = types[usize(pattern)];
     let actual = types[usize(ty)];
@@ -271,7 +275,10 @@ pub fn check_generic_value(
     var given = [UNKNOWN; 16];
     if !infer(types, ty, wanted, inout given) { return report(inout pieces, node, Mistake::Mismatch, wanted, ty); };
     pieces[node].given = given_list(inout types, inout s, given, 0, count);
-    wanted
+    let own = filled(inout types, inout s, ty, given, count);
+    let result = fit(inout pieces, types, node, own, wanted);
+    if leaves_open(given, count) { report(inout pieces, node, Mistake::NeedsType, NONE, ty); };
+    result
 }
 
 // `u8(n)` and `u8::checked_from(n)`. `way` is the known name behind the type, or 0.
