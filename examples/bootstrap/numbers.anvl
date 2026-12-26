@@ -1,87 +1,63 @@
+use fractions::{known_fraction, whole};
 use lexer::Kind;
 use members::{argument_list, argument_value, called_name};
 use names::Meaning;
 use parser::Syntax;
-use tables::{BOOL, F32, NONE, Pieces, USIZE, Words, find_part, is_integer};
+use tables::{CHAR, CHECKED_FROM, NEVER, NONE, OPTION, Pieces, UNKNOWN, USIZE, Word, Words, is_integer};
 
 // Numbers that are certain before the program runs: literals, constants, and what the
-// operators make of them. Only integers are followed, because only they can fail.
+// operators make of them. These are the integers and the codes of characters. The others are
+// in fractions.anvl.
 pub struct Number { pub negative: bool, pub size: u128, }
 
+// Two of the ways to convert a number, by their known names.
+const WRAPPING: u32 = 42;
+const SATURATING: u32 = 43;
+
 // What `bits` says about the name of a constant.
-const BUSY: u32 = 64;
-const DONE: u32 = 128;
-const KNOWN: u32 = 256;
-const NEGATIVE: u32 = 512;
+pub const BUSY: u32 = 64;
+pub const DONE: u32 = 128;
+pub const KNOWN: u32 = 256;
+pub const NEGATIVE: u32 = 512;
 
-// Work out what each constant of a file is. A constant can use later ones.
-pub fn value_constants(pieces: Pieces, inout words: Words, file: usize) !{panic} {
-    var item = pieces[file].part;
-    while item != NONE {
-        let piece = pieces[usize(item)];
-        let constant = piece.kind == Syntax::Item && pieces[usize(piece.part)].kind == Syntax::ConstDecl;
-        if constant { value_constant(pieces, inout words, usize(pieces[usize(piece.part)].first) + 1); };
-        item = piece.after;
-    };
-}
-
-fn value_constant(pieces: Pieces, inout words: Words, name: usize) !{panic} {
-    // One that needs itself never gets a value.
-    if words[name].bits != 0 { return; };
-    words[name].bits = BUSY;
-    let value = usize(find_part(pieces, usize(words[name].node), Syntax::Expression));
-    for i in pieces[value].first..pieces[value].end {
-        let meaning = words[usize(i)].meaning;
-        match meaning {
-            Meaning::Named(other) => {
-                if is_constant(pieces, words, other) { value_constant(pieces, inout words, usize(other)); };
-            },
-            _ => {},
-        };
-    };
-    words[name].bits = DONE;
-    match known(pieces, words, value) {
-        Option::Some(number) => {
-            words[name].bits = DONE | KNOWN | (if number.negative { NEGATIVE } else { 0 });
-            words[name].value = u64::wrapping_from(number.size);
-            words[name].seen = u32::wrapping_from(number.size >> 64);
-            words[name].asked = u32(number.size >> 96);
-        },
-        Option::None => {},
-    };
-}
-
-fn is_constant(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
+pub fn is_constant(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
     let item = words[usize(name)].node;
     item != NONE && pieces[usize(item)].kind == Syntax::ConstDecl
 }
 
-fn stored(words: Words, token: usize, negative: bool) -> Option<Number> !{panic} {
-    let word = words[token];
+// The number that a literal or a constant has.
+pub fn written(word: Word) -> Number !{panic} {
     let high = u128(word.asked) << 96 | u128(word.seen) << 64;
-    Option::Some(Number { negative: negative, size: high | u128(word.value) })
+    Number { negative: word.bits & NEGATIVE != 0, size: high | u128(word.value) }
+}
+
+// The same expression without the parentheses around it.
+pub fn inside(pieces: Pieces, words: Words, expression: usize) -> usize !{panic} {
+    var node = expression;
+    loop {
+        let piece = pieces[node];
+        let larger = piece.kind == Syntax::PathPrimary || piece.kind == Syntax::ArrayExpression
+            || piece.kind == Syntax::FieldInit;
+        if larger || piece.part == NONE { return node; };
+        let part = pieces[usize(piece.part)];
+        let same = part.first == piece.first && part.end == piece.end;
+        let group = piece.kind == Syntax::TupleOrGroup && words[usize(part.end)].kind == Kind::RightParen;
+        if part.after != NONE || (!same && !group) { return node; };
+        node = usize(piece.part);
+    }
 }
 
 // The value of an expression that has been checked, if it is certain.
 pub fn known(pieces: Pieces, words: Words, expression: usize) -> Option<Number> !{panic} {
     let ty = pieces[expression].ty;
-    if !is_integer(ty) { return Option::None; };
-    var node = expression;
-    loop {
-        let piece = pieces[node];
-        if piece.kind == Syntax::IntegerLiteral { return stored(words, usize(piece.first), false); };
-        if piece.kind == Syntax::PathPrimary { return known_name(pieces, words, node, ty); };
-        if piece.part == NONE { return Option::None; };
-        let part = pieces[usize(piece.part)];
-        if part.after != NONE { break; };
-        // Only parentheses and nothing else may stand around one part.
-        let same = part.first == piece.first && part.end == piece.end;
-        let group = piece.kind == Syntax::TupleOrGroup && words[usize(part.end)].kind == Kind::RightParen;
-        if !same && piece.kind == Syntax::Unary { return known_unary(pieces, words, node, ty); };
-        if !same && !group { return Option::None; };
-        node = usize(piece.part);
-    };
+    if !is_integer(ty) && ty != CHAR { return Option::None; };
+    let node = inside(pieces, words, expression);
     match pieces[node].kind {
+        Syntax::IntegerLiteral => Option::Some(written(words[usize(pieces[node].first)])),
+        Syntax::CharLiteral => Option::Some(written(words[usize(pieces[node].first)])),
+        Syntax::PathPrimary => known_name(pieces, words, node, ty),
+        Syntax::FieldInit => known_name(pieces, words, node, ty),
+        Syntax::Unary => known_unary(pieces, words, node, ty),
         Syntax::Additive => known_binary(pieces, words, node, ty),
         Syntax::Multiplicative => known_binary(pieces, words, node, ty),
         Syntax::Shift => known_binary(pieces, words, node, ty),
@@ -95,14 +71,14 @@ pub fn known(pieces: Pieces, words: Words, expression: usize) -> Option<Number> 
 
 // A constant, or the end of a type as in `u8::MAX`.
 fn known_name(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Number> !{panic} {
-    let name = usize(pieces[node].end) - 1;
-    match words[name].meaning {
+    let name = words[usize(pieces[node].end) - 1];
+    match name.meaning {
         Meaning::Named(other) => {
-            let bits = words[usize(other)].bits;
-            if !is_constant(pieces, words, other) || bits & KNOWN == 0 { return Option::None; };
-            stored(words, usize(other), bits & NEGATIVE != 0)
+            let constant = words[usize(other)];
+            if !is_constant(pieces, words, other) || constant.bits & KNOWN == 0 { return Option::None; };
+            Option::Some(written(constant))
         },
-        Meaning::Member => match words[name].known {
+        Meaning::Member => match name.known {
             51 => Option::Some(least(ty)),
             52 => Option::Some(Number { negative: false, size: most(ty) }),
             _ => Option::None,
@@ -111,7 +87,7 @@ fn known_name(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Numb
     }
 }
 
-fn known_unary(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Number> !{panic} {
+pub fn known_unary(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Number> !{panic} {
     let piece = pieces[node];
     var value = match known(pieces, words, usize(piece.part)) {
         Option::Some(number) => number,
@@ -150,28 +126,71 @@ fn known_binary(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Nu
     Option::Some(value)
 }
 
-// `u8(200_u32)` and its other forms.
-fn known_conversion(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Number> !{panic} {
+// The type that a conversion gives, or UNKNOWN for everything else.
+pub fn conversion(pieces: Pieces, words: Words, node: usize) -> u32 !{panic} {
+    if pieces[node].kind != Syntax::Postfix { return UNKNOWN; };
     let first = usize(pieces[node].part);
-    let call = usize(pieces[first].after);
-    if pieces[call].kind != Syntax::CallSuffix || pieces[call].after != NONE { return Option::None; };
-    // A function and a case have a type, and a name of their own.
+    let call = pieces[first].after;
     let name = called_name(pieces, first);
-    if pieces[call].wanted != NONE || name == NONE { return Option::None; };
-    let value = match known(pieces, words, argument_value(pieces, argument_list(pieces, call))) {
+    if call == NONE || name == NONE || pieces[usize(call)].kind != Syntax::CallSuffix { return UNKNOWN; };
+    // A function has a type.
+    if pieces[usize(call)].wanted != NONE { return UNKNOWN; };
+    let member = words[usize(name)].meaning == Meaning::Member;
+    let owner = words[usize(if member { name - 2 } else { name })];
+    match owner.meaning {
+        Meaning::BuiltIn => if owner.known > 3 && owner.known < OPTION { owner.known - 3 } else { UNKNOWN },
+        Meaning::Named(alias) => {
+            let item = words[usize(alias)].node;
+            if item != NONE && pieces[usize(item)].kind == Syntax::TypeAlias { words[usize(alias)].ty } else { UNKNOWN }
+        },
+        _ => UNKNOWN,
+    }
+}
+
+// The known name of the way in `u8::trunc_from(2.5)`, or 0 in `u8(2)`.
+pub fn conversion_way(pieces: Pieces, words: Words, node: usize) -> u32 !{panic} {
+    let name = called_name(pieces, usize(pieces[node].part));
+    let word = words[usize(name)];
+    if word.meaning == Meaning::Member { word.known } else { 0 }
+}
+
+fn converted(pieces: Pieces, node: usize) -> usize !{panic} {
+    argument_value(pieces, argument_list(pieces, usize(pieces[usize(pieces[node].part)].after)))
+}
+
+// `u8(200_u32)` and its other forms.
+pub fn known_conversion(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<Number> !{panic} {
+    if conversion(pieces, words, node) != ty { return Option::None; };
+    let source = converted(pieces, node);
+    let way = conversion_way(pieces, words, node);
+    let value = match known(pieces, words, source) {
         Option::Some(number) => number,
-        Option::None => { return Option::None; },
+        Option::None => {
+            let fraction = match known_fraction(pieces, words, source) {
+                Option::Some(number) => number,
+                Option::None => { return Option::None; },
+            };
+            match whole(fraction, way) {
+                Option::Some(number) => number,
+                Option::None => {
+                    if way != SATURATING { return Option::None; };
+                    // What is not a number becomes 0.
+                    if fraction != fraction { return Option::Some(Number { negative: false, size: 0 }); };
+                    return Option::Some(
+                        if fraction < 0.0 { least(ty) } else { Number { negative: false, size: most(ty) } }
+                    );
+                },
+            }
+        },
     };
-    let way = if words[usize(name)].meaning == Meaning::Member { words[usize(name)].known } else { 0 };
-    if way == 42 { return Option::Some(from_bits(to_bits(value), ty)); };
+    if way == WRAPPING { return Option::Some(from_bits(to_bits(value), ty)); };
     if fits(value, ty) { return Option::Some(value); };
-    if way != 43 { return Option::None; };
-    if value.negative { return Option::Some(least(ty)); };
-    Option::Some(Number { negative: false, size: most(ty) })
+    if way != SATURATING { return Option::None; };
+    Option::Some(if value.negative { least(ty) } else { Number { negative: false, size: most(ty) } })
 }
 
 // What an operator makes of two numbers, unless it fails.
-fn combine(operator: Kind, left: Number, right: Number, ty: u32) -> Option<Number> !{panic} {
+pub fn combine(operator: Kind, left: Number, right: Number, ty: u32) -> Option<Number> !{panic} {
     let opposite = left.negative != right.negative;
     let result = match operator {
         Kind::Plus => sum(left, right),
@@ -236,6 +255,8 @@ fn least(ty: u32) -> Number !{panic} {
 }
 
 fn fits(number: Number, ty: u32) -> bool !{panic} {
+    // Half of a pair in UTF-16 is no character.
+    if ty == CHAR { return !number.negative && number.size < 1114112 && (number.size < 55296 || number.size > 57343); };
     if !number.negative { return number.size <= most(ty); };
     is_signed(ty) && number.size <= most(ty) + 1
 }
@@ -274,6 +295,7 @@ pub fn can_fail(pieces: Pieces, words: Words, node: usize) -> bool !{panic} {
             };
             false
         },
+        Syntax::Postfix => can_fail_to_convert(pieces, words, node),
         _ => false,
     }
 }
@@ -293,11 +315,14 @@ pub fn can_miss(pieces: Pieces, words: Words, index: usize) -> bool !{panic} {
     }
 }
 
-// Whether a conversion can fail. `way` is the known name behind the type, or 0.
-pub fn can_fail_to_convert(pieces: Pieces, words: Words, value: usize, target: u32, way: u32) -> bool !{panic} {
-    let source = pieces[value].ty;
-    if way >= 41 && way <= 43 { return false; };
-    if target == F32 || target == F32 + 1 || target == BOOL { return false; };
+fn can_fail_to_convert(pieces: Pieces, words: Words, node: usize) -> bool !{panic} {
+    let target = conversion(pieces, words, node);
+    if !is_integer(target) || argument_list(pieces, usize(pieces[usize(pieces[node].part)].after)) == NONE {
+        return false;
+    };
+    let source = pieces[converted(pieces, node)].ty;
+    let way = conversion_way(pieces, words, node);
+    if source == UNKNOWN || source == NEVER || (way >= CHECKED_FROM && way <= SATURATING) { return false; };
     if way == 0 {
         // A character has 21 bits.
         let bits = if is_integer(source) { width(source) } else { 21 };
@@ -306,10 +331,7 @@ pub fn can_fail_to_convert(pieces: Pieces, words: Words, value: usize, target: u
         let fits_always = if sign { is_signed(target) && bits <= room + 1 } else { bits <= room };
         if fits_always && !narrow(source, target) { return false; };
     };
-    match known(pieces, words, value) {
-        Option::Some(number) => !fits(number, target),
-        Option::None => true,
-    }
+    match known_conversion(pieces, words, node, target) { Option::Some(_) => false, Option::None => true, }
 }
 
 // The size of a `usize` depends on the computer. A program must work with 32 bits and

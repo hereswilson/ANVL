@@ -3,7 +3,7 @@ use names::Meaning;
 use parser::Syntax;
 use tables::{
     BOX, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN, Words, arity,
-    count_parts, enter_member, entry, find_part, made, member_name, replaced, report,
+    count_parts, enter_member, entry, find_part, made, member_name, refuse_large, replaced, report,
 };
 
 pub fn enter_item(pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
@@ -171,6 +171,13 @@ fn read_types(
 }
 
 pub fn read_type(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
+) -> u32 !{panic} {
+    let ty = read_core(inout pieces, inout words, inout types, inout s, node);
+    if refuse_large(inout pieces, inout s, node) { UNKNOWN } else { ty }
+}
+
+fn read_core(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
 ) -> u32 !{panic} {
     let piece = pieces[node];

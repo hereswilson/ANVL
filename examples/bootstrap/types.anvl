@@ -1,4 +1,5 @@
 use check::{check_constant, check_function};
+use constants::{Work, compute_constants};
 use contents::check_storage;
 use effects::check_effects;
 use files::{enter_names, link_imports};
@@ -6,7 +7,6 @@ use growth::check_growth;
 use lexer::Kind;
 use names::resolve_names;
 use nfc::nfc;
-use numbers::value_constants;
 use ownership::check_ownership;
 use parser::{Syntax, empty_tree, error_end, parse_file, parser, scan};
 use string_builder::{
@@ -14,7 +14,7 @@ use string_builder::{
 };
 use tables::{
     Form, Mistake, NONE, Pieces, State, Types, UNKNOWN, Words, basic_types, empty_pieces, empty_words,
-    enter_pieces, enter_words,
+    enter_pieces, enter_words, refuse_large,
 };
 use written::{enter_item, read_item};
 
@@ -47,7 +47,7 @@ fn check_words(src: text, inout words: Words) -> text !{alloc, panic} {
     var own = count;
     while pieces[own - 1].first != 0 { own = own - usize(pieces[own - 1].size); };
     var types = basic_types();
-    var s = State { types: 19, result: NONE, wanted: NONE, given: NONE, own: pieces[own - 1].end };
+    var s = State { types: 19, result: NONE, wanted: NONE, given: NONE, own: pieces[own - 1].end, large: false };
     check_files(inout pieces, inout words, inout types, inout s, own, count);
     type_lines(src, pieces, words, types, own)
 }
@@ -89,11 +89,12 @@ fn check_files(
     check_growth(inout pieces, inout words, types, file, false);
     if is_wrong(pieces, 0, file, true) { return; };
     // Constants can be used everywhere, also those of other files.
+    var work = Work { values: 0, steps: 0, size: 0, why: Mistake::Nothing };
     for round in 0..2_u32 {
         var rest = count;
         while rest != 0 {
             if round == 0 { check_items(inout pieces, inout words, inout types, inout s, rest - 1, 3); }
-            else { value_constants(pieces, inout words, rest - 1); };
+            else { compute_constants(inout pieces, inout words, inout work, rest - 1); };
             rest = rest - usize(pieces[rest - 1].size);
         };
     };
@@ -130,6 +131,7 @@ fn check_items(
             if round == 3 && kind == Syntax::ConstDecl {
                 check_constant(inout pieces, inout words, inout types, inout s, node);
             };
+            refuse_large(inout pieces, inout s, node);
         };
         item = piece.after;
     };
@@ -195,11 +197,13 @@ fn code(mistake: Mistake) -> text {
         Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Private => "N2005 ",
         Mistake::Range => "T3002 ",
         Mistake::Conversion => "T3003 ", Mistake::NeedsType => "T3004 ", Mistake::Ignored => "T3012 ",
-        Mistake::Endless => "T3006 ", Mistake::Growing => "T3008 ",
+        Mistake::Endless => "T3006 ", Mistake::LargeType => "T3007 ", Mistake::Growing => "T3008 ",
         Mistake::MissingCase => "T3020 ", Mistake::NeverReached => "T3021 ",
         Mistake::Empty => "O4001 ", Mistake::NeedsTake => "O4002 ", Mistake::OnlyRead => "O4003 ",
         Mistake::InUse => "O4004 ", Mistake::OnlyLent => "O4005 ", Mistake::OnlyPart => "O4006 ",
         Mistake::NotChangeable => "O4007 ",
+        Mistake::NotConstant => "K6101 ", Mistake::Circle => "K6102 ", Mistake::Fails => "K6103 ",
+        Mistake::TooLarge => "K6104 ",
         Mistake::NeedsPanic => "C6001 ", Mistake::NotPure => "E5002 ", Mistake::WrongClause => "E5003 ",
         Mistake::NotATruth => "T3030 ", Mistake::NoOperator => "T3040 ", Mistake::MoreEffects => "E5001 ",
         Mistake::NoResultYet => "C6002 ", Mistake::OutOfOrder => "C6002 ", Mistake::OneName => "CLI0001 ",

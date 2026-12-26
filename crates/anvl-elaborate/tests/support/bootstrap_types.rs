@@ -28,7 +28,7 @@ const TYPES: &[u8] = include_bytes!("../../../../examples/bootstrap/types.anvl")
 const INTERFACE: &[u8] = include_bytes!("../../../../examples/bootstrap/interface.anvl");
 const MAP: &[u8] = include_bytes!("../../../../library/map.anvl");
 const VEC: &[u8] = include_bytes!("../../../../library/vec.anvl");
-const PARTS: [ModuleSource; 13] = modules!(
+const PARTS: [ModuleSource; 16] = modules!(
     "tables",
     "written",
     "check",
@@ -41,7 +41,10 @@ const PARTS: [ModuleSource; 13] = modules!(
     "ownership",
     "owners",
     "effects",
-    "numbers"
+    "numbers",
+    "fractions",
+    "decimal",
+    "constants"
 );
 
 fn modules() -> Vec<ModuleSource<'static>> {
@@ -842,6 +845,192 @@ const WRONG_EFFECTS: &[(&str, &str)] = &[
     ),
 ];
 
+/// The same for constants. Each stands before `fn main() -> u32 !{} { 1 }`.
+const WRONG_CONSTANTS: &[(&str, &str)] = &[
+    // All of a constant can be copied.
+    ("const A: text = \"a\";", "K6101 const A: text = \"a\";"),
+    (
+        "struct S { t: Option<Box<u32>>, } const A: S = S { t: Option::None };",
+        "K6101 const A: S = S { t: Option::None };",
+    ),
+    // It has only fixed parts.
+    (
+        "fn f(n: u32) -> u32 !{} { n } const A: u32 = 1 + f(5);",
+        "K6101 (5)",
+    ),
+    ("const A: usize = text::byte_len(\"a\");", "K6101 (\"a\")"),
+    (
+        "const A: u32 = 1 + (if true { 1 } else { \"x\" });",
+        "K6101 if true { 1 } else { \"x\" }",
+    ),
+    (
+        "const A: u32 = match 1 { _ => 2, };",
+        "K6101 match 1 { _ => 2, }",
+    ),
+    ("const A: u32 = { 1 };", "K6101 { 1 }"),
+    (
+        "const A: u32 = loop { break 5; };",
+        "K6101 loop { break 5; }",
+    ),
+    ("const A: u32 = panic(\"x\");", "K6101 panic(\"x\")"),
+    ("const A: u32 = 1; const B: u32 = take A;", "K6101 take A"),
+    (
+        "struct P { x: u32, } const A: P = P { x: 1 }; const B: u32 = A.x;",
+        "K6101 A.x",
+    ),
+    (
+        "const A: [u32; 2] = [1, 2]; const B: u32 = A[0];",
+        "K6101 A[0]",
+    ),
+    (
+        "const A: Result<u32, u32> = Result::Ok(1); const B: u32 = A?;",
+        "K6101 A?",
+    ),
+    ("fn f() -> u32 !{} { 1 } const A: u32 = f;", "N2001 f"),
+    ("const A: u8 = u32::MAX;", "T3003 u32::MAX"),
+    // A constant that needs itself, also where it would be skipped.
+    ("const A: u32 = 1 + A;", "K6102 const A: u32 = 1 + A;"),
+    (
+        "const A: bool = true || B; const B: bool = A;",
+        "K6102 const A: bool = true || B;",
+    ),
+    // An operation that fails. The first one counts.
+    ("const A: u8 = 250; const B: u8 = A + 6;", "K6103 A + 6"),
+    (
+        "const A: u8 = 1 + 255 + (3 / 0);",
+        "K6103 1 + 255 + (3 / 0)",
+    ),
+    ("const A: u8 = 1 + (3 / 0) + 255;", "K6103 3 / 0"),
+    ("const A: i8 = -i8::MIN;", "K6103 -i8::MIN"),
+    ("const A: i32 = i32::MIN / -1;", "K6103 i32::MIN / -1"),
+    ("const A: i32 = 5 % 0;", "K6103 5 % 0"),
+    ("const A: u8 = 1 << 8;", "K6103 1 << 8"),
+    ("const A: bool = true && 1_u8 / 0 == 1;", "K6103 1_u8 / 0"),
+    ("const A: u8 = u8(256_u32);", "K6103 u8(256_u32)"),
+    ("const A: u8 = u8('\\u{100}');", "K6103 u8('\\u{100}')"),
+    (
+        "const A: u8 = u8::trunc_from(256.0);",
+        "K6103 u8::trunc_from(256.0)",
+    ),
+    (
+        "const A: u8 = u8::round_from(255.5);",
+        "K6103 u8::round_from(255.5)",
+    ),
+    (
+        "const A: u8 = u8::floor_from(-0.25);",
+        "K6103 u8::floor_from(-0.25)",
+    ),
+    (
+        "const N: f64 = 0.0 / 0.0; const A: u8 = u8::ceil_from(N);",
+        "K6103 u8::ceil_from(N)",
+    ),
+    // The nearest f64 is 256.
+    (
+        "const A: u8 = u8::trunc_from(255.99999999999999999999);",
+        "K6103 u8::trunc_from(255.99999999999999999999)",
+    ),
+    (
+        "const A: u8 = 100; const B: u8 = A * 2; const C: u8 = B - 100 - A - 1;",
+        "K6103 B - 100 - A - 1",
+    ),
+    // Too many values, or too much to compare.
+    (
+        "const A: [[u8; 1000]; 1000] = [[0; 1000]; 1000];",
+        "K6104 [[0; 1000]; 1000]",
+    ),
+    (
+        "const ROW: [u8; 1000] = [0; 1000]; const A: ([[u8; 1000]; 1000], u8) = ([ROW; 1000], 1);",
+        "K6104 [ROW; 1000]",
+    ),
+    (
+        "const A: [u8; 200000] = [0; 200000];
+         const B: bool = A == A && A == A && A == A && A == A && (A != A);",
+        "K6104 A != A",
+    ),
+];
+
+/// These have no mistake: `1 / 0` is skipped each time.
+const RIGHT_CONSTANTS: &[&str] = &[
+    "const A: bool = false && 1_u8 / 0 == 1; const B: bool = true || A || 1_u8 / 0 == 1;",
+    "const A: u8 = B - 1; const B: u8 = C; const C: u8 = 5;",
+    "const A: [u8; 2] = [1, 2]; const B: bool = A == [1, 2] || 1_u8 / 0 == 1;",
+    "const A: [u8; 2] = [1, 2]; const B: bool = [1, 3] == A && 1_u8 / 0 == 1;",
+    "const A: [[u8; 2]; 3] = [[7; 2]; 3];
+     const B: bool = A == [[7, 7], [7; 2], [7, 7]] && [A; 2] == [A, A] || 1_u8 / 0 == 1;",
+    "const A: bool = (1_u8, true, ()) == (1, true, ()) || 1_u8 / 0 == 1;",
+    // The fields can be in any order.
+    "struct P { x: u8, y: u8, } const A: P = P { x: 1, y: 2 }; const x: u8 = 1;
+     const B: bool = P { y: 2, x } == A && P { y: 1, x: 2 } != A || 1_u8 / 0 == 1;",
+    "enum E { Empty, Pair(u8, i32), Named { n: u8, f: f32, }, }
+     const A: E = E::Named { n: 1, f: 0.5 }; const B: bool = A == E::Named { f: 0.5, n: 1 }
+     && A != E::Empty && E::Pair(1, 2) != E::Pair(1, 3) && E::Empty == E::Empty || 1_u8 / 0 == 1;",
+    "const A: Option<u8> = u8::checked_from(300); const B: bool = A == Option::None
+     && u8::checked_from(30) == Option::Some(30) && u8::checked_from(30) != u8::checked_from(31)
+     && Option::Some(1_u8) != A && A == u8::checked_from(-1) || 1_u8 / 0 == 1;",
+    "const A: Option<char> = char::checked_from(55296_u32);
+     const B: bool = A == Option::None && char::checked_from(97_u32) == Option::Some('a') || 1_u8 / 0 == 1;",
+    // What is not a number is not even equal to itself.
+    "const N: f64 = 0.0 / 0.0; const A: bool = N != N && !(N < N) && !(N >= N) || 1_u8 / 0 == 1;",
+    // The first of these is a little above the middle between 1 and the next f32, which the
+    // nearest f64 no longer shows. The second is exactly in the middle.
+    "const A: f32 = 1.00000005960464477539062500000000001; const B: f32 = 1.000000059604644775390625;
+     const C: bool = A > 1.0 && B == 1.0 || 1_u8 / 0 == 1;",
+    // 251,003 values.
+    "const ROW: [u8; 500] = [0; 500]; const A: [[u8; 500]; 500] = [ROW; 500];",
+];
+
+/// What each constant is, worked out by hand or by another language.
+const VALUES: &[(&str, &str, &str)] = &[
+    ("i32", "-7 / 2", "-3"),
+    ("i32", "-7 % 2", "-1"),
+    ("i8", "i8::MIN >> 1", "-64"),
+    ("i8", "-1 >> 7", "-1"),
+    ("i8", "1 << 7", "i8::MIN"),
+    ("u8", "200 << 1", "144"),
+    ("u8", "~5", "250"),
+    ("i8", "~5", "-6"),
+    ("i8", "-6 & 15 | 64", "74"),
+    ("i16", "-2 ^ 5", "-5"),
+    ("u8", "u8::wrapping_from(300)", "44"),
+    ("i8", "i8::wrapping_from(200)", "-56"),
+    ("u8", "u8::saturating_from(-5)", "0"),
+    ("i8", "i8::saturating_from(-1000)", "i8::MIN"),
+    ("u8", "u8::round_from(2.5)", "3"),
+    ("i8", "i8::round_from(-2.5)", "-3"),
+    ("i8", "i8::floor_from(-2.5)", "-3"),
+    ("i8", "i8::ceil_from(-2.5)", "-2"),
+    ("i8", "i8::trunc_from(-2.9)", "-2"),
+    ("u8", "u8::saturating_from(1.0e300)", "255"),
+    ("u8", "u8::saturating_from(0.0 / 0.0)", "0"),
+    ("i8", "i8::saturating_from(-1.0 / 0.0)", "i8::MIN"),
+    ("f32", "f32(16777217)", "16777216.0"),
+    ("f32", "1.0 / 3.0", "0.33333334"),
+    ("f64", "f64(0.1_f32)", "0.10000000149011612"),
+    ("f64", "0.1 + 0.2", "0.30000000000000004"),
+    ("f64", "1.0e23", "9.999999999999999e22"),
+    (
+        "f64",
+        "123456789012345678901234567890.0",
+        "1.2345678901234568e29",
+    ),
+    ("f64", "2.4703282292062328e-324", "4.9e-324"),
+    ("f64", "-(-2.5) * 2.0 - 1.0", "4.0"),
+    (
+        "u128",
+        "u128::MAX",
+        "340282366920938463463374607431768211455",
+    ),
+    (
+        "i128",
+        "i128::MIN + 1",
+        "-170141183460469231731687303715884105727",
+    ),
+    ("u32", "u32('é')", "233"),
+    ("char", "'\\u{61}'", "'a'"),
+    ("bool", "1 < 2 && 'a' < 'b' && -1.0 < 0.0", "true"),
+    ("bool", "!!(2 <= 1 || 3 > 3)", "false"),
+];
+
 /// None of these does more than it says.
 const RIGHT_EFFECTS: &[&str] = &[
     "fn f(a: f64, b: f64) -> f64 !{} { -a + b * a / b - 1.5 } fn main() -> u32 !{} { 1 }",
@@ -909,6 +1098,18 @@ const EXACT: &[(&str, &str, bool)] = &[
     ("i128", "i128::MIN + 1", true),
     ("i128", "i128::MIN - 1", false),
     ("i128", "-(i128::MIN + 1)", true),
+    ("u8", "u8::trunc_from(255.9)", true),
+    ("u8", "u8::trunc_from(2.5 * 100.0)", true),
+    ("u8", "u8::trunc_from(2.56 * 100.0)", false),
+    ("u8", "u8::round_from(255.4999)", true),
+    ("u8", "u8::round_from(255.5)", false),
+    ("i32", "i32::ceil_from(-2147483648.5)", true),
+    ("i32", "i32::floor_from(-2147483648.5)", false),
+    // The nearest numbers are 255 and 256.
+    ("u8", "u8::trunc_from(254.99999999999999999999)", true),
+    ("u8", "u8::trunc_from(255.99999999999999999999)", false),
+    ("u8", "u8('\\u{ff}')", true),
+    ("u8", "u8('\\u{100}')", false),
 ];
 
 const LOOPS: &str = "fn keep(take t: text) -> usize !{} { text::byte_len(t) }
@@ -1020,14 +1221,17 @@ fn main() -> u32 !{alloc, panic} {
 fn mistakes_are_found_where_they_are() {
     let compiled = compiled();
     let all = WRONG.iter().chain(WRONG_OWNERS).chain(WRONG_EFFECTS);
-    let all: Vec<_> = all.collect();
+    let all = all.map(|(source, expected)| (source.to_string(), *expected));
+    let constants = WRONG_CONSTANTS.iter();
+    let constants = constants.map(|(source, expected)| (with_main(source), *expected));
+    let all: Vec<_> = all.chain(constants).collect();
     each(&all, |(source, expected)| {
         let found = described(source, &run(&compiled, source, 0));
         let wrong = found
             .iter()
             .filter(|line| !line.contains(": ") || line.starts_with(expected));
         let wrong: Vec<_> = wrong.collect();
-        assert_eq!(wrong, [expected], "{source}: {found:?}");
+        assert_eq!(wrong, [*expected], "{source}: {found:?}");
         // The Rust compiler says the same, but it names a whole item instead of its place.
         // It refuses `let (a, b)` in a later step.
         let theirs = match checker::types(&[("main", source)]) {
@@ -1045,6 +1249,64 @@ fn mistakes_are_found_where_they_are() {
             place.is_empty() || expected.ends_with(place),
             "{source}: {place}"
         );
+    });
+}
+
+/// Each line of `type B = (A, A);` doubles a type, so 24 of them ask for 16 million parts.
+#[test]
+fn a_type_stays_within_the_limits() {
+    let compiled = compiled();
+    let aliases = |count: usize, next: &dyn Fn(usize) -> String| {
+        let lines = (1..=count).map(|i| format!("type A{i} = {};\n", next(i - 1)));
+        let lines: String = lines.collect();
+        with_main(&format!(
+            "type A0 = u8;\n{lines}fn f(a: A{count}) -> u32 !{{}} {{ 1 }}"
+        ))
+    };
+    let twice = |i: usize| format!("(A{i}, A{i})");
+    let inside = |i: usize| format!("Option<A{i}>");
+    let programs = [
+        (aliases(13, &twice), None),
+        (aliases(24, &twice), Some("T3007 (A15, A15)")),
+        (aliases(127, &inside), None),
+        (aliases(200, &inside), Some("T3007 Option<A127>")),
+    ];
+    each(&programs, |(source, expected)| {
+        let found = described(source, &run(&compiled, source, 0));
+        let wrong: Vec<_> = found.iter().filter(|line| !line.contains(": ")).collect();
+        assert_eq!(wrong, expected.iter().collect::<Vec<_>>());
+        let theirs = checker::types(&[("main", source)]);
+        let refused = matches!(theirs, Some(Checked::Refused(theirs)) if theirs[0].0 == "T3007");
+        assert_eq!(refused, expected.is_some());
+    });
+    // The parts of a case are types of their own.
+    let list = vec!["A12"; 20].join(", ");
+    let case = aliases(12, &twice) + &format!(" enum E {{ X({list}), }}");
+    assert_eq!(differs(&[("main", &case)], &run(&compiled, &case, 0)), None);
+}
+
+fn with_main(constants: &str) -> String {
+    format!("{constants} fn main() -> u32 !{{}} {{ 1 }}")
+}
+
+#[test]
+fn constants_have_the_right_values() {
+    let compiled = compiled();
+    let agrees = |source: &str, mistakes: usize| {
+        let output = run(&compiled, source, 0);
+        let found = described(source, &output);
+        let fails = found.iter().filter(|line| line.starts_with("K6103 "));
+        assert_eq!(fails.count(), mistakes, "{source}: {found:?}");
+        assert_eq!(differs(&[("main", source)], &output), None, "{source}");
+    };
+    each(RIGHT_CONSTANTS, |source| agrees(&with_main(source), 0));
+    each(VALUES, |(ty, value, expected)| {
+        // `1 / 0` is only skipped if the comparison before it is true.
+        for (operator, mistakes) in [("==", 0), ("!=", 1)] {
+            let test = format!("A {operator} {expected} || 1_u8 / 0 == 1");
+            let source = format!("const A: {ty} = {value}; const B: bool = {test};");
+            agrees(&with_main(&source), mistakes);
+        }
     });
 }
 
@@ -1086,9 +1348,9 @@ fn the_first_self_host_checks_pass() {
     }
 }
 
-/// These need the names of a whole program, or the values of constants.
+/// These need the names of a whole program.
 fn is_later(code: &str) -> bool {
-    matches!(code, "N2002" | "N2004" | "N2006") || code.starts_with('K')
+    matches!(code, "N2002" | "N2004" | "N2006")
 }
 
 /// What the ANVL and the Rust checker do not agree on in the first of these files.
@@ -1323,8 +1585,15 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
     ];
     let library = named.map(|(path, bytes)| ModuleSource { path, bytes });
     let files: Vec<_> = modules().into_iter().chain(others).chain(library).collect();
-    let text = |file: &ModuleSource<'static>| std::str::from_utf8(file.bytes).unwrap();
-    let sources: Vec<_> = files.iter().map(|file| text(file).to_string()).collect();
+    // The names of these files come from the command line. Two of them use each other, so
+    // here each file starts with its own name.
+    let named = |file: &ModuleSource<'static>| {
+        let text = std::str::from_utf8(file.bytes).unwrap();
+        let first = format!("module {};\n", file.path);
+        let named = text.starts_with("module ");
+        if named { text.into() } else { first + text }
+    };
+    let sources: Vec<String> = files.iter().map(named).collect();
     let compiled = compile(main.as_bytes(), &[interface, PARSER, LEXER, BUILDER]);
     let interfaces = compiled_runs(&compiled, &sources);
     // What a file uses, and what those files use.
@@ -1346,16 +1615,16 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
     };
     let inputs = (0..files.len()).map(|first| {
         let rest = used(first).into_iter().skip(1);
-        // The names of these files come from the command line.
-        let rest = rest.map(|file| format!("module {};\n{}", files[file].path, interfaces[file]));
-        let rest: Vec<_> = rest.collect();
+        let rest: Vec<_> = rest.map(|file| interfaces[file].as_str()).collect();
         format!("{}\n{}", sources[first], rest.join("\n"))
     });
     let answers = compiled_answers(&inputs.collect::<Vec<_>>());
     let numbered: Vec<_> = answers.iter().enumerate().collect();
+    let paths: Vec<_> = files.iter().map(|file| file.path).collect();
     let compared = each(&numbered, |&(first, answer)| {
-        let files = used(first).into_iter().map(|file| &files[file]);
-        let files: Vec<_> = files.map(|file| (file.path, text(file))).collect();
+        let files = used(first).into_iter();
+        let files = files.map(|file| (paths[file], sources[file].as_str()));
+        let files: Vec<_> = files.collect();
         Some(format!("{}: {}", files[0].0, differs(&files, answer)?))
     });
     let wrong: Vec<_> = compared.into_iter().flatten().collect();
@@ -1381,11 +1650,9 @@ fn what_cannot_fail_needs_no_effect() {
         let fails = found.iter().any(|line| line.starts_with("E5001 "));
         assert_eq!(fails, !certain, "{direct}: {found:?}");
         assert_eq!(differs(&[("main", &direct)], &output), None);
-        if *certain {
-            let named = format!("const A: {ty} = {value}; fn main() -> {ty} !{{}} {{ A / 1 }}");
-            let output = run(&compiled, &named, 0);
-            assert_eq!(differs(&[("main", &named)], &output), None);
-        }
+        let named = format!("const A: {ty} = {value}; fn main() -> {ty} !{{}} {{ A / 1 }}");
+        let output = run(&compiled, &named, 0);
+        assert_eq!(differs(&[("main", &named)], &output), None);
     });
 }
 

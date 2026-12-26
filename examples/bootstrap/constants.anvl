@@ -1,0 +1,478 @@
+use fractions::{FRACTION, known_fraction};
+use lexer::Kind;
+use members::{argument_list, argument_value, called_function, called_name};
+use names::Meaning;
+use numbers::{
+    BUSY, DONE, KNOWN, NEGATIVE, Number, combine, conversion, conversion_way, inside, is_constant, known,
+    known_conversion, known_unary,
+};
+use parser::Syntax;
+use tables::{
+    BOOL, CHAR, CHECKED_FROM, F32, F64, Mistake, NONE, Pieces, UNKNOWN, Words, find_part, is_integer, report,
+};
+
+// A constant is computed before the program runs. Everything in it can be copied, and only
+// literals, other constants, operators, conversions, records, cases, tuples and arrays can
+// make it. A number stays with the name of its constant. Larger values stay as they are
+// written, so to compare two of them is to walk through both.
+
+// What `bits` says about the name of a constant that has a value.
+const GOOD: u32 = 8192;
+
+// What all constants together may take.
+const MOST_VALUES: u64 = 262144;
+const MOST_STEPS: u64 = 1000000;
+
+// The cases that a conversion to an Option gives, as names.anvl counts them.
+const SOME: u32 = 26;
+const NOTHING: u32 = 27;
+
+// What was made and done so far, how many values the last result holds, and why it stopped.
+pub struct Work { pub values: u64, pub steps: u64, pub size: u64, pub why: Mistake, }
+
+// Compute each constant of a file. They can use later ones.
+pub fn compute_constants(inout pieces: Pieces, inout words: Words, inout work: Work, file: usize) !{panic} {
+    var item = pieces[file].part;
+    while item != NONE {
+        let piece = pieces[usize(item)];
+        let constant = piece.kind == Syntax::Item && pieces[usize(piece.part)].kind == Syntax::ConstDecl;
+        if constant { compute(inout pieces, inout words, inout work, usize(pieces[usize(piece.part)].first) + 1); };
+        item = piece.after;
+    };
+}
+
+fn compute(inout pieces: Pieces, inout words: Words, inout work: Work, name: usize) !{panic} {
+    let node = usize(words[name].node);
+    if words[name].bits & BUSY != 0 { report(inout pieces, node, Mistake::Circle, NONE, NONE); };
+    if words[name].bits != 0 { return; };
+    words[name].bits = BUSY;
+    let value = usize(find_part(pieces, node, Syntax::Expression));
+    for i in pieces[value].first..pieces[value].end {
+        let meaning = words[usize(i)].meaning;
+        match meaning {
+            Meaning::Named(other) => {
+                if is_constant(pieces, words, other) {
+                    compute(inout pieces, inout words, inout work, usize(other));
+                };
+            },
+            _ => {},
+        };
+    };
+    words[name].bits = DONE;
+    // After the limit, nothing more is computed.
+    if work.why == Mistake::TooLarge { return; };
+    for i in node + 1 - usize(pieces[node].size)..node + 1 {
+        if pieces[i].mistake != Mistake::Nothing { return; };
+    };
+    let stop = run(inout pieces, words, inout work, value);
+    if stop != NONE {
+        let why = work.why;
+        if why != Mistake::Nothing { report(inout pieces, usize(stop), why, NONE, NONE); };
+        return;
+    };
+    words[name].bits = DONE | GOOD;
+    words[name].value = work.size;
+    match known(pieces, words, value) {
+        Option::Some(number) => {
+            words[name].bits = DONE | GOOD | KNOWN | (if number.negative { NEGATIVE } else { 0 });
+            words[name].value = u64::wrapping_from(number.size);
+            words[name].seen = u32::wrapping_from(number.size >> 64);
+            words[name].asked = u32(number.size >> 96);
+        },
+        Option::None => {},
+    };
+    match known_fraction(pieces, words, value) {
+        Option::Some(number) => {
+            words[name].bits = DONE | GOOD | FRACTION;
+            words[name].fraction = number;
+        },
+        Option::None => {},
+    };
+}
+
+// Count what was done, and whether that is still allowed.
+fn spend(inout work: Work, steps: u64, values: u64) -> bool !{panic} {
+    work.steps = work.steps + steps;
+    work.values = work.values + values;
+    if work.steps <= MOST_STEPS && work.values <= MOST_VALUES { return true; };
+    work.why = Mistake::TooLarge;
+    false
+}
+
+// Compute an expression in the order of a running program. The answer is the part where this
+// stops, or NONE. A condition gets 1 in `given` if it is true and 0 if not.
+fn run(inout pieces: Pieces, words: Words, inout work: Work, expression: usize) -> u32 !{panic} {
+    let node = inside(pieces, words, expression);
+    let piece = pieces[node];
+    let ty = pieces[expression].ty;
+    if !spend(inout work, 1, 0) { return u32(node); };
+    match piece.kind {
+        Syntax::LogicalAnd => run_condition(inout pieces, words, inout work, node),
+        Syntax::LogicalOr => run_condition(inout pieces, words, inout work, node),
+        Syntax::Equality => run_comparison(inout pieces, words, inout work, node),
+        Syntax::Comparison => run_comparison(inout pieces, words, inout work, node),
+        Syntax::Unary => run_signs(inout pieces, words, inout work, node, ty),
+        Syntax::Additive => run_operation(inout pieces, words, inout work, node, ty),
+        Syntax::Multiplicative => run_operation(inout pieces, words, inout work, node, ty),
+        Syntax::Shift => run_operation(inout pieces, words, inout work, node, ty),
+        Syntax::BitAnd => run_operation(inout pieces, words, inout work, node, ty),
+        Syntax::BitXor => run_operation(inout pieces, words, inout work, node, ty),
+        Syntax::BitOr => run_operation(inout pieces, words, inout work, node, ty),
+        Syntax::ArrayRepeatExpression => run_repeat(inout pieces, words, inout work, node),
+        _ => {
+            pieces[node].given = if words[usize(piece.first)].kind == Kind::KwTrue { 1 } else { 0 };
+            let other = constant_in(pieces, words, node);
+            if other != NONE { return run_name(words, inout work, node, usize(other)); };
+            let call = piece.kind == Syntax::Postfix && conversion(pieces, words, node) != UNKNOWN;
+            if call { return run_conversion(inout pieces, words, inout work, node); };
+            run_parts(inout pieces, words, inout work, node)
+        },
+    }
+}
+
+// The constant that a name stands for, or NONE. A field without a value is such a name too.
+fn constant_in(pieces: Pieces, words: Words, node: usize) -> u32 !{panic} {
+    let piece = pieces[node];
+    let path = piece.kind == Syntax::PathPrimary && pieces[usize(piece.part)].after == NONE;
+    if !path && piece.kind != Syntax::FieldInit { return NONE; };
+    match words[usize(piece.end) - 1].meaning {
+        Meaning::Named(other) => if is_constant(pieces, words, other) { other } else { NONE },
+        _ => NONE,
+    }
+}
+
+fn run_name(words: Words, inout work: Work, node: usize, name: usize) -> u32 !{panic} {
+    let word = words[name];
+    // That it has no value has been reported there.
+    if word.bits & GOOD == 0 { work.why = Mistake::Nothing; return u32(node); };
+    work.size = if word.bits & (KNOWN | FRACTION) == 0 { word.value } else { 1 };
+    NONE
+}
+
+// A literal, or the parts of a tuple, an array, a record or a case, one after the other.
+fn run_parts(inout pieces: Pieces, words: Words, inout work: Work, node: usize) -> u32 !{panic} {
+    var size = 1_u64;
+    var part = first_in(pieces, node);
+    while part != NONE {
+        let value = value_in(pieces, part);
+        let stop = run(inout pieces, words, inout work, value);
+        if stop != NONE { return stop; };
+        size = size + work.size;
+        part = pieces[usize(part)].after;
+    };
+    // More than can be counted is all the same.
+    work.size = if size > MOST_STEPS { MOST_STEPS + 1 } else { size };
+    if spend(inout work, 0, 1) { NONE } else { u32(node) }
+}
+
+// The first part of a larger value, or NONE.
+fn first_in(pieces: Pieces, node: usize) -> u32 !{panic} {
+    let piece = pieces[node];
+    match piece.kind {
+        Syntax::TupleOrGroup => piece.part,
+        Syntax::ArrayExpression => piece.part,
+        Syntax::ArrayRepeatExpression => piece.part,
+        Syntax::Postfix => argument_list(pieces, usize(pieces[usize(piece.part)].after)),
+        Syntax::PathPrimary => {
+            let record = pieces[usize(piece.part)].after;
+            if record == NONE { NONE } else { pieces[usize(record)].part }
+        },
+        _ => NONE,
+    }
+}
+
+// The expression in an argument or behind the name of a field.
+fn value_in(pieces: Pieces, part: u32) -> usize !{panic} {
+    let piece = pieces[usize(part)];
+    let inner = match piece.kind {
+        Syntax::FieldInit => pieces[usize(piece.part)].after,
+        Syntax::Argument => piece.part,
+        _ => part,
+    };
+    usize(if inner == NONE { part } else { inner })
+}
+
+fn repeat_length(pieces: Pieces, words: Words, node: usize) -> u64 !{panic} {
+    words[usize(pieces[usize(pieces[usize(pieces[node].part)].after)].first)].value
+}
+
+fn run_repeat(inout pieces: Pieces, words: Words, inout work: Work, node: usize) -> u32 !{panic} {
+    let seed = usize(pieces[node].part);
+    let stop = run(inout pieces, words, inout work, seed);
+    if stop != NONE { return stop; };
+    let length = repeat_length(pieces, words, node);
+    let each = work.size;
+    let size = if length > MOST_STEPS / each { MOST_STEPS + 1 } else { length * each + 1 };
+    work.size = size;
+    if spend(inout work, if length == 0 { 0 } else { each }, size) { NONE } else { u32(node) }
+}
+
+// `+`, `*`, `<<`, `&` and the others between numbers. `1 + 2 + 3` has two of them.
+fn run_operation(inout pieces: Pieces, words: Words, inout work: Work, node: usize, ty: u32) -> u32 !{panic} {
+    var part = usize(pieces[node].part);
+    var stop = run(inout pieces, words, inout work, part);
+    if stop != NONE { return stop; };
+    var value = known(pieces, words, part);
+    var steps = 0_u64;
+    while pieces[part].after != NONE {
+        let operator = words[usize(pieces[part].end)].kind;
+        part = usize(pieces[part].after);
+        stop = run(inout pieces, words, inout work, part);
+        if stop != NONE { return stop; };
+        value = match value {
+            Option::Some(left) => match known(pieces, words, part) {
+                Option::Some(right) => combine(operator, left, right, ty),
+                Option::None => Option::None,
+            },
+            Option::None => Option::None,
+        };
+        if is_integer(ty) && is_nothing(value) { work.why = Mistake::Fails; return u32(node); };
+        if !spend(inout work, steps, 1) { return u32(node); };
+        steps = 1;
+    };
+    work.size = 1;
+    NONE
+}
+
+fn is_nothing(number: Option<Number>) -> bool !{} {
+    match number { Option::Some(_) => false, Option::None => true, }
+}
+
+// `-`, `!` and `~` in front of a value, once or more.
+fn run_signs(inout pieces: Pieces, words: Words, inout work: Work, node: usize, ty: u32) -> u32 !{panic} {
+    let operand = usize(pieces[node].part);
+    let stop = run(inout pieces, words, inout work, operand);
+    if stop != NONE { return stop; };
+    let signs = pieces[operand].first - pieces[node].first;
+    let yes = is_true(pieces, words, operand) == (signs % 2 == 0);
+    pieces[node].given = if yes { 1 } else { 0 };
+    let fails = is_integer(ty) && is_nothing(known_unary(pieces, words, node, ty));
+    if fails { work.why = Mistake::Fails; return u32(node); };
+    if spend(inout work, u64(signs) - 1, u64(signs)) { NONE } else { u32(node) }
+}
+
+fn run_conversion(inout pieces: Pieces, words: Words, inout work: Work, node: usize) -> u32 !{panic} {
+    let value = value_in(pieces, first_in(pieces, node));
+    let stop = run(inout pieces, words, inout work, value);
+    if stop != NONE { return stop; };
+    let target = conversion(pieces, words, node);
+    let checked = conversion_way(pieces, words, node) == CHECKED_FROM;
+    let fits = !is_nothing(known_conversion(pieces, words, node, target));
+    if is_integer(target) && !checked && !fits { work.why = Mistake::Fails; return u32(node); };
+    let size: u64 = if checked && fits { 2 } else { 1 };
+    work.size = size;
+    if spend(inout work, 0, size) { NONE } else { u32(node) }
+}
+
+// `&&` and `||` skip the rest once the answer is certain.
+fn run_condition(inout pieces: Pieces, words: Words, inout work: Work, node: usize) -> u32 !{panic} {
+    let either = pieces[node].kind == Syntax::LogicalOr;
+    var part = pieces[node].part;
+    var parts = 0_u64;
+    var certain = false;
+    while part != NONE {
+        if !certain {
+            let stop = run(inout pieces, words, inout work, usize(part));
+            if stop != NONE { return stop; };
+            certain = is_true(pieces, words, usize(part)) == either;
+        };
+        parts = parts + 1;
+        part = pieces[usize(part)].after;
+    };
+    pieces[node].given = if certain == either { 1 } else { 0 };
+    if spend(inout work, parts - 2, parts - 1) { NONE } else { u32(node) }
+}
+
+fn run_comparison(inout pieces: Pieces, words: Words, inout work: Work, node: usize) -> u32 !{panic} {
+    let left = usize(pieces[node].part);
+    let right = usize(pieces[left].after);
+    let first = run(inout pieces, words, inout work, left);
+    if first != NONE { return first; };
+    let second = run(inout pieces, words, inout work, right);
+    if second != NONE { return second; };
+    let yes = match words[usize(pieces[left].end)].kind {
+        Kind::EqualEqual => is_same(pieces, words, inout work, left, right),
+        Kind::BangEqual => !is_same(pieces, words, inout work, left, right),
+        Kind::Less => is_less(pieces, words, left, right, false),
+        Kind::LessEqual => is_less(pieces, words, left, right, true),
+        Kind::Greater => is_less(pieces, words, right, left, false),
+        _ => is_less(pieces, words, right, left, true),
+    };
+    pieces[node].given = if yes { 1 } else { 0 };
+    work.size = 1;
+    if spend(inout work, 0, 1) { NONE } else { u32(node) }
+}
+
+// The value that an expression stands for, behind parentheses and the names of constants.
+fn behind(pieces: Pieces, words: Words, expression: usize) -> usize !{panic} {
+    var node = inside(pieces, words, expression);
+    loop {
+        let other = constant_in(pieces, words, node);
+        if other == NONE { return node; };
+        let value = find_part(pieces, usize(words[usize(other)].node), Syntax::Expression);
+        node = inside(pieces, words, usize(value));
+    }
+}
+
+fn is_true(pieces: Pieces, words: Words, condition: usize) -> bool !{panic} {
+    pieces[behind(pieces, words, condition)].given == 1
+}
+
+// Whether two numbers are in this order. `equal` says what is right for the same ones.
+fn is_less(pieces: Pieces, words: Words, one: usize, other: usize, equal: bool) -> bool !{panic} {
+    match known(pieces, words, one) {
+        Option::Some(left) => {
+            return match known(pieces, words, other) {
+                Option::Some(right) => {
+                    if left.negative != right.negative { left.negative }
+                    else if left.size == right.size { equal }
+                    else { (left.size < right.size) != left.negative }
+                },
+                Option::None => false,
+            };
+        },
+        Option::None => {},
+    };
+    match known_fraction(pieces, words, one) {
+        Option::Some(left) => match known_fraction(pieces, words, other) {
+            Option::Some(right) => left < right || (equal && left == right),
+            Option::None => false,
+        },
+        Option::None => false,
+    }
+}
+
+// Whether two values are equal. Each pair that is looked at takes a step.
+fn is_same(pieces: Pieces, words: Words, inout work: Work, one: usize, other: usize) -> bool !{panic} {
+    work.steps = work.steps + 1;
+    if work.steps > MOST_STEPS { return false; };
+    let ty = pieces[one].ty;
+    if ty == BOOL { return is_true(pieces, words, one) == is_true(pieces, words, other); };
+    if is_integer(ty) || ty == CHAR { return same_number(known(pieces, words, one), known(pieces, words, other)); };
+    if ty == F32 || ty == F64 {
+        return is_less(pieces, words, one, other, true) && is_less(pieces, words, other, one, true);
+    };
+    let left = behind(pieces, words, one);
+    let right = behind(pieces, words, other);
+    let case = case_of(pieces, words, left);
+    if case != case_of(pieces, words, right) { return false; };
+    if conversion(pieces, words, left) == UNKNOWN && conversion(pieces, words, right) == UNKNOWN {
+        return same_parts(pieces, words, inout work, left, right);
+    };
+    if case == NOTHING { return true; };
+    work.steps = work.steps + 1;
+    same_number(held_number(pieces, words, left), held_number(pieces, words, right))
+}
+
+fn same_number(one: Option<Number>, other: Option<Number>) -> bool !{} {
+    match one {
+        Option::Some(left) => match other {
+            Option::Some(right) => left.negative == right.negative && left.size == right.size,
+            Option::None => false,
+        },
+        Option::None => false,
+    }
+}
+
+// Which case a value is: a number for each name, or 0 for a value that is no case.
+fn case_of(pieces: Pieces, words: Words, node: usize) -> u32 !{panic} {
+    let piece = pieces[node];
+    let target = conversion(pieces, words, node);
+    if target != UNKNOWN {
+        return if is_nothing(known_conversion(pieces, words, node, target)) { NOTHING } else { SOME };
+    };
+    let name = match piece.kind {
+        Syntax::Postfix => called_name(pieces, usize(piece.part)),
+        Syntax::PathPrimary => pieces[usize(piece.part)].end - 1,
+        _ => { return 0; },
+    };
+    let word = words[usize(name)];
+    if word.meaning != Meaning::Member { return 0; };
+    if word.known == SOME || word.known == NOTHING { word.known } else { word.spelling + 100 }
+}
+
+// The number in `Option::Some(5)` or in the result of a conversion.
+fn held_number(pieces: Pieces, words: Words, node: usize) -> Option<Number> !{panic} {
+    let target = conversion(pieces, words, node);
+    if target != UNKNOWN { return known_conversion(pieces, words, node, target); };
+    known(pieces, words, value_in(pieces, first_in(pieces, node)))
+}
+
+fn same_parts(pieces: Pieces, words: Words, inout work: Work, left: usize, right: usize) -> bool !{panic} {
+    let repeats = pieces[left].kind == Syntax::ArrayRepeatExpression;
+    let repeated = pieces[right].kind == Syntax::ArrayRepeatExpression;
+    var one = first_in(pieces, left);
+    var other = first_in(pieces, right);
+    if repeats && repeated {
+        let length = repeat_length(pieces, words, left);
+        let before = work.steps;
+        if length == 0 { return true; };
+        if !is_same(pieces, words, inout work, usize(one), usize(other)) { return false; };
+        // The rest of them takes as long for each.
+        let each = work.steps - before;
+        work.steps = if length > MOST_STEPS / each { MOST_STEPS + 1 } else { before + length * each };
+        return true;
+    };
+    while one != NONE && other != NONE {
+        // Two records can have their fields in different places.
+        let named = pieces[usize(one)].kind == Syntax::FieldInit;
+        let beside = if named { field_called(pieces, words, right, usize(one)) } else { other };
+        let same = is_same(pieces, words, inout work, value_in(pieces, one), value_in(pieces, beside));
+        if !same { return false; };
+        if !repeats { one = pieces[usize(one)].after; };
+        if !repeated { other = pieces[usize(other)].after; };
+    };
+    true
+}
+
+fn field_called(pieces: Pieces, words: Words, record: usize, field: usize) -> u32 !{panic} {
+    let name = words[usize(pieces[field].first)].spelling;
+    var part = first_in(pieces, record);
+    while words[usize(pieces[usize(part)].first)].spelling != name { part = pieces[usize(part)].after; };
+    part
+}
+
+// Find what cannot be a part of a constant. What is inside such a part does not matter then.
+pub fn refuse_parts(inout pieces: Pieces, words: Words, value: usize) !{panic} {
+    // Larger parts come after their own parts, so go backwards.
+    let first = value + 1 - usize(pieces[value].size);
+    var end = value + 1;
+    while end > first {
+        let node = end - 1;
+        let place = refused(pieces, words, node);
+        end = if place == NONE { node } else { end - usize(pieces[node].size) };
+        if place != NONE {
+            for i in end..node + 1 { pieces[i].mistake = Mistake::Nothing; };
+            // A function is no value here, even if it has the right type.
+            let function = pieces[usize(place)].kind == Syntax::PathPrimary;
+            report(
+                inout pieces, usize(place), if function { Mistake::NoName } else { Mistake::NotConstant }, NONE, NONE
+            );
+        };
+    };
+}
+
+// The place to report if this is no part of a constant, or NONE.
+fn refused(pieces: Pieces, words: Words, node: usize) -> u32 !{panic} {
+    let piece = pieces[node];
+    let first = words[usize(piece.first)].kind;
+    let wrong = match piece.kind {
+        Syntax::TextLiteral => true, Syntax::Block => true, Syntax::IfExpression => true,
+        Syntax::MatchExpression => true, Syntax::LoopExpression => true, Syntax::WhileExpression => true,
+        Syntax::ForExpression => true, Syntax::Unary => first == Kind::KwTake,
+        Syntax::Primary => first == Kind::KwPanic || first == Kind::KwAssert,
+        _ => false,
+    };
+    if wrong { return u32(node); };
+    if piece.kind != Syntax::Postfix { return NONE; };
+    let suffix = pieces[usize(piece.part)].after;
+    if suffix != NONE {
+        let call = pieces[usize(suffix)];
+        if call.kind != Syntax::CallSuffix || call.after != NONE { return u32(node); };
+        // A function has a type. A conversion and a case have none.
+        return if call.wanted == NONE { NONE } else { suffix };
+    };
+    let name = called_name(pieces, usize(piece.part));
+    let function = name != NONE && called_function(pieces, words, usize(name)) != NONE;
+    if function { u32(inside(pieces, words, node)) } else { NONE }
+}

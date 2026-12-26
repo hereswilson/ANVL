@@ -187,7 +187,7 @@ expression a type. It checks that these types fit the ones that the file writes 
 variables, parameters, results, fields and cases.
 
 ```sh
-for part in names tables written check members patterns contents coverage growth files ownership owners effects numbers; do
+for part in names tables written check members patterns contents coverage growth files ownership owners effects numbers fractions decimal constants; do
   modules="$modules --module $part=examples/bootstrap/$part.anvl"
 done
 target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
@@ -208,7 +208,8 @@ also finds:
 - a `match` that misses a value, or an arm that nothing reaches ([coverage.anvl](coverage.anvl));
 - a value that is copied or compared although something in it cannot be, and a type that
   would contain itself ([contents.anvl](contents.anvl));
-- a generic function or type that needs ever larger copies of itself ([growth.anvl](growth.anvl)).
+- a generic function or type that needs ever larger copies of itself ([growth.anvl](growth.anvl));
+- a type of more than 65,536 parts or 128 levels, which a few lines of `let b = (a, a);` make.
 
 Then [ownership.anvl](ownership.anvl) follows each function that has no mistake so far, in
 the order in which it runs. A text, a box or anything that holds one belongs to one variable
@@ -226,17 +227,25 @@ A function without that clause does what it does, including what it calls, and h
 its type. The error `E5001` is at the first place that needs more, as in
 [08_transitive_reject.anvl](../basics/self_host_checks/08_transitive_reject.anvl), where a
 sum two calls away can overflow. An operation that certainly works needs no `panic`:
-`200 + 50` fits a `u8`, and `cells[LAST]` is inside its array.
-[numbers.anvl](numbers.anvl) works out such integers exactly, up to 128 bits, also through
-constants. A contract may only compute a value, and that must never fail (E5002).
+`200 + 50` fits a `u8`, and `cells[LAST]` is inside its array. A contract may only compute a
+value, and that must never fail (E5002).
 
-The other mistakes in constants are a question for the next step.
+What is certain is computed exactly, as a running program would.
+[numbers.anvl](numbers.anvl) does that for integers up to 128 bits and
+[fractions.anvl](fractions.anvl) for fractions. [decimal.anvl](decimal.anvl) finds the `f64`
+nearest to a written number, however many digits it has. [constants.anvl](constants.anvl)
+computes every constant with them. It finds a part that a constant cannot have, such as a
+call or a `text` (K6101), a constant that needs itself (K6102), and the first operation that
+fails (K6103). `A == [1, 2] || 1 / 0 == 1` has no mistake if `A` is `[1, 2]`, because `||`
+then skips the rest. All constants together may hold 262,144 values and take 1,000,000 steps
+(K6104).
 
-The files that it imports, and those that they import, come after the file in the same
-text, in any order. Each starts with its `module` line. Of such a file only the types, the
-constants and the first line of each public function count.
-[interface.anvl](interface.anvl) keeps just those. The parser shrinks from 42 KB to 2.4 KB
-that way, so each file of the compiler fits into the 64 KB together with all that it uses.
+The files that it imports, and those that they import, come after the file in the same text,
+in any order. Each starts with its `module` line, and so does the file itself if one of them
+uses it. Of such a file only the types, the constants and the first line of each public
+function count. [interface.anvl](interface.anvl) keeps just those. The parser shrinks from
+42 KB to 2.4 KB that way, so each file of the compiler fits into the 64 KB together with all
+that it uses.
 
 ```sh
 shared="--module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
@@ -250,21 +259,20 @@ copies that goes through several files to the step that makes the copies, becaus
 interface does not say what a function calls.
 
 The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compare four
-programs and more than 120 mistakes with hand-worked answers. Then compiled code checks every
-example without imports. On December 26, 2026 there were 488 right ones, and all of their
-15,512 expressions have the type that the Rust checker recorded. The wrong ones have the
-same first mistake in the same place, unless it belongs to a later step. The same goes for
-the examples with several files, and for the 28 files of this compiler and its library:
-their 26,666 expressions, the checker itself included, have the types that Rust gives them.
-Another test puts something else in the place of every expression and every list of effects,
-and takes away or adds a `take` everywhere. Both must again say the same. `bootstrap types FILE` prints
-Rust's types for a file.
+programs, more than 160 mistakes and the values of 36 constants with hand-worked answers.
+Then compiled code checks every example without imports. On December 26, 2026 there were 488
+right ones, and all of their 15,512 expressions have the type that the Rust checker
+recorded. The wrong ones have the same first mistake in the same place, unless it belongs to
+a later step. The same goes for the examples with several files, and for the 31 files of
+this compiler and its library: their 29,267 expressions, the checker itself included, have
+the types that Rust gives them. Another test puts something else in the place of every
+expression and every list of effects, and takes away or adds a `take` everywhere. Both must
+again say the same. `bootstrap types FILE` prints Rust's types for a file.
 
-They still differ in four ways. In a constant, Rust sometimes marks only a part of the
-value. It does not know the names in `let (a, b) = pair;`, while this program says that
-only `match` can take a value apart. It knows that `u8::trunc_from(2.5)` works, and this
-program asks for `panic`, because it does not follow fractions. And the parser here stops at
-24 levels.
+They still differ in three ways. In a constant, Rust sometimes marks another part of the
+same value, or says something else about a name that cannot be called there. It does not
+know the names in `let (a, b) = pair;`, while this program says that only `match` can take a
+value apart. And the parser here stops at 24 levels.
 
 ## Verify correctness and measure performance
 

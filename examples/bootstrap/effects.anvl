@@ -1,9 +1,8 @@
 use lexer::Kind;
-use members::{argument_list, argument_value, called_function, called_name};
-use names::Meaning;
-use numbers::{can_fail, can_fail_to_convert, can_miss};
+use members::{called_function, called_name};
+use numbers::{can_fail, can_miss};
 use parser::Syntax;
-use tables::{Form, Mistake, NEVER, NONE, OPTION, Pieces, State, Types, UNKNOWN, Words, entry, find_part, report};
+use tables::{Form, Mistake, NONE, Pieces, State, Types, UNKNOWN, Words, entry, find_part, report};
 
 // What a function does besides giving a value, one bit for each: ask for memory, use the
 // world outside, or panic. The clause of a function says what it may do at most. Without
@@ -160,28 +159,9 @@ fn call_effects(pieces: Pieces, words: Words, types: Types, node: usize) -> u64 
                     else { called_function(pieces, words, usize(name)) };
                 let bits = if called == NONE { 0 } else { words[usize(called)].bits };
                 all = all | (if bits & OPEN != 0 { u64(bits / DOES) } else { types[usize(suffix.wanted)].size });
-            } else if name != NONE && converts_badly(pieces, words, usize(name), usize(link)) { all = all | PANIC; };
+            } else if link == pieces[first].after && can_fail(pieces, words, node) { all = all | PANIC; };
         };
         link = suffix.after;
     };
     all
-}
-
-// Whether this is a conversion that can fail.
-fn converts_badly(pieces: Pieces, words: Words, name: usize, call: usize) -> bool !{panic} {
-    let member = words[name].meaning == Meaning::Member;
-    let owner = words[if member { name - 2 } else { name }];
-    let target = match owner.meaning {
-        Meaning::BuiltIn => if owner.known > 3 && owner.known < OPTION { owner.known - 3 } else { UNKNOWN },
-        Meaning::Named(alias) => {
-            let item = words[usize(alias)].node;
-            if item != NONE && pieces[usize(item)].kind == Syntax::TypeAlias { words[usize(alias)].ty } else { UNKNOWN }
-        },
-        _ => UNKNOWN,
-    };
-    let argument = argument_list(pieces, call);
-    if target == UNKNOWN || argument == NONE { return false; };
-    let value = argument_value(pieces, argument);
-    if pieces[value].ty == UNKNOWN || pieces[value].ty == NEVER { return false; };
-    can_fail_to_convert(pieces, words, value, target, if member { words[name].known } else { 0 })
 }

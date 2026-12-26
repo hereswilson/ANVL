@@ -1,0 +1,126 @@
+use lexer::Kind;
+use members::{argument_list, argument_value};
+use names::Meaning;
+use numbers::{Number, conversion, inside, known, written};
+use parser::Syntax;
+use tables::{F32, F64, NONE, Pieces, Word, Words, is_integer};
+
+// Fractions that are certain before the program runs, like the numbers of numbers.anvl.
+// They follow the same rules as in a running program, because ANVL computes both. An f32 is
+// kept as the f64 with the same value.
+
+// What `bits` says about the name of a constant with a fraction.
+pub const FRACTION: u32 = 4096;
+
+// The value of an expression that has been checked, if it is certain.
+pub fn known_fraction(pieces: Pieces, words: Words, expression: usize) -> Option<f64> !{panic} {
+    let ty = pieces[expression].ty;
+    if ty != F32 && ty != F64 { return Option::None; };
+    let node = inside(pieces, words, expression);
+    let piece = pieces[node];
+    let word = words[usize(piece.first)];
+    match piece.kind {
+        Syntax::FloatLiteral => Option::Some(if ty == F32 { short(word) } else { word.fraction }),
+        Syntax::IntegerLiteral => Option::Some(from_whole(written(word), ty)),
+        Syntax::PathPrimary => known_name(words, usize(piece.end) - 1),
+        Syntax::FieldInit => known_name(words, usize(piece.end) - 1),
+        Syntax::Unary => match known_fraction(pieces, words, usize(piece.part)) {
+            Option::Some(value) => {
+                let signs = pieces[usize(piece.part)].first - piece.first;
+                Option::Some(if signs % 2 == 1 { -value } else { value })
+            },
+            Option::None => Option::None,
+        },
+        Syntax::Additive => known_operation(pieces, words, node, ty),
+        Syntax::Multiplicative => known_operation(pieces, words, node, ty),
+        Syntax::Postfix => known_conversion(pieces, words, node, ty),
+        _ => Option::None,
+    }
+}
+
+fn known_name(words: Words, name: usize) -> Option<f64> !{panic} {
+    match words[name].meaning {
+        Meaning::Named(other) => {
+            let constant = words[usize(other)];
+            if constant.bits & FRACTION == 0 { Option::None } else { Option::Some(constant.fraction) }
+        },
+        _ => Option::None,
+    }
+}
+
+// A written number as an f32. It is rounded once, so a number that looks right in the middle
+// between two of them goes to the side where it really is.
+fn short(word: Word) -> f64 !{} {
+    let most = 3.4028234663852886e38;
+    let near = f64(f32(word.fraction));
+    if near > most { return most; };
+    let other = word.fraction + (word.fraction - near);
+    if word.seen == 0 || near == other || f64(f32(other)) != other { return near; };
+    if (word.seen == 1) == (other > near) { other } else { near }
+}
+
+fn rounded(value: f64, ty: u32) -> f64 !{} { if ty == F32 { f64(f32(value)) } else { value } }
+
+// Round once, from the whole number.
+fn from_whole(number: Number, ty: u32) -> f64 !{} {
+    let size = if ty == F32 { f64(f32(number.size)) } else { f64(number.size) };
+    if number.negative { -size } else { size }
+}
+
+fn known_operation(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<f64> !{panic} {
+    var before = pieces[usize(pieces[node].part)];
+    var value = match known_fraction(pieces, words, usize(pieces[node].part)) {
+        Option::Some(number) => number,
+        Option::None => { return Option::None; },
+    };
+    while before.after != NONE {
+        let right = match known_fraction(pieces, words, usize(before.after)) {
+            Option::Some(number) => number,
+            Option::None => { return Option::None; },
+        };
+        value = rounded(match words[usize(before.end)].kind {
+            Kind::Plus => value + right,
+            Kind::Minus => value - right,
+            Kind::Star => value * right,
+            Kind::Slash => value / right,
+            _ => { return Option::None; },
+        }, ty);
+        before = pieces[usize(before.after)];
+    };
+    Option::Some(value)
+}
+
+// `f64(5_u32)` and `f32(2.5)`.
+fn known_conversion(pieces: Pieces, words: Words, node: usize, ty: u32) -> Option<f64> !{panic} {
+    if conversion(pieces, words, node) != ty { return Option::None; };
+    let call = usize(pieces[usize(pieces[node].part)].after);
+    let argument = argument_value(pieces, argument_list(pieces, call));
+    if is_integer(pieces[argument].ty) {
+        return match known(pieces, words, argument) {
+            Option::Some(number) => Option::Some(from_whole(number, ty)),
+            Option::None => Option::None,
+        };
+    };
+    match known_fraction(pieces, words, argument) {
+        Option::Some(value) => Option::Some(rounded(value, ty)),
+        Option::None => Option::None,
+    }
+}
+
+// The whole number that a fraction becomes. `way` is the known name behind the type. There
+// is none if it has more than 128 bits, or if it is not a number.
+pub fn whole(value: f64, way: u32) -> Option<Number> !{panic} {
+    let negative = value < 0.0;
+    let size = if negative { -value } else { value };
+    if value != value || size >= 340282366920938463463374607431768211456.0 { return Option::None; };
+    let lower = u128::trunc_from(size);
+    let rest = size - f64(lower);
+    let up = match way {
+        45 => rest >= 0.5,
+        46 => negative && rest > 0.0,
+        47 => !negative && rest > 0.0,
+        _ => false,
+    };
+    let kept = if up { lower + 1 } else { lower };
+    Option::Some(Number { negative: negative && kept != 0, size: kept })
+}

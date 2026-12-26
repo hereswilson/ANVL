@@ -1,3 +1,4 @@
+use decimal::nearest;
 use lexer::{Cursor, Kind, at, escape, number_radix};
 use names::{Meaning, Names};
 use parser::{Syntax, Tokens, Tree};
@@ -39,13 +40,20 @@ pub enum Form { Unknown, Basic, Declared, Known, Parameter, Tuple, Array, Functi
 // `parts` is a list: the arguments of a type, the parts of a tuple or the parameters of a
 // function. There, `size` is how a parameter is passed. `open` has a type parameter in
 // it, and `vague` has something unknown. `copied` and `compared` are 1 if its values can
-// be, 2 if not and 0 before anyone asks. `bucket` and `chain` find an entry again.
+// be, 2 if not and 0 before anyone asks. `count` has all of its parts, as often as they are
+// in it, and `depth` how far they are inside each other. `bucket` and `chain` find an entry
+// again.
 pub struct Type {
     pub form: Form, pub of: u32, pub parts: u32, pub size: u64, pub open: bool, pub vague: bool,
-    pub copied: u8, pub compared: u8, pub bucket: u32, pub chain: u32,
+    pub copied: u8, pub compared: u8, pub count: u32, pub depth: u32, pub bucket: u32, pub chain: u32,
 }
 
 pub type Types = [Type; 8192];
+
+// Each line of `let b = (a, a);` doubles a type. So a short program could ask for one that no
+// computer can hold.
+const MOST_PARTS: u32 = 65536;
+const MOST_DEPTH: u32 = 128;
 
 // A token, and what is known about it. A name knows the first one with its spelling,
 // what it stands for and, where it is declared, its type and the piece that declares it.
@@ -54,13 +62,14 @@ pub type Types = [Type; 8192];
 // A field or case also has its `owner`, a type or a case, and leads to the `next` one
 // with the same spelling. The first token of that spelling starts this list in `members`
 // and knows the `item` with that name. A number has its suffix as its type, and its value
-// in `value`, `seen` and `asked`, from the lowest bits on.
+// in `value`, `seen` and `asked`, from the lowest bits on. So has a constant, or it has a
+// `fraction`.
 pub struct Word {
     pub kind: Kind, pub from: u32, pub to: u32, pub start: u32, pub end: u32,
     pub spelling: u32, pub known: u32, pub meaning: Meaning,
     pub ty: u32, pub node: u32, pub owner: u32, pub next: u32, pub members: u32, pub item: u32,
     pub seen: u32, pub asked: u32,
-    pub bits: u32, pub value: u64,
+    pub bits: u32, pub value: u64, pub fraction: f64,
 }
 
 pub type Words = [Word; 65537];
@@ -83,17 +92,20 @@ pub enum Mistake {
     NeedsType, Ignored, AliasCycle, NotATruth, NoResultYet, OutOfOrder, Endless, NotCopied,
     MissingCase, NeverReached, MoreEffects, Growing, OneName, Private,
     Empty, NeedsTake, OnlyRead, InUse, OnlyLent, OnlyPart, NotChangeable,
-    NeedsPanic, NotPure, WrongClause,
+    NeedsPanic, NotPure, WrongClause, NotConstant, Circle, Fails, TooLarge, LargeType,
 }
 
 // How many types there are, what the function returns, and what its innermost loop should
-// give and has given so far. The file to check ends at the token `own`.
-pub struct State { pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, pub own: u32, }
+// give and has given so far. The file to check ends at the token `own`. `large` says that the
+// last type was too large to go on with.
+pub struct State {
+    pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, pub own: u32, pub large: bool,
+}
 
 pub fn basic_types() -> Types !{panic} {
     let nothing = Type {
         form: Form::Unknown, of: 0, parts: 0, size: 0, open: false, vague: true,
-        copied: 0, compared: 0, bucket: 0, chain: 0
+        copied: 0, compared: 0, count: 1, depth: 1, bucket: 0, chain: 0
     };
     var types = [nothing; 8192];
     for i in 1..19_usize {
@@ -118,26 +130,54 @@ pub fn entry(inout types: Types, inout s: State, form: Form, of: u32, parts: u32
         if ty.of == of && ty.parts == parts && ty.size == size && ty.form == form { return found; };
         found = ty.chain;
     };
-    if s.types == 8192 { panic("too many types"); };
+    if s.types == 8192 { s.large = true; return UNKNOWN; };
     let place = s.types;
     let inner = form == Form::Array || form == Form::Function || form == Form::Part;
-    let open = form == Form::Parameter || (inner && types[usize(of)].open)
-        || (parts != 0 && types[usize(parts)].open);
-    let vague = (inner && types[usize(of)].vague) || (parts != 0 && types[usize(parts)].vague);
-    types[usize(place)] = Type {
-        form: form, of: of, parts: parts, size: size, open: open, vague: vague, copied: 0, compared: 0,
+    let one: u32 = if form == Form::Part { 0 } else { 1 };
+    var whole = Type {
+        form: form, of: of, parts: parts, size: size, open: form == Form::Parameter, vague: false,
+        copied: 0, compared: 0, count: one, depth: one,
         bucket: types[usize(place)].bucket, chain: types[bucket].bucket
     };
+    if inner { add_part(types, of, inout whole); };
+    if parts != 0 { add_part(types, parts, inout whole); };
+    // A list is no type of its own, and what a function takes and returns counts alone.
+    let most = if form == Form::Function { MOST_DEPTH + 1 } else { MOST_DEPTH };
+    if form != Form::Part && (whole.count > MOST_PARTS || whole.depth > most) {
+        s.large = true;
+        whole.vague = true;
+        whole.count = 1;
+        whole.depth = 1;
+    };
+    types[usize(place)] = whole;
     types[bucket].bucket = place;
     s.types = place + 1;
     place
+}
+
+fn add_part(types: Types, part: u32, inout whole: Type) !{panic} {
+    let inner = types[usize(part)];
+    whole.open = whole.open || inner.open;
+    whole.vague = whole.vague || inner.vague;
+    whole.count = whole.count + inner.count;
+    let depth = if whole.form == Form::Part { inner.depth } else { inner.depth + 1 };
+    if depth > whole.depth { whole.depth = depth; };
+}
+
+// Report a type that got too large while this was checked. From then on it is like one that
+// is not known.
+pub fn refuse_large(inout pieces: Pieces, inout s: State, node: usize) -> bool !{panic} {
+    if !s.large { return false; };
+    s.large = false;
+    report(inout pieces, node, Mistake::LargeType, NONE, NONE);
+    true
 }
 
 pub fn empty_words() -> Words !{} {
     [Word {
         kind: Kind::Eof, from: 0, to: 0, start: 0, end: 0, spelling: 0, known: 0, meaning: Meaning::Other,
         ty: UNKNOWN, node: NONE, owner: NONE, next: NONE, members: NONE, item: NONE, seen: NONE, asked: NONE,
-        bits: 0, value: 0
+        bits: 0, value: 0, fraction: 0.0
     }; 65537]
 }
 
@@ -160,7 +200,8 @@ pub fn enter_words(src: text, tokens: Tokens, names: Names, inout words: Words) 
         };
         if token.kind == Kind::IntegerLiteral { read_number(src, inout word); };
         if token.kind == Kind::FloatLiteral { read_fraction(src, inout word); };
-        if token.kind == Kind::CharacterLiteral || token.kind == Kind::TextLiteral { read_text(src, inout word); };
+        if token.kind == Kind::TextLiteral { read_text(src, inout word); };
+        if token.kind == Kind::CharacterLiteral { read_character(src, inout word); };
         words[i] = word;
         if token.kind == Kind::Eof { return; };
         i = i + 1;
@@ -212,41 +253,30 @@ fn read_number(src: text, inout word: Word) !{panic} {
     };
 }
 
-// A number with a point keeps a value to compare it by, and in `bits` whether it is too
-// large for a f32 (1) or even for a f64 (2).
+// A number with a point keeps the nearest f64, and in `seen` on which side of it the
+// written one is. `bits` says whether it is too large for a f32 (1) or even for a f64 (2).
 fn read_fraction(src: text, inout word: Word) !{panic} {
-    var value = 0.0_f64;
-    var places = 0_i64;
-    var behind = false;
-    var i = usize(word.from);
-    let end = usize(word.to);
-    while i < end && at(src, i) != 'e' && at(src, i) != 'E' && at(src, i) != 'f' {
-        let c = at(src, i);
-        if c == '.' { behind = true; };
-        if c >= '0' && c <= '9' {
-            value = value * 10.0 + f64(u32(c) - 48);
-            if behind { places = places + 1; };
-        };
-        i = i + 1;
-    };
-    var exponent = 0_i64;
-    var negative = false;
-    if i < end && at(src, i) != 'f' {
-        for j in i + 1..end {
-            let c = at(src, j);
-            if c == 'f' { break; };
-            if c == '-' { negative = true; };
-            if c >= '0' && c <= '9' && exponent < 10000 { exponent = exponent * 10 + i64(u32(c)) - 48; };
-        };
-    };
-    let shift = (if negative { 0 - exponent } else { exponent }) - places;
-    for _ in 0..shift { value = value * 10.0; };
-    for _ in shift..0 { value = value / 10.0; };
-    word.bits = if value > 1.7976931348623157e308 { 2 } else if value >= 3.4028235677973366e38 { 1 } else { 0 };
-    word.value = hashed(src, usize(word.from), end);
+    let near = nearest(src, usize(word.from), usize(word.to));
+    // Halfway from the largest f32 to the next one, which there is not.
+    let end = 3.4028235677973366e38;
+    let long = near.value > end || (near.value == end && near.side != 2);
+    word.bits = if near.value > 1.7976931348623157e308 { 2 } else if long { 1 } else { 0 };
+    word.fraction = near.value;
+    word.seen = near.side;
 }
 
-// Two texts or characters with the same value get the same number, however they are written.
+fn read_character(src: text, inout word: Word) !{panic} {
+    var cur = Cursor { pos: usize(word.from) + 1, offset: 0 };
+    let c = at(src, cur.pos);
+    let value = if c == '\\' {
+        match escape(src, inout cur) { Option::Some(decoded) => decoded, Option::None => c, }
+    } else { c };
+    word.value = u64(u32(value));
+    word.seen = 0;
+    word.asked = 0;
+}
+
+// Two texts with the same value get the same number, however they are written.
 fn read_text(src: text, inout word: Word) !{panic} {
     var cur = Cursor { pos: usize(word.from) + 1, offset: 0 };
     var hash = 14695981039346656037_u64;

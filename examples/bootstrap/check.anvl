@@ -1,3 +1,4 @@
+use constants::refuse_parts;
 use contents::{Use, allows};
 use lexer::Kind;
 use members::{
@@ -11,7 +12,7 @@ use patterns::{check_match, check_pattern};
 use tables::{
     BOOL, CHAR, F32, F64, Form, I32, Mistake, NEVER, NONE, Pieces, RESULT, RESULT_NAME, State, TEXT, Type, Types, UNIT,
     UNKNOWN, USIZE, Word, Words, arity, count_parts, entry, find_member, find_part, is_integer, is_numeric, last_part,
-    list_length, made, mentions, report,
+    list_length, made, mentions, refuse_large, report,
 };
 use written::read_type;
 
@@ -206,8 +207,13 @@ pub fn check_constant(
     let name = usize(pieces[node].first) + 1;
     let value = usize(find_part(pieces, node, Syntax::Expression));
     let wanted = words[name].ty;
+    if !allows(pieces, words, inout types, inout s, wanted, Use::Copy) {
+        report(inout pieces, node, Mistake::NotConstant, NONE, NONE);
+        return;
+    };
     s.result = UNKNOWN;
     check(inout pieces, inout words, inout types, inout s, value, wanted);
+    refuse_parts(inout pieces, words, value);
 }
 
 // The type of the variable, field or element that an assignment changes.
@@ -236,7 +242,8 @@ pub fn check(
 ) -> u32 !{panic} {
     var core = node;
     while is_step(pieces, core) { core = usize(pieces[core].part); };
-    let ty = check_core(inout pieces, inout words, inout types, inout s, core, wanted);
+    let found = check_core(inout pieces, inout words, inout types, inout s, core, wanted);
+    let ty = if refuse_large(inout pieces, inout s, core) { UNKNOWN } else { found };
     // A loop without a `break` never gives a value, whatever is asked for.
     let kept = if pieces[core].ty == NEVER { NEVER } else { ty };
     pieces[core].ty = UNKNOWN;

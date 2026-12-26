@@ -22,8 +22,8 @@ nodes. It agrees with the Rust checker on every file of the bootstrap. A
 [fourth](examples/bootstrap/README.md#give-each-expression-its-type) gives each expression
 of a file its type and finds the mistakes. It agrees with Rust on every example and on
 every file of this compiler, itself included. It also follows who owns each value and what
-each function may do, with the same result. Next compute constants and find their mistakes,
-then check and lower a whole program.
+each function may do, and computes every constant, with the same result. Next check a whole
+program, then lower it.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent
