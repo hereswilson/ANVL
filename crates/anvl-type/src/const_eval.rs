@@ -972,8 +972,21 @@ impl ConstBuilder<'_> {
                 .emit("T3001", &id, expected.cloned(), None, true);
             return None;
         }
+        // As in a function, `[0, LIMIT]` holds what `LIMIT` is.
+        let mut decided = None;
+        if contextual.is_none()
+            && expressions.first().is_some_and(plain_number)
+            && let Some(position) = expressions.iter().position(|value| !plain_number(value))
+        {
+            decided = Some((
+                position,
+                self.build(&expressions[position], None, depth + 1)?,
+            ));
+        }
+        let beside = decided.as_ref().map(|(_, value)| &value.ty);
+        let beside = beside.filter(|ty| numeric_type(ty)).cloned();
         let first = if let Some(expression) = expressions.first() {
-            Some(self.build(expression, contextual, depth + 1)?)
+            Some(self.build(expression, contextual.or(beside.as_ref()), depth + 1)?)
         } else {
             None
         };
@@ -1000,8 +1013,15 @@ impl ConstBuilder<'_> {
             }
         } else {
             let mut elements = first.into_iter().collect::<Vec<_>>();
-            for expression in expressions.iter().skip(1) {
-                elements.push(self.build(expression, Some(&element), depth + 1)?);
+            for (position, expression) in expressions.iter().enumerate().skip(1) {
+                elements.push(match decided.take_if(|(at, _)| *at == position) {
+                    Some((_, value)) => {
+                        self.checker
+                            .check_value(&value.ty, &element, &value.expression)?;
+                        value
+                    }
+                    None => self.build(expression, Some(&element), depth + 1)?,
+                });
             }
             ConstExprKind::Array(elements.into_boxed_slice())
         };

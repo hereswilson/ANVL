@@ -53,7 +53,8 @@ const CONCAT: u32 = 3;
 const EQUAL: u32 = 4;
 const WIDE_TO_FLOAT: u32 = 5;
 const ENCODE: u32 = 6;
-const FIRST_USER: u32 = 7;
+const SLICE: u32 = 7;
+const FIRST_USER: u32 = 8;
 
 /// (length: i32, work: i32) -> i32. Zero work selects the default limit. The
 /// result is the address of the return cells. For a program that returns text
@@ -168,6 +169,7 @@ fn module(
         (&[I64, I64], I32, heap::equal()),
         (&[I64, I64, I32, I32], I64, numeric::wide_to_float()),
         (&[I32], I32, utf8::encoder()),
+        (&[I64, I64, I64], I64, heap::slice()),
     ] {
         functions.function(types.len());
         types.ty().function(params.iter().copied(), [result]);

@@ -464,10 +464,12 @@ pub(super) fn result(op: &Op) -> Option<Reg> {
         | Op::TextLength { result, .. }
         | Op::TextScalar { result, .. }
         | Op::TextExtent { result, .. }
+        | Op::SliceExtent { result, .. }
         | Op::Request { result, .. }
         | Op::Succeeded { result, .. }
         | Op::NewBox { result, .. }
         | Op::NewText { result, .. }
+        | Op::NewSlice { result, .. }
         | Op::Unbox { result, .. }
         | Op::FitsConversion { result, .. }
         | Op::CheckedCast { result, .. }
@@ -794,7 +796,11 @@ fn verify_function(
     if f.operations.iter().any(|op| {
         matches!(
             op,
-            Op::Payload { .. } | Op::CheckedCast { .. } | Op::NewBox { .. } | Op::NewText { .. }
+            Op::Payload { .. }
+                | Op::CheckedCast { .. }
+                | Op::NewBox { .. }
+                | Op::NewText { .. }
+                | Op::NewSlice { .. }
         )
     }) {
         established.resize(f.types.len(), None);
@@ -803,7 +809,8 @@ fn verify_function(
             if let Op::Payload { guard, .. }
             | Op::CheckedCast { guard, .. }
             | Op::NewBox { guard, .. }
-            | Op::NewText { guard, .. } = op
+            | Op::NewText { guard, .. }
+            | Op::NewSlice { guard, .. } = op
             {
                 *requested
                     .get_mut(*guard as usize)
@@ -894,7 +901,7 @@ fn verify_function(
         use anvl_runtime::AllocationOperation as A;
         match op {
             A::TextFromChar => Ok(scalar(f, r)? == ScalarType::Char),
-            A::TextClone | A::TryTextClone | A::TextConcat | A::TryTextConcat => {
+            A::TextClone | A::TryTextClone | A::TextConcat | A::TryTextConcat | A::TextSlice => {
                 Ok(layout(r)?.is_text)
             }
             A::Box | A::TryBox => Ok(false),
@@ -1125,6 +1132,24 @@ fn verify_function(
                         return Err(Error::Invalid("extent source"));
                     }
                 }
+                Op::SliceExtent {
+                    result,
+                    source,
+                    start,
+                    end,
+                } => {
+                    read(*source)?;
+                    read(*start)?;
+                    read(*end)?;
+                    if !layout(*source)?.is_text
+                        || scalar(f, *start)? != ScalarType::Usize
+                        || scalar(f, *end)? != ScalarType::Usize
+                        || scalar(f, *result)? != ScalarType::Unsigned(128)
+                        || !matches!(heap,Some(source::HeapFact::Allocate(anvl_runtime::AllocationOperation::TextSlice,args,_)) if args.as_ref()==[*source,*start,*end])
+                    {
+                        return Err(Error::Invalid("slice extent binding"));
+                    }
+                }
                 Op::Request {
                     result,
                     operation,
@@ -1158,7 +1183,7 @@ fn verify_function(
                         };
                         if !matches!(
                             definition_op(f, definitions, *source, &mut fuel)?,
-                            Op::TextExtent { .. }
+                            Op::TextExtent { .. } | Op::SliceExtent { .. }
                         ) {
                             return Err(Error::Invalid("allocation extent producer"));
                         }
@@ -1187,6 +1212,13 @@ fn verify_function(
                     receipt,
                     guard,
                     ..
+                }
+                | Op::NewSlice {
+                    result,
+                    source: initial,
+                    receipt,
+                    guard,
+                    ..
                 } => {
                     read(*initial)?;
                     read(*receipt)?;
@@ -1201,8 +1233,11 @@ fn verify_function(
                     {
                         return Err(Error::Invalid("allocation guard premises"));
                     }
-                    let Op::Request { operation, .. } =
-                        definition_op(f, definitions, *receipt, &mut fuel)?
+                    let Op::Request {
+                        operation,
+                        extent: requested,
+                        ..
+                    } = definition_op(f, definitions, *receipt, &mut fuel)?
                     else {
                         return Err(Error::Invalid("allocation receipt producer"));
                     };
@@ -1215,11 +1250,13 @@ fn verify_function(
                     {
                         return Err(Error::Invalid("allocation construction source"));
                     }
-                    let expected_type = if operation.is_fallible() {
+                    let slice = *operation == anvl_runtime::AllocationOperation::TextSlice;
+                    let expected_type = if operation.is_fallible() || slice {
+                        let case = if slice { "Some" } else { "Ok" };
                         enum_schema(*source_type, representations)?
                             .variants
                             .iter()
-                            .find(|v| v.name.as_ref() == "Ok")
+                            .find(|v| v.name.as_ref() == case)
                             .and_then(|v| v.payload)
                             .ok_or(Error::Invalid("allocation success type"))?
                     } else {
@@ -1237,6 +1274,12 @@ fn verify_function(
                         {
                             return Err(Error::Invalid("Box construction type"));
                         }
+                    } else if let Op::NewSlice { start, extent, .. } = op {
+                        read(*start)?;
+                        read(*extent)?;
+                        if !slice || *start != args[1] || extent != requested {
+                            return Err(Error::Invalid("slice construction source"));
+                        }
                     } else if let Op::NewText { right, .. } = op {
                         let concat = matches!(
                             operation,
@@ -1246,7 +1289,8 @@ fn verify_function(
                         if let Some(right) = right {
                             read(*right)?;
                         }
-                        if !layout(*result)?.is_text
+                        if slice
+                            || !layout(*result)?.is_text
                             || *right != concat.then(|| args[1])
                             || !text_source(*operation, *initial)?
                         {

@@ -84,6 +84,23 @@ impl TextSnapshot {
         None
     }
 
+    /// The scalars from `start` up to `end`, if the text has that many.
+    pub fn slice(&self, start: usize, end: usize) -> Option<&str> {
+        // The end first. That leaves the position where the slice begins.
+        let last = self.offset(end)?;
+        let first = self.offset(start)?;
+        self.as_str().get(first..last)
+    }
+
+    /// The byte offset of a scalar, or of the end just after the last one.
+    fn offset(&self, index: usize) -> Option<usize> {
+        let Some(before) = index.checked_sub(1) else {
+            return Some(0);
+        };
+        let scalar = self.scalar_at(before)?;
+        Some(self.position.get().1 + scalar.len_utf8())
+    }
+
     /// The last marked scalar at or before `index`, and its byte offset. Adds
     /// the marks up to there, unless the text ends first.
     fn last_mark(&self, index: usize) -> (usize, usize) {
@@ -109,6 +126,34 @@ impl TextSnapshot {
     }
 }
 
+/// The scalars of `text` from `start` up to `end`, if it has that many.
+pub fn text_slice(text: &str, start: usize, end: usize) -> Option<&str> {
+    let mut starts = text.char_indices().map(|(at, _)| at).chain([text.len()]);
+    let count = end.checked_sub(start)?;
+    let first = starts.nth(start)?;
+    let last = match count.checked_sub(1) {
+        Some(rest) => starts.nth(rest)?,
+        None => first,
+    };
+    text.get(first..last)
+}
+
+/// The two positions of a slice, if they are of the right type. A position past
+/// what this computer can count is past the end of every text.
+pub fn slice_positions(
+    start: &RuntimeValue,
+    end: &RuntimeValue,
+    target: TargetPointerWidth,
+) -> Option<(usize, usize)> {
+    let position = |value: &RuntimeValue| match value {
+        RuntimeValue::Unsigned { width, value } if *width == target.usize_width() => {
+            Some(usize::try_from(*value).unwrap_or(usize::MAX))
+        }
+        _ => None,
+    };
+    position(start).zip(position(end))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,6 +169,40 @@ mod tests {
         assert!(text.decoded.get() <= 1024, "rescan of UTF-8 prefixes");
         assert_eq!(text.scalar_at(usize::MAX), None);
         assert_eq!(text.scalar_at(2), Some('水'));
+    }
+
+    #[test]
+    fn slices_copy_exactly_the_scalars_between_two_positions() {
+        let chars = ['a', 'é', '水', '🦀', '\0', 'e', '\u{301}'];
+        for length in [0, 1, 7, 63, 64, 65, 130] {
+            let all = chars.iter().cycle().take(length).collect::<Vec<_>>();
+            let text = all.iter().copied().collect::<String>();
+            let snapshot = TextSnapshot::new(text.clone().into());
+            for start in 0..length + 3 {
+                for end in 0..length + 3 {
+                    let wanted = (start <= end && end <= length)
+                        .then(|| all[start..end].iter().copied().collect::<String>());
+                    let wanted = wanted.as_deref();
+                    assert_eq!(snapshot.slice(start, end), wanted, "{start}..{end}");
+                    assert_eq!(text_slice(&text, start, end), wanted, "{start}..{end}");
+                }
+            }
+            for (start, end) in [(0, usize::MAX), (usize::MAX, usize::MAX), (usize::MAX, 0)] {
+                assert_eq!(snapshot.slice(start, end), None);
+                assert_eq!(text_slice(&text, start, end), None);
+            }
+        }
+        // Reading a word and then copying it stays near the word.
+        for n in [128, 256, 512] {
+            let text = TextSnapshot::new("conté ".repeat(n).into());
+            for word in 0..n {
+                for i in 0..6 {
+                    assert!(text.scalar_at(6 * word + i).is_some());
+                }
+                assert_eq!(text.slice(6 * word, 6 * word + 5), Some("conté"));
+            }
+            assert!(text.decoded.get() <= 24 * n, "{n}: {}", text.decoded.get());
+        }
     }
 
     #[test]

@@ -218,9 +218,11 @@ pub(super) fn prove(
                 | Op::TextLength { .. }
                 | Op::TextScalar { .. }
                 | Op::TextExtent { .. }
+                | Op::SliceExtent { .. }
                 | Op::Request { .. }
                 | Op::Succeeded { .. }
                 | Op::NewText { .. }
+                | Op::NewSlice { .. }
                 | Op::Unbox { .. }
                 | Op::Drop { .. }
                 | Op::Constant { .. }

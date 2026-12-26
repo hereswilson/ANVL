@@ -136,12 +136,37 @@ before the first pass. Counting cannot overflow, so a function that only counts
 needs no `panic` in its signature. `while` still does the rest, such as counting
 down.
 
-A plain number takes the type of the other side. That holds for a range, and for
-an operator on either side: both `0 < n` and `n > 0` compare in the type of `n`.
-See [a counting program](examples/basics/82_for_range.anvl),
-[plain numbers on the left](examples/basics/85_plain_number_on_the_left.anvl) and
-Decisions [0058](spec/decisions/0058-count-with-for.md) and
-[0059](spec/decisions/0059-plain-numbers-take-the-other-type.md).
+See [a counting program](examples/basics/82_for_range.anvl) and
+[Decision 0058](spec/decisions/0058-count-with-for.md).
+
+### Write plain numbers
+
+```text
+if 0 < n { ... };
+let left = if done { 0 } else { n };
+let steps = [1, 2, n];
+```
+
+A number without a type takes the type of what stands beside it, in either order:
+the other side of an operator, the other end of a range, another branch or another
+element. When nothing beside it has a type, it is an `i32`, or an `f64` with a point.
+See [an example](examples/basics/86_plain_number_beside_a_value.anvl) and Decisions
+[0059](spec/decisions/0059-plain-numbers-take-the-other-type.md) and
+[0060](spec/decisions/0060-plain-numbers-beside-a-value.md).
+
+### Copy part of a text
+
+```text
+match text::slice(line, 0, 4) {
+    Option::Some(word) => ...,
+    Option::None => ...,
+}
+```
+
+Positions count characters, and the end is not included. A range that the text does
+not have gives `None`. The copy is one allocation, however long it is. See
+[an example](examples/basics/88_copy_part_of_a_text.anvl) and
+[Decision 0061](spec/decisions/0061-copy-part-of-a-text.md).
 
 ### Change a value in place
 

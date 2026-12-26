@@ -765,6 +765,69 @@ fn native_text_reads_far_apart_start_at_a_mark() {
     );
 }
 #[test]
+fn native_slices_find_both_ends_from_a_mark() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let (piece, copies, words) = ("a🦀é水b", 512_usize, 500_usize);
+    let p = lowered(&format!(
+        r#"module main;
+        fn grow(piece: text) -> text !{{alloc, panic}} {{
+            var t = text::concat(piece, "");
+            var n = 1_usize;
+            while n < {copies}_usize {{ t = text::concat(t, t); n = n * 2_usize; }};
+            take t
+        }}
+        fn weigh(got: Option<text>) -> u64 !{{panic}} {{
+            match got {{
+                Option::Some(t) => {{
+                    let second = match text::scalar_at(t, 1) {{ Option::Some(c) => u64(u32(c)), Option::None => 1, }};
+                    u64(text::byte_len(t)) * 7 + second
+                }},
+                Option::None => 5,
+            }}
+        }}
+        fn main() -> u64 !{{alloc, panic}} {{
+            let t = grow("{piece}");
+            var total = 0_u64; var at = 0_usize;
+            for i in 0..{words}_usize {{
+                total = (total * 31 + weigh(text::slice(t, at, at + i % 9))) % 1000003;
+                at = (at * 1021 + 617) % 2570;
+            }};
+            total
+        }}"#
+    ));
+    let all = piece.repeat(copies).chars().collect::<Vec<_>>();
+    let (mut total, mut at) = (0_u64, 0);
+    for i in 0..words {
+        let weight = all.get(at..at + i % 9).map_or(5, |word| {
+            let bytes = word.iter().map(|c| c.len_utf8() as u64).sum::<u64>();
+            bytes * 7 + word.get(1).map_or(1, |c| u64::from(u32::from(*c)))
+        });
+        total = (total * 31 + weight) % 1_000_003;
+        at = (at * 1021 + 617) % 2570;
+    }
+    // Finding a position passes at most 13 blocks of 16 bytes from a mark. From the
+    // beginning it would pass 175 on average, over 200,000 in all.
+    let bytes = runtime_fixture(
+        "native_owned_runtime.h",
+        "n-=starts;i+=16;",
+        "static unsigned blocks; if (++blocks>20000) infrastructure(36);
+         n-=starts;i+=16;",
+    );
+    let result = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&bytes)
+        .unwrap()
+        .execute(&input([]))
+        .unwrap();
+    assert_eq!(
+        result.observation.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W64,
+            value: u128::from(total)
+        }))
+    );
+}
+#[test]
 fn native_text_scalar_forgets_reused_heap_addresses() {
     use anvl_runtime::{Outcome, RuntimeValue};
     let p = lowered(
@@ -1085,7 +1148,7 @@ fn float_specials_signed_zero_subnormals_payloads_and_comparisons() {
 #[ignore = "unapproved ordinary-recording experiment; test runtime only, production remains full"]
 fn ordinary_recording_spike() {
     let original = r#"static uint64_t owned_request(uint64_t operation,uint64_t extent) {
-    if (operation>6 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
+    if (operation>8 || operation==7 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
     put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
     put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
     send_report(24,ALLOC_REQUEST);
@@ -1096,7 +1159,7 @@ fn ordinary_recording_spike() {
 }"#;
     // Sufficient-resource, no-host benchmark only. Other authority/admission and
     // physical allocation bounds are the same; replay/failure remains full-only.
-    let replacement = "static uint64_t owned_request(uint64_t operation,uint64_t extent) {if(operation>6||allocation_ordinal>UINT64_MAX/2)infrastructure(35);(void)extent;return (allocation_ordinal++<<1)|1;}";
+    let replacement = "static uint64_t owned_request(uint64_t operation,uint64_t extent) {if(operation>8||allocation_ordinal>UINT64_MAX/2)infrastructure(35);(void)extent;return (allocation_ordinal++<<1)|1;}";
     let runtime = runtime_fixture("native_owned_runtime.h", original, replacement);
     let p = lowered(
         "module main;fn main(n:u64)->u64 !{alloc,panic}{var i=0_u64;var total=0_u64;while i<n {let value=box(i);total=total+unbox(take value);i=i+1_u64;};total}",

@@ -844,6 +844,7 @@ fn allocation_operation(name: &str) -> Result<AllocationOperation, String> {
         "text_concat" => AllocationOperation::TextConcat,
         "try_text_concat" => AllocationOperation::TryTextConcat,
         "text_from_char" => AllocationOperation::TextFromChar,
+        "text_slice" => AllocationOperation::TextSlice,
         _ => return Err(format!("unknown allocation operation: {name}")),
     })
 }
@@ -857,6 +858,7 @@ fn allocation_name(operation: AllocationOperation) -> &'static str {
         AllocationOperation::TextConcat => "text_concat",
         AllocationOperation::TryTextConcat => "try_text_concat",
         AllocationOperation::TextFromChar => "text_from_char",
+        AllocationOperation::TextSlice => "text_slice",
     }
 }
 

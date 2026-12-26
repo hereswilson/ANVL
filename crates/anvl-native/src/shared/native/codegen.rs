@@ -490,7 +490,10 @@ fn compile_inner<'a>(
             && !p.functions.iter().flat_map(|f| &f.operations).any(|op| {
                 matches!(
                     op,
-                    Op::Request { .. } | Op::NewBox { .. } | Op::NewText { .. }
+                    Op::Request { .. }
+                        | Op::NewBox { .. }
+                        | Op::NewText { .. }
+                        | Op::NewSlice { .. }
                 )
             })
             && !compiled
@@ -1571,6 +1574,27 @@ impl Builder<'_, '_> {
                 };
                 self.put(*result, [low, high]);
             }
+            Op::SliceExtent {
+                result,
+                source,
+                start,
+                end,
+            } => {
+                let text = self.values(*source)?;
+                let (start, end) = (self.one(*start)?, self.one(*end)?);
+                // The end first, so that the start is still at hand for the copy.
+                let end = self.owned(OwnedPrimitive::TextOffset, &[text[0], text[1], end]);
+                let start = self.owned(OwnedPrimitive::TextOffset, &[text[0], text[1], start]);
+                let missing = self.b.ins().icmp_imm_s(IntCC::Equal, end, -1);
+                let reversed = self.b.ins().icmp(IntCC::UnsignedGreaterThan, start, end);
+                let absent = self.b.ins().bor(missing, reversed);
+                let bytes = self.b.ins().isub(end, start);
+                let all = self.b.ins().iconst(types::I64, -1);
+                let zero = self.int(0);
+                let low = self.b.ins().select(absent, all, bytes);
+                let high = self.b.ins().select(absent, all, zero);
+                self.put(*result, [low, high]);
+            }
             Op::Request {
                 result,
                 operation,
@@ -1584,6 +1608,7 @@ impl Builder<'_, '_> {
                     anvl_runtime::AllocationOperation::TextConcat => 4,
                     anvl_runtime::AllocationOperation::TryTextConcat => 5,
                     anvl_runtime::AllocationOperation::TextFromChar => 6,
+                    anvl_runtime::AllocationOperation::TextSlice => 8,
                 });
                 let extent = self.bits(*extent)?;
                 self.b.ins().trapnz(extent[1], ir::TrapCode::unwrap_user(1));
@@ -1628,6 +1653,24 @@ impl Builder<'_, '_> {
                 let length = self.b.ins().iadd(len, extra);
                 let heap = self.int(1);
                 self.put(*result, [pointer, length, heap]);
+            }
+            Op::NewSlice {
+                result,
+                source,
+                start,
+                extent,
+                receipt,
+                ..
+            } => {
+                let text = self.values(*source)?;
+                let (start, len) = (self.one(*start)?, self.one(*extent)?);
+                let offset = self.owned(OwnedPrimitive::TextOffset, &[text[0], text[1], start]);
+                let bytes = self.b.ins().iadd(text[0], offset);
+                let (none, receipt) = (self.int(0), self.values(*receipt)?[0]);
+                let arguments = [bytes, len, none, none, receipt];
+                let pointer = self.owned(OwnedPrimitive::NewText, &arguments);
+                let heap = self.int(1);
+                self.put(*result, [pointer, len, heap]);
             }
             Op::Unbox { result, boxed } => {
                 let pointer = self.one(*boxed)?;

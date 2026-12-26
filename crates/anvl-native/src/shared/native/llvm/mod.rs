@@ -492,10 +492,12 @@ impl Emitter<'_> {
             | Op::TextLength { .. }
             | Op::TextScalar { .. }
             | Op::TextExtent { .. }
+            | Op::SliceExtent { .. }
             | Op::Request { .. }
             | Op::Succeeded { .. }
             | Op::NewBox { .. }
             | Op::NewText { .. }
+            | Op::NewSlice { .. }
             | Op::Unbox { .. }
             | Op::Drop { .. } => self.owned_op(op)?,
         }

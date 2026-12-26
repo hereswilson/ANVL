@@ -2218,7 +2218,7 @@ fn allocation_admission_checks_operation_type_relationships() {
         arguments: arguments.into_boxed_slice(),
     };
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-        let compiled = compile_source(b"module main; struct Inventory { slot: Result<Box<u8>, AllocError>, } fn main(flag: bool) -> bool !{} { flag }", target).unwrap();
+        let compiled = compile_source(b"module main; struct Inventory { slot: Result<Box<u8>, AllocError>, piece: Option<text>, } fn main(flag: bool) -> bool !{} { flag }", target).unwrap();
         let context = compiled.semantic.nominal_context().unwrap();
         for operation in [
             AllocationOperation::Box,
@@ -2228,7 +2228,9 @@ fn allocation_admission_checks_operation_type_relationships() {
             AllocationOperation::TextConcat,
             AllocationOperation::TryTextConcat,
             AllocationOperation::TextFromChar,
+            AllocationOperation::TextSlice,
         ] {
+            let slice = operation == AllocationOperation::TextSlice;
             let is_box = matches!(
                 operation,
                 AllocationOperation::Box | AllocationOperation::TryBox
@@ -2266,6 +2268,8 @@ fn allocation_admission_checks_operation_type_relationships() {
                             },
                         ],
                     )
+                } else if slice {
+                    nominal("Option", vec![success])
                 } else {
                     success
                 };
@@ -2278,25 +2282,33 @@ fn allocation_admission_checks_operation_type_relationships() {
                     input
                 });
                 let result_type = SsaType::Language(output);
-                let arguments = if fault == 3 {
-                    vec![]
-                } else {
-                    vec![ValueId::new(0); count]
-                };
+                // Both positions of a slice are the second parameter.
+                let mut parameters = vec![parameter.clone()];
+                let mut arguments = vec![ValueId::new(0); count];
+                if slice {
+                    parameters.push(SsaType::Language(CanonicalType::Primitive(
+                        PrimitiveType::Usize,
+                    )));
+                    arguments.extend([ValueId::new(1); 2]);
+                }
+                if fault == 3 {
+                    arguments.clear();
+                }
+                let result = ValueId::new(parameters.len() as u32);
+                let binders = parameters
+                    .iter()
+                    .zip(0..)
+                    .map(|(ty, id)| ResultDef::new(ValueId::new(id), ty.clone(), Ownership::Copy));
                 let raw = Function::new(
                     compiled.program.entry().clone(),
-                    FunctionSignature::new([parameter.clone()], parameter.clone()),
+                    FunctionSignature::new(parameters.clone(), parameter),
                     [anvl_type::Effect::Alloc],
                 )
                 .blocks([Block::new(
                     BlockId::new(0),
-                    [ResultDef::new(ValueId::new(0), parameter, Ownership::Copy)],
+                    binders.collect::<Vec<_>>(),
                     [Instruction::new(
-                        [ResultDef::new(
-                            ValueId::new(1),
-                            result_type.clone(),
-                            Ownership::Copy,
-                        )],
+                        [ResultDef::new(result, result_type.clone(), Ownership::Copy)],
                         Operation::Allocate {
                             operation,
                             arguments: arguments.into_boxed_slice(),
@@ -2314,8 +2326,8 @@ fn allocation_admission_checks_operation_type_relationships() {
                     raw,
                     SsaLimits::new(100, 100, 100, 100, 100, 100, 100, 1000, 100, 100).unwrap(),
                 );
-                if operation == AllocationOperation::TextFromChar && fault != 0 {
-                    // Both types are primitive, so the verifier can reject these before admission.
+                if (slice || operation == AllocationOperation::TextFromChar) && fault != 0 {
+                    // The verifier knows these types itself, so it rejects them before admission.
                     assert_eq!(
                         verified.unwrap_err(),
                         anvl_ssa::VerificationError::Invalid(anvl_ssa::VerificationCode::Operation)
@@ -2349,6 +2361,8 @@ fn allocation_admission_checks_operation_type_relationships() {
                         AllocationOperation::TryTextClone => (11, 2),
                         AllocationOperation::TextConcat => (11, 1),
                         AllocationOperation::TryTextConcat => (13, 2),
+                        // Two parameters, two types in the result, three operands.
+                        AllocationOperation::TextSlice => (15, 2),
                     };
                     let admit = |nodes, depth| {
                         verified.admit_operations(

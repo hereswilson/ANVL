@@ -351,7 +351,7 @@
       "rule_id": "AGT-003"
     },
     {
-      "expectation": "Sufficient-resource semantics for infallible allocation. In the ordinary language semantics, `box`, `text::clone`, and `text::concat` succeed and carry `alloc` but not `panic`. On a finite host, exhaustion may cause `ResourceAbort::OutOfMemory`, which is outside normal value/PanicInfo equivalence, has no guaranteed unwinding, and may be optimized away with the allocation.",
+      "expectation": "Sufficient-resource semantics for infallible allocation. In the ordinary language semantics, `box`, `text::clone`, `text::concat`, and `text::slice` succeed and carry `alloc` but not `panic`. On a finite host, exhaustion may cause `ResourceAbort::OutOfMemory`, which is outside normal value/PanicInfo equivalence, has no guaranteed unwinding, and may be optimized away with the allocation.",
       "id": "OBL-ALC-001",
       "kind": "execution",
       "milestone": "M1C",
@@ -372,7 +372,7 @@
       "rule_id": "ALC-003"
     },
     {
-      "expectation": "Exact allocation input. Reference execution receives a bounded ordered allocation transcript. Every entry binds ordinal, exact operation (`Box`, `TextClone`, or `TextConcat`), fallibility, logical extent, and response. Box extent is one logical object and text extent is the checked UTF-8 result byte count. Missing, extra, reordered, or mismatched entries make execution input invalid instead of shifting later responses. Infallible failure is `ResourceAbort::OutOfMemory` and makes no cleanup promise.",
+      "expectation": "Exact allocation input. Reference execution receives a bounded ordered allocation transcript. Every entry binds ordinal, exact operation (`Box`, `TextClone`, `TextConcat`, or `TextSlice`), fallibility, logical extent, and response. Box extent is one logical object and text extent is the checked UTF-8 result byte count. Missing, extra, reordered, or mismatched entries make execution input invalid instead of shifting later responses. Infallible failure is `ResourceAbort::OutOfMemory` and makes no cleanup promise.",
       "id": "OBL-ALC-004",
       "kind": "execution",
       "milestone": "M1C",
@@ -848,7 +848,7 @@
       "rule_id": "EXP-004"
     },
     {
-      "expectation": "Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred.",
+      "expectation": "Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. When the surrounding code requires a type of the loop, each of them is checked against it. Labels are deferred.",
       "id": "OBL-EXP-005",
       "kind": "execution",
       "milestone": "M1C",
@@ -867,6 +867,13 @@
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "EXP-007"
+    },
+    {
+      "expectation": "Plain numbers. A plain number is built only from unsuffixed literals and operators, or is a block, `if` or `match` that can only give such numbers. When the surrounding code requires no type, a plain number takes the type of the first value beside it that has a numeric type of its own: the other branch of an `if`, another arm of a `match` or another element of an array. Where each one stands makes no difference. Without such a value it defaults as usual. The two sides of an operator follow OP-002. A value that learns its type from its use, such as `make()` for `fn make<T>() -> T`, decides nothing. Decision 0060.",
+      "id": "OBL-EXP-008",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-008"
     },
     {
       "expectation": "Every foreign declaration MUST specify or derive calling convention, ownership transfer, nullability, bounds, alignment, lifetime, thread requirements, error representation, blocking, effects, and unwind behavior.",
@@ -1527,7 +1534,7 @@
       "rule_id": "OP-001"
     },
     {
-      "expectation": "No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. When both operands must have the same type, an operand built only from unsuffixed literals takes the type of the other operand, on either side, unless the surrounding context already requires one. Two such operands default as usual. Decision 0059.",
+      "expectation": "No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. When both operands must have the same type, an operand that is a plain number (EXP-008) takes the type of the other operand, on either side, unless the surrounding context already requires one. Two such operands default as usual. Decision 0059.",
       "id": "OBL-OP-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -2115,7 +2122,7 @@
       "rule_id": "TXT-001"
     },
     {
-      "expectation": "No ambiguous indexing. text does not implement the integer index operator. The Core-0 prelude exposes text::byte_len, text::scalar_count, and text::scalar_at(read text, usize) -> Option<char>. General variable-length byte collections and UTF-8 conversion APIs are deferred.",
+      "expectation": "No ambiguous indexing. text does not implement the integer index operator. The Core-0 prelude exposes text::byte_len, text::scalar_count, and text::scalar_at(read text, usize) -> Option<char>. text::slice(read text, start: usize, end: usize) -> Option<text> copies the scalars from position start up to but not including end in one allocation. It returns None and requests nothing when start is after end or the text has fewer than end scalars. An empty range within the text gives an empty text. Decision 0061. General variable-length byte collections and UTF-8 conversion APIs are deferred.",
       "id": "OBL-TXT-002",
       "kind": "execution",
       "milestone": "M1C",

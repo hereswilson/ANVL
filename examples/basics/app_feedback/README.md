@@ -38,7 +38,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 21 | Fixed | Using `Vec` without `--std` gave only "A name does not resolve in active scope". The error now says that `Vec` is in the library and needs `--std`. A name from another module comes with the `use` line to add. | `error_messages.rs` |
 | 22 | New | A record field cannot be lent with `inout`: `bump(inout state.count)` stops at that line with "Only a whole variable can be passed as `inout` for now". Decision 0025 allows it. An ignored test (LR12) already covers the same gap for array elements. | [inout_field](reports/inout_field.anvl) |
 | 23 | Known | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. The owner approved [a faster way for `anvl run --native`](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25) on October 25, 2026. It is not built yet. | [allocation_count](reports/allocation_count.anvl) |
-| 24 | New | A plain number does not take the type of the value beside it in a branch or an array: `if c { 0 } else { n }` and `[0, n]` are refused when `n` is a `usize`. Operators do this since [Decision 0059](../../../spec/decisions/0059-plain-numbers-take-the-other-type.md). | [plain_number_in_a_branch](reports/plain_number_in_a_branch.anvl) |
+| 24 | Fixed | A plain number did not take the type of the value beside it in a branch or an array, so `if c { 0 } else { n }` and `[0, n]` were refused when `n` is a `usize`. They work since [Decision 0060](../../../spec/decisions/0060-plain-numbers-beside-a-value.md), and a `break` value now takes the type that its loop is asked for. | [86](../86_plain_number_beside_a_value.anvl) |
 | 8 | Fixed | An `inout` value could be replaced, but its old value could not be moved out first, so `b = f(take b)` failed with O4005 when `b` is `inout`. The page passed its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. A function may now take the value if it puts one back before it returns, and the library changes its collections in place: `builder_append(inout out, "a")`. | [80](../80_inout_value_given_back.anvl), [inout_move_out](reports/inout_move_out.anvl) |
 | 25 | Fixed | `text::scalar_at` reads one character, but the interpreter counted the whole text against its limit on value bytes. So one pass over about 44 KB stopped with `ValueBytes`. A read of a text, a list or an array that is only lent now counts as one element. Work that grows with the value still counts its size: copying it, comparing it and counting its characters. | [count_lines](reports/count_lines.anvl), `lent_once.rs` |
 | 26 | Fixed | "Actual type does not equal expected type" covered a misspelt field, a missing field, a wrong number of arguments and a wrong type. Errors now name what is at fault, suggest the nearest name and say what to write instead. A program that cannot be built yet is stopped at its line, no longer at 1:1. | `error_messages.rs` |
@@ -56,7 +56,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 38 | Fixed | A constant could be wrong without an error of its own, such as a record with an unknown name. Then its first use failed with `MissingFact("local_read")`. Constants now report the same mistakes as functions. A constant could not have the name of a built-in function, and a struct of the program called `Box` could not be compared. | `error_messages.rs` |
 | 39 | New | A struct can be called `text` or `u32`, but in a type that name still means the built-in one: "Expected `text`, found `text`". Either the struct should win, as one called `Option` does, or the name should be refused. The owner decides. | [type_named_text](reports/type_named_text.anvl) |
 | 40 | Fixed | A program that does not parse mostly got "Token cannot occur at this grammar position". Now the message says what is wrong or what to write: a keyword used as a name, a bracket that is still open, a parameter without a type. Habits from other languages get the ANVL way, such as `+=`, `as`, `let mut`, `if let`, closures and `=` in a condition. | `error_messages.rs` |
-| 9 | Known | `text` has no slice, so every field is copied one character at a time. Each copy also uses up allocations (item 20). In two programs that agents wrote for a benchmark on December 25, 2026, 26% of the lines only turn a character into a text without allocating. | See `PLAN.md` |
+| 9 | Fixed | `text` had no slice, so a program copied every field one character at a time, with two allocations for each. In two programs that agents wrote for a benchmark, 26% of the lines only turned a character into a text without allocating. [`text::slice`](../../../spec/decisions/0061-copy-part-of-a-text.md) copies a piece in one step. | [88](../88_copy_part_of_a_text.anvl) |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
 checked on December 25, 2026 with a Linux build of `01f339c`, as was the list below.
@@ -82,7 +82,7 @@ it. It does not change the [plan](../../../PLAN.md), which puts self-hosting fir
 
 | | Missing today | Work it blocks | First program to aim for | Feature row |
 |---|---|---|---|---|
-| A | Split, slice and search text. Turn a decimal number into text. | Nearly every script | Read a log and print the average time per page to one decimal | F05 |
+| A | Split and search text. Turn a decimal number into text. | Nearly every script | Read a log and print the average time per page to one decimal | F05 |
 | B | Larger input. `run` takes at most 64 KiB. | Logs, exports, data work | Count the lines of a 100 MB file in constant memory | F08, F30 |
 | C | JSON, dates, random numbers and hashing | Services, settings, web pages | Read a JSON list, change one field, print it, and give the position of a mistake | F05, F30 |
 | D | Programs of several files in `build`, `serve` and `test`. Only `check` and `run` take `--module`. | Any project beyond one file | Build and test [the shapes example](../modules/01_shapes.anvl) | F18, F32 |
@@ -125,7 +125,7 @@ and already sketches [the library's layers](../../../anvl_unified_development_gu
 
 | | Language | Runtime | Standard library | Optional pack or tool |
 |---|---|---|---|---|
-| A. Text | Copy part of a text in one step | | Find, split, trim, numbers to text and back | Regular expressions |
+| A. Text | Done: `text::slice` copies part of a text | | Find, split, trim, numbers to text and back | Regular expressions |
 | B. Larger input | A type for bytes | Read in pieces, without the 64 KiB cap | Read by line, bytes to text and back | |
 | C. Data | Read and change what a list or tree holds, in place | Clock, secure random bytes | JSON, UTC dates, seeded random numbers, SHA-256 | Time zone tables, big numbers |
 | D. Several files | | | | `--module` for `build`, `serve` and `test`. Import the library without listing its files |
@@ -163,16 +163,13 @@ still needs the owner's decision.
 
 ### Language changes to consider, in order
 
-Each needs the owner's decision. Two from this list were added on December 25, 2026:
+Each needs the owner's decision. Four from this list were added on December 25, 2026:
 a function can [take an `inout` value and give it back](../../../spec/decisions/0057-give-an-inout-value-back.md),
-and [`for` counts over a range](../../../spec/decisions/0058-count-with-for.md).
+[`for` counts over a range](../../../spec/decisions/0058-count-with-for.md),
+[plain numbers take the type of the value beside them](../../../spec/decisions/0060-plain-numbers-beside-a-value.md)
+and [`text::slice` copies part of a text](../../../spec/decisions/0061-copy-part-of-a-text.md).
 
-1. **Copy part of a text in one step** (item 9), such as `text::slice`. Find, split and
-   trim stay in the library. Count positions in characters, as `text::scalar_at` does,
-   and return `None` for a range that does not exist. The runtime can now reach any
-   position in a text cheaply, which this needs. *Against:* a copy still costs its
-   length. A view into the text would not, but needs rules for how long it lives.
-2. **Read and change what a list or tree holds, in place** ([case](reports/box_read.anvl)).
+1. **Read and change what a list or tree holds, in place** ([case](reports/box_read.anvl)).
    `unbox` takes its value, so a function that may only read a list, map or JSON value
    kept in a `Box` cannot search, compare or print it. That is why `vec_get` and
    `map_get` ask for `inout`, the right to change a value, just to look at it. The way
@@ -185,11 +182,8 @@ and [`for` counts over a range](../../../spec/decisions/0058-count-with-for.md).
    - *A growable array built into the compiler.* `items[i]` is already a place, and a
      tree or JSON value could keep its children in one. It needs a new type in every
      engine, and arrays cannot hold owned values yet.
-3. **`for` over a list.** Decide it together with 2: a function cannot hand back an item
+2. **`for` over a list.** Decide it together with 1: a function cannot hand back an item
    for reading only, and without traits there is no agreed name for "next".
-4. **A plain number beside a typed one** in branches and arrays (item 24).
-   [Decision 0059](../../../spec/decisions/0059-plain-numbers-take-the-other-type.md)
-   settled the same question for operators.
 
 Leave these until a real program needs them:
 

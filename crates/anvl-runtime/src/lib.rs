@@ -28,7 +28,7 @@ pub use admission::{
 };
 use environment::{Environment, StoredValue};
 pub use live::{LiveMetrics, LiveObservation, LiveOutputState, LiveSummary, LiveValidatedOutput};
-pub use text::TextSnapshot;
+pub use text::{TextSnapshot, slice_positions, text_slice};
 pub use value_facts::ValueFacts;
 
 pub const EXECUTABLE_GRAPH_SCHEMA: &str = "anvl-tsg-exec/0.3";
@@ -145,6 +145,13 @@ impl TargetPointerWidth {
         match self {
             Self::W32 => 32,
             Self::W64 => 64,
+        }
+    }
+
+    const fn usize_width(self) -> IntegerWidth {
+        match self {
+            Self::W32 => IntegerWidth::Pointer32,
+            Self::W64 => IntegerWidth::Pointer64,
         }
     }
 
@@ -412,6 +419,9 @@ pub enum AllocationOperation {
     TextConcat,
     TryTextConcat,
     TextFromChar,
+    /// Copies the scalars between two positions. Without such a range the
+    /// result is `Option::None` and nothing is requested.
+    TextSlice,
 }
 
 impl AllocationOperation {
@@ -1698,6 +1708,7 @@ fn validate_operation(
                 | AllocationOperation::TextClone
                 | AllocationOperation::TryTextClone => 1,
                 AllocationOperation::TextConcat | AllocationOperation::TryTextConcat => 2,
+                AllocationOperation::TextSlice => 3,
             };
             if arguments.len() != expected {
                 return Err(GraphError::InvalidOperation);
@@ -2860,6 +2871,18 @@ enum Continuation<'graph> {
         next: usize,
         values: Vec<RuntimeValue>,
     },
+    SliceText {
+        start: NodeIndex,
+        end: NodeIndex,
+    },
+    SliceStart {
+        text: StoredValue,
+        end: NodeIndex,
+    },
+    SliceEnd {
+        text: StoredValue,
+        start: RuntimeValue,
+    },
 }
 
 /// Logical value accounting; physical sharing never determines a charge.
@@ -3510,6 +3533,15 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 }
             }
             SemanticOp::Allocate {
+                operation: AllocationOperation::TextSlice,
+                arguments,
+            } => {
+                let [text, start, end] = **arguments else {
+                    unreachable!("validated slice arguments");
+                };
+                self.wait(Continuation::SliceText { start, end }, text)
+            }
+            SemanticOp::Allocate {
                 operation,
                 arguments,
             } => {
@@ -3609,6 +3641,14 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             Continuation::TextQueryIndex { operation, text } => {
                 self.finish_text_query(operation, text, Some(&value))
             }
+            Continuation::SliceText { start, end } => {
+                let text = value.into();
+                self.wait(Continuation::SliceStart { text, end }, start)
+            }
+            Continuation::SliceStart { text, end } => {
+                self.wait(Continuation::SliceEnd { text, start: value }, end)
+            }
+            Continuation::SliceEnd { text, start } => self.slice(&text, &start, &value),
             Continuation::ProjectedReadIndex {
                 base,
                 mut path,
@@ -4550,6 +4590,45 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
     }
 
+    /// Evaluate `node` and hand its value to `continuation`.
+    fn wait(&mut self, continuation: Continuation<'graph>, node: NodeIndex) -> Step {
+        self.push(continuation).map_or_else(
+            |limit| Step::Signal(Signal::Limit(limit)),
+            |_| Step::Control(node),
+        )
+    }
+
+    fn slice(&mut self, text: &StoredValue, start: &RuntimeValue, end: &RuntimeValue) -> Step {
+        let positions = slice_positions(start, end, self.graph.target_pointer_width);
+        let (Some((start, end)), RuntimeValue::Text(whole)) = (positions, text.value()) else {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        };
+        let piece = match text {
+            StoredValue::Text(text) => text.slice(start, end),
+            _ => text_slice(whole, start, end),
+        };
+        match piece {
+            Some(piece) => {
+                let piece = Box::new([RuntimeValue::Text(piece.into())]);
+                self.consume_allocation(AllocationOperation::TextSlice, piece)
+            }
+            None => self.option(None),
+        }
+    }
+
+    fn option(&mut self, payload: Option<RuntimeValue>) -> Step {
+        let context = self.graph.nominal_context.as_deref();
+        let Some(definition) = context.and_then(|context| context.builtin_subject("Option")) else {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        };
+        self.value(RuntimeValue::Variant {
+            definition: definition.clone(),
+            variant_ordinal: u32::from(payload.is_none()),
+            payload: payload.map(Box::new),
+        })
+    }
+
+    /// `arguments` holds what is built, and for a slice the piece itself.
     fn consume_allocation(
         &mut self,
         operation: AllocationOperation,
@@ -4636,6 +4715,9 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                             allocation_ordinal: request.ordinal,
                             value: Boxed::new(arguments[0].clone()),
                         }
+                    }
+                    AllocationOperation::TextSlice => {
+                        return self.option(Some(arguments[0].clone()));
                     }
                     AllocationOperation::TextClone | AllocationOperation::TryTextClone => {
                         arguments[0].clone()
@@ -4942,7 +5024,9 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         // Capture the text before the index runs. Only a read argument can
         // share affine text across a call. The full logical charge still applies.
         let snapshot_mode = match self.continuations.last() {
-            Some(Continuation::TextQueryText { .. }) if matches!(value, RuntimeValue::Text(_)) => {
+            Some(Continuation::TextQueryText { .. } | Continuation::SliceText { .. })
+                if matches!(value, RuntimeValue::Text(_)) =>
+            {
                 Some(ParameterMode::Read)
             }
             Some(Continuation::CallArguments {
@@ -5022,6 +5106,9 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             return match self.continuations.pop() {
                 Some(Continuation::TextQueryText { operation, index }) => {
                     self.begin_text_query(operation, index, value)
+                }
+                Some(Continuation::SliceText { start, end }) => {
+                    self.wait(Continuation::SliceStart { text: value, end }, start)
                 }
                 Some(Continuation::CallArguments {
                     definition,
@@ -5568,7 +5655,9 @@ fn allocation_extent(
             };
             checked_text_extent(value.len_utf8() as u64, 0, target_pointer_width)
         }
-        AllocationOperation::TextClone | AllocationOperation::TryTextClone
+        AllocationOperation::TextClone
+        | AllocationOperation::TryTextClone
+        | AllocationOperation::TextSlice
             if matches!(arguments, [RuntimeValue::Text(_)]) =>
         {
             let RuntimeValue::Text(text) = &arguments[0] else {
@@ -5707,10 +5796,7 @@ fn query_text(
     target: TargetPointerWidth,
     scalar_at: impl FnOnce(usize) -> Option<char>,
 ) -> Result<RuntimeValue, InvalidInput> {
-    let width = match target {
-        TargetPointerWidth::W32 => IntegerWidth::Pointer32,
-        TargetPointerWidth::W64 => IntegerWidth::Pointer64,
-    };
+    let width = target.usize_width();
     match (operation, index) {
         (TextQuery::ByteLen | TextQuery::ScalarCount, None) => {
             let count = if *operation == TextQuery::ByteLen {

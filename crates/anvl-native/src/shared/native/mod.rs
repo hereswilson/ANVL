@@ -121,6 +121,7 @@ enum OwnedPrimitive {
     CopyBytes = 9,
     ZeroBytes = 10,
     EncodeChar = 11,
+    TextOffset = 12,
 }
 #[derive(Clone, Copy)]
 enum Helper {

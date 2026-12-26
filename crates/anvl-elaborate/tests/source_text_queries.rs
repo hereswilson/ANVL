@@ -1,12 +1,14 @@
 use anvl_elaborate::compile_source_with_admission;
 use anvl_runtime::{
-    Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue, TargetPointerWidth,
+    AllocationOperation, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
+    TargetPointerWidth,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
 
-fn check(source: &str, expected: RuntimeValue) {
-    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+/// Run a program in both interpreters and return what it asked the allocator for.
+fn check(source: &str, expected: RuntimeValue) -> Vec<(AllocationOperation, u64)> {
+    let [narrow, wide] = [TargetPointerWidth::W32, TargetPointerWidth::W64].map(|target| {
         let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
         let compiled =
             compile_source_with_admission(source.as_bytes(), target, &mut budget).unwrap();
@@ -20,7 +22,8 @@ fn check(source: &str, expected: RuntimeValue) {
             target,
             &mut budget,
         )
-        .unwrap();
+        .unwrap()
+        .with_sufficient_resources();
         let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
             .unwrap()
             .run()
@@ -34,7 +37,14 @@ fn check(source: &str, expected: RuntimeValue) {
             reference.outcome(),
             Some(&Outcome::Return(expected.clone()))
         );
-    }
+        let requests = reference.allocation_events().iter().map(|event| {
+            let request = event.request();
+            (request.operation(), request.logical_extent())
+        });
+        requests.collect::<Vec<_>>()
+    });
+    assert_eq!(narrow, wide);
+    wide
 }
 
 #[test]
@@ -130,8 +140,79 @@ fn shared_text_keeps_the_full_logical_read_charge() {
 }
 
 #[test]
+fn a_slice_copies_whole_characters_or_nothing() {
+    // TXT-002. "aé🦀" has three characters in seven bytes.
+    for (range, expected, bytes) in [
+        ("0, 3", Some("aé🦀"), 7),
+        ("0, 1", Some("a"), 1),
+        ("1, 2", Some("é"), 2),
+        ("1, 3", Some("é🦀"), 6),
+        ("2, 3", Some("🦀"), 4),
+        ("0, 0", Some(""), 0),
+        ("3, 3", Some(""), 0),
+        ("0, 4", None, 0),
+        ("3, 4", None, 0),
+        ("4, 4", None, 0),
+        ("2, 1", None, 0),
+        ("0, 4294967295", None, 0),
+        ("4294967295, 4294967295", None, 0),
+        ("4294967295, 0", None, 0),
+    ] {
+        let expected = expected.map_or("Option::None".into(), |text| {
+            format!("Option::Some(\"{text}\")")
+        });
+        let source = format!(
+            "module main;
+             fn main() -> bool !{{alloc}} {{ text::slice(\"aé🦀\", {range}) == {expected} }}"
+        );
+        let requests = check(&source, RuntimeValue::Bool(true));
+        // A range that does not exist asks for no memory. An empty one does.
+        let asked = (expected != "Option::None").then_some((AllocationOperation::TextSlice, bytes));
+        assert_eq!(requests, Vec::from_iter(asked), "{range}");
+    }
+}
+
+#[test]
+fn a_slice_reads_its_text_and_evaluates_left_to_right() {
+    check(
+        r#"module main;
+        struct Line { body: text, }
+        fn name(inout n: u32) -> text !{panic} { n = n * 10 + 1; "aé🦀" }
+        fn at(inout n: u32, digit: u32) -> usize !{panic} { n = n * 10 + digit; usize(digit) - 2 }
+        fn piece(line: text) -> Option<text> !{alloc} { text::slice(line, 1, 2) }
+        fn main() -> bool !{alloc, panic} {
+            var n = 0_u32;
+            let first = text::slice(name(inout n), at(inout n, 2), at(inout n, 3));
+            let line = Line { body: text::clone("水é") };
+            let field = text::slice(line.body, 0, 1);
+            let again = match piece(line.body) { Option::Some(t) => text::slice(t, 0, 1), Option::None => Option::None, };
+            let joined = text::slice(text::concat(line.body, "z"), 1, 3);
+            n == 123 && first == Option::Some("a") && field == Option::Some("水")
+                && again == Option::Some("é") && joined == Option::Some("éz") && line.body == "水é"
+        }"#,
+        RuntimeValue::Bool(true),
+    );
+}
+
+#[test]
 fn text_queries_require_exact_argument_types() {
     for (source, code) in [
+        (
+            "module main; fn main()->Option<text> !{alloc} { text::slice(true,0,1) }",
+            "T3001",
+        ),
+        (
+            "module main; fn main()->Option<text> !{alloc} { text::slice(\"abc\",0,1_u32) }",
+            "T3003",
+        ),
+        (
+            "module main; fn main()->Option<text> !{alloc} { text::slice(\"abc\",0) }",
+            "T3001",
+        ),
+        (
+            "module main; fn main()->Option<text> !{} { text::slice(\"abc\",0,1) }",
+            "E5001",
+        ),
         (
             "module main; fn main()->usize !{} { text::byte_len(true) }",
             "T3001",

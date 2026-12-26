@@ -1,6 +1,6 @@
 module main;
 
-// Both are refused today. Write `0_usize`.
+// Both were refused until Decision 0060. They needed `0_usize`.
 fn start(resume: bool, n: usize) -> usize { let at = if resume { n } else { 0 }; at }
 fn pair(n: usize) -> usize !{panic} { let both = [0, n]; both[1] }
 

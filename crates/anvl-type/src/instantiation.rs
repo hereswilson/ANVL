@@ -580,7 +580,7 @@ pub(super) fn collect_unreachable_calls(
     environment.loop_results = environment
         .loop_results
         .iter()
-        .map(|result| std::rc::Rc::new(std::cell::RefCell::new(result.borrow().clone())))
+        .map(LoopExit::detached)
         .collect();
     for node in nodes {
         match syntax_kind(&node) {

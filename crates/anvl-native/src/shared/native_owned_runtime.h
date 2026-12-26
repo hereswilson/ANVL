@@ -5,10 +5,11 @@
 #define HEAP_SLOTS (HEAP_MAX*2u)
 enum owned_primitive {OWN_REQUEST=0,OWN_NEW_BOX=1,OWN_NEW_TEXT=2,OWN_FREE=3,OWN_DROP=4,
                      OWN_TEXT_EQUAL=5,OWN_TEXT_SCALAR_COUNT=6,OWN_TEXT_SCALAR_AT=7,OWN_BOX_ADDRESS=8,
-                     OWN_COPY_BYTES=9,OWN_ZERO_BYTES=10,OWN_ENCODE_CHAR=11};
+                     OWN_COPY_BYTES=9,OWN_ZERO_BYTES=10,OWN_ENCODE_CHAR=11,OWN_TEXT_OFFSET=12};
 /* Arguments: request(operation,extent); box(type,initial,successful receipt);
    text(left,length,right,length,successful receipt); free(pointer,type);
    drop(type,value); equal(left,length,right,length); query(text,length,index);
+   offset(text,length,index), or all ones if the text has no such position;
    box address(pointer,type). Constructors consume already verified receipts. */
 struct owned_entry {void *pointer;uint64_t type,size,ordinal;unsigned live;};
 static struct owned_entry owned_table[HEAP_SLOTS];
@@ -87,7 +88,7 @@ static void owned_free(void *pointer,uint64_t type) {
     if (owned_inline_index(pointer)>=INLINE_SLOTS) free(pointer);
 }
 static uint64_t owned_request(uint64_t operation,uint64_t extent) {
-    if (operation>6 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
+    if (operation>8 || operation==7 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
     put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
     put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
     send_report(24,ALLOC_REQUEST);
@@ -168,18 +169,21 @@ static void text_seek(struct text_cursor *cursor,uint64_t index,uint64_t *found,
     (void)cursor;(void)index;(void)found;(void)i;
 #endif
 }
+/* Only the immutable, fully validated input can use this cursor. */
+static struct text_cursor entry;
+static int text_is_input(const unsigned char *bytes,uint64_t length) {
+    return input_descriptor[0] && bytes==(const unsigned char *)(uintptr_t)input_descriptor[0] &&
+        length==input_descriptor[1];
+}
 static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t index,int count) {
     /* The entry descriptor is installed only after full validation. Equal
        byte and scalar counts then prove direct indexing is valid ASCII. */
-    if (input_descriptor[0] && bytes==(const unsigned char *)(uintptr_t)input_descriptor[0] &&
-        length==input_descriptor[1]) {
+    if (text_is_input(bytes,length)) {
         if (count) return input_scalars;
         if (index>=input_scalars) return UINT32_MAX;
         if (length==input_scalars) return bytes[index];
-        /* Only this immutable, fully validated input can use its own cursor.
-           Keep the byte bounds checked even when the width is known. */
-        static struct text_cursor entry;
-        /* Sequential reads only need the cursor. For seeks, remember the
+        /* Keep the byte bounds checked even when the width is known.
+           Sequential reads only need the cursor. For seeks, remember the
            byte offset of every 64th scalar up to the furthest seek. A
            scalar start in the bounded START payload always fits in u16. */
         enum { STRIDE=64 };
@@ -272,6 +276,13 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
     }
     return count?found:UINT32_MAX;
 }
+/* Reading the scalar before a position leaves a cursor just after it. */
+static uint64_t text_offset(const unsigned char *bytes,uint64_t length,uint64_t index) {
+    if (!index) return 0;
+    if (text_scalar(bytes,length,index-1,0)==UINT32_MAX) return UINT64_MAX;
+    if (!text_is_input(bytes,length)) return text_cursors[0].after;
+    return length==input_scalars?index:entry.after;
+}
 struct drop_task {uint64_t type,index;unsigned char *bytes;unsigned free_box;};
 static struct drop_task drop_tasks[HEAP_MAX+257];
 static void owned_drop(uint64_t id,unsigned char *bytes) {
@@ -336,6 +347,7 @@ uint64_t anvl_owned(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint
     if (op<=OWN_FREE || op==OWN_BOX_ADDRESS) infrastructure(39);
 #endif
     if (op==OWN_TEXT_SCALAR_COUNT||op==OWN_TEXT_SCALAR_AT) return text_scalar((const unsigned char *)(uintptr_t)a,b,c,op==OWN_TEXT_SCALAR_COUNT);
+    if (op==OWN_TEXT_OFFSET) return text_offset((const unsigned char *)(uintptr_t)a,b,c);
     if (op==OWN_REQUEST) return owned_request(a,b);
     if (op==OWN_ENCODE_CHAR) return encode_char(a,(unsigned char *)(uintptr_t)b);
     if (op==OWN_NEW_BOX) {

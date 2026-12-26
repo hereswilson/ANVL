@@ -163,9 +163,11 @@ impl Slots {
                 | Op::TextLength { .. }
                 | Op::TextScalar { .. }
                 | Op::TextExtent { .. }
+                | Op::SliceExtent { .. }
                 | Op::Request { .. }
                 | Op::Succeeded { .. }
                 | Op::NewText { .. }
+                | Op::NewSlice { .. }
                 | Op::Unbox { .. }
                 | Op::Constant { .. }
                 | Op::Impossible { .. }

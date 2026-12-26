@@ -134,7 +134,12 @@ fn first_number(values: &[SyntaxNode], ty: &str) -> Option<String> {
         let kind = token.leaf_kind();
         kind == LeafKind::Token(T::IntegerLiteral) || kind == LeafKind::Token(T::FloatLiteral)
     };
-    let number = values.first()?.tokens().find(number)?;
+    let mut value = values.first()?.clone();
+    // The number in a condition is not the one that counts.
+    while let Some(branch) = branches(&value) {
+        value = branch.into_iter().next()?;
+    }
+    let number = value.tokens().find(number)?;
     plain.then(|| number.text().to_owned())
 }
 
@@ -150,26 +155,35 @@ fn elements(mut value: SyntaxNode) -> Option<Vec<SyntaxNode>> {
 
 /// The type that a value has if only plain numbers decide it.
 fn plain_type(value: &SyntaxNode) -> Option<&'static str> {
-    if anvl_type::is_plain_number(&value.view()) {
-        let fraction = |token: SyntaxToken| token.leaf_kind() == LeafKind::Token(T::FloatLiteral);
-        let fraction = value.tokens().any(fraction);
-        return Some(if fraction { "f64" } else { "i32" });
-    }
-    let same = |values: Vec<SyntaxNode>| {
-        let mut types = values.iter().map(plain_type);
+    if let Some(branches) = branches(value) {
+        let mut types = branches.iter().map(plain_type);
         let first = types.next()??;
-        types.all(|ty| ty == Some(first)).then_some(first)
-    };
-    let parts = value.children().collect::<Vec<_>>();
+        return types.all(|ty| ty == Some(first)).then_some(first);
+    }
+    let fraction = |token: SyntaxToken| token.leaf_kind() == LeafKind::Token(T::FloatLiteral);
+    anvl_type::is_plain_number(&value.view()).then(|| {
+        if value.tokens().any(fraction) {
+            "f64"
+        } else {
+            "i32"
+        }
+    })
+}
+
+/// What a value can be when it is a block, an `if` or a `match`.
+fn branches(value: &SyntaxNode) -> Option<Vec<SyntaxNode>> {
+    let mut parts = value.children().collect::<Vec<_>>();
     match syntax(value)? {
-        S::IfExpression if parts.len() == 3 => same(parts[1..].to_vec()),
+        S::IfExpression if parts.len() == 3 => Some(parts.split_off(1)),
         S::MatchExpression => {
             let arms = parts.into_iter().filter(|part| is(part, S::MatchArm));
-            same(arms.filter_map(|arm| arm.children().last()).collect())
+            Some(arms.filter_map(|arm| arm.children().last()).collect())
         }
-        S::Block => plain_type(parts.last().filter(|last| is(last, S::Expression))?),
-        S::IfExpression => None,
-        _ if parts.len() == 1 => plain_type(&parts[0]),
+        S::Block => parts
+            .pop()
+            .filter(|last| is(last, S::Expression))
+            .map(|last| vec![last]),
+        _ if parts.len() == 1 => branches(&parts[0]),
         _ => None,
     }
 }

@@ -6,9 +6,9 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:e59fb7e89c0886cb64476b0d9f7314d86879eb35ad82bc96cd8c21890015fc3b",
+    "source_rendering_hash": "sha256:990d1cee4745701cfc1bde93eee235816103cb60ad3367864d441f2e8377201e",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:f3f86e95e39b2ee805edf7e540630288d85d277546fe0bf84f4a6e13888ced7a"
+    "tool_hash": "sha256:cf18af3461aae4029c53e5b07c35f1d993056277f5d298da88b5a1c738265b79"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -330,6 +330,16 @@
       "sha256": "sha256:210b26fa2fe000e4f1abb038f9689b7eb6b12daf1b7fc8b9c1779befe19864d8"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0060-plain-numbers-beside-a-value.md",
+      "sha256": "sha256:f2e823060ed42d2e23a68ee414bef1dda033a82369254a8c4997af983702ee11"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0061-copy-part-of-a-text.md",
+      "sha256": "sha256:aec469a3157c77a93e91cd8682f932ae5446aa9fcc780729c6d9b2d406b69ea2"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:c502bb2fd730c5b070422a0c303871203c81d70d3ae338bb235b3426e7bc0204"
@@ -357,7 +367,7 @@
     {
       "kind": "registry",
       "path": "spec/prelude.json",
-      "sha256": "sha256:543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9"
+      "sha256": "sha256:27ce1a28ece06eb078e4e1836dfcf6bcdc48991ec1dcb0fa8b21b00239c30415"
     },
     {
       "kind": "registry",
@@ -372,27 +382,27 @@
     {
       "kind": "registry",
       "path": "spec/resource-model.json",
-      "sha256": "sha256:6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede"
+      "sha256": "sha256:dd0f38222a0500799e6ddd0ab13bec8f3d22e3f1fbf62cbf41ca89ccd450a282"
     },
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:12e9d1dbbfe3bd3c43efcec6a180c24fe0466b4c3a94e2166dd33a6be77b3e9f"
+      "sha256": "sha256:b0efefac65da98f22eac7dd9d6952d289ff4d9c7e9cb9df757ccc72172cc0303"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:1bc5dc91a61a79502167ca785d11b74597f15988ba38f0851e2b61934b9eaa43"
+      "sha256": "sha256:f745d28916faa77a436eeb84b99be23e8fcc90687360e6b39aced7f23245258e"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:69d9658465d00cfddbd4ed551c5d54fe51722c7cca78534f052116772b99ef64"
+      "sha256": "sha256:0aaf69758fcdee40a23281e5b4b65562a79451efe15609c33138b4c936caa077"
     },
     {
       "kind": "registry",
       "path": "spec/runtime-model.json",
-      "sha256": "sha256:3b173133efef645fe23cb69324d0ea015b279361f687e2fd4c8780b23f82ffee"
+      "sha256": "sha256:5f03f2aa51b06dd64a1d57996340982e8bb9ce6983db841e7111d8cdc2ca967f"
     },
     {
       "kind": "schema",
@@ -860,10 +870,10 @@
       "sha256": "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
     }
   ],
-  "obligation_count": 315,
+  "obligation_count": 316,
   "release_date": "2026-07-27",
-  "rule_count": 315,
-  "rule_set_hash": "sha256:69d9658465d00cfddbd4ed551c5d54fe51722c7cca78534f052116772b99ef64",
+  "rule_count": 316,
+  "rule_set_hash": "sha256:0aaf69758fcdee40a23281e5b4b65562a79451efe15609c33138b4c936caa077",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",

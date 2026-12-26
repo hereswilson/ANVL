@@ -455,6 +455,29 @@ pub(super) fn variant_constructor(
     }))
 }
 
+/// How many type parameters the struct or enum has that this path builds, and
+/// the types of what it is built from. A record takes its types from the place
+/// that expects it, so its fields say nothing here.
+pub(super) fn constructor_types<'a>(
+    definitions: &'a [Definition],
+    module: &ResolvedModule,
+    segments: &[Box<str>],
+) -> Option<(usize, impl Iterator<Item = &'a TypeTemplate>)> {
+    let (symbol, case) = record_constructor(definitions, module, segments)?;
+    let definition = definition_of(definitions, symbol)?;
+    let payload = match (&definition.kind, case.map(normalize_identifier)) {
+        (DefinitionKind::Enum(variants), Some(case)) => variants
+            .iter()
+            .find(|variant| *variant.normalized_name == *case)
+            .and_then(|variant| match &variant.shape {
+                Shape::Tuple(parameters) => Some(parameters),
+                Shape::Unit | Shape::Record(_) => None,
+            }),
+        _ => None,
+    };
+    Some((definition.generic_arity, payload.into_iter().flatten()))
+}
+
 /// The case that a path builds here, with the number of values in its parentheses.
 pub(super) fn usable_case(
     constructor: Result<VariantConstructor, NotAVariant>,
@@ -658,59 +681,54 @@ pub(super) fn check_match(
     let mut match_valid = true;
     let mut result_type = expected.cloned();
 
-    for arm in &arm_nodes {
-        let Some(pattern_node) = child(arm, SyntaxKind::Pattern) else {
+    let never = CanonicalType::Primitive(PrimitiveType::Never);
+    let mut early = BTreeMap::new();
+    let mut decided = None;
+    for (index, arm) in arm_nodes.iter().enumerate() {
+        let mut wanted = result_type.clone();
+        if expected.is_none() {
+            wanted = wanted.filter(|ty| *ty != never);
+            if wanted.is_none() && arm_value(arm).is_some_and(|value| plain_number(&value)) {
+                if decided.is_none() {
+                    let later = arm_nodes.iter().enumerate().skip(index + 1);
+                    decided = Some(look_ahead(
+                        later,
+                        &mut early,
+                        &scrutinee,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    ));
+                }
+                wanted = decided.clone().flatten();
+            }
+        }
+        let checked = match early.remove(&index) {
+            Some(Some(mut checked)) => {
+                if let (Some(ty), Some(wanted)) = (&checked.ty, &wanted)
+                    && let Some(value) = arm_value(arm)
+                {
+                    checked.ty = checker.check_value(ty, wanted, &expression_id(module, &value));
+                }
+                Some(checked)
+            }
+            Some(None) => None,
+            None => check_arm(
+                arm,
+                &scrutinee,
+                wanted.as_ref(),
+                module,
+                generics,
+                environment,
+                checker,
+            ),
+        };
+        let Some(checked) = checked else {
             match_valid = false;
             continue;
         };
-        let mut arm_environment = environment.clone();
-        let mut bindings = BTreeSet::new();
-        let pattern = build_pattern(
-            &pattern_node,
-            &scrutinee,
-            module,
-            generics,
-            &mut arm_environment,
-            &mut bindings,
-            checker,
-            1,
-        );
-        let Some(pattern) = pattern else {
-            // Invalid patterns do not establish their bindings. Checking the
-            // dependent guard/body would manufacture unresolved-name cascades.
-            match_valid = false;
-            continue;
-        };
-        let expressions = children_vec(arm, SyntaxKind::Expression);
-        let guarded = has_guard(arm);
-        let (guard, body) = if guarded {
-            (expressions.first(), expressions.get(1))
-        } else {
-            (None, expressions.first())
-        };
-        let guard_valid = guard.is_none_or(|guard| {
-            check_source_expression(
-                guard,
-                Some(&CanonicalType::Primitive(PrimitiveType::Bool)),
-                module,
-                generics,
-                &mut arm_environment,
-                checker,
-            )
-            .is_some()
-        });
-        let body_type = body.and_then(|body| {
-            check_source_expression(
-                body,
-                result_type.as_ref().filter(|ty| {
-                    expected.is_some() || **ty != CanonicalType::Primitive(PrimitiveType::Never)
-                }),
-                module,
-                generics,
-                &mut arm_environment,
-                checker,
-            )
-        });
+        let body_type = checked.ty;
         if expected.is_none()
             && let Some(body_type) = &body_type
         {
@@ -719,8 +737,8 @@ pub(super) fn check_match(
                 None => Some(body_type.clone()),
             };
         }
-        typed_arms.push((pattern, guarded, expression_id(module, &pattern_node)));
-        match_valid &= guard_valid && body_type.is_some();
+        typed_arms.push((checked.pattern, has_guard(arm), checked.id));
+        match_valid &= checked.guard_valid && body_type.is_some();
     }
 
     if match_valid && !checker.exhausted {
@@ -780,6 +798,94 @@ pub(super) fn check_match(
 
     let result = result_type.unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
     check_synthesized(result, expected, &expression_id(module, node), checker)
+}
+
+/// One arm of a `match` whose pattern is right.
+struct CheckedArm {
+    pattern: Pattern,
+    id: SourceExpressionId,
+    guard_valid: bool,
+    ty: Option<CanonicalType>,
+}
+
+/// Check the pattern, the guard and the value of an arm.
+fn check_arm(
+    arm: &SyntaxNode,
+    scrutinee: &CanonicalType,
+    wanted: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CheckedArm> {
+    let node = child(arm, SyntaxKind::Pattern)?;
+    let mut scope = environment.clone();
+    let mut bindings = BTreeSet::new();
+    // A wrong pattern does not establish its bindings. Checking the guard or the
+    // value then would report names that nothing is wrong with.
+    let pattern = build_pattern(
+        &node,
+        scrutinee,
+        module,
+        generics,
+        &mut scope,
+        &mut bindings,
+        checker,
+        1,
+    )?;
+    let bool = CanonicalType::Primitive(PrimitiveType::Bool);
+    let mut check = |value: &SyntaxNode, wanted: Option<&CanonicalType>| {
+        check_source_expression(value, wanted, module, generics, &mut scope, checker)
+    };
+    let guard = has_guard(arm).then(|| child(arm, SyntaxKind::Expression));
+    let guard_valid = guard
+        .flatten()
+        .is_none_or(|guard| check(&guard, Some(&bool)).is_some());
+    let ty = arm_value(arm).and_then(|value| check(&value, wanted));
+    Some(CheckedArm {
+        pattern,
+        id: expression_id(module, &node),
+        guard_valid,
+        ty,
+    })
+}
+
+fn arm_value(arm: &SyntaxNode) -> Option<SyntaxNode> {
+    let mut values = children_vec(arm, SyntaxKind::Expression);
+    if values.len() > usize::from(has_guard(arm)) {
+        values.pop()
+    } else {
+        None
+    }
+}
+
+/// The type that a plain number takes from a later arm: `0` before an arm that
+/// gives `n` has the type of `n`. The arms checked for this are kept in `early`.
+fn look_ahead<'a>(
+    arms: impl Iterator<Item = (usize, &'a SyntaxNode)>,
+    early: &mut BTreeMap<usize, Option<CheckedArm>>,
+    scrutinee: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    for (index, arm) in arms {
+        let open =
+            |value: &SyntaxNode| plain_number(value) || needs_context(value, module, environment);
+        if arm_value(arm).is_none_or(|value| open(&value)) {
+            continue;
+        }
+        let checked = check_arm(arm, scrutinee, None, module, generics, environment, checker);
+        let ty = checked.as_ref().and_then(|arm| arm.ty.clone());
+        early.insert(index, checked);
+        if let Some(ty) = ty
+            && ty != CanonicalType::Primitive(PrimitiveType::Never)
+        {
+            return numeric_type(&ty).then_some(ty);
+        }
+    }
+    None
 }
 
 pub(super) fn has_guard(arm: &SyntaxNode) -> bool {

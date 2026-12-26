@@ -752,7 +752,7 @@ function Build-Bundle([string]$OutputRoot) {
         schema = "anvl-resource-model/$releaseVersion"
         effects = @("io", "alloc", "panic")
         infallible_allocation = [ordered]@{
-            operations = @("box", "text::clone", "text::concat")
+            operations = @("box", "text::clone", "text::concat", "text::slice")
             effects = @("alloc")
             exhaustion = "ResourceAbort::OutOfMemory"
             ordinary_observable_behavior = $false
@@ -770,7 +770,7 @@ function Build-Bundle([string]$OutputRoot) {
         transcript = [ordered]@{
             schema = "anvl-allocation-transcript/0.2"
             required_request_fields = @("ordinal", "operation", "fallible", "logical_extent")
-            operations = @("Box", "TextClone", "TextConcat")
+            operations = @("Box", "TextClone", "TextConcat", "TextSlice")
             mismatch = "invalid_execution_input"
             missing = "invalid_execution_input"
             extra = "invalid_execution_input"
@@ -849,6 +849,7 @@ function Build-Bundle([string]$OutputRoot) {
             [ordered]@{ name = "text::try_clone"; status = "exact"; signature = "fn(read text) -> Result<text,AllocError> !{alloc}"; resource_abort = $false },
             [ordered]@{ name = "text::concat"; status = "exact"; signature = "fn(read text, read text) -> text !{alloc}"; resource_abort = $true },
             [ordered]@{ name = "text::try_concat"; status = "exact"; signature = "fn(read text, read text) -> Result<text,AllocError> !{alloc}"; resource_abort = $false },
+            [ordered]@{ name = "text::slice"; status = "exact"; signature = "fn(read text, usize, usize) -> Option<text> !{alloc}"; resource_abort = $true },
             [ordered]@{ name = "text::byte_len"; status = "exact"; signature = "fn(read text) -> usize !{}"; resource_abort = $false },
             [ordered]@{ name = "text::scalar_count"; status = "exact"; signature = "fn(read text) -> usize !{}"; resource_abort = $false },
             [ordered]@{ name = "text::scalar_at"; status = "exact"; signature = "fn(read text, usize) -> Option<char> !{}" }
@@ -893,7 +894,7 @@ schema = "anvl-tsg-exec/0.3"
         runtime_values = @("unit", "bool", "unicode_scalar", "signed_integer", "unsigned_integer", "float_bits", "utf8_text", "tuple", "array", "nominal_record", "nominal_variant", "logical_box")
         panic_payloads = @("Explicit", "Overflow", "DivideByZero", "InvalidShift", "Bounds", "AssertionFailed", "ContractViolation")
         allocation = [ordered]@{
-            operations = @("Box", "TextClone", "TextConcat")
+            operations = @("Box", "TextClone", "TextConcat", "TextSlice")
             fallible_errors = @("OutOfMemory", "CapacityOverflow")
             missing_extra_or_mismatch = "invalid_input"
             infallible_failure = "ResourceAbort::OutOfMemory"

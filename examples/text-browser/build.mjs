@@ -110,6 +110,18 @@ try {
   ].join("\n"));
   assert.equal(pair("水\n\"\0"), '(Option::Some("水\\n\\"\\0"), 18446744073709551615)');
 
+  const piece = probe("piece", `
+    fn main(input: text) -> (Option<text>, Option<text>, usize) !{alloc} {
+        let size = match text::slice(input, 1, 3) { Option::Some(t) => text::byte_len(t), Option::None => 99, };
+        (text::slice(input, 1, 3), text::slice(input, 2, 1), size)
+    }`);
+  for (const input of ["", "ab", "abc", "aé🦀水", "🦀é水"]) {
+    const part = [...input].slice(1, 3).join("");
+    const there = [...input].length >= 3;
+    const size = there ? Buffer.byteLength(part) : 99;
+    assert.equal(piece(input), `(${there ? `Option::Some("${part}")` : "Option::None"}, Option::None, ${size})`);
+  }
+
   // A unit case must skip the unused cells before the trailing boolean.
   // A pair of arguments and a single tuple argument print differently.
   const payload = probe("payload", `

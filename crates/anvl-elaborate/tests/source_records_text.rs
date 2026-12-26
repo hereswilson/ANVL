@@ -657,7 +657,40 @@ fn a_loop_can_leave_or_repeat_with_different_variables_full() {
             "var a = made(1_u32); take a; var i = 0_u32; loop { i = i + 1_u32; a = made(1_u32); if i < 4_u32 { continue; }; break; }; i + u32(text::byte_len(a))",
             6,
         ),
+        // A loop without a value to give, in different forms.
         ("loop { break { return 8_u32; }; }", 8),
+        ("loop { break ({ return 8_u32; }); }", 8),
+        ("let a: u32 = loop { break { return 8_u32; }; }; a", 8),
+        (
+            "let a: u32 = loop { break if true { return 8_u32; } else { return 9_u32; }; }; a",
+            8,
+        ),
+        (
+            "let a: u32 = loop { break match 3_u8 { 3_u8 => { return 8_u32; }, _ => { return 9_u32; }, }; }; a",
+            8,
+        ),
+        ("let a: u32 = loop { break loop { return 8_u32; }; }; a", 8),
+        // Never called, but it still has to be built.
+        (
+            "if false { let a: u32 = loop { break never(); }; return a; }; 8",
+            8,
+        ),
+        (
+            "if false { let a: u32 = loop { break (never()); }; return a; }; 8",
+            8,
+        ),
+        (
+            "if false { let a: u32 = loop { if true { break never(); }; break 3; }; return a; }; 8",
+            8,
+        ),
+        (
+            "let a: u32 = loop { if false { break { return 9_u32; }; }; break 8; }; a",
+            8,
+        ),
+        (
+            "let a: u32 = loop { break if false { return 9_u32; } else { 8 }; }; a",
+            8,
+        ),
     ] {
         check_number(body, expected);
     }

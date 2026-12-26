@@ -497,6 +497,9 @@ ordinal!(BlockId);
 ordinal!(EdgeId);
 ordinal!(ValueId);
 
+const TEXT: CanonicalType = CanonicalType::Primitive(PrimitiveType::Text);
+const USIZE: CanonicalType = CanonicalType::Primitive(PrimitiveType::Usize);
+
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub enum SsaType {
     Language(CanonicalType),
@@ -2195,6 +2198,24 @@ impl VerifiedFunction {
                                 context.compare_closed_types_at_depth(
                                     value_type(argument)?,
                                     operand,
+                                    u16::from(target.bits()),
+                                    budget,
+                                    depth,
+                                )?;
+                            }
+                        }
+                        AllocationOperation::TextSlice => {
+                            let option = |symbol| context.is_builtin_nominal(symbol, "Option");
+                            if arguments.len() != 3
+                                || !matches!(result_type, CanonicalType::Nominal { symbol, arguments }
+                                    if option(symbol) && arguments.as_ref() == [TEXT])
+                            {
+                                return Err(AdmissionError::TypeMismatch);
+                            }
+                            for (argument, operand) in arguments.iter().zip([TEXT, USIZE, USIZE]) {
+                                context.compare_closed_types_at_depth(
+                                    value_type(argument)?,
+                                    &operand,
                                     u16::from(target.bits()),
                                     budget,
                                     depth,
@@ -7753,17 +7774,20 @@ pub fn link_program_with_context(
     {
         return Err(LoweringError::Signature);
     }
-    let uses_fallible_allocation = functions.iter().any(|function| {
-        function.function().blocks_ref().iter().any(|block| {
-            block.instructions().iter().any(|instruction| {
-                matches!(
-                    instruction.operation(),
-                    Operation::Allocate { operation, .. } if operation.is_fallible()
-                )
-            })
+    let allocates = |wanted: fn(AllocationOperation) -> bool| {
+        let blocks = functions
+            .iter()
+            .flat_map(|function| function.function().blocks_ref());
+        let mut instructions = blocks.flat_map(Block::instructions);
+        instructions.any(|instruction| {
+            matches!(instruction.operation(), Operation::Allocate { operation, .. } if wanted(*operation))
         })
-    });
-    if runtime_nominals.is_some() != uses_fallible_allocation {
+    };
+    // A slice gives an `Option`, which only a checked context can name.
+    if runtime_nominals.is_some() != allocates(AllocationOperation::is_fallible)
+        || nominal_context.is_none()
+            && allocates(|operation| operation == AllocationOperation::TextSlice)
+    {
         return Err(LoweringError::Signature);
     }
     verify_program_calls(&functions)?;
@@ -9227,6 +9251,16 @@ fn verify_instruction(
                 || !result_type.is_language()
             {
                 return Err(invalid(VerificationCode::Operation));
+            }
+            if *operation == AllocationOperation::TextSlice {
+                let operands = arguments
+                    .iter()
+                    .map(|argument| definitions[argument].0.ty());
+                let result = matches!(result_type, SsaType::Language(CanonicalType::Nominal { arguments, .. })
+                    if arguments.as_ref() == [TEXT]);
+                if !result || !operands.eq(&[TEXT, USIZE, USIZE].map(SsaType::Language)) {
+                    return Err(invalid(VerificationCode::Operation));
+                }
             }
             if *operation == AllocationOperation::TextFromChar {
                 let [argument] = arguments.as_ref() else {

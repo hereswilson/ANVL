@@ -476,7 +476,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** candidate: Seek useful text/byte processing with explicit UTF-8 and binary contracts; regex and normalization remain separate choices.
 
-**Current:** B for decoded text, moves, equality, concatenation, Unicode character patterns and byte/scalar queries (E). The provisional [StringBuilder](../../library/string_builder.anvl) appends text, characters, booleans and selected integers with [UTF-8 and boundary tests](../../crates/anvl-elaborate/tests/programs.rs). U for a general processing library including regex and binary packing.
+**Current:** B for decoded text, moves, equality, concatenation, slicing (Decision 0061), Unicode character patterns and byte/scalar queries (E). The provisional [StringBuilder](../../library/string_builder.anvl) appends text, characters, booleans and selected integers with [UTF-8 and boundary tests](../../crates/anvl-elaborate/tests/programs.rs). U for a general processing library including regex and binary packing.
 
 **Remaining implementation or evidence:** E: text literal/move/equality and byte-kernel cases; at a7f55af (feat/enums, unmerged) also Unicode `char` literals/patterns ([chars](../../crates/anvl-elaborate/tests/source_tuples.rs)) and the prelude queries `text::byte_len`, `scalar_count` and `scalar_at` with byte-versus-scalar oracles ([text queries](../../crates/anvl-elaborate/tests/source_text_queries.rs)). P: practical Unicode/text/regex/binary library; `take text` parameters and allocating `text::concat` still fail their probes ([39](../../examples/basics/39_text_param.anvl), [41](../../examples/basics/41_text_concat.anvl)).
 

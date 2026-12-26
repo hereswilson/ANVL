@@ -1,0 +1,8 @@
+module main;
+
+fn main(small: bool) -> u8 !{} {
+    let size = 9_u8;
+    // 300 is no `u8`.
+    let picked = if small { size } else { 300 };
+    picked
+}

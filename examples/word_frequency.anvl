@@ -2,22 +2,23 @@ module main;
 
 // Count exact spellings in first-seen order. Punctuation and case are significant.
 fn next_word(body: text, inout pos: usize) -> Option<text> !{alloc, panic} {
-    var word = builder_new();
+    let start = skip(body, pos, true);
+    pos = skip(body, start, false);
+    if start == pos { Option::None } else { text::slice(body, start, pos) }
+}
+
+// The first position from here on where the blanks, or the other characters, end.
+fn skip(body: text, from: usize, blanks: bool) -> usize !{panic} {
+    var at = from;
     loop {
-        match text::scalar_at(body, pos) {
-            Option::None => { break; },
+        match text::scalar_at(body, at) {
+            Option::None => { return at; },
             Option::Some(c) => {
-                pos = pos + 1_usize;
-                if c == ' ' || (c >= '\t' && c <= '\r') {
-                    if builder_byte_len(word) > 0_usize { break; };
-                } else {
-                    builder_append_char(inout word, c);
-                };
+                if (c == ' ' || (c >= '\t' && c <= '\r')) != blanks { return at; };
             },
         };
-    };
-    if builder_byte_len(word) == 0_usize { Option::None }
-    else { Option::Some(builder_finish(take word)) }
+        at = at + 1;
+    }
 }
 
 fn main(body: text) -> text !{alloc, panic} {

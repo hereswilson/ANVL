@@ -377,6 +377,14 @@ enum Op {
         left: Reg,
         right: Option<Reg>,
     },
+    /// How many bytes the scalars from `start` up to `end` take. A text without
+    /// such a range gives the largest number, which is no extent.
+    SliceExtent {
+        result: Reg,
+        source: Reg,
+        start: Reg,
+        end: Reg,
+    },
     // Receipt encodes ordinal << 1 | success; it is never a source value.
     Request {
         result: Reg,
@@ -397,6 +405,15 @@ enum Op {
         result: Reg,
         left: Reg,
         right: Option<Reg>,
+        receipt: Reg,
+        guard: Reg,
+    },
+    /// Copy `extent` bytes of `source`, beginning at the scalar `start`.
+    NewSlice {
+        result: Reg,
+        source: Reg,
+        start: Reg,
+        extent: Reg,
         receipt: Reg,
         guard: Reg,
     },

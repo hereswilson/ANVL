@@ -101,7 +101,7 @@ fn unknown_names_come_with_the_nearest_one_or_where_to_find_it() {
         ),
         (
             "fn f() -> usize { ^text::length(\"a\") }",
-            "N2001: `text` has no `length`. It has `byte_len`, `clone`, `concat`, `from_char`, `scalar_at`, `scalar_count`, `try_clone` and `try_concat`.",
+            "N2001: `text` has no `length`. It has `byte_len`, `clone`, `concat`, `from_char`, `scalar_at`, `scalar_count`, `slice`, `try_clone` and `try_concat`.",
         ),
         (
             "fn f() -> usize { ^text::byte_length(\"a\") }",
@@ -750,6 +750,12 @@ fn a_plain_number_that_decided_a_type_is_named() {
             "let l = [1, 2, 3]; v + ^l[0]",
             format!("{ints} `l` holds `i32`, because it starts with plain numbers. Write `1_i64` there."),
         ),
+        // The number in a condition decided nothing.
+        (
+            "let l = [if w > 0.5 { 4 } else { 5 }, 3]; v + ^l[0]",
+            format!("{ints} `l` holds `i32`, because it starts with plain numbers. Write `4_i64` there."),
+        ),
+        ("let n = if w > 0.5 { 1 } else { 2 }; v + ^n", format!("{ints} {}", has("n", "let"))),
         (
             "var l = [0; 4]; l[1] = ^v; 1",
             "Expected `i32`, found `i64`. `l` holds `i32`, because it starts with plain numbers. Write `0_i64` there.".into(),

@@ -784,6 +784,12 @@ impl<'a> TextView<'a> {
             Self::Slice(text) => text.chars().nth(index),
         }
     }
+    fn slice(&self, start: usize, end: usize) -> Option<&str> {
+        match self {
+            Self::Sealed(text) => text.slice(start, end),
+            Self::Slice(text) => anvl_runtime::text_slice(text, start, end),
+        }
+    }
 }
 fn text_view<'a>(memory: &'a Memory, value: &Value) -> Result<TextView<'a>, InterpretError> {
     let Value::Text { pointer, len, .. } = value else {
@@ -984,6 +990,9 @@ impl Machine<'_> {
             Value::Bits(v) => Ok(v),
             _ => Err(InterpretError::Invalid("scalar register")),
         }
+    }
+    fn position(&self, r: Reg) -> Result<usize, InterpretError> {
+        usize::try_from(self.bits(r)?).map_err(|_| InterpretError::Invalid("text position"))
     }
     fn pointer(&self, r: Reg) -> Result<Pointer, InterpretError> {
         match self.value(r)? {
@@ -1237,6 +1246,20 @@ impl Machine<'_> {
                         };
                         self.set(*result, Value::Bits(n))?;
                     }
+                    Op::SliceExtent {
+                        result,
+                        source,
+                        start,
+                        end,
+                    } => {
+                        let text = self.value(*source)?;
+                        let (start, end) = (self.position(*start)?, self.position(*end)?);
+                        let view = text_view(&self.memory, &text)?;
+                        let extent = view
+                            .slice(start, end)
+                            .map_or(u128::MAX, |piece| piece.len() as u128);
+                        self.set(*result, Value::Bits(extent))?;
+                    }
                     Op::Request {
                         result,
                         operation,
@@ -1312,6 +1335,41 @@ impl Machine<'_> {
                         }
                         let len = text.len();
                         let pointer = self.memory.allocate_text(text)?;
+                        self.set(
+                            *result,
+                            Value::Text {
+                                pointer,
+                                len,
+                                heap: true,
+                            },
+                        )?;
+                    }
+                    Op::NewSlice {
+                        result,
+                        source,
+                        start,
+                        extent,
+                        receipt,
+                        ..
+                    } => {
+                        if self.bits(*receipt)? & 1 == 0 {
+                            return Err(InterpretError::Invalid("failed allocation receipt"));
+                        }
+                        let text = self.value(*source)?;
+                        let start = self.position(*start)?;
+                        let len = self.position(*extent)?;
+                        let view = text_view(&self.memory, &text)?;
+                        let bytes = view.as_str();
+                        let from = view
+                            .slice(0, start)
+                            .ok_or(InterpretError::Invalid("slice start"))?
+                            .len();
+                        let piece = from
+                            .checked_add(len)
+                            .and_then(|to| bytes.get(from..to))
+                            .ok_or(InterpretError::Invalid("slice extent"))?
+                            .to_owned();
+                        let pointer = self.memory.allocate_text(piece)?;
                         self.set(
                             *result,
                             Value::Text {

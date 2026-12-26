@@ -2528,6 +2528,9 @@ impl Lowerer<'_> {
             anvl_type::CheckedBuiltinCall::TextConcat => {
                 anvl_runtime::AllocationOperation::TextConcat
             }
+            anvl_type::CheckedBuiltinCall::TextSlice => {
+                anvl_runtime::AllocationOperation::TextSlice
+            }
             anvl_type::CheckedBuiltinCall::Box => anvl_runtime::AllocationOperation::Box,
             anvl_type::CheckedBuiltinCall::Unbox => {
                 let values = arguments(suffix);

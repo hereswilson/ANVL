@@ -823,6 +823,8 @@ trait WorkerContract: super::value::Outputs + Sized {
                     4 => anvl_runtime::AllocationOperation::TextConcat,
                     5 => anvl_runtime::AllocationOperation::TryTextConcat,
                     6 => anvl_runtime::AllocationOperation::TextFromChar,
+                    // Only an operation that can fail has an odd number.
+                    8 => anvl_runtime::AllocationOperation::TextSlice,
                     _ => return Err(NativeError::Protocol("allocation operation")),
                 };
                 if get64(&bytes, 0)? != allocator.events.len() as u64

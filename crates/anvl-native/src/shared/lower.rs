@@ -1309,7 +1309,9 @@ impl Builder<'_> {
     ) -> Result<(), Error> {
         use anvl_runtime::AllocationOperation as A;
         let ty = self.repr(r)?;
-        let (heap_ty, success) = if operation.is_fallible() {
+        let slice = operation == A::TextSlice;
+        // The case that holds the value, and the one of a slice without a range.
+        let (heap_ty, success, absent) = if operation.is_fallible() || slice {
             let id = ty
                 .aggregate_id()
                 .ok_or(Error::Invalid("allocation Result"))?;
@@ -1317,19 +1319,26 @@ impl Builder<'_> {
                 .enum_schema
                 .as_ref()
                 .ok_or(Error::Invalid("allocation Result"))?;
-            let tag = schema
-                .variants
-                .iter()
-                .position(|v| v.name.as_ref() == "Ok")
-                .ok_or(Error::Invalid("allocation Ok"))? as u32;
+            let tag = |name| {
+                let mut cases = schema.variants.iter();
+                let tag = cases.position(|v| v.name.as_ref() == name);
+                tag.ok_or(Error::Invalid("allocation result"))
+            };
+            let success = tag(if slice { "Some" } else { "Ok" })?;
+            let absent = if slice {
+                Some(tag("None")? as u32)
+            } else {
+                None
+            };
             (
-                schema.variants[tag as usize]
+                schema.variants[success]
                     .payload
                     .ok_or(Error::Invalid("allocation Ok payload"))?,
-                Some(tag),
+                Some(success as u32),
+                absent,
             )
         } else {
-            (ty, None)
+            (ty, None, None)
         };
         let join = self.block()?;
         let parameters = self.operands([r])?;
@@ -1344,10 +1353,19 @@ impl Builder<'_> {
             self.scalar_literal(ScalarType::Usize, 1, ops)?
         } else {
             let wide = self.reg(Ty::scalar(ScalarType::Unsigned(128)))?;
-            ops.push(Op::TextExtent {
-                result: wide,
-                left: args[0].get(),
-                right,
+            ops.push(if slice {
+                Op::SliceExtent {
+                    result: wide,
+                    source: args[0].get(),
+                    start: args[1].get(),
+                    end: args[2].get(),
+                }
+            } else {
+                Op::TextExtent {
+                    result: wide,
+                    left: args[0].get(),
+                    right,
+                }
             });
             let fits = self.reg(Ty::scalar(ScalarType::Bool))?;
             ops.push(Op::FitsConversion {
@@ -1372,8 +1390,19 @@ impl Builder<'_> {
                     },
                 },
             )?;
-            if operation.is_fallible() {
-                let error = self.allocation_error(ty, "CapacityOverflow", ops)?;
+            if operation.is_fallible() || slice {
+                let error = if let Some(ordinal) = absent {
+                    // There is no such range, so nothing is requested.
+                    let result = self.reg(ty)?;
+                    ops.push(Op::Variant {
+                        result,
+                        ordinal,
+                        payload: None,
+                    });
+                    result
+                } else {
+                    self.allocation_error(ty, "CapacityOverflow", ops)?
+                };
                 let arguments = self.operands([error])?;
                 self.finish(
                     no,
@@ -1447,6 +1476,15 @@ impl Builder<'_> {
             ops.push(Op::NewBox {
                 result: value,
                 initial: args[0].get(),
+                receipt,
+                guard,
+            });
+        } else if slice {
+            ops.push(Op::NewSlice {
+                result: value,
+                source: args[0].get(),
+                start: args[1].get(),
+                extent,
                 receipt,
                 guard,
             });

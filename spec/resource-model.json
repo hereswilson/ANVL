@@ -31,7 +31,8 @@
     "operations": [
       "box",
       "text::clone",
-      "text::concat"
+      "text::concat",
+      "text::slice"
     ],
     "ordinary_observable_behavior": false,
     "unwinding_guaranteed": false
@@ -44,7 +45,8 @@
     "operations": [
       "Box",
       "TextClone",
-      "TextConcat"
+      "TextConcat",
+      "TextSlice"
     ],
     "required_request_fields": [
       "ordinal",

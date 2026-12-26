@@ -1494,10 +1494,21 @@ impl<'program> SsaInterpreter<'program> {
                         arguments,
                         ..
                     } => {
-                        let arguments = arguments
-                            .iter()
-                            .map(|value| frame.language(*value))
-                            .collect::<Box<[_]>>();
+                        let target = self.program.target_pointer_width();
+                        let arguments = if *operation == AllocationOperation::TextSlice {
+                            let Some(piece) = slice(&frame, arguments, target) else {
+                                // Nothing to copy, so nothing is requested.
+                                let value = MachineValue::language(option(self.program, None));
+                                insert_single(&mut frame, instruction, value);
+                                continue;
+                            };
+                            Box::new([piece])
+                        } else {
+                            arguments
+                                .iter()
+                                .map(|value| frame.language(*value))
+                                .collect::<Box<[_]>>()
+                        };
                         let extent = match allocation_extent(
                             *operation,
                             &arguments,
@@ -1639,6 +1650,9 @@ impl<'program> SsaInterpreter<'program> {
                                             allocation_ordinal: ordinal,
                                             value: anvl_runtime::Boxed::new(arguments[0].clone()),
                                         }
+                                    }
+                                    AllocationOperation::TextSlice => {
+                                        option(self.program, Some(arguments[0].clone()))
                                     }
                                     AllocationOperation::TextClone
                                     | AllocationOperation::TryTextClone => arguments[0].clone(),
@@ -2487,6 +2501,37 @@ fn halted(
     )
 }
 
+/// The piece of a text that a slice copies, if there is such a range.
+fn slice(
+    frame: &Frame<'_>,
+    arguments: &[ValueId],
+    target: TargetPointerWidth,
+) -> Option<RuntimeValue> {
+    let [text, start, end] = arguments else {
+        unreachable!("verified slice arguments")
+    };
+    let (start, end) = (frame.language(*start), frame.language(*end));
+    let (start, end) =
+        anvl_runtime::slice_positions(&start, &end, target).expect("verified slice positions");
+    let text = &frame.stored(*text).value;
+    let piece = match (text.as_ref(), text.borrowed(&[])) {
+        (StoredData::Text(text), _) => text.slice(start, end)?,
+        (_, Some(RuntimeValue::Text(text))) => anvl_runtime::text_slice(text, start, end)?,
+        _ => unreachable!("verified text"),
+    };
+    Some(RuntimeValue::Text(piece.into()))
+}
+
+fn option(program: &VerifiedProgram, payload: Option<RuntimeValue>) -> RuntimeValue {
+    let context = program.nominal_context().expect("verified slice context");
+    let definition = context.builtin_subject("Option");
+    RuntimeValue::Variant {
+        definition: definition.expect("built-in type").clone(),
+        variant_ordinal: u32::from(payload.is_none()),
+        payload: payload.map(Box::new),
+    }
+}
+
 #[derive(Clone, Copy)]
 enum AllocationExtentError {
     Overflow,
@@ -2506,7 +2551,9 @@ fn allocation_extent(
             };
             value.len_utf8() as u64
         }
-        AllocationOperation::TextClone | AllocationOperation::TryTextClone
+        AllocationOperation::TextClone
+        | AllocationOperation::TryTextClone
+        | AllocationOperation::TextSlice
             if matches!(arguments, [RuntimeValue::Text(_)]) =>
         {
             let RuntimeValue::Text(text) = &arguments[0] else {

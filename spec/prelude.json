@@ -54,6 +54,12 @@
       "status": "exact"
     },
     {
+      "name": "text::slice",
+      "resource_abort": true,
+      "signature": "fn(read text, usize, usize) -> Option<text> !{alloc}",
+      "status": "exact"
+    },
+    {
       "name": "text::byte_len",
       "resource_abort": false,
       "signature": "fn(read text) -> usize !{}",

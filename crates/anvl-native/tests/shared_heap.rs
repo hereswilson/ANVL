@@ -231,15 +231,18 @@ fn allocation_program(operation: A) -> anvl_ssa::VerifiedProgram {
         "\"owned\""
     };
     let result = if is_box { "Box<text>" } else { "text" };
-    let result = if operation.is_fallible() {
-        format!("Result<{result},AllocError>")
+    let (result, value) = if operation.is_fallible() {
+        (
+            format!("Result<{result},AllocError>"),
+            format!("Result::Ok({value})"),
+        )
+    } else if operation == A::TextSlice {
+        (
+            format!("Option<{result}>"),
+            format!("Option::Some({value})"),
+        )
     } else {
-        result.into()
-    };
-    let value = if operation.is_fallible() {
-        format!("Result::Ok({value})")
-    } else {
-        value.into()
+        (result.to_owned(), value.to_owned())
     };
     let source = format!("module main; fn main()->{result} !{{alloc}} {{{value}}}");
     let mut budget =
@@ -285,6 +288,8 @@ fn allocation_program(operation: A) -> anvl_ssa::VerifiedProgram {
     };
     let (input_type, input_value) = if operation == A::TextFromChar {
         (P::Char, RuntimeValue::Character('🦀'))
+    } else if operation == A::TextSlice {
+        (P::Text, RuntimeValue::Text("owné🦀d".into()))
     } else {
         (P::Text, RuntimeValue::Text("owned".into()))
     };
@@ -320,10 +325,24 @@ fn allocation_program(operation: A) -> anvl_ssa::VerifiedProgram {
             .unwrap();
         arguments.push(second);
     }
+    if operation == A::TextSlice {
+        for (ordinal, value) in [(1, 2), (2, 5)] {
+            let position = RuntimeValue::Unsigned {
+                width: anvl_runtime::IntegerWidth::Pointer64,
+                value,
+            };
+            let node = graph.add_typed_node(
+                owner.clone(),
+                facts(T::Primitive(P::Usize), vec![], ordinal),
+                SemanticOp::Literal(position),
+            );
+            arguments.push(node.unwrap());
+        }
+    }
     let body = graph
         .add_typed_node(
             owner.clone(),
-            facts(result_type.clone(), vec![Effect::Alloc], 2),
+            facts(result_type.clone(), vec![Effect::Alloc], 3),
             SemanticOp::Allocate {
                 operation,
                 arguments: arguments.into_boxed_slice(),
@@ -354,6 +373,7 @@ fn allocation_contracts_replay_success_failure_and_invalid_inputs() {
         A::TextConcat,
         A::TryTextConcat,
         A::TextFromChar,
+        A::TextSlice,
     ] {
         let program = allocation_program(operation);
         let (extent, expected) = match operation {
@@ -367,6 +387,15 @@ fn allocation_contracts_replay_success_failure_and_invalid_inputs() {
             A::TextClone | A::TryTextClone => (5, RuntimeValue::Text("owned".into())),
             A::TextConcat | A::TryTextConcat => (11, RuntimeValue::Text("ownedé🦀".into())),
             A::TextFromChar => (4, RuntimeValue::Text("🦀".into())),
+            A::TextSlice => {
+                let context = program.nominal_context().unwrap();
+                let some = RuntimeValue::Variant {
+                    definition: context.builtin_subject("Option").unwrap().clone(),
+                    variant_ordinal: 0,
+                    payload: Some(Box::new(RuntimeValue::Text("né🦀".into()))),
+                };
+                (7, some)
+            }
         };
         let prefix = if operation == A::TryBox {
             vec![(A::TextClone, 5, R::Success)]

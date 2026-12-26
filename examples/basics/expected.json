@@ -946,5 +946,35 @@
     },
     "provisional": false,
     "note": "OP-002: 3, then 100000 - 86400. A plain number takes the type of the other side."
+  },
+  {
+    "file": "86_plain_number_beside_a_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3000000747"
+    },
+    "provisional": false,
+    "note": "EXP-008: 3000000000, then 7 * 100, then 7 + 40. No number has a type written on it."
+  },
+  {
+    "file": "87_plain_number_has_to_fit.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:43: T3002"
+    },
+    "provisional": false,
+    "note": "EXP-008: 300 takes the type of `size`, and `u8` ends at 255."
+  },
+  {
+    "file": "88_copy_part_of_a_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "水 is water🦀nothing"
+    },
+    "provisional": false,
+    "note": "TXT-002: positions count characters. The last piece ends one past the text."
   }
 ]

@@ -1,0 +1,17 @@
+module main;
+
+// Positions count characters, not bytes. The end is not included.
+fn part(line: text, start: usize, end: usize) -> text !{alloc} {
+    match text::slice(line, start, end) {
+        Option::Some(piece) => take piece,
+        Option::None => "nothing",
+    }
+}
+
+fn main() -> text !{alloc} {
+    let line = "水 is water 🦀";
+    let joined = text::concat(part(line, 0, 4), part(line, 4, 10));
+    // An empty piece is a text too. One that does not exist is not.
+    let more = text::concat(part(line, 3, 3), part(line, 11, 12));
+    text::concat(text::concat(joined, more), part(line, 11, 13))
+}

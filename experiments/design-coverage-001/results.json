@@ -1,10 +1,12 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "decisions_through_0059_recorded_native_qualification_pending",
+  "status": "decisions_through_0061_recorded_native_qualification_pending",
   "owner_outcome": {
     "reviewer": "hereswilson",
     "accepted": [
+      "Decision 0061 added `text::slice`, which copies part of a text",
+      "Decision 0060 lets a plain number in a branch or an array take the type of the value beside it",
       "Decision 0059 lets a plain number take the type of the other side of an operator",
       "Decision 0058 added `for i in start..end` over integers",
       "Decision 0057 let a function take an `inout` value if it gives one back before returning. The collections library and the ANVL-written parser and resolver use it",
@@ -66,7 +68,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:f242a59869f4221d00d04cbd168298236dbafae152f3526e5495a666afb4ca35"
+    "ledger": "sha256:7d5b886dc20b635a74170df6c7d940c7f9db98a479cd73443cd0cdc3b69a230e"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -124,14 +126,26 @@
   ],
   "decision_audit": {
     "scope": "Decisions 0001 through 0054. The 2026-12-12 update links the accepted 0050–0054 contracts and amendments to local evidence and outstanding gates. Earlier rows retain their dated scopes, including the 0049 frontend checkpoint and pending execution and startup gates. The original policy comparison and holdout results remain unchanged.",
-    "count": 59,
+    "count": 61,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 47,
+      "sufficient_with_trigger": 49,
       "bounded_repair_required": 7,
       "owner_review_required": 0
     },
     "rows": [
+      {
+        "id": "0061",
+        "risk": "medium",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner approved the function after a comparison with Rust and Python. Tests cover every pair of positions, missing ranges, evaluation order, allocation answers and cost. 3,400 random programs match Python in every engine."
+      },
+      {
+        "id": "0060",
+        "risk": "medium",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner approved the rule after an example of each form. Tests cover both orders, every place it applies, what stays refused and what still defaults. 45,000 random functions match a separate model."
+      },
       {
         "id": "0059",
         "risk": "medium",

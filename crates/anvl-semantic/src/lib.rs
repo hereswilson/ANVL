@@ -3833,6 +3833,7 @@ fn classify_expression(
                     | "text::try_clone"
                     | "text::concat"
                     | "text::try_concat"
+                    | "text::slice"
             )
         }) {
             SemanticKind::AllocationBoundary

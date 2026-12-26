@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1193,
+    "code_files": 1196,
     "exact_change_mentions": 207,
-    "declared_scope_only": 986,
+    "declared_scope_only": 989,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 445,
-  "linked_files": 1458,
+  "markdown_pages": 447,
+  "linked_files": 1460,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -7367,6 +7367,30 @@
       ]
     },
     {
+      "path": "examples/basics/86_plain_number_beside_a_value.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/87_plain_number_has_to_fit.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/88_copy_part_of_a_text.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -13465,6 +13489,16 @@
           "missing": false
         },
         {
+          "path": "spec/prelude.json",
+          "expected": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+          "missing": false
+        },
+        {
+          "path": "spec/resource-model.json",
+          "expected": "6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -14176,6 +14210,16 @@
           "missing": false
         },
         {
+          "path": "spec/prelude.json",
+          "expected": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+          "missing": false
+        },
+        {
+          "path": "spec/resource-model.json",
+          "expected": "6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -14839,6 +14883,16 @@
         {
           "path": "spec/lexical.json",
           "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
+          "missing": false
+        },
+        {
+          "path": "spec/prelude.json",
+          "expected": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+          "missing": false
+        },
+        {
+          "path": "spec/resource-model.json",
+          "expected": "6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede",
           "missing": false
         },
         {
@@ -15510,6 +15564,16 @@
           "missing": false
         },
         {
+          "path": "spec/prelude.json",
+          "expected": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+          "missing": false
+        },
+        {
+          "path": "spec/resource-model.json",
+          "expected": "6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -15935,6 +15999,16 @@
         {
           "path": "spec/lexical.json",
           "expected": "95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640",
+          "missing": false
+        },
+        {
+          "path": "spec/prelude.json",
+          "expected": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+          "missing": false
+        },
+        {
+          "path": "spec/resource-model.json",
+          "expected": "6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede",
           "missing": false
         },
         {
@@ -16366,6 +16440,16 @@
           "missing": false
         },
         {
+          "path": "spec/prelude.json",
+          "expected": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+          "missing": false
+        },
+        {
+          "path": "spec/resource-model.json",
+          "expected": "6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede",
+          "missing": false
+        },
+        {
           "path": "spec/rule-coverage.json",
           "expected": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c",
           "missing": false
@@ -16649,6 +16733,11 @@
         {
           "path": "crates/anvl-ssa/src/lib.rs",
           "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-ssa/tests/m1f_adapter.rs",
+          "expected": "720867657bb397ae3eafe34efa9a2fd8bf652f495e3941cb23dee422abcf4437",
           "missing": false
         },
         {

@@ -971,6 +971,12 @@
       "path": "spec/decisions/0058-count-with-for.md",
       "kind": "specification",
       "inspected": "Accepted contract for a loop over a range of integers. Collections wait."
+    },
+    {
+      "id": "A163",
+      "path": "spec/decisions/0061-copy-part-of-a-text.md",
+      "kind": "specification",
+      "inspected": "Accepted contract for copying the characters between two positions of a text. No view and no search."
     }
   ],
   "claims": [
@@ -2340,7 +2346,7 @@
         "A98",
         "A101"
       ],
-      "remaining": "Qualify program-facing text processing (slicing, search, building) separately from literal decoding and scalar queries."
+      "remaining": "Qualify program-facing text processing (search, building) separately from literal decoding and scalar queries."
     },
     {
       "ids": [
@@ -2476,12 +2482,25 @@
     },
     {
       "ids": [
-        "F05.byte_string",
         "F05.text_slicing"
+      ],
+      "current": "bounded",
+      "intent": "retain",
+      "note": "text::slice(read text, usize, usize) -> Option<text> copies the scalars between two positions in one allocation. A range that is not there gives None and requests nothing. Random programs match Python in the interpreters, Cranelift, LLVM and WebAssembly.",
+      "sources": [
+        "A2",
+        "A101",
+        "A163"
+      ],
+      "remaining": "Search, split and trim stay in ANVL code. A view that copies nothing needs a rule for how long it lives."
+    },
+    {
+      "ids": [
+        "F05.byte_string"
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Inspected fixed u8 arrays and application-local UTF-8 scalar/span routines, with literal malformed-input tests. text::byte_len (a7f55af) reports a byte count and text::scalar_at returns one scalar; neither gives a byte view or a text slice. No dedicated byte-string or text-slice API and ownership/indexing contract is established.",
+      "note": "Inspected fixed u8 arrays and application-local UTF-8 scalar/span routines, with literal malformed-input tests. text::byte_len (a7f55af) reports a byte count and text::scalar_at returns one scalar; neither gives a byte view. No dedicated byte-string API and ownership/indexing contract is established.",
       "sources": [
         "A2",
         "A4",

@@ -351,6 +351,7 @@ impl Frame<'_> {
         c: &mut InstructionSink<'_>,
         op: anvl_runtime::AllocationOperation,
         args: &[ValueId],
+        result: &Shape,
     ) -> Result<()> {
         use anvl_runtime::AllocationOperation as A;
         // An allocation can use up the arena.
@@ -399,6 +400,19 @@ impl Frame<'_> {
             A::TextFromChar => {
                 first.get(c);
                 c.call(FROM_CHAR);
+            }
+            A::TextSlice => {
+                for arg in args {
+                    self.slots[arg].get(c);
+                }
+                c.call(SLICE)
+                    .local_tee(self.scratch)
+                    .i64_eqz()
+                    .i64_extend_i32_u();
+                if some_ordinal(result)? == 1 {
+                    c.i64_eqz().i64_extend_i32_u();
+                }
+                c.local_get(self.scratch);
             }
             _ => return Err("fallible allocation unsupported in text program".into()),
         }
@@ -514,7 +528,7 @@ impl Frame<'_> {
                 operation,
                 arguments,
                 ..
-            } => self.allocate(&mut c, *operation, arguments)?,
+            } => self.allocate(&mut c, *operation, arguments, &out.shape)?,
             Op::Checked {
                 operation: C::Bounds,
                 arguments,

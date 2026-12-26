@@ -140,6 +140,89 @@ pub(super) fn concat() -> Function {
     body
 }
 
+/// (text, start: i64, end: i64) -> text, or zero if there is no such range.
+/// No text has that address.
+pub(super) fn slice() -> Function {
+    const N: u32 = 3;
+    const OUT: u32 = 4;
+    const SRC: u32 = 5;
+    const DST: u32 = 6;
+    const SIZE: u32 = 7;
+    let mut body = Function::new([(5, I32)]);
+    let mut c = body.instructions();
+    c.local_get(1)
+        .local_get(2)
+        .i64_gt_u()
+        .local_get(2)
+        .local_get(0)
+        .i32_wrap_i64()
+        .i32_load(COUNT)
+        .i64_extend_i32_u()
+        .i64_gt_u()
+        .i32_or()
+        .if_(Empty)
+        .i64_const(0)
+        .return_()
+        .end()
+        .local_get(2)
+        .local_get(1)
+        .i64_sub()
+        .i32_wrap_i64()
+        .local_tee(N)
+        .i32_const(2)
+        .i32_shl()
+        .i32_const(8)
+        .i32_add()
+        .call(ALLOC)
+        .local_tee(OUT)
+        .local_tee(DST)
+        .local_get(N)
+        .i32_store(COUNT)
+        .local_get(0)
+        .i32_wrap_i64()
+        .local_get(1)
+        .i32_wrap_i64()
+        .i32_const(2)
+        .i32_shl()
+        .i32_add()
+        .local_set(SRC)
+        .local_get(N)
+        .if_(Empty)
+        .loop_(Empty)
+        .local_get(DST)
+        .local_get(SRC)
+        .i32_load(DATA)
+        .i32_store(DATA)
+        // Count the bytes that this scalar takes in UTF-8.
+        .local_get(SIZE)
+        .i32_const(1)
+        .i32_add();
+    for threshold in [0x80, 0x800, 0x10000] {
+        c.local_get(SRC)
+            .i32_load(DATA)
+            .i32_const(threshold)
+            .i32_ge_u()
+            .i32_add();
+    }
+    c.local_set(SIZE);
+    advance(&mut c, SRC);
+    advance(&mut c, DST);
+    c.local_get(N)
+        .i32_const(1)
+        .i32_sub()
+        .local_tee(N)
+        .br_if(0)
+        .end()
+        .end()
+        .local_get(OUT)
+        .local_get(SIZE)
+        .i32_store(BYTES)
+        .local_get(OUT)
+        .i64_extend_i32_u()
+        .end();
+    body
+}
+
 /// (left: text, right: text) -> i32. Unlike concatenation, comparing a
 /// long shared prefix consumes no storage. Charge for each scalar examined.
 pub(super) fn equal() -> Function {

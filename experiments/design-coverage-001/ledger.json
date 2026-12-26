@@ -11,6 +11,42 @@
   "decision_root": "spec/decisions",
   "sources": [
     {
+      "id": "S132",
+      "kind": "official_documentation",
+      "title": "Python documentation: common sequence operations",
+      "url": "https://docs.python.org/3/library/stdtypes.html#common-sequence-operations",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0061"
+      ],
+      "caution": "Python also accepts negative positions and a step, and shortens a range that is too long."
+    },
+    {
+      "id": "S131",
+      "kind": "official_documentation",
+      "title": "The Rust Standard Library: str::get",
+      "url": "https://doc.rust-lang.org/std/primitive.str.html#method.get",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0061"
+      ],
+      "caution": "Rust counts bytes and returns a view. ANVL counts characters and copies."
+    },
+    {
+      "id": "S130",
+      "kind": "official_documentation",
+      "title": "The Rust Reference: integer literal expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/literal-expr.html#integer-literal-expressions",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0060"
+      ],
+      "caution": "Rust infers the type from the whole function, also from later uses. ANVL looks only at the values beside the number."
+    },
+    {
       "id": "S129",
       "kind": "paper",
       "title": "E. W. Dijkstra, Why numbering should start at zero, EWD 831",
@@ -1355,6 +1391,66 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0061",
+      "path": "spec/decisions/0061-copy-part-of-a-text.md",
+      "content_hash": "sha256:aec469a3157c77a93e91cd8682f932ae5446aa9fcc780729c6d9b2d406b69ea2",
+      "status": "accepted",
+      "risk": "medium",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S131",
+        "S132"
+      ],
+      "alternatives_reviewed": [
+        "Stop the program or shorten the range",
+        "Count bytes",
+        "Return a view that copies nothing"
+      ],
+      "executable_evidence": [
+        "crates/anvl-elaborate/tests/source_text_queries.rs",
+        "crates/anvl-native/tests/shared_heap.rs",
+        "crates/anvl-native/src/shared/native/conformance.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "New built-in function, so no accepted program changes. Taking it back would refuse the programs that use it.",
+      "revisit_triggers": [
+        "Before a view into a text is added, decide how long it may live.",
+        "Before texts can be read as bytes, decide how byte and character positions meet."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-25 together with Decision 0060. The rule text and the rule-set hash changed, so every function identity did too."
+    },
+    {
+      "id": "0060",
+      "path": "spec/decisions/0060-plain-numbers-beside-a-value.md",
+      "content_hash": "sha256:f2e823060ed42d2e23a68ee414bef1dda033a82369254a8c4997af983702ee11",
+      "status": "accepted",
+      "risk": "medium",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S127",
+        "S130"
+      ],
+      "alternatives_reviewed": [
+        "Infer from the whole function, as Rust does",
+        "Apply the rule to tuples and arrays of numbers",
+        "Join the values of several `break`s this way"
+      ],
+      "executable_evidence": [
+        "crates/anvl-type/tests/type_checking.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "Every program accepted before is accepted now and means the same, checked on 884 programs. Taking the rule back would refuse `if c { 0 } else { n }` again.",
+      "revisit_triggers": [
+        "When a program needs a tuple or an array of plain numbers to do the same.",
+        "Before a type may be decided by a later use of a name."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-25 together with Decision 0061."
+    },
     {
       "id": "0059",
       "path": "spec/decisions/0059-plain-numbers-take-the-other-type.md",

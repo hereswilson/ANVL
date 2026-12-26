@@ -1905,6 +1905,156 @@ fn a_range_has_one_integer_type_and_no_effect() {
     assert_eq!(checked.diagnostic_codes(), ["T3001"]);
 }
 
+/// The errors of a function that has a value of each of these types.
+fn codes_beside(body: &str) -> Vec<String> {
+    let source = format!(
+        "module test;
+         fn make<T>() -> T !{{}} {{ loop {{}} }}
+         fn must<T>(take value: Option<T>) -> T !{{panic}} {{
+             match take value {{ Option::Some(v) => take v, Option::None => panic(\"none\"), }}
+         }}
+         fn run(n: usize, b: u8, i: i64, x: f32, k: u8, c: bool, o: Option<usize>) -> bool !{{panic}} {{ {body} }}"
+    );
+    let checked = check_source(&source, CheckMode::Build);
+    checked
+        .diagnostic_codes()
+        .iter()
+        .map(ToString::to_string)
+        .collect()
+}
+
+#[test]
+fn a_plain_number_takes_the_type_of_the_value_beside_it() {
+    // EXP-008 and Decision 0060. The comparison shows which type came out.
+    for body in [
+        "let v = if c { 0 } else { n }; v == n",
+        "let v = if c { n } else { 0 }; v == n",
+        "let v = if c { 1 } else if k == 2 { n } else { 2 }; v == n",
+        "let v = if c { n } else if k == 2 { 1 } else { 2 }; v == n",
+        "let v = if c { 1 } else { if k == 2 { 3 } else { (n) } }; v == n",
+        "let v = if c { let w = 5_u8; assert(w > 1); 0 } else { n }; v == n",
+        "let v = if c { -(2 + 1) } else { i }; v == i",
+        "let v = if c { 0.5 } else { x }; v == x",
+        "let v = if c { 0 } else { must(o) }; v == n",
+        "let v = match k { 0 => 0, 1 => 3000000000, _ => n, }; v == n",
+        "let v = match o { Option::None => 0, Option::Some(m) => m, }; v == n",
+        "let v = match k { 0 => 0, 1 => panic(\"no\"), 2 if c => 5, _ => n, }; v == n",
+        "let v = match k { 0 => panic(\"no\"), 1 => if c { 1 } else { 2 }, _ => n, }; v == n",
+        "let v = match k { 0 => { let m = n; m }, 1 => 1, _ => 2, }; v == n",
+        "let v = [0, n]; v[0] == n",
+        "let v = [0, 1, n, 2]; v[0] == n",
+        "let v = [if c { 0 } else { 1 }, match k { 0 => 1, _ => 2, }, n]; v[0] == n",
+        // An operator or a range takes such a number from a branch as well.
+        "(if c { 0 } else { 1 }) + n < 9",
+        "for m in (if c { 0 } else { 1 })..n { assert(m < n); }; c",
+        // These learn their type from the number before them, as they always did.
+        "let v = match k { 0 => 0, _ => make(), }; v == 1_i32",
+        "let v = match k { 0 => 0, _ => must(Option::None), }; v == 1_i32",
+        "let v = [0, make()]; v[0] == 1_i32",
+        "let v = [0.5, must(Option::None)]; v[0] == 1.5_f64",
+        "0 < must(Option::None)",
+        "0 < (loop { break make(); })",
+        // Unless something else decides.
+        "let v = match k { 0 => 0, 1 => make(), _ => n, }; v == n",
+        "let v = [0, make(), n]; v[0] == n",
+        // What a statement needs does not matter to the value after it.
+        "let v = match k { 0 => 0, _ => { let w: u8 = make(); assert(w > 1); n }, }; v == n",
+    ] {
+        assert_eq!(codes_beside(body), [""; 0], "{body}");
+    }
+    for (body, wanted) in [
+        // The number has to fit.
+        ("let v = if c { 300 } else { b }; c", "T3002"),
+        ("let v = match k { 0 => 300, _ => b, }; c", "T3002"),
+        ("let v = match k { 0 => 300, 1 => 2, _ => b, }; c", "T3002"),
+        ("let v = [300, b]; c", "T3002"),
+        ("let v = if c { -1 } else { n }; c", "T3003"),
+        // Numbers alone keep their default.
+        ("let v = if c { 0 } else { 1 }; v == n", "T3003"),
+        ("let v = match k { 0 => 0, _ => 1, }; v == n", "T3003"),
+        ("let v = [0, 1]; v[0] == n", "T3003"),
+        ("let v = if c { 0 } else { 0.5 }; c", "T3001"),
+        // A value that has a type is never converted.
+        ("let v = if c { 0_u8 } else { n }; c", "T3001"),
+        ("let v = [0, n, b]; c", "T3003"),
+        ("let v = match k { 0 => 0, 1 => n, _ => b, }; c", "T3003"),
+        ("let v = if c { 0 } else { true }; c", "T3001"),
+        ("let v = [0, true]; c", "T3001"),
+        ("let v = match k { 0 => 0, _ => true, }; c", "T3001"),
+        ("let v = if c { 0 }; c", "T3001"),
+        // Only numbers do this. A tuple or an array is not one.
+        ("let v = if c { (0, 1) } else { (n, n) }; c", "T3001"),
+        ("let v = [[0, 1], [n, n]]; c", "T3003"),
+        // A call that needs a type still does not get it from a later value.
+        (
+            "let v = match k { 0 => make(), 1 => 0, _ => n, }; c",
+            "T3004",
+        ),
+        ("let v = [make(), 0, n]; c", "T3004"),
+    ] {
+        assert_eq!(codes_beside(body), [wanted], "{body}");
+    }
+    // Where a number stands makes no difference, also to the error.
+    for number in [
+        "0",
+        "-3",
+        "300",
+        "1.5",
+        "(2 + 2)",
+        "if k == 1 { 4 } else { 5 }",
+    ] {
+        for value in ["n", "b", "i", "x", "must(o)"] {
+            for (first, second) in [
+                (
+                    "let v = if c { A } else { B }; c",
+                    "let v = if c { B } else { A }; c",
+                ),
+                ("let v = [A, B]; c", "let v = [B, A]; c"),
+                (
+                    "let v = match k { 0 => A, _ => B, }; c",
+                    "let v = match k { 0 => B, _ => A, }; c",
+                ),
+            ] {
+                let with =
+                    |body: &str| codes_beside(&body.replace('A', number).replace('B', value));
+                assert_eq!(with(first), with(second), "{number} and {value}: {first}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_break_value_has_the_type_that_its_loop_is_asked_for() {
+    // EXP-005. `let v: usize = loop { break 0; };` was refused.
+    for body in [
+        "let v: usize = loop { break 0; }; v == n",
+        "let v: usize = loop { if c { break 0; }; break n; }; v == n",
+        "n == (loop { if c { break 0; } else { break 1; }; })",
+        "let v: Option<u8> = loop { if c { break Option::None; }; break Option::Some(3); }; c",
+        "let v: [u8; 2] = loop { break [1, 2]; }; v[0] == b",
+        // Each loop has its own type. A `while` gives nothing.
+        "let v: usize = loop { let w: u8 = loop { break 7; }; while c { break; }; assert(w > 1); break 1; }; v == n",
+        "let v = loop { break 0; }; v == 1_i32",
+    ] {
+        assert_eq!(codes_beside(body), [""; 0], "{body}");
+    }
+    for (body, wanted) in [
+        ("let v: u8 = loop { break 300; }; c", "T3002"),
+        ("let v: u8 = loop { break n; }; c", "T3003"),
+        (
+            "let v: u8 = loop { if c { break true; }; break 1; }; c",
+            "T3001",
+        ),
+        (
+            "let v: u8 = loop { while c { break 1; }; break 1; }; c",
+            "T3001",
+        ),
+        ("let v = loop { if c { break 0; }; break n; }; c", "T3001"),
+    ] {
+        assert_eq!(codes_beside(body), [wanted], "{body}");
+    }
+}
+
 #[test]
 fn a_plain_number_takes_the_type_of_the_other_side() {
     // OP-002 and Decision 0059.

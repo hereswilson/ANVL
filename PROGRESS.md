@@ -891,12 +891,12 @@ Each question counts once. Questions without an individual claim count as `unsel
 
 | Intent | bounded | specified | deferred | unassessed | excluded | Total |
 | --- | --- | --- | --- | --- | --- | --- |
-| retain | 75 | 11 | 0 | 0 | 0 | 86 |
+| retain | 76 | 11 | 0 | 0 | 0 | 87 |
 | candidate | 7 | 0 | 0 | 39 | 0 | 46 |
 | deferred | 0 | 1 | 28 | 0 | 0 | 29 |
-| unselected | 12 | 6 | 23 | 159 | 2 | 202 |
+| unselected | 12 | 6 | 23 | 158 | 2 | 201 |
 | exclude | 0 | 0 | 0 | 0 | 2 | 2 |
-| Total | 94 | 18 | 51 | 198 | 4 | 365 |
+| Total | 95 | 18 | 51 | 197 | 4 | 365 |
 
 <details>
 <summary>Retained questions without bounded evidence (11)</summary>
@@ -916,7 +916,7 @@ Each question counts once. Questions without an individual claim count as `unsel
 | [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
 
 </details>
-<!-- anvl-details.json EEADD05C9CF5B625036A64C28CB49FD3A83AF374D3B576A057B193DE26ED995E -->
+<!-- anvl-details.json 956CCEBD968A8872C8DBEAE9BED10DBDA901270B715D6F03196CFD4C5D4ADBC0 -->
 <!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
 
 [All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)
@@ -984,7 +984,7 @@ Evidence keys used below:
 | F02 | Repetition, early exit, iteration; Rust, C, Python, Go | B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, merged) also loop, break, continue and loop break values. B for `for` over a range of integers (Decision 0058). D for labelled exits; U for loops over collections (G, E). | Extend the bounded scan with every claimed early-exit form and ownership/failure interactions. |
 | F03 | Records, variants, tuples, destructuring and exhaustive matching; Rust, OCaml, Haskell, Scala | B for tuples, records, enum/Option/Result construction and exhaustive matching, including [generic record patterns](crates/anvl-elaborate/tests/source_patterns.rs), [guards over owned payloads](crates/anvl-elaborate/tests/source_guards.rs), [public records and enums](crates/anvl-elaborate/tests/source_public_nominals.rs) and a [recursive boxed tree](examples/basics/programs/10_binary_tree.anvl). L for destructuring in `let` bindings (G, T, E). | Compare nested record and tuple bindings in a match and a let, including an attempted second move. |
 | F04 | Fixed arrays, slices, growable sequences, maps and sets; C, Zig, Python, JavaScript | B for fixed Copy arrays with indexed reads and writes (E). The provisional `--std` library supplies a growable [Vec](library/vec.anvl) and ordered [Map](library/map.anvl) used by the [word counter](examples/word_frequency.anvl). [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover ordering and Unicode. Lookups require a copy function. U for a general slice or set API. | Check allocation limits and retained storage after repeated insertion, replacement and removal of owned values. |
-| F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text, moves, equality, concatenation, Unicode character patterns and byte/scalar queries (E). The provisional [StringBuilder](library/string_builder.anvl) appends text, characters, booleans and selected integers with [UTF-8 and boundary tests](crates/anvl-elaborate/tests/programs.rs). U for a general processing library including regex and binary packing. | Round-trip binary input through a UTF-8 log parser and distinguish malformed encodings from size limits. |
+| F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text, moves, equality, concatenation, slicing (Decision 0061), Unicode character patterns and byte/scalar queries (E). The provisional [StringBuilder](library/string_builder.anvl) appends text, characters, booleans and selected integers with [UTF-8 and boundary tests](crates/anvl-elaborate/tests/programs.rs). U for a general processing library including regex and binary packing. | Round-trip binary input through a UTF-8 log parser and distinguish malformed encodings from size limits. |
 | F06 | Numeric range/precision, decimal/big integers, vectors; C, C++, JavaScript, Python | B for checked signed and unsigned arithmetic through 128-bit examples, truncating integer division, bounded shifts, [f32/f64 literals and arithmetic](crates/anvl-elaborate/tests/source_numbers.rs) and [explicit numeric conversions](crates/anvl-elaborate/tests/source_conversions.rs). [Negative probes](examples/basics/conversions/expected.json) cover implicit widening and `as` casts. U for decimal, arbitrary precision and vector libraries. | Money arithmetic and wide-integer round-trip with explicit rounding/overflow. |
 | F07 | First-class functions, closures/captures, higher-order APIs; Rust, JavaScript, Ruby, Haskell | B for [named function values](crates/anvl-elaborate/tests/source_functions.rs) passed, stored, returned and called indirectly with checked parameter modes and effects. The [map library](library/map.anvl) takes comparison and copy callbacks. U for closures that capture local state. | Capturing callback used by a collection operation; escaping/lifetime negatives. |
 | F08 | Generators, lazy sequences and comprehensions; Python, JavaScript, Haskell | B for bounded [LOG stream replay](crates/anvl-elaborate/tests/log_stream_execution.rs) and named [collection callbacks](library/map.anvl). U for general lazy sequences, generators, iterator cleanup and fusion (G, E, H). | Streaming transform of input larger than available memory with early termination. |

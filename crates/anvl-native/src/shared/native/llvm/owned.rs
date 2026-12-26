@@ -103,6 +103,26 @@ impl Emitter<'_> {
                 }
                 self.store("i128", &size, &reg(result));
             }
+            Op::SliceExtent {
+                result,
+                source,
+                start,
+                end,
+            } => {
+                let (bytes, len) = self.text_parts(source);
+                // The end first, so that the start is still at hand for the copy.
+                let end = self.load("i64", &reg(end));
+                let end = self.owned(OwnedPrimitive::TextOffset, &[&bytes, &len, &end]);
+                let start = self.load("i64", &reg(start));
+                let start = self.owned(OwnedPrimitive::TextOffset, &[&bytes, &len, &start]);
+                let missing = self.inst(format!("icmp eq i64 {end}, -1"));
+                let reversed = self.inst(format!("icmp ugt i64 {start}, {end}"));
+                let absent = self.inst(format!("or i1 {missing}, {reversed}"));
+                let size = self.inst(format!("sub i64 {end}, {start}"));
+                let size = self.inst(format!("zext i64 {size} to i128"));
+                let size = self.inst(format!("select i1 {absent}, i128 -1, i128 {size}"));
+                self.store("i128", &size, &reg(result));
+            }
             Op::Request {
                 result,
                 operation,
@@ -116,6 +136,7 @@ impl Emitter<'_> {
                     A::TextConcat => "4",
                     A::TryTextConcat => "5",
                     A::TextFromChar => "6",
+                    A::TextSlice => "8",
                 };
                 let extent = self.load("i64", &reg(extent));
                 let receipt = self.owned(OwnedPrimitive::Request, &[code, &extent]);
@@ -151,6 +172,24 @@ impl Emitter<'_> {
                 let receipt = self.load("i64", &reg(receipt));
                 let bytes = self.owned(OwnedPrimitive::NewText, &[&a, &n, &b, &m, &receipt]);
                 let len = self.inst(format!("add i64 {n}, {m}"));
+                self.store_text(result, &bytes, &len, true);
+            }
+            Op::NewSlice {
+                result,
+                source,
+                start,
+                extent,
+                receipt,
+                ..
+            } => {
+                let (bytes, len) = self.text_parts(source);
+                let start = self.load("i64", &reg(start));
+                let start = self.owned(OwnedPrimitive::TextOffset, &[&bytes, &len, &start]);
+                let bytes = self.inst(format!("add i64 {bytes}, {start}"));
+                let len = self.load("i64", &reg(extent));
+                let receipt = self.load("i64", &reg(receipt));
+                let bytes =
+                    self.owned(OwnedPrimitive::NewText, &[&bytes, &len, "0", "0", &receipt]);
                 self.store_text(result, &bytes, &len, true);
             }
             Op::Unbox { result, boxed } => {

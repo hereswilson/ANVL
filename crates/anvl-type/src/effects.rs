@@ -545,6 +545,7 @@ fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
                 || text.contains("text::try_clone(")
                 || text.contains("text::concat(")
                 || text.contains("text::try_concat(")
+                || text.contains("text::slice(")
             {
                 "alloc"
             } else {
@@ -1179,6 +1180,11 @@ pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, 
     let result_symbol = prelude_nominal("Result")?;
     let alloc_error = prelude_symbol("opaque", "AllocError", 0);
     let option_symbol = prelude_nominal("Option")?;
+    let option = |inner: TypeTemplate| TypeTemplate::Nominal {
+        symbol: option_symbol.into(),
+        arguments: Box::new([inner]),
+    };
+    let usize_type = TypeTemplate::Canonical(CanonicalType::Primitive(PrimitiveType::Usize));
     let parameter = TypeTemplate::Parameter(0);
     let boxed = TypeTemplate::Nominal {
         symbol: box_symbol.into(),
@@ -1275,6 +1281,14 @@ pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, 
             PreludeOperation::FallibleAllocation,
         ),
         (
+            "text::slice",
+            "fn(read text, usize, usize) -> Option<text> !{alloc}",
+            vec![text.clone(), usize_type.clone(), usize_type.clone()],
+            option(text.clone()),
+            &[Effect::Alloc][..],
+            PreludeOperation::InfallibleAllocation,
+        ),
+        (
             "text::byte_len",
             "fn(read text) -> usize !{}",
             vec![text.clone()],
@@ -1293,17 +1307,10 @@ pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, 
         (
             "text::scalar_at",
             "fn(read text, usize) -> Option<char> !{}",
-            vec![
-                text.clone(),
-                TypeTemplate::Canonical(CanonicalType::Primitive(PrimitiveType::Usize)),
-            ],
-            TypeTemplate::Nominal {
-                symbol: option_symbol.into(),
-                arguments: vec![TypeTemplate::Canonical(CanonicalType::Primitive(
-                    PrimitiveType::Char,
-                ))]
-                .into_boxed_slice(),
-            },
+            vec![text.clone(), usize_type.clone()],
+            option(TypeTemplate::Canonical(CanonicalType::Primitive(
+                PrimitiveType::Char,
+            ))),
             &[][..],
             PreludeOperation::Pure,
         ),

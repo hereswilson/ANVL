@@ -26,9 +26,9 @@ These programs also run as compiled code. Scanning, parsing and looking up the n
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent
 ([item 36](examples/basics/app_feedback/README.md)), so it cannot compile them yet.
 
-Writing the resolver showed two gaps. `text` has no slice operation, so each word
-is copied one character at a time. The owner still decides on that one. The other
-is closed: a function may take an `inout` value if it gives one back
+Writing the resolver showed two gaps, and both are closed. `text::slice` copies a word
+in one step ([Decision 0061](spec/decisions/0061-copy-part-of-a-text.md)), and a
+function may take an `inout` value if it gives one back
 ([Decision 0057](spec/decisions/0057-give-an-inout-value-back.md)), so the parser
 and resolver no longer pass their maps and text builders in and out. Reaching any
 position in a text is cheap now too.

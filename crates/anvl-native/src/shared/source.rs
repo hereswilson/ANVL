@@ -373,7 +373,7 @@ pub(super) enum HeapFact {
     IndirectCall(Reg, Reg),
     Literal(Reg, Box<str>),
     PatternTexts(Vec<Box<str>>),
-    Allocate(anvl_runtime::AllocationOperation, Ids, Repr),
+    Allocate(anvl_runtime::AllocationOperation, Box<[Reg]>, Repr),
     Query(Reg, anvl_runtime::TextQuery, Ids),
     Unbox(Reg, Reg),
 }
@@ -669,7 +669,7 @@ pub(super) fn facts<'a>(
                     arguments,
                     ..
                 } => {
-                    let args = Ids::new(arguments.iter().map(|v| v.get()))?;
+                    let args = arguments.iter().map(|v| v.get()).collect::<Box<[Reg]>>();
                     if *operation == anvl_runtime::AllocationOperation::TryBox
                         && drop_needed(args[0])
                     {

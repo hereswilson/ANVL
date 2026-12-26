@@ -1335,6 +1335,8 @@ pub struct TypeChecker {
     pattern_metrics: PatternMetrics,
     source_modules: ExpressionModules,
     source_types: BTreeMap<SourceExpressionId, CanonicalType>,
+    /// What never finishes although the code around it asked for a value.
+    never_finished: BTreeSet<SourceExpressionId>,
     source_effects: BTreeMap<SourceExpressionId, BTreeSet<Effect>>,
     source_operations: Vec<CheckedOperation>,
     source_pattern_bindings: BTreeMap<SourceExpressionId, CanonicalType>,
@@ -1389,6 +1391,7 @@ impl TypeChecker {
             pattern_metrics: PatternMetrics::default(),
             source_modules: ExpressionModules::default(),
             source_types: BTreeMap::new(),
+            never_finished: BTreeSet::new(),
             source_effects: BTreeMap::new(),
             source_operations: Vec::new(),
             source_pattern_bindings: BTreeMap::new(),
@@ -1479,7 +1482,11 @@ impl TypeChecker {
         {
             return None;
         }
-        if actual == expected || actual == &CanonicalType::Primitive(PrimitiveType::Never) {
+        let never = actual == &CanonicalType::Primitive(PrimitiveType::Never);
+        if actual == expected || never {
+            if never {
+                self.never_finished.extend(expression.source_id());
+            }
             return self.accept(expected.clone());
         }
         let numeric = matches!(actual, CanonicalType::Primitive(value) if value.is_numeric())
@@ -3380,6 +3387,7 @@ pub enum CheckedBuiltinCall {
     TextClone,
     TextFromChar,
     TextConcat,
+    TextSlice,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -3835,8 +3843,31 @@ struct SourceEnvironment {
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     binder_descriptors: Arc<BTreeMap<SourceExpressionId, CheckedBinderDescriptor>>,
-    // Block/branch environments share the enclosing loop's checked exit type.
-    loop_results: Vec<std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>>,
+    loop_results: Vec<LoopExit>,
+}
+
+/// What a loop gives through `break`. The scopes inside it share the result.
+#[derive(Clone)]
+struct LoopExit {
+    expected: Option<CanonicalType>,
+    result: std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>,
+}
+
+impl LoopExit {
+    fn new(expected: Option<CanonicalType>, result: Option<CanonicalType>) -> Self {
+        let result = std::rc::Rc::new(std::cell::RefCell::new(result));
+        Self { expected, result }
+    }
+
+    /// The exit of a `while` or `for`, which gives no value.
+    fn unit() -> Self {
+        Self::new(None, Some(CanonicalType::Primitive(PrimitiveType::Unit)))
+    }
+
+    /// A copy whose result no longer reaches the loop.
+    fn detached(&self) -> Self {
+        Self::new(self.expected.clone(), self.result.borrow().clone())
+    }
 }
 
 /// Value types visible in a scope: locals shadow shared module-level values.
@@ -4444,12 +4475,27 @@ fn check_source_statement(
         }
         terminated = true;
     } else if let Some(break_statement) = child(node, SyntaxKind::BreakStatement) {
+        let exit = environment.loop_results.last().cloned();
         let result = if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
-            check_source_expression(&expression, None, module, generics, environment, checker)
+            let wanted = exit.as_ref().and_then(|exit| exit.expected.as_ref());
+            let ty = check_source_expression(
+                &expression,
+                wanted,
+                module,
+                generics,
+                environment,
+                checker,
+            );
+            // `break { return x; }` gives the loop no value.
+            if ty.is_some() && never_finishes(&expression, module, checker) {
+                Some(CanonicalType::Primitive(PrimitiveType::Never))
+            } else {
+                ty
+            }
         } else {
             Some(CanonicalType::Primitive(PrimitiveType::Unit))
         };
-        if let (Some(exit), Some(result)) = (environment.loop_results.last(), result) {
+        if let (Some(exit), Some(result)) = (exit.map(|exit| exit.result), result) {
             let previous = exit.borrow().clone();
             let joined = previous.map_or_else(
                 || Some(result.clone()),
@@ -4474,6 +4520,43 @@ fn check_source_statement(
         check_source_assignment(&assignment, module, generics, environment, checker);
     }
     terminated
+}
+
+/// Whether a checked expression never finishes. If so, it and its branches keep
+/// the type `never` where the code around them asked for another one.
+fn never_finishes(node: &SyntaxNode, module: &ResolvedModule, checker: &mut TypeChecker) -> bool {
+    let id = expression_id(module, node);
+    let never = CanonicalType::Primitive(PrimitiveType::Never);
+    let mut found =
+        checker.never_finished.contains(&id) || checker.source_types.get(&id) == Some(&never);
+    let results = branch_results(node);
+    if !results.is_empty() {
+        // Go into each branch, also after the first one that finishes.
+        let finished = results
+            .iter()
+            .filter(|result| !never_finishes(result, module, checker));
+        found |= finished.count() == 0;
+    }
+    let mut parts = node.children();
+    if let (Some(only), None) = (parts.next(), parts.next())
+        && node.direct_tokens().all(|token| match token.leaf_kind() {
+            LeafKind::Token(kind) => kind == TokenKind::LeftParen || kind == TokenKind::RightParen,
+            _ => true,
+        })
+    {
+        found |= never_finishes(&only, module, checker);
+    }
+    if found {
+        // A call also has a type for each of its steps.
+        if syntax_kind(node) == Some(SyntaxKind::Postfix)
+            && let Some(last) = node.children().last()
+        {
+            let step = expression_id(module, &last);
+            checker.source_postfix_types.insert(step, never.clone());
+        }
+        checker.source_types.insert(id, never);
+    }
+    found
 }
 
 /// Whether a value is made of numbers that say nothing about their type.
@@ -5460,7 +5543,7 @@ fn check_source_expression_inner(
         }
         SyntaxKind::LoopExpression => {
             let mut loop_environment = environment.clone();
-            let exit = std::rc::Rc::new(std::cell::RefCell::new(None));
+            let exit = LoopExit::new(expected.cloned(), None);
             loop_environment.loop_results.push(exit.clone());
             if let Some(block) = child(node, SyntaxKind::Block) {
                 let ty = check_source_block(
@@ -5476,6 +5559,7 @@ fn check_source_expression_inner(
                 }
             }
             let result = exit
+                .result
                 .borrow()
                 .clone()
                 .unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
@@ -5495,11 +5579,7 @@ fn check_source_expression_inner(
             let block = child(node, SyntaxKind::Block)?;
             let unit = CanonicalType::Primitive(PrimitiveType::Unit);
             let mut loop_environment = environment.clone();
-            loop_environment
-                .loop_results
-                .push(std::rc::Rc::new(std::cell::RefCell::new(Some(
-                    unit.clone(),
-                ))));
+            loop_environment.loop_results.push(LoopExit::unit());
             let _ = check_source_block(
                 &block,
                 Some(&unit),
@@ -5571,44 +5651,78 @@ fn check_source_for(
         inner.values.insert(name, ty);
     }
     let unit = CanonicalType::Primitive(PrimitiveType::Unit);
-    let exit = std::rc::Rc::new(std::cell::RefCell::new(Some(unit.clone())));
-    inner.loop_results.push(exit);
+    inner.loop_results.push(LoopExit::unit());
     let body = child(node, SyntaxKind::Block)?;
     check_source_block(&body, Some(&unit), module, generics, &mut inner, checker)?;
     Some(unit)
 }
 
-/// OP-002. A number that says nothing about its own type, such as `0`, `-3` or
-/// `2 * (1 + 1)`. It takes the type of whatever it is used with.
+/// OP-002 and EXP-008. A number that says nothing about its own type, such as
+/// `0`, `-3` or `2 * (1 + 1)`, or a branch that can only give such numbers. It
+/// takes the type of whatever it is used with.
 fn plain_number(node: &SyntaxNode) -> bool {
-    let mut literals = 0;
-    node.tokens().all(|token| match token.leaf_kind() {
-        LeafKind::Token(TokenKind::IntegerLiteral) => {
-            literals += 1;
-            integer_suffix_type(token.text()).is_none()
+    match syntax_kind(node) {
+        Some(SyntaxKind::IntegerLiteral) => token_text(node, TokenKind::IntegerLiteral)
+            .is_some_and(|text| integer_suffix_type(text).is_none()),
+        Some(SyntaxKind::FloatLiteral) => token_text(node, TokenKind::FloatLiteral)
+            .is_some_and(|text| float_suffix_type(text).is_none()),
+        Some(SyntaxKind::Block | SyntaxKind::IfExpression | SyntaxKind::MatchExpression) => {
+            let results = branch_results(node);
+            !results.is_empty() && results.iter().all(plain_number)
         }
-        LeafKind::Token(TokenKind::FloatLiteral) => {
-            literals += 1;
-            float_suffix_type(token.text()).is_none()
+        // An operator, parentheses or a step of the grammar.
+        _ => {
+            let signs = node.direct_tokens().all(|token| match token.leaf_kind() {
+                LeafKind::Token(kind) => matches!(
+                    kind,
+                    TokenKind::Plus
+                        | TokenKind::Minus
+                        | TokenKind::Star
+                        | TokenKind::Slash
+                        | TokenKind::Percent
+                        | TokenKind::Ampersand
+                        | TokenKind::Pipe
+                        | TokenKind::Caret
+                        | TokenKind::Tilde
+                        | TokenKind::ShiftLeft
+                        | TokenKind::ShiftRight
+                        | TokenKind::LeftParen
+                        | TokenKind::RightParen
+                ),
+                _ => true,
+            });
+            let mut parts = node.children().peekable();
+            signs && parts.peek().is_some() && parts.all(|part| plain_number(&part))
         }
-        LeafKind::Token(kind) => matches!(
-            kind,
-            TokenKind::Plus
-                | TokenKind::Minus
-                | TokenKind::Star
-                | TokenKind::Slash
-                | TokenKind::Percent
-                | TokenKind::Ampersand
-                | TokenKind::Pipe
-                | TokenKind::Caret
-                | TokenKind::Tilde
-                | TokenKind::ShiftLeft
-                | TokenKind::ShiftRight
-                | TokenKind::LeftParen
-                | TokenKind::RightParen
-        ),
-        _ => true,
-    }) && literals > 0
+    }
+}
+
+/// What a block, an `if` or a `match` can give. An `if` without `else` gives no
+/// value, and neither does a block that ends in a statement.
+fn branch_results(node: &SyntaxNode) -> Vec<SyntaxNode> {
+    match syntax_kind(node) {
+        Some(SyntaxKind::Block) => {
+            let value = child(node, SyntaxKind::Expression);
+            value.into_iter().collect()
+        }
+        Some(SyntaxKind::IfExpression) => {
+            let branch = |part: &SyntaxNode| {
+                let kind = syntax_kind(part);
+                kind == Some(SyntaxKind::Block) || kind == Some(SyntaxKind::IfExpression)
+            };
+            let branches = node.children().filter(branch).collect::<Vec<_>>();
+            if branches.len() == 2 {
+                branches
+            } else {
+                Vec::new()
+            }
+        }
+        Some(SyntaxKind::MatchExpression) => children_vec(node, SyntaxKind::MatchArm)
+            .iter()
+            .filter_map(|arm| children_vec(arm, SyntaxKind::Expression).pop())
+            .collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// Which operand decides the type of the plain numbers to its left, if one does.
@@ -5628,9 +5742,33 @@ fn deciding_operand(symbols: &[Box<str>], operands: &[SyntaxNode]) -> Option<usi
     None
 }
 
-/// Whether a call in `node` learns its type only from how its result is used,
-/// as in `0 < make()` for `fn make<T>() -> T`.
-fn needs_context(node: &SyntaxNode, environment: &SourceEnvironment) -> bool {
+/// Whether something in `node` learns its type only from how the result is used,
+/// as in `0 < make()` for `fn make<T>() -> T`, or `Option::None`.
+fn needs_context(
+    node: &SyntaxNode,
+    module: &ResolvedModule,
+    environment: &SourceEnvironment,
+) -> bool {
+    let open = |part: &SyntaxNode| needs_context(part, module, environment);
+    match syntax_kind(node) {
+        // Statements, conditions and patterns stand on their own.
+        Some(SyntaxKind::Block | SyntaxKind::IfExpression | SyntaxKind::MatchExpression) => {
+            branch_results(node).iter().any(open)
+        }
+        Some(SyntaxKind::LoopExpression) => {
+            let mut exits = Vec::new();
+            descendants(node, SyntaxKind::BreakStatement, &mut exits);
+            exits.iter().any(open)
+        }
+        Some(SyntaxKind::TypedHole) => true,
+        Some(SyntaxKind::ArrayExpression) if node.children().next().is_none() => true,
+        Some(SyntaxKind::Path) => open_path(node, module, environment),
+        _ => node.children().any(|part| open(&part)),
+    }
+}
+
+/// Whether what this path names leaves one of its type parameters open.
+fn open_path(path: &SyntaxNode, module: &ResolvedModule, environment: &SourceEnvironment) -> bool {
     fn parameters(template: &TypeTemplate, found: &mut BTreeSet<u32>) {
         match template {
             TypeTemplate::Canonical(_) => {}
@@ -5646,23 +5784,29 @@ fn needs_context(node: &SyntaxNode, environment: &SourceEnvironment) -> bool {
             TypeTemplate::Array { element, .. } => parameters(element, found),
         }
     }
-    let mut paths = Vec::new();
-    descendants(node, SyntaxKind::Path, &mut paths);
-    paths.iter().any(|path| {
+    let mut given = BTreeSet::new();
+    let mut wanted = BTreeSet::new();
+    let definitions = &environment.pattern_definitions;
+    if let Some((arity, payload)) =
+        pattern::constructor_types(definitions, module, &pattern::path_segments(path))
+    {
+        payload.for_each(|template| parameters(template, &mut given));
+        wanted.extend(0..arity as u32);
+    } else {
         let name = path_name(path);
         let local = name.rsplit("::").next().unwrap_or(&name);
         let functions = &environment.functions;
-        let function = functions
+        let Some(function) = functions
             .get(name.as_str())
-            .or_else(|| functions.get(local));
-        function.is_some_and(|function| {
-            let (mut given, mut wanted) = (BTreeSet::new(), BTreeSet::new());
-            let known = function.generic.parameters.iter();
-            known.for_each(|template| parameters(template, &mut given));
-            parameters(&function.generic.result, &mut wanted);
-            !wanted.is_subset(&given)
-        })
-    })
+            .or_else(|| functions.get(local))
+        else {
+            return false;
+        };
+        let known = function.generic.parameters.iter();
+        known.for_each(|template| parameters(template, &mut given));
+        parameters(&function.generic.result, &mut wanted);
+    }
+    !wanted.is_subset(&given)
 }
 
 fn numeric_type(ty: &CanonicalType) -> bool {
@@ -5852,7 +5996,7 @@ fn check_source_binary(
     let mut decided = None;
     if left_context.is_none()
         && let Some(position) = deciding_operand(&symbols, &operands)
-        && !needs_context(&operands[position], environment)
+        && !needs_context(&operands[position], module, environment)
     {
         let operand = &operands[position];
         let ty = check_source_expression(operand, None, module, generics, environment, checker)?;
@@ -6454,6 +6598,7 @@ fn check_source_call_inner(
             ("text::clone", 0, CheckedBuiltinCall::TextClone),
             ("text::from_char", 0, CheckedBuiltinCall::TextFromChar),
             ("text::concat", 0, CheckedBuiltinCall::TextConcat),
+            ("text::slice", 0, CheckedBuiltinCall::TextSlice),
         ] {
             if function.generic.symbol() == effects::prelude_symbol("fn", name, arity) {
                 checker.source_builtin_calls.insert(expression.into(), call);
@@ -6668,15 +6813,35 @@ fn check_source_array(
         None => None,
     };
     let mut element_type = contextual.cloned();
-    for expression in &expressions {
-        let actual = check_source_expression(
-            expression,
-            element_type.as_ref(),
-            module,
-            generics,
-            environment,
-            checker,
-        )?;
+    // `[0, n]` holds what `n` is, so look at that element first.
+    let mut early = BTreeMap::new();
+    if element_type.is_none() && expressions.first().is_some_and(plain_number) {
+        for (position, value) in expressions.iter().enumerate() {
+            if plain_number(value) || needs_context(value, module, environment) {
+                continue;
+            }
+            let ty = check_source_expression(value, None, module, generics, environment, checker)?;
+            early.insert(position, ty.clone());
+            if ty != CanonicalType::Primitive(PrimitiveType::Never) {
+                element_type = numeric_type(&ty).then_some(ty);
+                break;
+            }
+        }
+    }
+    for (position, expression) in expressions.iter().enumerate() {
+        let actual = match (early.remove(&position), &element_type) {
+            (Some(ty), Some(wanted)) => {
+                checker.check_value(&ty, wanted, &expression_id(module, expression))?
+            }
+            _ => check_source_expression(
+                expression,
+                element_type.as_ref(),
+                module,
+                generics,
+                environment,
+                checker,
+            )?,
+        };
         if let Some(current) = &element_type {
             if current != &actual {
                 return None;
@@ -6751,27 +6916,37 @@ fn check_source_if(
     )?;
     let blocks = children_vec(node, SyntaxKind::Block);
     let then_block = blocks.first()?;
-    let then_type =
-        check_source_block(then_block, expected, module, generics, environment, checker)?;
-    let else_type = if let Some(else_block) = blocks.get(1) {
-        check_source_block(else_block, expected, module, generics, environment, checker)?
-    } else if let Some(else_if) = child(node, SyntaxKind::IfExpression) {
-        let mut else_environment = environment.clone();
-        check_source_expression(
-            &else_if,
-            expected,
-            module,
-            generics,
-            &mut else_environment,
-            checker,
-        )?
-    } else {
-        check_synthesized(
-            CanonicalType::Primitive(PrimitiveType::Unit),
-            expected,
-            &expression_id(module, node),
-            checker,
-        )?
+    let else_branch = blocks
+        .get(1)
+        .cloned()
+        .or_else(|| child(node, SyntaxKind::IfExpression));
+    let mut check = |branch: &SyntaxNode, wanted: Option<&CanonicalType>| {
+        if syntax_kind(branch) == Some(SyntaxKind::Block) {
+            return check_source_block(branch, wanted, module, generics, environment, checker);
+        }
+        let mut scope = environment.clone();
+        check_source_expression(branch, wanted, module, generics, &mut scope, checker)
+    };
+    // `if c { 0 } else { n }` has the type of `n`, so look at that branch first.
+    let plain = |branch: &SyntaxNode| expected.is_none() && plain_number(branch);
+    let (then_type, else_type) = match &else_branch {
+        Some(other) if plain(then_block) && !plain(other) => {
+            let ty = check(other, None)?;
+            let wanted = Some(&ty).filter(|ty| numeric_type(ty));
+            (check(then_block, wanted)?, ty)
+        }
+        Some(other) => {
+            let ty = check(then_block, expected)?;
+            let decides = numeric_type(&ty) && !plain(then_block) && plain(other);
+            let other = check(other, expected.or(decides.then_some(&ty)))?;
+            (ty, other)
+        }
+        None => {
+            let ty = check(then_block, expected)?;
+            let unit = CanonicalType::Primitive(PrimitiveType::Unit);
+            let id = expression_id(module, node);
+            (ty, check_synthesized(unit, expected, &id, checker)?)
+        }
     };
     if expected.is_some() {
         expected.cloned()
