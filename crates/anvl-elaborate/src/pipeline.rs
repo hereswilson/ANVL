@@ -1103,13 +1103,9 @@ fn parse_source(
             *diagnostic = Some(source_diagnostic(issue.code, issue.span.start));
         } else if let Some(issue) = parsed.diagnostics().first() {
             let mut report = source_diagnostic(issue.code, issue.span.start);
-            if let Some(expected) = issue.expected {
-                report.message = format!("Expected {}.", expected.as_str());
-                // Other languages put a list here.
-                if expected == anvl_spec::TokenKind::DotDot {
-                    report.message =
-                        "Expected `..`. A `for` loop counts over a range, such as `0..n`.".into();
-                }
+            // The lexer has refused anything that is not UTF-8.
+            if let Ok(text) = std::str::from_utf8(bytes) {
+                report.message = crate::explain::syntax::message(text, &lexed, issue);
             }
             *diagnostic = Some(report);
         }

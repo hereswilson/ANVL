@@ -1,5 +1,6 @@
 //! Say in plain words what the type checker found and how to fix it.
 mod plain;
+pub(crate) mod syntax;
 use anvl_resolve::{DeclarationKind, ResolvedModule};
 use anvl_spec::TokenKind;
 use anvl_syntax::{LeafKind, SyntaxToken};
@@ -132,6 +133,15 @@ impl Explained<'_> {
                     "This function needs {effects}, which the function type expected here does not allow."
                 )
             }
+            "missing_public_clause" => {
+                "A `pub` function lists what it can do. Write `!{}` before its body if that is nothing."
+                    .into()
+            }
+            "unknown_effect" => format!(
+                "`{}` is not an effect. The effects are `alloc`, `io` and `panic`.",
+                self.found()?
+            ),
+            "duplicate_effect" => format!("`{}` is listed twice.", self.found()?),
             "alias_cycle" => "Type alias cycle has no finite expansion.".into(),
             "constant_requires_closed_type" => {
                 "A constant requires an explicit, closed type.".into()

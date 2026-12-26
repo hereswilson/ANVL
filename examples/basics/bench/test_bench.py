@@ -723,7 +723,7 @@ class CompilerTests(unittest.TestCase):
                         self.assertIn(b"let = 1_u32;", sources[-1][1])
                         line = sources[-1][1].split(b"let = 1_u32;")[0].count(b"\n") + 1
                         code = "T3001" if fault == "reason" else "P1101"
-                        return 1, "", f"anvl: source admission failed: {path}:{line}:9: {code}: Expected underscore.\n", 9, None
+                        return 1, "", f"anvl: source admission failed: {path}:{line}:9: {code}: Expected a name or `_`, found `=`.\n", 9, None
                     return 0, "checked: main\n", "generic copies: vec_get: 0\n", 2, None
                 if command[:2] == [cli, "build"]:
                     self.assertIn("--std", command)

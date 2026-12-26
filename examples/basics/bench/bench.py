@@ -875,7 +875,7 @@ def command_compiler(options):
         def verify(phase, command, expected, *, lowered=False):
             code, out, err, seconds, peak = measure(command, options.timeout)
             if expected is None:
-                reason = f"anvl: source admission failed: {src}:{line}:9: P1101: Expected underscore.\n"
+                reason = f"anvl: source admission failed: {src}:{line}:9: P1101: Expected a name or `_`, found `=`.\n"
                 ok = code == 1 and not out and err == reason
             else:
                 # Source admission reports generic copies, including at launch

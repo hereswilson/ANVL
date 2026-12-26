@@ -504,7 +504,7 @@ fn errors_name_the_file_that_contains_them() {
             "lib.anvl",
             ":3:",
             "E5003",
-            "Effect clause is missing",
+            "A `pub` function lists what it can do.",
         ),
         (
             "shadowed name in the module",

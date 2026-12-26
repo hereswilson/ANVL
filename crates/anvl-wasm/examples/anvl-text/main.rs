@@ -494,7 +494,7 @@ mod tests {
             ),
             (
                 "module main;\nfn main(src: text) -> usize { let a = 1_usize a }",
-                "page.anvl:2:47: P1101: Expected semicolon.",
+                "page.anvl:2:47: P1101: Expected `;` before `a`.",
             ),
         ] {
             assert_eq!(

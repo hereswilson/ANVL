@@ -866,6 +866,135 @@ fn moves_changes_and_effects_say_how_to_fix_them() {
 
 /// These pass the checks. What cannot be built has a place all the same.
 #[test]
+fn a_program_that_does_not_parse_says_what_to_write() {
+    for (program, message) in [
+        (
+            "fn f() -> i64 { let ^read = 1; 1 }",
+            "P1102: `read` is a keyword, so it cannot be a name.",
+        ),
+        (
+            "struct S { ^type: i64, }",
+            "P1102: `type` is a keyword, so it cannot be a name.",
+        ),
+        (
+            "fn f(q: P) -> i64 { q.^match }",
+            "P1102: `match` is a keyword, so it cannot be a name.",
+        ),
+        ("fn ^(a: i64) {}", "P1101: Expected a name, found `(`."),
+        (
+            "fn f() { let ^= 1; }",
+            "P1101: Expected a name or `_`, found `=`.",
+        ),
+        (
+            "fn f() -> i64 { let a = 1 ^let b = 2; a }",
+            "P1101: Expected `;` before `let`.",
+        ),
+        (
+            "fn f(a: i64) -> i64 { match a { 1 => 2 ^_ => 3, } }",
+            "P1101: Expected `,` before `_`.",
+        ),
+        (
+            "fn f() { for i in [1, 2] ^{}; }",
+            "P1101: Expected `..`. A `for` loop counts over a range, such as `0..n`.",
+        ),
+        // Habits from other languages.
+        (
+            "fn f(n: u8) -> i64 { n ^as i64 }",
+            "P1102: `as` only gives an import another name. Convert a number with the type you want, as in `u32(n)`.",
+        ),
+        (
+            "fn f() { let mut ^a = 1; }",
+            "P1102: Write `var a` for a variable that changes.",
+        ),
+        (
+            "fn f() { var a = 1; a +^= 1; }",
+            "P1102: ANVL has no `+=`. Name the variable twice, as in `n = n + 1`.",
+        ),
+        (
+            "fn f(a: i64) -> i64 { if a ^= 1 { 1 } else { 2 } }",
+            "P1102: `=` gives a variable a new value. Compare with `==`.",
+        ),
+        (
+            "fn f(a: Option<i64>) { if ^let b = a {}; }",
+            "P1102: ANVL has no `if let`. Take the value apart with `match`.",
+        ),
+        (
+            "fn f() { let g = ^|x| x; }",
+            "P1102: ANVL has no closures. Declare a function and use its name.",
+        ),
+        (
+            "fn f(a: (i64, i64)) -> i64 { a.^0 }",
+            "P1102: The parts of a tuple have no numbers. Take it apart with `match`, as in `match pair { (a, b) => a, }`.",
+        ),
+        (
+            "fn f(a: i64) -> i64 { match a { 1 => ^return 2, _ => 3, } }",
+            "P1102: `return` is a statement and gives no value. Put it in a block, as in `{ return; }`.",
+        ),
+        (
+            "fn f(a: i64, b^) {}",
+            "P1102: Every parameter needs its type, as in `b: i64`.",
+        ),
+        (
+            "fn f() -> ^{ 1 }",
+            "P1102: The type of the result is missing after `->`.",
+        ),
+        (
+            "fn f() {} ^use lib::f;",
+            "P1102: Imports come first in a file, before all other declarations.",
+        ),
+        (
+            "^let a = 1;",
+            "P1102: A variable belongs in a function. For the whole file, write `const limit: i64 = 10;`.",
+        ),
+        (
+            "fn f() {}^;",
+            "P1102: A declaration that ends with `}` needs no `;`.",
+        ),
+        ("fn f() -> i64 { 1^) }", "P1102: This `)` closes nothing."),
+        (
+            "fn f() -> i64 {\n let a = (1 + 2^; a }",
+            "P1102: The `(` in line 2 is still open here.",
+        ),
+        (
+            "fn f() -> i64 { [1, (2 + 3^] }",
+            "P1102: The `(` in line 1 is still open here.",
+        ),
+        ("fn f() -> i64 { ^+ }", "P1102: Did not expect `+` here."),
+        (
+            "pub ^fn f() -> i64 { 1 }",
+            "E5003: A `pub` function lists what it can do. Write `!{}` before its body if that is nothing.",
+        ),
+        (
+            "fn f() !{alloc, ^disk} {}",
+            "E5003: `disk` is not an effect. The effects are `alloc`, `io` and `panic`.",
+        ),
+        (
+            "fn f() !{alloc, ^alloc} {}",
+            "E5003: `alloc` is listed twice.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+#[test]
+fn a_file_that_ends_too_soon_names_the_open_bracket() {
+    for (source, line, bracket) in [
+        ("module main;\nfn main() -> i64 {\n    1\n", 2, "{"),
+        ("module main;\nfn main() -> i64 {\n    (1 + 2", 3, "("),
+        (
+            "module main;\nfn main() -> i64 {\n    if true { 1 } else { 2 \n}\n",
+            2,
+            "{",
+        ),
+    ] {
+        let issue = compile(source).expect_err(source).expect(source);
+        let message = format!("The file ends, but the `{bracket}` in line {line} is still open.");
+        assert_eq!((issue.code, issue.message), ("P1101", message), "{source}");
+    }
+}
+
+#[test]
 fn what_cannot_be_built_yet_has_a_place_and_advice() {
     for (program, message) in [
         (

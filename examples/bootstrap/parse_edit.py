@@ -77,7 +77,7 @@ def exercise(cli, rust, folder):
         if answer is not None:
             compare(stage + " caller", invoke(run, compared="lowered"), answer)
         else:
-            reason = ("4:9: P1101: Expected underscore." if stage == "invalid" else
+            reason = ("4:9: P1101: Expected a name or `_`, found `=`." if stage == "invalid" else
                       "6:4: CLI0001: signature is not yet supported by source execution.")
             invoke(run, 1, f"anvl: source admission failed: {src}:{reason}\n".encode())
         print(stage, hashlib.sha256(src.read_bytes()).hexdigest(), "matched")
@@ -135,7 +135,7 @@ def const_edit(cli, rust, src, recover, reference):
         compare("strict omission", invoke(strict, compared="ssa"), f"error {at}\n".encode())
         compare("Rust insertion", invoke(reference), diagnostic + tree)
         compare("ANVL insertion", invoke(recover, compared="ssa"), diagnostic + tree + b"\n")
-        invoke(run, 1, f"anvl: source admission failed: {src}:{location}: P1101: Expected semicolon.\n".encode())
+        invoke(run, 1, f"anvl: source admission failed: {src}:{location}: P1101: Expected `;` before the end of the file.\n".encode())
         src.write_bytes(body + b";" + suffix)
         for mode, command in (("parse", strict), ("recover", recover)):
             compare(mode + " Rust repair", invoke([rust, mode, src]), tree)
