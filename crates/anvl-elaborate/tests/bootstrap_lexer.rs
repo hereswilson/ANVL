@@ -4,6 +4,8 @@
 
 #[path = "../examples/support/bootstrap.rs"]
 mod bootstrap;
+#[path = "support/bootstrap_names.rs"]
+mod bootstrap_names;
 #[path = "support/bootstrap_resolve.rs"]
 mod bootstrap_resolve;
 
@@ -77,6 +79,7 @@ const BUILDER: ModuleSource = ModuleSource {
 };
 const RECOVER: &[u8] = include_bytes!("../../../examples/bootstrap/recover.anvl");
 const PLACES: &[u8] = include_bytes!("../../../examples/bootstrap/places.anvl");
+const NAMES: &[u8] = include_bytes!("../../../examples/bootstrap/names.anvl");
 const VALUES: &[u8] = include_bytes!("../../../examples/bootstrap/values.anvl");
 
 /// Compile from separate files, as `--module` supplies them to the CLI.

@@ -6,8 +6,8 @@ share a scanner and can run alongside it. Each file is a
 needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
 For scanning, values, parsing and recovery, the Rust example provides
 independent expected outputs. It also joins their files into one source for
-`anvl build`, which takes a single file. The resolver is compared with Rust in
-its tests.
+`anvl build`, which takes a single file. The last two sections of programs, for
+imports and names, are compared with Rust in their tests.
 
 ## Run a program
 
@@ -126,7 +126,6 @@ gives `N2005 app main 33 40`. The programs follow
 [NAM-001 to NAM-004 and NAM-006 to NAM-008](../../anvl_unified_development_guide_v0_4.md),
 with these limits:
 
-- Names used inside types and function bodies are not resolved yet.
 - Names that only look alike get no warning (N2006). That needs the Unicode
   confusables table.
 - The parser's depth budget applies, so a valid file with deeper nesting is
@@ -137,8 +136,45 @@ with these limits:
 Results must equal hand-worked answers, five frozen resolver cases such as
 [imports.json](../../conformance/cases/resolver/imports.json), and the Rust
 resolver on generated graphs with conflicts, private names, cycles and chains
-of re-exports. The programs also resolve all twelve files of the bootstrap itself,
+of re-exports. The programs also resolve all thirteen files of the bootstrap itself,
 at the default limits of `anvl run`.
+
+## Find what each name stands for
+
+[names.anvl](names.anvl) takes one file and finds the declaration of every name in its
+types, functions and constants. It needs no other file, because a file declares or
+imports every name that it uses, except the built-in ones.
+
+```sh
+modules="--module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module nfc=examples/bootstrap/nfc.anvl --module string_builder=library/string_builder.anvl"
+target/release/anvl run examples/bootstrap/names.anvl $modules --input examples/basics/modules/01_shapes.anvl
+```
+
+That file imports `Area as Size` and has `fn main() -> Size`. For this `Size` the
+program prints `name 115 119 55 59`: the name at bytes 115 to 119 stands for the
+declaration at 55 to 59, which is the import. The comments at the top list the other
+lines. An unknown name gives `N2001` and a taken one `N2002`, as in
+[NAM-005](../../anvl_unified_development_guide_v0_4.md).
+
+The program goes through the table of nodes once. The parts of a node come before it, so
+a variable is looked up before the end of its `let` makes the new name visible, and a
+block has seen all of its names when they go out of scope. All names with one spelling
+share an entry, so finding one takes a single step.
+
+Some questions need types or the other files, and are left to the next step:
+
+- Which field, case or built-in function a name belongs to. The program marks
+  `Option::Some` as a member of `Option` without checking that it exists.
+- Whether an import is a type or a value. A variable with the name of an imported type is
+  reported as taken, although the compiler allows it.
+- Whether a name may be used where it stands, such as a conversion without a call.
+
+The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_names.rs) compare the
+result with hand-worked answers, and with what the Rust checker recorded for every
+variable, constant and function in the bootstrap's own files. The checker keeps no such
+record for types and the values of constants. There, a test renames one name after the
+other and requires both to report it. `bootstrap names FILE` prints the checker's record
+for a file. Add `PATH=FILE` for each module that it imports.
 
 ## Verify correctness and measure performance
 

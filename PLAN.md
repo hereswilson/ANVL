@@ -16,9 +16,11 @@ The 65,536-byte input limit applies to each file, so the parser has room to
 grow. [Two more programs](examples/bootstrap/README.md#resolve-imports-across-files)
 connect imports across files with `Map` and `Vec`. Their bindings and errors
 match the Rust resolver on generated graphs and on the bootstrap's own files,
-except for the look-alike name warning. Next resolve the names used inside types
-and function bodies, in one pass over the table of nodes. Compare unresolved
-names and shadowing with the Rust checker on the same files.
+except for the look-alike name warning. A [third program](examples/bootstrap/README.md#find-what-each-name-stands-for)
+finds the declaration of every name inside one file, in one pass over the table of
+nodes. It agrees with the Rust checker on every file of the bootstrap. Next give each
+expression a type, starting with the types that a file writes down and the cases and
+fields that they have.
 
 The parser no longer compiles to native code. Compiled code still copies an array
 that a function receives with `inout`, and keeps each copy on the stack

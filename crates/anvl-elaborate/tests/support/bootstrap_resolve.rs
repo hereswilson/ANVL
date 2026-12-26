@@ -3,8 +3,8 @@
 //! hand-worked files, the frozen resolver cases, and generated files whose
 //! facts are known as they are written. The Rust resolver must agree as well.
 use super::{
-    BUILDER, LEXER, LITERALS, NFC, PARSER, PLACES, RECOVER, TARGET, VALUES, budget, measure, run,
-    run_with_limits, whole_source_limits,
+    BUILDER, LEXER, LITERALS, NAMES, NFC, PARSER, PLACES, RECOVER, TARGET, VALUES, budget, measure,
+    run, run_with_limits, whole_source_limits,
 };
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
 use anvl_resolve::{ModuleInput, ResolveLimits, ResolvedGraph, resolve_graph};
@@ -904,6 +904,7 @@ fn resolver_connects_every_file_of_its_own_program() {
         module("values", VALUES),
         module("main", RECOVER),
         module("places", PLACES),
+        module("names", NAMES),
         module("declare", DECLARE),
         module("resolve", RESOLVE),
     ];

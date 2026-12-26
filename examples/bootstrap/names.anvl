@@ -1,0 +1,407 @@
+use lexer::{Kind, at};
+use nfc::nfc;
+use parser::{Node, Syntax, Token, Tokens, Tree, empty_tree, error_end, parse_file, parser, scan};
+use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
+
+// Find what each name in one file stands for. That needs no other file: except for the
+// built-in names, a file declares or imports every name that it uses. One line for each
+// name, in source order, with the bytes that it covers:
+//
+//   declares START END
+//   name START END START END      stands for what is declared at the second place
+//   built_in START END
+//   member START END              belongs to the type before it, as in Option::Some
+//   result START END              what the function returns, in its `ensures`
+//   N2001 START END               nothing here has this name, or this path
+//   N2002 START END [START END]   declares a name that is taken, at the second place or
+//                                 by a built-in
+//
+// Fields, cases and effects have no line where they are declared or used, because they
+// belong to a type or a clause. If the parser refuses the file, the result is only
+// "error END".
+fn main(src: text) -> text !{alloc, panic} {
+    let tokens = scan(src);
+    var tree = empty_tree();
+    var p = parser(tokens, false, false);
+    parse_file(tokens, inout p, inout tree);
+    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
+    let names = resolve_names(src, tokens, tree, p.nodes);
+    name_lines(tokens, names)
+}
+
+// What an identifier stands for. A declaration is known by the token that names it.
+pub enum Meaning { Other, Declared, Taken(u32), Named(u32), BuiltIn, Member, Result, Unknown, }
+
+// One entry for each token, though only identifiers use them. All with one spelling
+// share the first of them, `first`. That one keeps what the name stands for at this
+// point of the file, as a value and as a type: nothing (0), a token (one more than its
+// index), or BUILT_IN.
+//
+// A declaration keeps what its name stood for before, and which one was made before it.
+pub struct Name {
+    pub meaning: Meaning, pub first: u32,
+    value: u32, typed: u32, hidden: u32, below: u32,
+}
+
+pub type Names = [Name; 65537];
+
+const BUILT_IN: u32 = 70000;
+
+// The newest declaration that is visible, and the newest that waits for the end of its
+// statement. Both go on in `below`. `imports` is where the imports end. The last two
+// are how `result` and `main` are spelled here, if they are.
+struct Scope { visible: u32, waiting: u32, imports: u32, result: u32, own: u32, }
+
+// The parts of a node come before it. So a name is looked up before the end of its
+// statement makes the new names visible, and a block has seen all of its names when
+// they go out of scope at its end.
+pub fn resolve_names(src: text, tokens: Tokens, tree: Tree, count: usize) -> Names !{alloc, panic} {
+    var names = [Name { meaning: Meaning::Other, first: 0, value: 0, typed: 0, hidden: 0, below: 0 }; 65537];
+    var scope = Scope { visible: 0, waiting: 0, imports: 0, result: 0, own: 0 };
+    spell(src, tokens, inout names, inout scope);
+    declare_items(tokens, tree, count, inout names, inout scope);
+    for i in 0..count {
+        let node = tree[i];
+        let first = usize(node.first);
+        match node.kind {
+            Syntax::PathPrimary => {
+                let record = tree[i - 1].kind == Syntax::RecordInitializer;
+                look_up(tokens, first, if record { Want::Record } else { Want::Value }, scope, inout names);
+            },
+            Syntax::PrimaryType => {
+                if tokens[first].kind == Kind::Identifier { look_up(tokens, first, Want::Type, scope, inout names); };
+            },
+            Syntax::Place => { look_up(tokens, first, Want::Value, scope, inout names); },
+            Syntax::RecordPattern => { look_up(tokens, first, Want::Record, scope, inout names); },
+            Syntax::VariantPattern => { look_up(tokens, first, Want::Case, scope, inout names); },
+            // Without a value or a pattern of its own, a field uses or declares its name.
+            Syntax::FieldInit => {
+                if node.size == 2 { look_up(tokens, first, Want::Value, scope, inout names); };
+            },
+            Syntax::FieldPattern => { if node.size == 2 { wait(first, inout names, inout scope); }; },
+            Syntax::Pattern => {
+                if node.size == 2 && tree[i - 1].kind == Syntax::Identifier { wait(first, inout names, inout scope); };
+                let next = tokens[usize(node.end)].kind;
+                if next == Kind::FatArrow || next == Kind::KwIf { show(tokens, node.first, inout names, inout scope); };
+            },
+            Syntax::LetStatement => { show(tokens, node.first, inout names, inout scope); },
+            Syntax::VarStatement => { show(tokens, node.first, inout names, inout scope); },
+            // The counter of a `for` is visible after both ends of its range.
+            Syntax::Expression => {
+                let before = tokens[first - 1].kind;
+                if before == Kind::KwIn { wait(first - 2, inout names, inout scope); };
+                if before == Kind::DotDot { show(tokens, scope.waiting - 1, inout names, inout scope); };
+            },
+            Syntax::Parameter => {
+                let name = if tokens[first].kind == Kind::Identifier { first } else { first + 1 };
+                declare(tokens, name, false, inout names, inout scope);
+            },
+            Syntax::GenericParams => {
+                for name in first..usize(node.end) {
+                    if tokens[name].kind == Kind::Identifier { declare(tokens, name, true, inout names, inout scope); };
+                };
+            },
+            Syntax::ContractClause => {
+                if tokens[first].kind == Kind::KwEnsures { find_result(tree, i, scope, inout names); };
+            },
+            Syntax::Block => { leave(node.first, inout names, inout scope); },
+            Syntax::MatchArm => { leave(node.first, inout names, inout scope); },
+            Syntax::ForExpression => { leave(node.first, inout names, inout scope); },
+            Syntax::Item => { leave(node.first, inout names, inout scope); },
+            _ => {},
+        };
+    };
+    names
+}
+
+// ---- Spelling ----
+
+// Find the first token with the same spelling as each identifier, with a table of
+// slots that holds each spelling once.
+fn spell(src: text, tokens: Tokens, inout names: Names, inout scope: Scope) !{alloc, panic} {
+    var slots = [0_u32; 131072];
+    var i = 0_usize;
+    while tokens[i].kind != Kind::Eof {
+        if tokens[i].kind == Kind::Identifier {
+            let from = usize(tokens[i].from);
+            let to = usize(tokens[i].to);
+            let slot = if is_ascii(tokens[i]) { slot_of(src, tokens, slots, src, from, to) } else {
+                let normal = nfc(src, from, to);
+                slot_of(src, tokens, slots, normal, 0, text::scalar_count(normal))
+            };
+            if slots[slot] == 0 { slots[slot] = u32(i) + 1; };
+            names[i].first = slots[slot] - 1;
+        };
+        i = i + 1;
+    };
+    // Look for the built-in names in the file. Most files use only a few of them.
+    for index in 0..25_u32 {
+        let known = spelled(src, tokens, slots, built_in(index));
+        if known != 0 {
+            if index < 18 { names[usize(known - 1)].value = BUILT_IN; };
+            if index >= 3 { names[usize(known - 1)].typed = BUILT_IN; };
+        };
+    };
+    scope.result = spelled(src, tokens, slots, "result");
+    scope.own = spelled(src, tokens, slots, "main");
+}
+
+// The first three are values and the last seven are types. A conversion is both.
+fn built_in(index: u32) -> text {
+    match index {
+        0 => "box", 1 => "try_box", 2 => "unbox",
+        3 => "u8", 4 => "u16", 5 => "u32", 6 => "u64", 7 => "u128",
+        8 => "i8", 9 => "i16", 10 => "i32", 11 => "i64", 12 => "i128",
+        13 => "usize", 14 => "f32", 15 => "f64", 16 => "char", 17 => "bool",
+        18 => "text", 19 => "unit", 20 => "never",
+        21 => "Option", 22 => "Result", 23 => "AllocError", _ => "Box",
+    }
+}
+
+// The first token that spells `name`, plus one, or 0.
+fn spelled(src: text, tokens: Tokens, slots: [u32; 131072], name: text) -> u32 !{alloc, panic} {
+    slots[slot_of(src, tokens, slots, name, 0, text::scalar_count(name))]
+}
+
+// The slot of the name that `chars` has from `from` up to `to`, in normal form. If it
+// is new, this is the free slot where it belongs.
+fn slot_of(
+    src: text, tokens: Tokens, slots: [u32; 131072], chars: text, from: usize, to: usize
+) -> usize !{alloc, panic} {
+    var hash = 2166136261_u32;
+    for i in from..to { hash = u32::wrapping_from(u64(hash ^ u32(at(chars, i))) * 16777619); };
+    var slot = usize(hash % 131072);
+    while slots[slot] != 0 && !spells(src, tokens[usize(slots[slot] - 1)], chars, from, to) {
+        slot = (slot + 1) % 131072;
+    };
+    slot
+}
+
+fn spells(src: text, token: Token, chars: text, from: usize, to: usize) -> bool !{alloc, panic} {
+    if is_ascii(token) { return same(src, usize(token.from), usize(token.to), chars, from, to); };
+    let normal = nfc(src, usize(token.from), usize(token.to));
+    same(normal, 0, text::scalar_count(normal), chars, from, to)
+}
+
+fn same(a: text, from_a: usize, to_a: usize, b: text, from_b: usize, to_b: usize) -> bool !{panic} {
+    if to_a - from_a != to_b - from_b { return false; };
+    for i in 0..to_a - from_a {
+        if at(a, from_a + i) != at(b, from_b + i) { return false; };
+    };
+    true
+}
+
+// ASCII takes one byte for each character, and is always in normal form.
+fn is_ascii(token: Token) -> bool !{panic} { token.end - token.start == token.to - token.from }
+
+// ---- Declarations ----
+
+// The items and imports of a file are visible in all of it. The parts of the file go
+// from the last to the first, because each one says how many nodes it has.
+fn declare_items(tokens: Tokens, tree: Tree, count: usize, inout names: Names, inout scope: Scope) !{panic} {
+    var rest = count - 1;
+    while rest > 0 {
+        let node = tree[rest - 1];
+        let first = usize(node.first);
+        if node.kind == Syntax::Item {
+            let keyword = if tokens[first].kind == Kind::KwPub { first + 1 } else { first };
+            declare_item(tokens[keyword].kind, keyword + 1, inout names);
+        };
+        if node.kind == Syntax::UseDecl {
+            if scope.imports == 0 { scope.imports = node.end; };
+            // An imported name is the last before a comma, a brace or the semicolon.
+            for name in first..usize(node.end) {
+                let next = tokens[name + 1].kind;
+                let last = next == Kind::Comma || next == Kind::RightBrace || next == Kind::Semicolon;
+                if last && tokens[name].kind == Kind::Identifier { declare_item(Kind::KwUse, name, inout names); };
+            };
+        };
+        rest = rest - usize(node.size);
+    };
+}
+
+// What an import brings in is known only in its own module. So it can be a value or a
+// type here.
+fn declare_item(keyword: Kind, name: usize, inout names: Names) !{panic} {
+    let spelling = usize(names[name].first);
+    let typed = keyword == Kind::KwStruct || keyword == Kind::KwEnum || keyword == Kind::KwType;
+    let taken = !typed && names[spelling].value == BUILT_IN && names[spelling].typed == BUILT_IN;
+    names[name].meaning = if taken { Meaning::Taken(BUILT_IN) } else { Meaning::Declared };
+    if typed || keyword == Kind::KwUse { names[spelling].typed = u32(name) + 1; };
+    if !typed { names[spelling].value = u32(name) + 1; };
+}
+
+// Declare a name in the innermost scope. A local variable must not have a name that is
+// taken. If it does, the name still means the new one from here on, so that the mistake
+// is reported once.
+fn declare(tokens: Tokens, name: usize, typed: bool, inout names: Names, inout scope: Scope) !{panic} {
+    let spelling = usize(names[name].first);
+    let before = names[spelling];
+    let code = u32(name) + 1;
+    let taken = if typed { 0_u32 } else if before.value != 0 { before.value }
+        else if is_type_parameter(tokens, before.typed, scope) { before.typed } else { 0_u32 };
+    names[name].meaning = if taken == 0 { Meaning::Declared } else { Meaning::Taken(taken) };
+    names[name].hidden = if typed { before.typed } else { before.value };
+    names[name].below = scope.visible;
+    scope.visible = code;
+    if typed { names[spelling].typed = code; } else { names[spelling].value = code; };
+}
+
+// An item has its keyword before it, and a type parameter has not.
+fn is_type_parameter(tokens: Tokens, code: u32, scope: Scope) -> bool !{panic} {
+    if code <= scope.imports || code == BUILT_IN { return false; };
+    let before = tokens[usize(code) - 2].kind;
+    before == Kind::Less || before == Kind::Comma
+}
+
+// End a scope: forget every name since the token `first`.
+fn leave(first: u32, inout names: Names, inout scope: Scope) !{panic} {
+    while scope.visible > first {
+        let name = names[usize(scope.visible) - 1];
+        let spelling = usize(name.first);
+        if names[spelling].typed == scope.visible { names[spelling].typed = name.hidden; }
+        else { names[spelling].value = name.hidden; };
+        scope.visible = name.below;
+    };
+}
+
+fn wait(name: usize, inout names: Names, inout scope: Scope) !{panic} {
+    names[name].below = scope.waiting;
+    scope.waiting = u32(name) + 1;
+}
+
+// Declare the names that wait since the token `first`. The newest comes first in their
+// list, so turn it around. `_` can wait too, as the counter of a `for`.
+fn show(tokens: Tokens, first: u32, inout names: Names, inout scope: Scope) !{panic} {
+    var next = 0_u32;
+    while scope.waiting > first {
+        let name = usize(scope.waiting) - 1;
+        let below = names[name].below;
+        names[name].below = next;
+        next = scope.waiting;
+        scope.waiting = below;
+    };
+    while next != 0 {
+        let name = usize(next) - 1;
+        next = names[name].below;
+        if tokens[name].kind == Kind::Identifier { declare(tokens, name, false, inout names, inout scope); };
+    };
+}
+
+// ---- Uses ----
+
+// A case belongs to a type, and so do the functions of `text`. A record can be a struct
+// or the case of an enum. Neither can be named through a type alias.
+enum Want { Value, Type, Record, Case, }
+
+fn look_up(tokens: Tokens, first: usize, want: Want, scope: Scope, inout names: Names) !{panic} {
+    var last = first;
+    while tokens[last + 1].kind == Kind::PathSeparator { last = last + 2; };
+    let found = if want == Want::Case { 0_u32 } else {
+        stands_for(tokens, first, last, want, scope, names)
+    };
+    if found != 0 { names[last].meaning = named(found); return; };
+    let owner = if last == first || want == Want::Type { 0_u32 } else {
+        stands_for(tokens, first, last - 2, Want::Record, scope, names)
+    };
+    names[last].meaning = if owner == 0 { Meaning::Unknown } else { Meaning::Member };
+    if owner != 0 { names[last - 2].meaning = named(owner); };
+}
+
+fn named(code: u32) -> Meaning !{panic} {
+    if code == BUILT_IN { Meaning::BuiltIn } else { Meaning::Named(code - 1) }
+}
+
+// What the path from `first` to `last` leads to. Only the path of its own module can
+// come before a name, and only where the name is an item or an import.
+fn stands_for(tokens: Tokens, first: usize, last: usize, want: Want, scope: Scope, names: Names) -> u32 !{panic} {
+    let spelling = names[usize(names[last].first)];
+    let code = if want == Want::Value { spelling.value } else { spelling.typed };
+    if code == 0 { return 0; };
+    if code == BUILT_IN { return if first == last { code } else { 0 }; };
+    let name = usize(code) - 1;
+    let keyword = tokens[name - 1].kind;
+    if want == Want::Record && keyword == Kind::KwType { return 0; };
+    if first == last { return code; };
+    var start = name;
+    if code <= scope.imports {
+        // An import with a new name has no path.
+        let origin = if keyword == Kind::KwAs { name - 2 } else { name };
+        if names[origin].first != names[last].first { return 0; };
+        while tokens[start - 1].kind != Kind::KwUse { start = start - 1; };
+        let after = start + (last - first);
+        if after != origin && tokens[after].kind != Kind::LeftBrace { return 0; };
+    } else {
+        let item = keyword == Kind::KwFn || keyword == Kind::KwConst || keyword == Kind::KwStruct
+            || keyword == Kind::KwEnum || keyword == Kind::KwType;
+        if !item { return 0; };
+        // Without a declaration of its own, the module is `main`.
+        if tokens[0].kind != Kind::KwModule {
+            return if last - first == 2 && names[first].first + 1 == scope.own { code } else { 0 };
+        };
+        start = 1;
+        if tokens[last - first].kind != Kind::Semicolon { return 0; };
+    };
+    var i = 0_usize;
+    while first + i < last {
+        if names[start + i].first != names[first + i].first { return 0; };
+        i = i + 2;
+    };
+    code
+}
+
+// In an `ensures`, `result` is what the function returns, whatever else has that name.
+fn find_result(tree: Tree, clause: usize, scope: Scope, inout names: Names) !{panic} {
+    if scope.result == 0 { return; };
+    for i in clause + 1 - usize(tree[clause].size)..clause {
+        let node = tree[i];
+        if node.kind == Syntax::PathPrimary && node.end == node.first + 1 {
+            let name = usize(node.first);
+            if names[name].first + 1 == scope.result { names[name].meaning = Meaning::Result; };
+        };
+    };
+}
+
+// ---- Output ----
+
+fn name_lines(tokens: Tokens, names: Names) -> text !{alloc, panic} {
+    var out = builder_new();
+    var i = 0_usize;
+    while tokens[i].kind != Kind::Eof {
+        match names[i].meaning {
+            Meaning::Other => {},
+            Meaning::Declared => { line(inout out, "declares ", place(tokens, i, i)); },
+            Meaning::Taken(code) => {
+                let here = place(tokens, i, i);
+                let taken = if code == BUILT_IN { take here } else {
+                    text::concat(text::concat(here, " "), place(tokens, usize(code) - 1, usize(code) - 1))
+                };
+                line(inout out, "N2002 ", taken);
+            },
+            Meaning::Named(name) => {
+                let both = text::concat(text::concat(place(tokens, i, i), " "), place(tokens, usize(name), usize(name)));
+                line(inout out, "name ", both);
+            },
+            Meaning::BuiltIn => { line(inout out, "built_in ", place(tokens, i, i)); },
+            Meaning::Member => { line(inout out, "member ", place(tokens, i, i)); },
+            Meaning::Result => { line(inout out, "result ", place(tokens, i, i)); },
+            // The whole path is unknown.
+            Meaning::Unknown => {
+                var first = i;
+                while tokens[first - 1].kind == Kind::PathSeparator { first = first - 2; };
+                line(inout out, "N2001 ", place(tokens, first, i));
+            },
+        };
+        i = i + 1;
+    };
+    builder_finish(take out)
+}
+
+fn place(tokens: Tokens, first: usize, last: usize) -> text !{alloc, panic} {
+    let start = builder_decimal(u64(tokens[first].start));
+    text::concat(text::concat(start, " "), builder_decimal(u64(tokens[last].end)))
+}
+
+fn line(inout out: StringBuilder, label: text, rest: text) !{alloc, panic} {
+    builder_append_owned(inout out, text::concat(text::concat(label, rest), "\n"));
+}

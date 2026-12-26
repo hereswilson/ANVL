@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1186,
+    "code_files": 1189,
     "exact_change_mentions": 207,
-    "declared_scope_only": 979,
+    "declared_scope_only": 982,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 445,
-  "linked_files": 1455,
+  "linked_files": 1457,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -1132,6 +1132,18 @@
     },
     {
       "path": "crates/anvl-elaborate/examples/support/admission_alloc.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/examples/support/bootstrap_names.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -2489,6 +2501,18 @@
     },
     {
       "path": "crates/anvl-elaborate/tests/support/application_widths.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/support/bootstrap_names.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -11981,6 +12005,14 @@
     },
     {
       "path": "examples/bootstrap/literals.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/names.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
