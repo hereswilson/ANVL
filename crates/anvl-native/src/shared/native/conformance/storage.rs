@@ -22,7 +22,8 @@ fn check_storage(source: &str, original: usize, optimized: usize) {
             f,
             &layouts,
             optimization,
-            &codegen::arrays::private_arrays(p, f),
+            &codegen::arrays::private_arrays(p, f, &layouts),
+            &codegen::arrays::borrowed(f, &layouts),
             &mut bytes,
         )
         .unwrap();
@@ -57,7 +58,7 @@ fn read_arrays_forward_but_live_results_survive_slot_reuse() {
             let y=echo([13_u32;8]);
             x[0_usize]==7_u32 && y[7_usize]==13_u32
         }"#,
-        4 * 32,
+        2 * 32,
         32,
     );
 }
@@ -109,7 +110,7 @@ fn inout_writeback_never_mutates_a_read_snapshot() {
             replace(inout x,[3_u32;8]);
             before[0_usize]==1_u32 && middle[0_usize]==2_u32 && x[0_usize]==3_u32
         }"#,
-        4 * 32,
+        2 * 32,
         2 * 32,
     );
 }

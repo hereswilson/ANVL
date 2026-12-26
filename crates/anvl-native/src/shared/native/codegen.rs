@@ -554,7 +554,10 @@ struct Builder<'a, 'p> {
     input_text: Option<text::InputText>,
     return_address: Option<Value>,
     phi_slots: FxHashMap<Reg, ir::StackSlot>,
+    /// All versions of one of these share a buffer, which updates change in place.
     private_arrays: rustc_hash::FxHashSet<Reg>,
+    /// These stand for an argument, which nothing changes.
+    borrowed: rustc_hash::FxHashSet<Reg>,
     stack_bytes: usize,
     refs: FxHashMap<(u32, u32), ir::FuncRef>,
     signature_refs: FxHashMap<u32, ir::SigRef>,
@@ -2163,7 +2166,8 @@ fn build_function(
     let mut values = vec![None; f.types.len()];
     let mut stack_bytes = 0usize;
     let mut phi_slots = FxHashMap::default();
-    let private_arrays = arrays::private_arrays(p, f);
+    let private_arrays = arrays::private_arrays(p, f, &meta.layouts);
+    let borrowed = arrays::borrowed(f, &meta.layouts);
     let mut blocks = Vec::with_capacity(f.blocks.len());
     for block in &f.blocks {
         let clif = b.create_block();
@@ -2176,7 +2180,7 @@ fn build_function(
             .map_err(|_| NativeError::Invalid("block parameters"))?
         {
             let repr = f.types[*r as usize].ok_or(NativeError::Invalid("parameter type"))?;
-            if !private_arrays.contains(r)
+            if !(private_arrays.contains(r) || borrowed.contains(r))
                 && repr.aggregate_id().is_some_and(|id| {
                     meta.layouts[id as usize]
                         .cells
@@ -2201,6 +2205,7 @@ fn build_function(
         &meta.layouts,
         options.optimization,
         &private_arrays,
+        &borrowed,
         &mut stack_bytes,
     )?;
     let mut build = Builder {
@@ -2217,6 +2222,7 @@ fn build_function(
         return_address: None,
         phi_slots,
         private_arrays,
+        borrowed,
         stack_bytes,
         refs: FxHashMap::default(),
         signature_refs: FxHashMap::default(),
@@ -2242,6 +2248,8 @@ fn build_function(
             build.parameter_addresses.push(incoming[0]);
             let snapshot = !build.private_arrays.contains(&entry_params[index]);
             inputs.extend(build.load_mode(*repr, incoming[0], snapshot)?);
+        } else if build.borrowed.contains(&entry_params[index]) {
+            inputs.extend(build.load_mode(*repr, incoming[0], false)?);
         } else {
             inputs.extend(build.decode_wire(*repr, incoming)?);
         }
@@ -2400,6 +2408,7 @@ fn build_entry(
         return_address: None,
         phi_slots: FxHashMap::default(),
         private_arrays: Default::default(),
+        borrowed: Default::default(),
         stack_bytes: 0,
         refs: FxHashMap::default(),
         signature_refs: FxHashMap::default(),
@@ -2582,6 +2591,7 @@ pub(super) fn named_primitive_probe(
             return_address: None,
             phi_slots: FxHashMap::default(),
             private_arrays: Default::default(),
+            borrowed: Default::default(),
             stack_bytes: 0,
             refs: FxHashMap::default(),
             signature_refs: FxHashMap::default(),

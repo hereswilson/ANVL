@@ -33,10 +33,12 @@ pub fn allocate(
     layouts: &[layout::ValueLayout],
     optimization: Optimization,
     private_arrays: &rustc_hash::FxHashSet<Reg>,
+    borrowed: &rustc_hash::FxHashSet<Reg>,
     bytes: &mut usize,
 ) -> Result<Vec<Option<ir::StackSlot>>, NativeError> {
     let speed = optimization == Optimization::Speed;
-    if f.locals.is_empty() || (!speed && private_arrays.is_empty()) {
+    let in_place = !private_arrays.is_empty() || !borrowed.is_empty();
+    if f.locals.is_empty() || !(speed || in_place) {
         return f
             .locals
             .iter()
@@ -131,6 +133,14 @@ pub fn allocate(
                 .map(|(_, position)| Role::Argument(*position)),
             _ => None,
         };
+        // A reader can have the storage that this function was lent itself.
+        if let (Some(Role::Argument(_)), Definition::Address(_, index)) = (&role, definition)
+            && let Op::LocalAddress { initial, .. } = f.operations[index]
+            && borrowed.contains(&initial)
+        {
+            locals.push(None);
+            continue;
+        }
         let slot = if speed
             && let Some(role) = role
             && !repr.needs_drop(&p.layouts)

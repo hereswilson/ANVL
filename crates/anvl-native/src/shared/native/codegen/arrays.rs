@@ -89,198 +89,125 @@ pub(in super::super) fn entry_array(p: &LoweredProgram) -> Option<(Reg, usize)> 
     root
 }
 
-pub fn private_arrays(p: &LoweredProgram, f: &Function) -> FxHashSet<Reg> {
+// Loading an element copies all of it into separate lanes, so a value that was read
+// keeps no pointer into the array. Owned elements have to be released one by one.
+fn plain_array(p: &LoweredProgram, layouts: &[layout::ValueLayout], repr: Repr) -> bool {
+    storage::indirect(repr, layouts)
+        && repr
+            .aggregate_id()
+            .and_then(|id| p.layouts[id as usize].array)
+            .is_some_and(|array| {
+                let cells = layout::cells(array.element, layouts);
+                cells.iter().all(|cell| cell.indirect.is_none())
+                    && !array.element.needs_drop(&p.layouts)
+            })
+}
+
+/// The names of arrays and enums that this function was lent to read, or given. Their
+/// storage does not change before it returns, so each name can stand for the original.
+/// Block parameters often pass such a value on unchanged, for example around a loop.
+pub fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg> {
+    #[derive(Clone, Copy, PartialEq)]
+    enum Origin {
+        Unseen,
+        Parameter(Reg),
+        Other,
+    }
+    fn meet(origins: &mut [Origin], to: Reg, from: Reg) -> bool {
+        let (known, new) = (origins[to as usize], origins[from as usize]);
+        let next = match (known, new) {
+            (Origin::Unseen, _) => new,
+            (_, Origin::Unseen) => known,
+            _ if known == new => known,
+            _ => Origin::Other,
+        };
+        origins[to as usize] = next;
+        next != known
+    }
+    let mut origins = vec![Origin::Unseen; f.types.len()];
+    for op in &f.operations {
+        if !matches!(op, Op::Copy { .. })
+            && let Some(result) = verify::result(op)
+        {
+            origins[result as usize] = Origin::Other;
+        }
+    }
+    let entry = f.operands(f.blocks[0].parameters).unwrap_or_default();
+    let mut found = false;
+    for (r, (repr, mode, _)) in entry.iter().zip(&f.signature.parameters) {
+        let lent = *mode != ParameterMode::Inout && storage::indirect(*repr, layouts);
+        found |= lent;
+        origins[*r as usize] = if lent {
+            Origin::Parameter(*r)
+        } else {
+            Origin::Other
+        };
+    }
+    // Each round moves some name down one of two steps, so this ends.
+    let mut changed = found;
+    while changed {
+        changed = false;
+        for block in &f.blocks {
+            for op in &f.operations[block.operations.clone()] {
+                if let Op::Copy { result, source } = *op {
+                    changed |= meet(&mut origins, result, source);
+                }
+            }
+            for edge in verify::edges(&block.end) {
+                let to = f.operands(f.blocks[edge.target as usize].parameters);
+                let (Ok(to), Ok(from)) = (to, f.operands(edge.arguments)) else {
+                    return FxHashSet::default();
+                };
+                for (to, from) in to.iter().zip(from) {
+                    changed |= meet(&mut origins, *to, *from);
+                }
+            }
+        }
+    }
+    let names = origins.iter().enumerate();
+    let names = names.filter(|(_, origin)| matches!(origin, Origin::Parameter(_)));
+    names.map(|(r, _)| r as Reg).collect()
+}
+
+pub fn private_arrays(
+    p: &LoweredProgram,
+    f: &Function,
+    layouts: &[layout::ValueLayout],
+) -> FxHashSet<Reg> {
     let mut private = FxHashSet::default();
-    if !f
-        .operations
-        .iter()
-        .any(|op| matches!(op, Op::ArraySet { .. } | Op::LocalAddress { .. }))
-    {
+    let updates = |op: &Op| {
+        matches!(
+            op,
+            Op::ArraySet { .. } | Op::LocalAddress { .. } | Op::ParameterAddress { .. }
+        )
+    };
+    if !f.operations.iter().any(updates) {
         return private;
     }
-    let roots = f.operations.iter().filter_map(|op| {
-        let (Op::Repeat { result, .. } | Op::Compose { result, .. }) = *op else {
-            return None;
-        };
-        let layout = &p.layouts[f.types[result as usize]?.aggregate_id()? as usize];
-        (layout.wire == WireClass::Address && flat_element(p, layout.array?.element))
-            .then_some(result)
+    let plain = |r: Reg| f.types[r as usize].is_some_and(|repr| plain_array(p, layouts, repr));
+    let roots = f.operations.iter().filter_map(|op| match *op {
+        // The caller copies the result of a call out of the storage for returns.
+        Op::Repeat { result, .. }
+        | Op::Compose { result, .. }
+        | Op::Call {
+            result,
+            return_slot: Some(_),
+            ..
+        } => plain(result).then_some(result),
+        _ => None,
     });
-    let parameter = inout::parameter(p, f).map(|(r, address)| (r, Some(address)));
-    let writes = inout::writebacks(p, f);
+    let entry = f.operands(f.blocks[0].parameters).unwrap_or_default();
+    let modes = f.signature.parameters.iter().map(|(_, mode, _)| *mode);
+    let lent = entry.iter().zip(modes);
+    let lent = lent.filter(|(_, mode)| *mode == ParameterMode::Inout);
+    let lent = lent.enumerate().filter(|(_, (r, _))| plain(**r));
+    let lent = lent.map(|(ordinal, (r, _))| (*r, Some(ordinal as u32)));
     // Bound optional work even in functions containing many array literals.
     let cost = f.blocks.len() + f.operations.len() + f.operand_data.len();
-    for (root, address) in parameter
-        .into_iter()
-        .chain(roots.map(|r| (r, None)))
-        .take(2_000_000 / cost)
-    {
-        if let Some(versions) = prove(f, root, address, &writes) {
+    for (root, parameter) in lent.chain(roots.map(|r| (r, None))).take(2_000_000 / cost) {
+        if let Some(versions) = inout::prove(p, f, root, parameter) {
             private.extend(versions.into_keys());
         }
     }
     private
-}
-
-// A copy is another name for the same version. A write consumes that version,
-// and an edge can rename it to exactly one block parameter. Every read must
-// see the version it names on *all* paths, including backedges. In particular
-// the old version cannot be observed through a saved copy after a write.
-fn prove(
-    f: &Function,
-    root: Reg,
-    parameter: Option<Reg>,
-    writes: &FxHashMap<Reg, Reg>,
-) -> Option<FxHashMap<Reg, Reg>> {
-    let mut versions = FxHashMap::default();
-    let mut entries = vec![None::<(Option<Reg>, Option<Reg>)>; f.blocks.len()];
-    let initial = parameter.map(|_| root);
-    let mut pending = vec![(0usize, initial, initial)];
-    while let Some((id, mut current, phi)) = pending.pop() {
-        if let Some((previous, previous_phi)) = entries[id] {
-            // A join with another buffer (including a swap) needs snapshots.
-            if previous_phi != phi {
-                return None;
-            }
-            if previous == current || previous.is_none() {
-                continue;
-            }
-            // Different versions can meet where the array is dead. Propagate
-            // unknown once, so any downstream use will reject this proof.
-            current = None;
-        }
-        entries[id] = Some((current, phi));
-        if let Some(param) = phi {
-            versions.insert(param, param);
-        }
-        let block = &f.blocks[id];
-        for i in block.operations.clone() {
-            let op = &f.operations[i];
-            match *op {
-                Op::Point { .. } | Op::Stream { .. } => return None,
-                Op::Repeat { result, .. } | Op::Compose { result, .. } if result == root => {
-                    versions.insert(root, root);
-                    current = Some(root);
-                }
-                Op::Copy { result, source } => {
-                    if let Some(&version) = versions.get(&source) {
-                        versions.insert(result, version);
-                    }
-                }
-                Op::Index { base, .. } | Op::Project { base, .. } | Op::ArraySet { base, .. } => {
-                    if let Op::ArraySet { value, .. } = *op
-                        && versions.contains_key(&value)
-                    {
-                        return None;
-                    }
-                    if let Some(&version) = versions.get(&base) {
-                        if current != Some(version) {
-                            return None;
-                        }
-                        if let Op::ArraySet { result, .. } = *op {
-                            if let Some(address) = parameter
-                                && !inout::committed(
-                                    address,
-                                    result,
-                                    &f.operations[i + 1..block.operations.end],
-                                )
-                            {
-                                return None;
-                            }
-                            versions.insert(result, result);
-                            current = Some(result);
-                        }
-                    }
-                }
-                Op::LocalAddress {
-                    result, initial, ..
-                } => {
-                    if let Some(&version) = versions.get(&initial) {
-                        if parameter.is_some() || current != Some(version) {
-                            return None;
-                        }
-                        let &after = writes.get(&result)?;
-                        versions.insert(after, after);
-                        current = Some(after);
-                    }
-                }
-                Op::Store { address, value } => {
-                    if parameter == Some(address) {
-                        if current != Some(*versions.get(&value)?) {
-                            return None;
-                        }
-                    } else if versions.contains_key(&value) {
-                        return None;
-                    }
-                }
-                // Do not follow arrays into aggregates or heap storage.
-                Op::Compose { fields, .. } => {
-                    if f.operands(fields)
-                        .ok()?
-                        .iter()
-                        .any(|r| versions.contains_key(r))
-                    {
-                        return None;
-                    }
-                }
-                Op::Repeat { seed: value, .. }
-                | Op::Variant {
-                    payload: Some(value),
-                    ..
-                }
-                | Op::NewBox { initial: value, .. } => {
-                    if versions.contains_key(&value) {
-                        return None;
-                    }
-                }
-                // Exhaustive so a new operation must declare how it uses
-                // arrays. None of these can read a private array's elements.
-                Op::Function { .. }
-                | Op::FunctionView { .. }
-                | Op::TextLiteral { .. }
-                | Op::TextEqual { .. }
-                | Op::TextLength { .. }
-                | Op::TextScalar { .. }
-                | Op::TextExtent { .. }
-                | Op::Request { .. }
-                | Op::Succeeded { .. }
-                | Op::NewText { .. }
-                | Op::Unbox { .. }
-                | Op::Drop { .. }
-                | Op::Constant { .. }
-                | Op::Variant { payload: None, .. }
-                | Op::ReadTag { .. }
-                | Op::Payload { .. }
-                | Op::Impossible { .. }
-                | Op::FitsConversion { .. }
-                | Op::CheckedCast { .. }
-                | Op::Primitive { .. }
-                | Op::CanonicalNaN { .. }
-                | Op::Call { .. }
-                | Op::ParameterAddress { .. }
-                | Op::Load { .. }
-                | Op::Release { .. } => {}
-            }
-        }
-        if let End::Return(r) = block.end
-            && let Some(&version) = versions.get(&r)
-            && current != Some(version)
-        {
-            return None;
-        }
-        for edge in verify::edges(&block.end) {
-            let target = edge.target as usize;
-            let params = f.operands(f.blocks[target].parameters).ok()?;
-            let mut rename = None;
-            for (r, &param) in f.operands(edge.arguments).ok()?.iter().zip(params) {
-                if let Some(&version) = versions.get(r)
-                    && (current != Some(version) || rename.replace(param).is_some())
-                {
-                    return None;
-                }
-            }
-            pending.push((target, rename.or(current), rename));
-        }
-    }
-    Some(versions)
 }

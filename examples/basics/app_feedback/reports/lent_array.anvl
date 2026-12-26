@@ -1,8 +1,9 @@
 module main;
 
 // Builds a table of n groups. Each function writes to the table that it was lent, so
-// one table of 2 MB is enough. Compiled code makes a copy for every call instead, and
-// refuses this program: the copies in `group` need more stack than a function may use.
+// one table of 2 MB is enough. With --llvm, compiled code makes a copy for every call
+// instead and refuses this program: the copies in `group` need more stack than a
+// function may use.
 struct Node { kind: u32, first: u32, last: u32, size: u32, }
 
 fn add(inout nodes: [Node; 131072], at: u32, size: u32) -> u32 !{panic} {

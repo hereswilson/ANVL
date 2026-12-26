@@ -89,10 +89,12 @@ compiles the parser from its separate files, then parses each one, the string
 builder included. In two interpreters, every node must have the name and cover
 the bytes that Rust says. This is self-parsing, not a self-hosted compiler.
 
-The parser does not compile to native code yet. Compiled code still
-[copies an array](../basics/app_feedback/reports/lent_array.anvl) for each call that
-takes it with `inout`, and keeps every copy on the stack. `--compare-lowered` makes
-the same copies, so use `--compare-ssa` here.
+With `--native`, the same programs run as compiled code. Scanning, parsing and looking
+up names takes about 14 ms for these 42 KB on the development laptop, and over a
+second in the interpreter. Printing the result is slower than that, because a compiled
+program asks its parent for each piece of memory. `--llvm` and `--compare-lowered`
+still [copy an array](../basics/app_feedback/reports/lent_array.anvl) for each call that
+takes it with `inout`, so use `--compare-ssa` here.
 
 ## Resolve imports across files
 
@@ -205,12 +207,12 @@ Each comparison parses fresh. Rust remains the compiler front end and
 recovery path throughout the [self-hosting work](../../PLAN.md#complete-self-hosting-first).
 
 On Linux with the native SDK, compile once and time fresh processes. Substitute
-`values` for the other mode that compiles.
+`values` or `scan` for the other modes.
 
 ```sh
-target/release/examples/bootstrap scan > target/scan.anvl
-target/release/anvl build target/scan.anvl --std --native -o target/native-scanner
-python3 examples/bootstrap/bench.py scan examples/quickstart.anvl examples/calculator.anvl --rust target/release/examples/bootstrap --native target/native-scanner
+target/release/examples/bootstrap parse > target/parse.anvl
+target/release/anvl build target/parse.anvl --std --native -o target/native-parser
+python3 examples/bootstrap/bench.py parse examples/quickstart.anvl examples/calculator.anvl --rust target/release/examples/bootstrap --native target/native-parser
 ```
 
 The benchmark checks every output against Rust and rotates launch order.

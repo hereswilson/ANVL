@@ -51,7 +51,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 33 | New | Changing one field of a record copies the whole record in the interpreter. With an array of 16,384 numbers beside the field, 1,000 changes took 0.7 seconds. Changing an element of that array 1,000 times took 0.03. So a counter should stay outside a record that holds a large array. | [field_beside_array](reports/field_beside_array.anvl) |
 | 34 | Fixed | `let n = 0;` makes an `i32`. When `n` later met an `i64`, the error stood there and suggested a conversion, although the fix belongs to the `let`. The error now names `n` and says what to write: `let n: i64 = ...`. It does the same for branches with only plain numbers, `for` ranges and arrays. For the result of a generic function such as `vec_len`, it also gave the two types the wrong way round. Reported after moving a site of about 1,500 lines to `for` and the new library. | `error_messages.rs` |
 | 35 | Fixed | A run could take up the whole memory of a computer. The limits count work, so endless recursion with an array in each call used more than 6 GB within two seconds and could go on to 30. `check`, `run` and `serve` now stop before they take more than 4 GiB. `--memory GIB` allows more. | `cli.rs` |
-| 36 | New | Compiled code copies an array for each call that takes it with `inout`, and keeps every copy on the stack. A function that makes seven such calls with a table of 2 MB is refused with "native stack storage budget". `--compare-lowered` copies it too, at 0.1 seconds a call. The other two interpreters write to the caller's array, as [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md) says compiled code must. This keeps the parser written in ANVL from being compiled. | [lent_array](reports/lent_array.anvl) |
+| 36 | Partly fixed | Compiled code copied an array for each call that took it with `inout`, and for each function that only read it, and kept every copy on the stack. A function that made seven such calls with a table of 2 MB was refused with "native stack storage budget". Now the caller's array is used wherever no older version is read after a change. That covers the whole front end written in ANVL. `--llvm` and `--compare-lowered` still make the copies. | [lent_array](reports/lent_array.anvl), `inout_tests.rs` |
 | 37 | Fixed | The [name lookup written in ANVL](../../bootstrap/README.md#find-what-each-name-stands-for) and the Rust checker disagreed on some wrong programs, and Rust was wrong each time. A new value for a field that does not exist passed the check and stopped later, at another line. An accented letter can be one character or two, and these were different names. `<T, T>` was accepted in a type and an internal error in a function. A function used as a type gave "Actual type does not equal expected type". | `error_messages.rs`, `identifier_spelling.rs` |
 | 38 | Fixed | A constant could be wrong without an error of its own, such as a record with an unknown name. Then its first use failed with `MissingFact("local_read")`. Constants now report the same mistakes as functions. A constant could not have the name of a built-in function, and a struct of the program called `Box` could not be compared. | `error_messages.rs` |
 | 39 | New | A struct can be called `text` or `u32`, but in a type that name still means the built-in one: "Expected `text`, found `text`". Either the struct should win, as one called `Option` does, or the name should be refused. The owner decides. | [type_named_text](reports/type_named_text.anvl) |
@@ -156,10 +156,9 @@ item 20.
 
 ### Fix first
 
-Items 17, 20, 22, 23 and 36 need no new rule. Until 36 is fixed, the front end written in
-ANVL runs only in the interpreters. Until 22 is fixed, `inout` cannot reach a list inside
-a record. For programs that are built and shared, item 23 still needs the owner's
-decision.
+Items 17, 20, 22, 23 and what remains of 36 need no new rule. Until 22 is fixed, `inout`
+cannot reach a list inside a record. For programs that are built and shared, item 23
+still needs the owner's decision.
 
 ### Language changes to consider, in order
 

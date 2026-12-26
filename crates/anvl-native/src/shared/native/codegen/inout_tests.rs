@@ -51,6 +51,108 @@ const LOCAL_COPY: &str = "module main;
         first==9_u64 && x[0_usize]==3_u64
     }";
 
+// The call gets the old array and the new one, which can only share a buffer until it
+// changes one of them.
+const READ_WHILE_CHANGED: &str = "module main;
+    fn mix(old:[u64;16], inout new:[u64;16]) ->u64 !{panic} {
+        new[0_usize]=9_u64;
+        old[0_usize]+new[1_usize]
+    }
+    fn lent(inout x:[u64;16]) ->u64 !{panic} {
+        let before=x;
+        mix(before,inout x)
+    }
+    fn main()->bool !{panic} {
+        var x=[3_u64;16];
+        let first=lent(inout x);
+        var y=[4_u64;16];
+        let before=y;
+        let second=mix(before,inout y);
+        first==6_u64 && x[0_usize]==9_u64 && second==8_u64 && y[0_usize]==9_u64
+    }";
+
+// Only the last function changes the array. The others pass it on, read it, and look at
+// it again, with other work between lending it and the call.
+const LENT_ON: &str = "module main;
+    enum Kind { Leaf, Pair(u32), }
+    struct Node { kind:Kind, size:u32, }
+    fn size_of(nodes:[Node;16], at:usize) ->u32 !{panic} { nodes[at].size }
+    fn total(nodes:[Node;16]) ->u32 !{panic} {
+        var sum=0_u32;
+        for i in 0..16_usize { sum=sum+size_of(nodes,i); };
+        sum
+    }
+    fn add(inout nodes:[Node;16], inout count:usize, kind:Kind, size:u32) !{panic} {
+        nodes[count]=Node { kind:kind, size:size };
+        count=count+1_usize;
+    }
+    fn pair(inout nodes:[Node;16], inout count:usize) !{panic} {
+        add(inout nodes,inout count,Kind::Leaf,1_u32);
+        add(inout nodes,inout count,Kind::Leaf,1_u32);
+        let both=size_of(nodes,count-1_usize)+size_of(nodes,count-2_usize);
+        add(inout nodes,inout count,Kind::Pair(both),both+1_u32);
+    }
+    fn main()->bool !{panic} {
+        var nodes=[Node { kind:Kind::Leaf, size:0_u32 };16];
+        var count=0_usize;
+        while count<12_usize {
+            pair(inout nodes,inout count);
+            if count==6_usize { nodes[0_usize].size=7_u32; };
+        };
+        let last=match nodes[11_usize].kind { Kind::Pair(both)=>both, Kind::Leaf=>0_u32, };
+        count==12_usize && last==2_u32 && total(nodes)==26_u32 && nodes[0_usize].size==7_u32 &&
+        nodes[2_usize].size==3_u32 && nodes[12_usize].size==0_u32
+    }";
+
+#[test]
+fn an_array_that_is_only_lent_is_never_copied() {
+    let p = lowered(LENT_ON);
+    for mode in [Optimization::None, Optimization::Speed] {
+        assert_eq!(helper_calls(&p, mode), 1, "{mode:?}");
+    }
+    let p = lowered(READ_WHILE_CHANGED);
+    for mode in [Optimization::None, Optimization::Speed] {
+        assert!(helper_calls(&p, mode) > 2, "{mode:?}");
+    }
+}
+
+// The table takes 2 MB, and a function may use 16 MB. The nine updates each stand in a
+// block of their own, next to a text that has to be released there.
+fn updates_among_texts() -> String {
+    let updates = (0..9).map(|i| {
+        format!(
+            "for i_{i} in 0..2_usize {{
+                let word_{i}=text::concat(\"a\", \"b\");
+                let length_{i}=text::byte_len(word_{i});
+                if length_{i}>i_{i} {{ nodes[i_{i}+{i}_usize].size=length_{i}; }};
+            }};"
+        )
+    });
+    format!(
+        "module main;
+        struct Node {{ first:usize, size:usize, }}
+        fn update(inout nodes:[Node;131072]) !{{alloc, panic}} {{ {} }}
+        fn main()->bool !{{alloc, panic}} {{
+            var nodes=[Node {{ first:0_usize, size:0_usize }};131072];
+            update(inout nodes);
+            nodes[0_usize].size==2_usize && nodes[9_usize].size==2_usize && nodes[10_usize].size==0_usize
+        }}",
+        updates.collect::<String>()
+    )
+}
+
+#[test]
+fn a_large_lent_table_needs_no_stack_of_its_own() {
+    let p = lowered(&updates_among_texts());
+    for optimization in [Optimization::None, Optimization::Speed] {
+        let options = Options {
+            optimization,
+            ..Options::default()
+        };
+        assert_eq!(compile(&p, &options).err(), None, "{optimization:?}");
+    }
+}
+
 #[test]
 fn only_exclusive_committed_writes_elide_snapshots() {
     let update = lowered(UPDATE);
@@ -71,6 +173,9 @@ fn inout_updates_preserve_bounds_and_copy_semantics() {
     execution::check(UPDATE, Some(u64::MAX), true);
     execution::check(SAVED, None, false);
     execution::check(LOCAL_COPY, None, false);
+    execution::check(READ_WHILE_CHANGED, None, false);
+    execution::check(LENT_ON, None, false);
+    execution::check(&updates_among_texts(), None, false);
 }
 
 fn repeated_inout_source(snapshot: bool) -> String {

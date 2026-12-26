@@ -766,6 +766,9 @@ and standalone packaging on macOS remain open.
 Native primitive, helper and ABI conformance uses separate AOT test processes
 and the same pinned SDK. Run the regular suite with
 `cargo test --release --locked -p anvl-native --features native-dev --lib conformance`.
+After a change to how compiled code stores arrays, also run
+`python tools/random_arrays.py --anvl target/release/anvl --count 2000`. It compares
+random programs with the interpreter.
 The long `exhaustive_word_operand_pairs` and isolated `e7_v0_abi_gate` tests
 also require `-- --ignored --nocapture`, with one test selected at a time.
 The word test covers every pair of 16-bit operands in bounded child batches.

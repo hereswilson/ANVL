@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1191,
+    "code_files": 1192,
     "exact_change_mentions": 207,
-    "declared_scope_only": 984,
+    "declared_scope_only": 985,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -6157,6 +6157,17 @@
         "M1E-002",
         "M1E-003"
       ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1D-001",
+        "M1E-002",
+        "NAME-001"
+      ]
+    },
+    {
+      "path": "tools/random_arrays.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
       "declared_changes": [
         "M1-CLOSE-001",
         "M1D-001",
