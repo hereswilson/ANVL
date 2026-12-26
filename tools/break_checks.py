@@ -106,7 +106,7 @@ MISTAKES = [
      "if held != Held::Version(version) {\n                            return None;\n                        }\n                        if let Op::ArraySet { result, .. } = *op {",
      "if held != Held::Version(version) && matches!(op, Op::ArraySet { .. }) {\n                            return None;\n                        }\n                        if let Op::ArraySet { result, .. } = *op {"),
     ("array: a call that changes one leaves it as it was", "random", PROOF,
-     "held = Held::Written(address);\n", "held = Held::Version(address);\n"),
+     "held = Held::Written(address);\n", ""),
     ("array: a change to a copy reaches the caller", "random", PROOF,
      "if read || (parameter.is_some() && !ours) {", "if read {"),
     ("array: a call reads and changes the same one", "random", PROOF,
