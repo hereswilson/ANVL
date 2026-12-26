@@ -1,0 +1,205 @@
+"""Break the compiler's riskiest checks one at a time and require a test to notice.
+
+A check that nobody has seen fail proves little. Each entry below puts one mistake into
+a copy of the source, runs the tests that should notice it and takes it out again.
+
+    python tools/break_checks.py              # every mistake
+    python tools/break_checks.py slice loop   # those with one of these words in the name
+    python tools/break_checks.py --list
+
+Run it after changing one of these checks or its tests. Add an entry when a check would
+give wrong answers without an error. The copy and its build stay in target/break-checks.
+"""
+
+import argparse
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / "target" / "break-checks"
+COPY = WORK / "source"
+
+# Which tests should notice. The last one runs random programs instead.
+TESTS = {
+    "types": "-p anvl-type --test type_checking",
+    "owners": "-p anvl-type --test affine_flow --test access_checking",
+    "loops": "-p anvl-elaborate --test source_records_text",
+    "text": "-p anvl-runtime --lib text",
+    "slices": "-p anvl-native --features native-dev --lib native_slices",
+    "random": "tools/random_arrays.py --first 70000 --count 400",
+}
+
+TYPE = "crates/anvl-type/src/lib.rs"
+MATCH = "crates/anvl-type/src/pattern.rs"
+OWNER = "crates/anvl-type/src/ownership.rs"
+TEXT = "crates/anvl-runtime/src/text.rs"
+HELPER = "crates/anvl-native/src/shared/native_owned_runtime.h"
+CODE = "crates/anvl-native/src/shared/native/codegen.rs"
+PROOF = "crates/anvl-native/src/shared/native/codegen/inout.rs"
+LENT = "crates/anvl-native/src/shared/native/codegen/arrays.rs"
+
+# Name, tests, file, the right code and the mistake.
+MISTAKES = [
+    ("number: takes the type of a value that is no number", "types", MATCH,
+     "return numeric_type(&ty).then_some(ty);", "return Some(ty);"),
+    ("number: a call that waits for its type decides", "types", TYPE,
+     "Some(SyntaxKind::Path) => open_path(node, module, environment),",
+     "Some(SyntaxKind::Path) => false && open_path(node, module, environment),"),
+    ("number: code that never finishes decides", "types", MATCH,
+     "if let Some(ty) = ty\n            && ty != CanonicalType::Primitive(PrimitiveType::Never)\n",
+     "if let Some(ty) = ty\n"),
+    ("number: one with a type on it counts as plain", "types", TYPE,
+     ".is_some_and(|text| integer_suffix_type(text).is_none()),", ".is_some(),"),
+    ("loop: the wanted type does not reach a `break`", "types", TYPE,
+     "let wanted = exit.as_ref().and_then(|exit| exit.expected.as_ref());",
+     "let wanted = exit.as_ref().and_then(|_| None::<&CanonicalType>);"),
+    ("loop: one that gives no value gets a type", "loops", TYPE,
+     "if ty.is_some() && never_finishes(&expression, module, checker) {",
+     "if ty.is_none() && never_finishes(&expression, module, checker) {"),
+    ("owner: a taken value is still there", "owners", OWNER,
+     "root.initialized = false;\n                    Some(CheckedOperationKind::Move)",
+     "Some(CheckedOperationKind::Move)"),
+    ("owner: a value left on one path counts as left on all", "owners", OWNER,
+     "root.initialized = reachable.iter().all(", "root.initialized = reachable.iter().any("),
+    ("owner: an unknown index counts as another element", "owners", OWNER,
+     "(PlaceSegment::Index(Some(left)), PlaceSegment::Index(Some(right)))\n                if left != right =>",
+     "(PlaceSegment::Index(left), PlaceSegment::Index(right))\n                if left != right || left.is_none() =>"),
+    ("owner: the left side of `==` may change", "owners", OWNER,
+     "&& syntax_kind(node) == Some(SyntaxKind::Equality)",
+     "&& syntax_kind(node) == Some(SyntaxKind::Comparison)"),
+    ("owner: an `inout` value need not come back", "owners", OWNER,
+     "let empty = flow.reachable\n", "let empty = !flow.reachable\n"),
+    ("slice: the end may lie past the text", "text", TEXT,
+     "let last = self.offset(end)?;", "let last = self.offset(end).unwrap_or(self.as_str().len());"),
+    ("slice: compiled code accepts an end past the text", "slices", CODE,
+     "let absent = self.b.ins().bor(missing, reversed);",
+     "let absent = self.b.ins().band(missing, reversed);"),
+    ("slice: compiled code accepts an end before the start", "slices", CODE,
+     "let absent = self.b.ins().bor(missing, reversed);",
+     "let absent = self.b.ins().bor(missing, missing);\n                let _ = reversed;"),
+    ("slice: each position is counted from the beginning", "slices", HELPER,
+     "if (index-found>TEXT_STRIDE) text_seek(", "if (index-found>TEXT_STRIDE && !index) text_seek("),
+    ("array: a reader gets the buffer after it changed", "random", PROOF,
+     "if held != Held::Version(version) {\n                            return None;\n                        }\n                        if let Op::ArraySet { result, .. } = *op {",
+     "if held != Held::Version(version) && matches!(op, Op::ArraySet { .. }) {\n                            return None;\n                        }\n                        if let Op::ArraySet { result, .. } = *op {"),
+    ("array: a call that changes one leaves it as it was", "random", PROOF,
+     "held = Held::Written(address);\n", "held = Held::Version(address);\n"),
+    ("array: a change to a copy reaches the caller", "random", PROOF,
+     "if read || (parameter.is_some() && !ours) {", "if read {"),
+    ("array: a call reads and changes the same one", "random", PROOF,
+     "if read || (parameter.is_some() && !ours) {", "if parameter.is_some() && !ours {"),
+    ("array: a change is not handed back", "random", PROOF,
+     "if parameter.is_some() && !committed(&addresses, result, tail) {",
+     "if parameter.is_none() && !committed(&addresses, result, tail) {"),
+    ("array: a record keeps the shared buffer", "random", PROOF,
+     ".any(|r| versions.contains_key(r))\n", ".any(|r| versions.contains_key(r) && false)\n"),
+]
+
+
+def copy_source():
+    """Bring the copy up to date. Files that did not change keep their time stamps."""
+    listed = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=ROOT,
+                            capture_output=True, check=True).stdout.decode().split("\0")
+    names = {name for name in listed if name and (ROOT / name).is_file()}
+    for old in [path for path in COPY.rglob("*") if path.is_file()]:
+        if old.relative_to(COPY).as_posix() not in names:
+            old.unlink()
+    for name in names:
+        source, target = ROOT / name, COPY / name
+        content = source.read_bytes()
+        if not target.is_file() or target.read_bytes() != content:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+
+
+def cargo(*arguments):
+    command = ["cargo", *arguments, "--locked", "--target-dir", str(WORK / "build")]
+    return subprocess.run(command, cwd=COPY, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+
+
+def run(test):
+    """Whether the tests pass, and in a few words what happened."""
+    arguments = TESTS[test].split()
+    if test == "random":
+        built = cargo("build", "--release", "-p", "anvl-elaborate", "--features", "cli", "--bin", "anvl")
+        if built.returncode:
+            return None, first_error(built)
+        compiler = WORK / "build" / "release" / ("anvl.exe" if sys.platform == "win32" else "anvl")
+        done = subprocess.run([sys.executable, *arguments, "--anvl", str(compiler)], cwd=COPY,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return done.returncode == 0, (done.stdout.strip().splitlines() or ["no output"])[-1]
+    built = cargo("test", "--no-run", *arguments)
+    if built.returncode:
+        return None, first_error(built)
+    done = cargo("test", "--no-fail-fast", *arguments)
+    failed = sorted(set(re.findall(r"^test (\S+) \.\.\. FAILED", done.stdout, re.M)))
+    ran = sum(int(count) for count in re.findall(r"^test result: .*? (\d+) passed", done.stdout, re.M))
+    if done.returncode:
+        return False, ", ".join(name.rsplit("::")[-1] for name in failed) or "the tests stopped"
+    return ran > 0, f"{ran} tests passed"
+
+
+def first_error(done):
+    lines = [line for line in done.stderr.splitlines() if line.startswith("error")]
+    return (lines or ["cargo failed"])[0]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("words", nargs="*")
+    parser.add_argument("--list", action="store_true")
+    options = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    chosen = [mistake for mistake in MISTAKES
+              if not options.words or any(word in mistake[0] for word in options.words)]
+    if options.list or not chosen:
+        for name, test, *_ in chosen or MISTAKES:
+            print(f"{test:7} {name}")
+        return 0 if chosen else 2
+    # Two runs in one copy would undo each other's mistakes.
+    WORK.mkdir(parents=True, exist_ok=True)
+    lock = WORK / "running"
+    try:
+        lock.open("x").close()
+    except FileExistsError:
+        print(f"Another run is using the copy. If that is not so, delete {lock}.")
+        return 2
+    try:
+        return try_all(chosen)
+    finally:
+        lock.unlink()
+
+
+def try_all(chosen):
+    copy_source()
+    bad = 0
+    for test in dict.fromkeys(mistake[1] for mistake in chosen):
+        passed, note = run(test)
+        print(f"{'passes' if passed else 'FAILS':7} {test} without a mistake: {note}", flush=True)
+        if not passed:
+            return 1
+    for name, test, file, right, wrong in chosen:
+        path = COPY / file
+        text = path.read_text(encoding="utf-8")
+        if text.count(right) != 1:
+            print(f"OLD     {name}: {file} no longer has that code once", flush=True)
+            bad += 1
+            continue
+        path.write_text(text.replace(right, wrong), encoding="utf-8", newline="\n")
+        try:
+            passed, note = run(test)
+        finally:
+            path.write_text(text, encoding="utf-8", newline="\n")
+        verdict = {False: "caught", True: "MISSED", None: "BROKEN"}[passed]
+        bad += verdict != "caught"
+        print(f"{verdict:7} {name}: {note}", flush=True)
+    print(f"{len(chosen) - bad} of {len(chosen)} mistakes were noticed")
+    return bad > 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

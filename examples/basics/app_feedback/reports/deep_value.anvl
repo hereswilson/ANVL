@@ -1,0 +1,10 @@
+module main;
+
+// Seven levels can be written in one piece. The eighth stops with "The code nests too
+// deeply for the compiler here".
+enum Tree { Leaf, Node(Box<Tree>), }
+
+fn seven() -> Tree !{alloc} { Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Leaf)))))))))))))) }
+fn eight() -> Tree !{alloc} { Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Node(box(Tree::Leaf)))))))))))))))) }
+
+fn main() -> bool !{alloc} { match seven() { Tree::Leaf => false, Tree::Node(_) => true, } }

@@ -162,16 +162,16 @@ fn place(tokens: Tokens, node: Node) -> text !{alloc, panic} {
 
 // Where the token before the node ended.
 pub fn node_start(tokens: Tokens, node: Node) -> u32 !{panic} {
-    if node.first == 0 { 0_u32 } else { tokens[usize(node.first) - 1].end }
+    if node.first == 0 { 0 } else { tokens[usize(node.first) - 1].end }
 }
 
 pub fn node_end(tokens: Tokens, node: Node) -> u32 !{panic} {
-    if node.end == 0 { 0_u32 } else { tokens[usize(node.end) - 1].end }
+    if node.end == 0 { 0 } else { tokens[usize(node.end) - 1].end }
 }
 
 // Where the token that does not fit ends.
 pub fn error_end(tokens: Tokens, p: Parser) -> u32 !{panic} {
-    let half = if tokens[p.at].kind == Kind::ShiftRight { 1_u32 } else { 0_u32 };
+    let half = if tokens[p.at].kind == Kind::ShiftRight { 1_u32 } else { 0 };
     tokens[p.at].end + half
 }
 

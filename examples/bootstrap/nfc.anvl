@@ -4,20 +4,31 @@ use string_builder::{StringBuilder, builder_append_char, builder_append_owned, b
 // Unicode 17 NFC. begin and end are scalar offsets in the original source.
 // Keep the original token and byte span for diagnostics.
 pub fn nfc(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
-    var ascii = true;
+    // Nothing before the first character past ASCII needs a change.
+    var first = begin;
+    while first < end && at(src, first) < '\u{80}' { first = first + 1; };
+    let start = between(src, begin, first);
+    if first == end { return take start; };
     var out = builder_new();
-    for pos in begin..end {
+    builder_append_owned(inout out, take start);
+    for pos in first..end {
         let c = at(src, pos);
-        if c >= '\u{80}' { ascii = false; };
         if c < '\u{c0}' {
             builder_append_char(inout out, c);
         } else {
             nfc_decompose(inout out, c);
         };
     };
-    if ascii { return builder_finish(take out); };
     let ordered = nfc_order(builder_finish(take out));
     nfc_recompose(ordered)
+}
+
+// The characters between two positions that the text is known to have.
+fn between(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
+    match text::slice(src, begin, end) {
+        Option::Some(piece) => take piece,
+        Option::None => panic("position past the end"),
+    }
 }
 
 fn nfc_char(value: u32) -> char !{panic} {
@@ -115,7 +126,7 @@ fn nfc_order(take src: text) -> text !{alloc, panic} {
             pos = pos + 1_usize;
         };
         if ordered { continue; };
-        for i in copied..start { builder_append_char(inout out, at(src, i)); };
+        builder_append_owned(inout out, between(src, copied, start));
         while minimum < 256_u32 {
             var next = 256_u32;
             for i in start..pos {
@@ -129,7 +140,7 @@ fn nfc_order(take src: text) -> text !{alloc, panic} {
         copied = pos;
     };
     if copied == 0_usize { return take src; };
-    for i in copied..end { builder_append_char(inout out, at(src, i)); };
+    builder_append_owned(inout out, between(src, copied, end));
     builder_finish(take out)
 }
 

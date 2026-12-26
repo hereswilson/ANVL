@@ -789,7 +789,9 @@ fn native_slices_find_both_ends_from_a_mark() {
             let t = grow("{piece}");
             var total = 0_u64; var at = 0_usize;
             for i in 0..{words}_usize {{
-                total = (total * 31 + weigh(text::slice(t, at, at + i % 9))) % 1000003;
+                // Every seventh one ends before it starts.
+                let end = if i % 7 == 0 && at > 0 {{ at - 1 }} else {{ at + i % 9 }};
+                total = (total * 31 + weigh(text::slice(t, at, end))) % 1000003;
                 at = (at * 1021 + 617) % 2570;
             }};
             total
@@ -798,7 +800,12 @@ fn native_slices_find_both_ends_from_a_mark() {
     let all = piece.repeat(copies).chars().collect::<Vec<_>>();
     let (mut total, mut at) = (0_u64, 0);
     for i in 0..words {
-        let weight = all.get(at..at + i % 9).map_or(5, |word| {
+        let end = if i % 7 == 0 && at > 0 {
+            at - 1
+        } else {
+            at + i % 9
+        };
+        let weight = all.get(at..end).map_or(5, |word| {
             let bytes = word.iter().map(|c| c.len_utf8() as u64).sum::<u64>();
             bytes * 7 + word.get(1).map_or(1, |c| u64::from(u32::from(*c)))
         });

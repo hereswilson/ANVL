@@ -794,6 +794,12 @@ and the same pinned SDK. Run the regular suite with
 After a change to how compiled code stores arrays, also run
 `python tools/random_arrays.py --anvl target/release/anvl --count 2000`. It compares
 random programs with the interpreter.
+
+`python tools/break_checks.py` puts known mistakes into a copy of the source, one at a
+time, and requires a test to notice each one. They cover plain numbers, loops, ownership,
+`text::slice` and array storage. Run it after changing one of these checks or its tests.
+A word picks a group, as in `python tools/break_checks.py slice`.
+
 The long `exhaustive_word_operand_pairs` and isolated `e7_v0_abi_gate` tests
 also require `-- --ignored --nocapture`, with one test selected at a time.
 The word test covers every pair of 16-bit operands in bounded child batches.

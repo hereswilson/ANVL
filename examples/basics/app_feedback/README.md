@@ -56,6 +56,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 38 | Fixed | A constant could be wrong without an error of its own, such as a record with an unknown name. Then its first use failed with `MissingFact("local_read")`. Constants now report the same mistakes as functions. A constant could not have the name of a built-in function, and a struct of the program called `Box` could not be compared. | `error_messages.rs` |
 | 39 | New | A struct can be called `text` or `u32`, but in a type that name still means the built-in one: "Expected `text`, found `text`". Either the struct should win, as one called `Option` does, or the name should be refused. The owner decides. | [type_named_text](reports/type_named_text.anvl) |
 | 40 | Fixed | A program that does not parse mostly got "Token cannot occur at this grammar position". Now the message says what is wrong or what to write: a keyword used as a name, a bracket that is still open, a parameter without a type. Habits from other languages get the ANVL way, such as `+=`, `as`, `let mut`, `if let`, closures and `=` in a condition. | `error_messages.rs` |
+| 41 | New | Brackets can stand only about 15 deep inside each other: 14 calls, 12 records, or 7 levels of `Tree::Node(box(...))`. Then the compiler says "The code nests too deeply" and asks for a `let`. The parser stops at 256 open nodes, and one nested call takes about 16. Text for a page or a value for a test gets there soon. Raising the limit needs a look at the stack of everything that walks the tree. | [deep_value](reports/deep_value.anvl) |
 | 9 | Fixed | `text` had no slice, so a program copied every field one character at a time, with two allocations for each. In two programs that agents wrote for a benchmark, 26% of the lines only turned a character into a text without allocating. [`text::slice`](../../../spec/decisions/0061-copy-part-of-a-text.md) copies a piece in one step. | [88](../88_copy_part_of_a_text.anvl) |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
@@ -65,7 +66,8 @@ Windows build of `6c524b9`. Item 24 turned up while adding `for`.
 Item 25 comes from the agent benchmark and was checked with a build of `66e32e3`.
 Items 26, 27, 29 and 30 come from there too. Item 28 turned up while fixing 26. The
 last column of 21, 26 to 28, 31, 32, 34 and 35 names a test in `crates`. 31 and 32 turned
-up while testing the others, and 33 while trying to keep a syntax tree in arrays.
+up while testing the others, and 33 while trying to keep a syntax tree in arrays. Item 41
+turned up while writing random programs with boxes.
 
 ## Everyday work that is out of reach
 

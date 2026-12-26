@@ -239,7 +239,7 @@ fn declare(tokens: Tokens, name: usize, typed: bool, inout names: Names, inout s
     let before = names[spelling];
     let code = u32(name) + 1;
     let taken = if !typed && before.value != 0 { before.value }
-        else if is_type_parameter(tokens, before.typed, scope) { before.typed } else { 0_u32 };
+        else if is_type_parameter(tokens, before.typed, scope) { before.typed } else { 0 };
     names[name].meaning = if taken == 0 { Meaning::Declared } else { Meaning::Taken(taken) };
     names[name].hidden = if typed { before.typed } else { before.value };
     names[name].below = scope.visible;
@@ -297,11 +297,11 @@ enum Want { Value, Type, Record, Case, }
 fn look_up(tokens: Tokens, first: usize, want: Want, scope: Scope, inout names: Names) !{panic} {
     var last = first;
     while tokens[last + 1].kind == Kind::PathSeparator { last = last + 2; };
-    let found = if want == Want::Case { 0_u32 } else {
+    let found = if want == Want::Case { 0 } else {
         stands_for(tokens, first, last, want, scope, names)
     };
     if found != 0 { names[last].meaning = named(found); return; };
-    let owner = if last == first || want == Want::Type { 0_u32 } else {
+    let owner = if last == first || want == Want::Type { 0 } else {
         stands_for(tokens, first, last - 2, Want::Record, scope, names)
     };
     names[last].meaning = if owner == 0 { Meaning::Unknown } else { Meaning::Member };
