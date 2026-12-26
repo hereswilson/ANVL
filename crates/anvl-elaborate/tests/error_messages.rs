@@ -56,6 +56,55 @@ fn check(program: &str, message: &str) {
 }
 
 #[test]
+fn an_open_type_and_a_built_in_value_have_a_line() {
+    let message = "T3001: Only a variable can leave its type open. Write the type here.";
+    for program in [
+        "fn f(n: ^_) -> i64 { 1 }",
+        "fn f(n: i64) -> ^_ { 1 }",
+        "fn f(n: Option<^_>) -> i64 { 1 }",
+        "struct Q { x: ^_, }",
+        "enum F { A(i64, ^_), }",
+        "type T = (i64, ^_);",
+        "const N: ^_ = 5_i64;",
+        "const N: Option<^_> = Option::None;",
+    ] {
+        check(program, message);
+    }
+    check(
+        "fn g(store: fn(take i64) -> Box<i64> !{alloc}) -> i64 { 1 } fn f() -> i64 { g(^box) }",
+        "CLI0001: This function cannot be used as a value for now. Write a function that calls it.",
+    );
+    check(
+        "fn g(open: fn(take Box<i64>) -> i64 !{}) -> i64 { 1 } fn f() -> i64 { g(^unbox) }",
+        "CLI0001: This function cannot be used as a value for now. Write a function that calls it.",
+    );
+}
+
+/// Which of several places the error names does not depend on the names of the functions.
+#[test]
+fn a_missing_effect_is_shown_where_it_is_needed_first() {
+    let functions = "fn a() -> i64 !{panic} { 1 } fn b() -> i64 !{panic} { 2 } fn c() -> i64 { a() } fn d() -> i64 !{panic, alloc} { 4 }";
+    let message = "E5001: This needs `panic`, which is missing from the function's `!{...}`.";
+    for body in [
+        "let x = 1; let y = ^a(); let z = b(); let w = c(); let v = a(); 1",
+        "let x = 1; let y = ^b(); let z = c(); let w = a(); let v = b(); 1",
+        "let x = 1; let y = ^c(); let z = b(); let w = a(); let v = c(); 1",
+        // Before an operator of its own, and after one.
+        "let x = ^a(); let y = n + 1; 1",
+        "let x = ^n + 1; let y = a(); 1",
+        // `a()` is checked first here, because it decides the type.
+        "let x = ^1 + a(); let y = b(); 1",
+        "if n == 1 { ^b() } else { a() }",
+    ] {
+        let program = format!("{functions} fn f(n: i64) -> i64 !{{}} {{ {body} }}");
+        check(&program, message);
+    }
+    let program = format!("{functions} fn f(n: i64) -> i64 !{{panic}} {{ let x = a(); ^d() }}");
+    let message = "E5001: This needs `alloc`, which is missing from the function's `!{...}`.";
+    check(&program, message);
+}
+
+#[test]
 fn unknown_names_come_with_the_nearest_one_or_where_to_find_it() {
     for (program, message) in [
         (

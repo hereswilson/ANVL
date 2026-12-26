@@ -1674,7 +1674,15 @@ impl Lowerer<'_> {
                         .ty()
                         .clone();
                     let signature = self.close_type(&signature)?;
-                    let definition = self.function_subject(&id, target)?;
+                    let definition = self.function_subject(&id, target);
+                    let definition = definition.map_err(|error| match error {
+                        // A generic function that is built in has no definition to name.
+                        ElaborationError::MissingFact("function_value_target") => self.rejected(
+                            node,
+                            "This function cannot be used as a value for now. Write a function that calls it.",
+                        ),
+                        error => error,
+                    })?;
                     return self.emit_checked(
                         node,
                         AccessTransition::None,

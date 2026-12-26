@@ -272,21 +272,6 @@ pub(super) fn validate_source_types(
                 continue;
             };
             conversion::validate_binding_names(symbol, &declaration.binding_names, module, checker);
-            if symbol.kind() == DeclarationKind::Const
-                && let Some(annotation) = child(declaration, SyntaxKind::Type)
-                && annotation
-                    .tokens()
-                    .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Underscore))
-            {
-                let previous = checker.current_declaration.replace(symbol.id().into());
-                checker.emit_reason(
-                    "T3001",
-                    &expression_id(module, &annotation),
-                    "constant_requires_closed_type",
-                );
-                checker.current_declaration = previous;
-                continue;
-            }
             let generics = generic_names(declaration);
             // NAM-004. The item and its parameters are different scopes.
             let sites = child(declaration, SyntaxKind::GenericParams);
@@ -300,11 +285,22 @@ pub(super) fn validate_source_types(
                     checker.current_declaration = previous;
                 }
             }
+            let block = child(declaration, SyntaxKind::Block).map(|block| block.text_range());
             for ty in &declaration.primary_types {
                 if !checker.charge_operations(1) {
                     return;
                 }
                 let Some(path) = child(ty, SyntaxKind::Path) else {
+                    // `_` leaves a type open. Only a variable has a value to fill it.
+                    let open = ty
+                        .direct_tokens()
+                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Underscore));
+                    let inside = block.is_some_and(|block| block.start <= ty.text_range().start);
+                    if open && !inside {
+                        let previous = checker.current_declaration.replace(symbol.id().into());
+                        checker.emit_reason("T3001", &expression_id(module, ty), "open_type");
+                        checker.current_declaration = previous;
+                    }
                     continue;
                 };
                 let name = path_name(&path);

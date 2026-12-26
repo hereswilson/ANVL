@@ -212,7 +212,7 @@ fn frontend_rejections_have_specific_codes_and_source_locations() {
             "module main;\nconst N:_=1_u32;\nfn main()->u32 { N }",
             "T3001",
             "_=1",
-            "closed type",
+            "Only a variable can leave its type open",
         ),
         (
             "module main;\nfn main()->u32 { ?value }",

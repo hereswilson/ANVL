@@ -1022,6 +1022,20 @@ pub enum TypeTemplate {
     },
 }
 
+impl TypeTemplate {
+    /// Whether this type parameter stands somewhere in the type.
+    fn mentions(&self, parameter: u32) -> bool {
+        match self {
+            Self::Canonical(_) => false,
+            Self::Parameter(ordinal) => *ordinal == parameter,
+            Self::Nominal { arguments, .. } | Self::Tuple(arguments) => arguments
+                .iter()
+                .any(|argument| argument.mentions(parameter)),
+            Self::Array { element, .. } => element.mentions(parameter),
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EqualityDefinition {
     symbol: Box<str>,
@@ -5905,7 +5919,7 @@ fn shift_count_context(
                 }
                 // A directly returned generic parameter can inherit a typed
                 // argument, or the established usize context when unresolved.
-                if matches!(function.generic.result, TypeTemplate::Parameter(_)) {
+                if let TypeTemplate::Parameter(result) = function.generic.result {
                     let arguments = child(suffix, SyntaxKind::ArgumentList)
                         .map(|list| children_vec(&list, SyntaxKind::Argument))
                         .unwrap_or_default();
@@ -5918,6 +5932,11 @@ fn shift_count_context(
                     {
                         current = child(argument, SyntaxKind::Expression)?;
                         continue;
+                    }
+                    // `unbox(b)` has the type that `b` holds.
+                    let mut parameters = function.generic.parameters.iter();
+                    if parameters.any(|parameter| parameter.mentions(result)) {
+                        return None;
                     }
                     return Some(CanonicalType::Primitive(PrimitiveType::Usize));
                 }

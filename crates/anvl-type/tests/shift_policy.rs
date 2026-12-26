@@ -169,6 +169,24 @@ fn previous_usize_context_and_typed_call_results_are_preserved() {
 }
 
 #[test]
+fn a_generic_result_can_count_with_the_type_inside_an_argument() {
+    for count in ["unbox(held)", "first((3_i8, true))", "chosen([2_u64; 3])"] {
+        let source = format!(
+            "module main; fn first<T>(take pair: (T, bool)) -> T !{{}} {{ match take pair {{ (a, _) => take a, }} }} fn chosen<T>(take items: [T; 3]) -> T !{{panic}} {{ panic(\"none\") }} fn main(held: Box<u32>) -> u8 !{{panic}} {{ 8_u8 >> {count} }}"
+        );
+        let (checked, _) = check(&source, 64);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+    // Nothing says what this is, so it stays a `usize`.
+    let source = "module main; fn any<T>() -> T !{panic} { panic(\"none\") } fn main() -> u8 !{panic} { 8_u8 >> any() }";
+    assert!(check(source, 64).0.is_build_accepted());
+}
+
+#[test]
 fn constants_use_fixed_width_bits_and_checked_original_counts() {
     for width in [32, 64] {
         for (ty, expression, expected) in [

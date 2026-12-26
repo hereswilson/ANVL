@@ -54,6 +54,7 @@ impl EffectSet {
 
 #[derive(Clone, Debug, PartialEq)]
 struct Origin {
+    place: SourceExpressionId,
     expression: Box<str>,
     callee: Option<Box<str>>,
 }
@@ -90,7 +91,8 @@ struct FunctionFact {
     declared: Option<EffectSet>,
     direct: EffectSet,
     inferred: EffectSet,
-    calls: BTreeMap<Box<str>, Box<str>>,
+    /// The first call of each function, in source order.
+    calls: BTreeMap<Box<str>, (SourceExpressionId, Box<str>)>,
     origins: BTreeMap<Effect, Origin>,
     contracts: Vec<ContractFact>,
     allocations: Vec<AllocationFact>,
@@ -203,10 +205,16 @@ impl TypeChecker {
         let fact = self.effect_state.functions.get_mut(symbol).unwrap();
         if fact.direct.insert(effect) {
             self.effect_state.metrics.effect_insertions += 1;
-            fact.origins.entry(effect).or_insert(Origin {
+        }
+        // Operands are not always checked in source order.
+        let known = fact.origins.get(&effect);
+        if known.is_none_or(|known| *expression < known.place) {
+            let origin = Origin {
+                place: *expression,
                 expression: expression.expression_text(&self.source_modules),
                 callee: None,
-            });
+            };
+            fact.origins.insert(effect, origin);
         }
     }
 
@@ -217,19 +225,13 @@ impl TypeChecker {
         let Some(symbol) = self.effect_state.current.as_ref() else {
             return;
         };
-        if self
-            .effect_state
-            .functions
-            .get_mut(symbol)
-            .unwrap()
-            .calls
-            .insert(
-                callee.into(),
-                expression.expression_text(&self.source_modules),
-            )
-            .is_none()
-        {
-            self.effect_state.metrics.call_edges += 1;
+        let calls = &mut self.effect_state.functions.get_mut(symbol).unwrap().calls;
+        let known = calls.get(callee);
+        if known.is_none_or(|(place, _)| expression < place) {
+            let text = expression.expression_text(&self.source_modules);
+            if calls.insert(callee.into(), (*expression, text)).is_none() {
+                self.effect_state.metrics.call_edges += 1;
+            }
         }
     }
 
@@ -370,13 +372,13 @@ pub(super) fn register_function(function: &SourceFunction, checker: &mut TypeChe
     let mut origins = BTreeMap::new();
     if has_contract {
         direct.insert(Effect::Panic);
+        let span = node.text_range();
         origins.insert(
             Effect::Panic,
             Origin {
-                expression: {
-                    let span = node.text_range();
-                    format!("contract:{:020}:{:020}", span.start, span.end).into()
-                },
+                // Before everything inside the function.
+                place: SourceExpressionId::new(0, span.start, span.end),
+                expression: format!("contract:{:020}:{:020}", span.start, span.end).into(),
                 callee: None,
             },
         );
@@ -1008,7 +1010,7 @@ pub(super) fn finalize(
         let calls = state.functions[&symbol].calls.clone();
         let mut inferred = state.functions[&symbol].direct;
         let mut new_origins = state.functions[&symbol].origins.clone();
-        for (callee, expression) in calls {
+        for (callee, (place, expression)) in calls {
             if !checker.charge_operations(1) {
                 break;
             }
@@ -1019,6 +1021,7 @@ pub(super) fn finalize(
             inferred = inferred.union(summary);
             for effect in summary.effects() {
                 new_origins.entry(effect).or_insert(Origin {
+                    place,
                     expression: expression.clone(),
                     callee: Some(callee.clone()),
                 });
@@ -1060,16 +1063,10 @@ pub(super) fn finalize(
                         inferred = inferred.difference(EffectSet::from_effects(&[Effect::Panic]));
                     }
                     if inferred.difference(declared).0 != 0 {
-                        let expression = inferred
-                            .difference(declared)
-                            .effects()
-                            .first()
-                            .and_then(|effect| fact.origins.get(effect))
-                            .map_or(symbol.as_ref(), |origin| origin.expression.as_ref())
-                            .to_owned();
                         let excess = inferred.difference(declared).effects();
                         let path =
-                            causal_path(&state.functions, symbol, excess[0], causal_path_limit);
+                            first_need(&state.functions, symbol, excess[0], causal_path_limit);
+                        let expression = path.get(1).unwrap_or(symbol).clone();
                         checker.emit_effect(&expression, "declared_upper_bound", excess, path);
                     }
                 }
@@ -1144,6 +1141,36 @@ pub(super) fn finalize(
         }
     }
     checker.effect_state = state;
+}
+
+/// The first place in the function that needs this effect, and why it does.
+fn first_need(
+    functions: &BTreeMap<Box<str>, FunctionFact>,
+    symbol: &str,
+    effect: Effect,
+    limit: usize,
+) -> Box<[Box<str>]> {
+    let fact = &functions[symbol];
+    let calls = fact
+        .calls
+        .iter()
+        .filter_map(|(callee, (place, expression))| {
+            let called = functions.get(callee)?;
+            let does = called.declared.unwrap_or(called.inferred).contains(effect);
+            does.then_some((place, expression, Some(callee)))
+        });
+    let direct = fact.origins.get(&effect);
+    let direct = direct.map(|origin| (&origin.place, &origin.expression, origin.callee.as_ref()));
+    let Some((_, expression, callee)) = calls.chain(direct).min_by_key(|(place, ..)| **place)
+    else {
+        return [symbol.into()].into();
+    };
+    let mut path = vec![symbol.into(), expression.clone()];
+    if let Some(callee) = callee {
+        path.extend(causal_path(functions, callee, effect, limit));
+    }
+    path.truncate(limit.max(2));
+    path.into_boxed_slice()
 }
 
 fn causal_path(

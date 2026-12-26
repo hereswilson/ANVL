@@ -170,8 +170,8 @@ impl Explained<'_> {
             ),
             "duplicate_effect" => format!("`{}` is listed twice.", self.found()?),
             "alias_cycle" => "Type alias cycle has no finite expansion.".into(),
-            "constant_requires_closed_type" => {
-                "A constant requires an explicit, closed type.".into()
+            "open_type" => {
+                "Only a variable can leave its type open. Write the type here.".into()
             }
             "use_trunc_from_round_from_floor_from_or_ceil_from" => {
                 "float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from".into()
