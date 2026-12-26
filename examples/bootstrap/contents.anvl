@@ -1,0 +1,103 @@
+use parser::Syntax;
+use tables::{
+    BOX, Form, Mistake, NEVER, NONE, Pieces, State, TEXT, Types, UNKNOWN, Words, arity, member_name, replaced,
+    report,
+};
+
+// What the values of a type are made of. That decides whether they can be copied or
+// compared, and whether they would hold themselves.
+
+pub enum Use { Copy, Compare, }
+
+// Whether every value of this type can be used that way. It can if everything in it can.
+// What is unknown does not stand in the way. The table keeps the answers.
+pub fn allows(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, ty: u32, way: Use
+) -> bool !{panic} {
+    let place = usize(ty);
+    let whole = types[place];
+    match whole.form {
+        Form::Unknown => { return true; },
+        Form::Basic => { return if way == Use::Copy { ty != TEXT } else { ty != NEVER }; },
+        Form::Function => { return false; },
+        Form::Parameter => { return false; },
+        Form::Array => { return allows(pieces, words, inout types, inout s, whole.of, way); },
+        Form::Known => { if whole.of == BOX { return false; }; },
+        Form::Part => { if !allows(pieces, words, inout types, inout s, whole.of, way) { return false; }; },
+        _ => {},
+    };
+    if whole.form != Form::Declared {
+        return whole.parts == 0 || allows(pieces, words, inout types, inout s, whole.parts, way);
+    };
+    let answer = if way == Use::Copy { whole.copied } else { whole.compared };
+    if answer != 0 { return answer == 1; };
+    // A type that holds itself does not get an answer from itself.
+    if way == Use::Copy { types[place].copied = 2; } else { types[place].compared = 2; };
+    var all = true;
+    var part = pieces[usize(words[usize(whole.of)].node)].part;
+    while part != NONE && all {
+        let piece = pieces[usize(part)];
+        if piece.kind == Syntax::FieldDecl || piece.kind == Syntax::VariantDecl {
+            let written = words[usize(member_name(words, piece.first))].ty;
+            let held = replaced(inout types, inout s, written, whole.parts);
+            all = held == 0 || allows(pieces, words, inout types, inout s, held, way);
+        };
+        var inner = if piece.kind == Syntax::VariantDecl { piece.part } else { NONE };
+        while inner != NONE && all {
+            let field = pieces[usize(inner)];
+            if field.kind == Syntax::FieldDecl {
+                let written = words[usize(member_name(words, field.first))].ty;
+                let held = replaced(inout types, inout s, written, whole.parts);
+                all = allows(pieces, words, inout types, inout s, held, way);
+            };
+            inner = field.after;
+        };
+        part = piece.after;
+    };
+    let found: u8 = if all { 1 } else { 2 };
+    if way == Use::Copy { types[place].copied = found; } else { types[place].compared = found; };
+    all
+}
+
+// A struct or an enum cannot hold itself, because its values would have no end. A Box in
+// between keeps its content somewhere else.
+pub fn check_storage(inout pieces: Pieces, inout words: Words, types: Types, node: usize) !{panic} {
+    let name = pieces[node].first + 1;
+    if holds(pieces, inout words, types, node, name, name) {
+        report(inout pieces, usize(pieces[node].part), Mistake::Endless, NONE, NONE);
+    };
+}
+
+// Whether the item `node` stores a value of the type `wanted`. Each item is looked into
+// once for each question.
+fn holds(pieces: Pieces, inout words: Words, types: Types, node: usize, wanted: u32, question: u32) -> bool !{panic} {
+    var part = pieces[node].part;
+    while part != NONE {
+        let piece = pieces[usize(part)];
+        if piece.kind == Syntax::FieldDecl || piece.kind == Syntax::VariantDecl {
+            let ty = words[usize(member_name(words, piece.first))].ty;
+            if stores(pieces, inout words, types, ty, wanted, question) { return true; };
+        };
+        if piece.kind == Syntax::VariantDecl && holds(pieces, inout words, types, usize(part), wanted, question) {
+            return true;
+        };
+        part = piece.after;
+    };
+    false
+}
+
+fn stores(pieces: Pieces, inout words: Words, types: Types, ty: u32, wanted: u32, question: u32) -> bool !{panic} {
+    let whole = types[usize(ty)];
+    if ty == UNKNOWN || (whole.form == Form::Known && whole.of == BOX) || whole.form == Form::Function {
+        return false;
+    };
+    if whole.form == Form::Declared {
+        if whole.of == wanted { return true; };
+        if words[usize(whole.of)].asked == question { return false; };
+        words[usize(whole.of)].asked = question;
+        if holds(pieces, inout words, types, usize(words[usize(whole.of)].node), wanted, question) { return true; };
+    };
+    let inner = whole.form == Form::Array || whole.form == Form::Part;
+    if inner && stores(pieces, inout words, types, whole.of, wanted, question) { return true; };
+    whole.parts != 0 && stores(pieces, inout words, types, whole.parts, wanted, question)
+}

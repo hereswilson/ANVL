@@ -1,0 +1,378 @@
+use lexer::{Cursor, Kind, at, escape, number_radix};
+use names::{Meaning, Names};
+use parser::{Syntax, Tokens, Tree};
+
+// No token, no piece, or no type that the place around an expression asks for.
+pub const NONE: u32 = 4294967295;
+
+// A type is its place in the table of types. The basic ones come first, in the order of
+// names.anvl. UNKNOWN is one that this step cannot tell. It fits everywhere.
+pub const UNKNOWN: u32 = 0;
+pub const I32: u32 = 8;
+pub const USIZE: u32 = 11;
+pub const F32: u32 = 12;
+pub const F64: u32 = 13;
+pub const CHAR: u32 = 14;
+pub const BOOL: u32 = 15;
+pub const TEXT: u32 = 16;
+pub const UNIT: u32 = 17;
+pub const NEVER: u32 = 18;
+
+// Known names, as names.anvl counts them.
+pub const OPTION: u32 = 22;
+pub const RESULT: u32 = 23;
+pub const ALLOC_ERROR: u32 = 24;
+pub const BOX: u32 = 25;
+pub const CHECKED_FROM: u32 = 41;
+pub const RESULT_NAME: u32 = 50;
+
+pub enum Form { Unknown, Basic, Declared, Known, Parameter, Tuple, Array, Function, Part, }
+
+// Every type is in the table once, so two types are equal when their places are.
+//
+//   Declared, Known    `of` is the token that names the type, or a known name
+//   Parameter          `of` counts the type parameters of its item
+//   Array              `of` is the type of the elements, and `size` counts them
+//   Function           `of` is what it returns, and `size` has a bit for each effect
+//   Part               one entry of a list: `of` is its type, and `parts` the rest of it
+//
+// `parts` is a list: the arguments of a type, the parts of a tuple or the parameters of a
+// function. There, `size` is how a parameter is passed. `open` has a type parameter in
+// it, and `vague` has something unknown. `copied` and `compared` are 1 if its values can
+// be, 2 if not and 0 before anyone asks. `bucket` and `chain` find an entry again.
+pub struct Type {
+    pub form: Form, pub of: u32, pub parts: u32, pub size: u64, pub open: bool, pub vague: bool,
+    pub copied: u8, pub compared: u8, pub bucket: u32, pub chain: u32,
+}
+
+pub type Types = [Type; 8192];
+
+// A token, and what is known about it. A name knows the first one with its spelling,
+// what it stands for and, where it is declared, its type and the piece that declares it.
+// A case has the list of its values as its type.
+//
+// A field or case also has its `owner`, a type or a case, and leads to the `next` one
+// with the same spelling. The first token of that spelling starts this list in `members`
+// and knows the `item` with that name. A number has its suffix as its type.
+pub struct Word {
+    pub kind: Kind, pub from: u32, pub to: u32, pub start: u32, pub end: u32,
+    pub spelling: u32, pub known: u32, pub meaning: Meaning,
+    pub ty: u32, pub node: u32, pub owner: u32, pub next: u32, pub members: u32, pub item: u32,
+    pub seen: u32, pub asked: u32,
+    pub bits: u32, pub value: u64,
+}
+
+pub type Words = [Word; 65537];
+
+// A node of the tree, with its first part and the one that follows it in the same whole.
+// The use of a generic function has the name of that function in `calls`, and the list of
+// what its type parameters stand for in `given`.
+pub struct Piece {
+    pub kind: Syntax, pub first: u32, pub end: u32, pub size: u32, pub part: u32, pub after: u32,
+    pub ty: u32, pub mistake: Mistake, pub wanted: u32, pub found: u32, pub calls: u32, pub given: u32,
+}
+
+pub type Pieces = [Piece; 131072];
+
+pub enum Mistake {
+    Nothing, NoName, NoCase, NotAType, NoField, MissingField, FieldTwice, Count, Mismatch,
+    Conversion, NoConversion, Range, Disagree, NotCallable, NotAnArray, NoReturn, NoOperator,
+    NeedsType, Ignored, AliasCycle, NotATruth, NoResultYet, OutOfOrder, Endless, NotCopied,
+    MissingCase, NeverReached, MoreEffects, Growing, OneName,
+}
+
+// How many types there are, what the function returns, and what its innermost loop should
+// give and has given so far.
+pub struct State { pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, }
+
+pub fn basic_types() -> Types !{panic} {
+    let nothing = Type {
+        form: Form::Unknown, of: 0, parts: 0, size: 0, open: false, vague: true,
+        copied: 0, compared: 0, bucket: 0, chain: 0
+    };
+    var types = [nothing; 8192];
+    for i in 1..19_usize {
+        types[i].form = Form::Basic;
+        types[i].of = u32(i);
+        types[i].vague = false;
+    };
+    types
+}
+
+// The place of a type in the table. If something in it is unknown, so is the whole.
+pub fn made(inout types: Types, inout s: State, form: Form, of: u32, parts: u32, size: u64) -> u32 !{panic} {
+    let ty = entry(inout types, inout s, form, of, parts, size);
+    if types[usize(ty)].vague { UNKNOWN } else { ty }
+}
+
+pub fn entry(inout types: Types, inout s: State, form: Form, of: u32, parts: u32, size: u64) -> u32 !{panic} {
+    let bucket = usize((u64(of) * 31 + u64(parts) * 1009 + size % 8192 * 7) % 8192);
+    var found = types[bucket].bucket;
+    while found != 0 {
+        let ty = types[usize(found)];
+        if ty.of == of && ty.parts == parts && ty.size == size && ty.form == form { return found; };
+        found = ty.chain;
+    };
+    if s.types == 8192 { panic("too many types"); };
+    let place = s.types;
+    let inner = form == Form::Array || form == Form::Function || form == Form::Part;
+    let open = form == Form::Parameter || (inner && types[usize(of)].open)
+        || (parts != 0 && types[usize(parts)].open);
+    let vague = (inner && types[usize(of)].vague) || (parts != 0 && types[usize(parts)].vague);
+    types[usize(place)] = Type {
+        form: form, of: of, parts: parts, size: size, open: open, vague: vague, copied: 0, compared: 0,
+        bucket: types[usize(place)].bucket, chain: types[bucket].bucket
+    };
+    types[bucket].bucket = place;
+    s.types = place + 1;
+    place
+}
+
+pub fn empty_words() -> Words !{} {
+    [Word {
+        kind: Kind::Eof, from: 0, to: 0, start: 0, end: 0, spelling: 0, known: 0, meaning: Meaning::Other,
+        ty: UNKNOWN, node: NONE, owner: NONE, next: NONE, members: NONE, item: NONE, seen: NONE, asked: NONE,
+        bits: 0, value: 0
+    }; 65537]
+}
+
+pub fn enter_words(src: text, tokens: Tokens, names: Names, inout words: Words) !{panic} {
+    var i = 0_usize;
+    loop {
+        let token = tokens[i];
+        let name = names[i];
+        var word = words[i];
+        word.kind = token.kind;
+        word.from = token.from;
+        word.to = token.to;
+        word.start = token.start;
+        word.end = token.end;
+        word.spelling = name.first;
+        word.known = names[usize(name.first)].known;
+        word.meaning = name.meaning;
+        if token.kind == Kind::IntegerLiteral || token.kind == Kind::FloatLiteral {
+            word.ty = suffix(src, usize(token.from), usize(token.to));
+        };
+        if token.kind == Kind::IntegerLiteral { read_number(src, inout word); };
+        if token.kind == Kind::FloatLiteral { read_fraction(src, inout word); };
+        if token.kind == Kind::CharacterLiteral || token.kind == Kind::TextLiteral { read_text(src, inout word); };
+        words[i] = word;
+        if token.kind == Kind::Eof { return; };
+        i = i + 1;
+    }
+}
+
+// The type that a number ends in, as in 5_u8. A hexadecimal number can have _f32 as digits.
+fn suffix(src: text, from: usize, to: usize) -> u32 !{panic} {
+    for i in from..to {
+        let sign = at(src, i + 1);
+        if at(src, i) == '_' && (sign == 'u' || sign == 'i' || sign == 'f') {
+            let width: u32 = match at(src, i + 2) {
+                's' => { return USIZE; },
+                '8' => 1,
+                '3' => 3,
+                '6' => 4,
+                _ => if at(src, i + 3) == '6' { 2 } else { 5 },
+            };
+            if sign == 'u' { return width; };
+            if sign == 'i' { return width + 5; };
+            if to == i + 4 && number_radix(src, from) == 10 { return width + 9; };
+        };
+    };
+    UNKNOWN
+}
+
+// How many bits the number needs, or 129 for more than 128 of them.
+fn read_number(src: text, inout word: Word) !{panic} {
+    let radix = number_radix(src, usize(word.from));
+    var value = 0_u128;
+    word.bits = 129;
+    let from = if radix == 10 { word.from } else { word.from + 2 };
+    for i in usize(from)..usize(word.to) {
+        let c = at(src, i);
+        if c == 'i' || c == 'u' { break; };
+        if c == '_' { continue; };
+        let zero = if c <= '9' { 48 } else if c <= 'F' { 55 } else { 87_u32 };
+        let digit = u128(u32(c) - zero);
+        if value > (u128::MAX - digit) / u128(radix) { return; };
+        value = value * u128(radix) + digit;
+    };
+    word.value = u64::saturating_from(value);
+    word.bits = 0;
+    while value != 0 {
+        value = value / 2;
+        word.bits = word.bits + 1;
+    };
+}
+
+// A number with a point keeps a value to compare it by, and in `bits` whether it is too
+// large for a f32 (1) or even for a f64 (2).
+fn read_fraction(src: text, inout word: Word) !{panic} {
+    var value = 0.0_f64;
+    var places = 0_i64;
+    var behind = false;
+    var i = usize(word.from);
+    let end = usize(word.to);
+    while i < end && at(src, i) != 'e' && at(src, i) != 'E' && at(src, i) != 'f' {
+        let c = at(src, i);
+        if c == '.' { behind = true; };
+        if c >= '0' && c <= '9' {
+            value = value * 10.0 + f64(u32(c) - 48);
+            if behind { places = places + 1; };
+        };
+        i = i + 1;
+    };
+    var exponent = 0_i64;
+    var negative = false;
+    if i < end && at(src, i) != 'f' {
+        for j in i + 1..end {
+            let c = at(src, j);
+            if c == 'f' { break; };
+            if c == '-' { negative = true; };
+            if c >= '0' && c <= '9' && exponent < 10000 { exponent = exponent * 10 + i64(u32(c)) - 48; };
+        };
+    };
+    let shift = (if negative { 0 - exponent } else { exponent }) - places;
+    for _ in 0..shift { value = value * 10.0; };
+    for _ in shift..0 { value = value / 10.0; };
+    word.bits = if value > 1.7976931348623157e308 { 2 } else if value >= 3.4028235677973366e38 { 1 } else { 0 };
+    word.value = hashed(src, usize(word.from), end);
+}
+
+// Two texts or characters with the same value get the same number, however they are written.
+fn read_text(src: text, inout word: Word) !{panic} {
+    var cur = Cursor { pos: usize(word.from) + 1, offset: 0 };
+    var hash = 14695981039346656037_u64;
+    while cur.pos + 1 < usize(word.to) {
+        let c = at(src, cur.pos);
+        let value = if c == '\\' {
+            match escape(src, inout cur) { Option::Some(decoded) => decoded, Option::None => c, }
+        } else { cur.pos = cur.pos + 1; c };
+        hash = u64::wrapping_from(u128(hash ^ u64(u32(value))) * 1099511628211);
+    };
+    word.value = hash;
+}
+
+fn hashed(src: text, from: usize, to: usize) -> u64 !{panic} {
+    var hash = 14695981039346656037_u64;
+    for i in from..to { hash = u64::wrapping_from(u128(hash ^ u64(u32(at(src, i)))) * 1099511628211); };
+    hash
+}
+
+pub fn empty_pieces() -> Pieces !{} {
+    [Piece {
+        kind: Syntax::SourceFile, first: 0, end: 0, size: 0, part: NONE, after: NONE,
+        ty: UNKNOWN, mistake: Mistake::Nothing, wanted: NONE, found: NONE, calls: NONE, given: 0
+    }; 131072]
+}
+
+pub fn enter_pieces(tree: Tree, count: usize, inout pieces: Pieces) !{panic} {
+    for i in 0..count {
+        let node = tree[i];
+        // Go from the last part to the first, because each one says how many nodes it has.
+        let start = i + 1 - usize(node.size);
+        var rest = i;
+        var next = NONE;
+        while rest > start {
+            pieces[rest - 1].after = next;
+            next = u32(rest - 1);
+            rest = rest - usize(tree[rest - 1].size);
+        };
+        pieces[i].kind = node.kind;
+        pieces[i].first = node.first;
+        pieces[i].end = node.end;
+        pieces[i].size = node.size;
+        pieces[i].part = next;
+    };
+}
+
+// A field can have `pub` before its name.
+pub fn member_name(words: Words, first: u32) -> u32 !{panic} {
+    if words[usize(first)].kind == Kind::KwPub { first + 1 } else { first }
+}
+
+// The first part of this kind.
+pub fn find_part(pieces: Pieces, whole: usize, kind: Syntax) -> u32 !{panic} {
+    var part = pieces[whole].part;
+    while part != NONE && pieces[usize(part)].kind != kind { part = pieces[usize(part)].after; };
+    part
+}
+
+pub fn count_parts(pieces: Pieces, whole: usize, kind: Syntax) -> u32 !{panic} {
+    var count = 0_u32;
+    var part = pieces[whole].part;
+    while part != NONE {
+        if pieces[usize(part)].kind == kind { count = count + 1; };
+        part = pieces[usize(part)].after;
+    };
+    count
+}
+
+// Only the first mistake of a piece counts. What is wrong has no type.
+pub fn report(inout pieces: Pieces, node: usize, mistake: Mistake, wanted: u32, found: u32) -> u32 !{panic} {
+    if pieces[node].mistake == Mistake::Nothing {
+        pieces[node].mistake = mistake;
+        pieces[node].wanted = wanted;
+        pieces[node].found = found;
+    };
+    UNKNOWN
+}
+
+// The field or case of `owner` that is spelled like the token `name`.
+pub fn find_member(words: Words, owner: u32, name: usize) -> u32 !{panic} {
+    var found = words[usize(words[name].spelling)].members;
+    while found != NONE && words[usize(found)].owner != owner { found = words[usize(found)].next; };
+    found
+}
+
+// How many type parameters an item has.
+pub fn arity(pieces: Pieces, item: usize) -> u32 !{panic} {
+    let generics = find_part(pieces, item, Syntax::GenericParams);
+    if generics == NONE { 0 } else { count_parts(pieces, usize(generics), Syntax::Identifier) }
+}
+
+// The type or list with its type parameters replaced by those of the list `given`.
+pub fn replaced(inout types: Types, inout s: State, ty: u32, given: u32) -> u32 !{panic} {
+    let old = types[usize(ty)];
+    if !old.open { return ty; };
+    if old.form == Form::Parameter {
+        var part = given;
+        for _ in 0..old.of { part = types[usize(part)].parts; };
+        return types[usize(part)].of;
+    };
+    let named = old.form == Form::Declared || old.form == Form::Known || old.form == Form::Tuple;
+    let of = if named { old.of } else { replaced(inout types, inout s, old.of, given) };
+    let parts = if old.parts == 0 { 0 } else { replaced(inout types, inout s, old.parts, given) };
+    if old.form == Form::Part { entry(inout types, inout s, old.form, of, parts, old.size) }
+    else { made(inout types, inout s, old.form, of, parts, old.size) }
+}
+
+pub fn is_numeric(ty: u32) -> bool !{} { ty >= 1 && ty <= F64 }
+
+pub fn is_integer(ty: u32) -> bool !{} { ty >= 1 && ty <= USIZE }
+
+pub fn list_length(types: Types, list: u32) -> u32 !{panic} {
+    var count = 0_u32;
+    var part = list;
+    while part != 0 {
+        count = count + 1;
+        part = types[usize(part)].parts;
+    };
+    count
+}
+
+pub fn last_part(pieces: Pieces, node: usize) -> u32 !{panic} {
+    var part = pieces[node].part;
+    if part == NONE { return NONE; };
+    while pieces[usize(part)].after != NONE { part = pieces[usize(part)].after; };
+    part
+}
+
+// Whether a type or a list has this type parameter in it.
+pub fn mentions(types: Types, ty: u32, parameter: u32) -> bool !{panic} {
+    let whole = types[usize(ty)];
+    if ty == 0 || !whole.open { return false; };
+    if whole.form == Form::Parameter { return whole.of == parameter; };
+    let inner = whole.form == Form::Array || whole.form == Form::Function || whole.form == Form::Part;
+    (inner && mentions(types, whole.of, parameter)) || mentions(types, whole.parts, parameter)
+}

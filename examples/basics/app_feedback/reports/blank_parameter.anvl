@@ -1,0 +1,7 @@
+module main;
+
+// Only a variable can leave its type open. This stops with a raw internal error,
+// `Source("InvalidCanonicalType")`, instead of a line and a reason.
+fn double(n: _) -> u32 !{panic} { n * 2 }
+
+fn main() -> u32 !{panic} { double(21) }

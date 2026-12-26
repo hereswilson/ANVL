@@ -1,4 +1,4 @@
-# Scanning, parsing and resolving ANVL in ANVL
+# Scanning, parsing and checking ANVL in ANVL
 
 The compiler still uses its Rust front end. These standalone ANVL programs
 share a scanner and can run alongside it. Each file is a
@@ -6,8 +6,8 @@ share a scanner and can run alongside it. Each file is a
 needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
 For scanning, values, parsing and recovery, the Rust example provides
 independent expected outputs. It also joins their files into one source for
-`anvl build`, which takes a single file. The last two sections of programs, for
-imports and names, are compared with Rust in their tests.
+`anvl build`, which takes a single file. The last three sections of programs, for
+imports, names and types, are compared with Rust in their tests.
 
 ## Run a program
 
@@ -179,6 +179,52 @@ variable, constant and function in the bootstrap's own files. The checker keeps 
 record for types and the values of constants. There, a test renames one name after the
 other and requires both to report it. `bootstrap names FILE` prints the checker's record
 for a file. Add `PATH=FILE` for each module that it imports.
+
+## Give each expression its type
+
+[types.anvl](types.anvl) takes one file, finds its names as above and gives every
+expression a type. It checks that these types fit the ones that the file writes down, for
+variables, parameters, results, fields and cases.
+
+```sh
+for part in names tables written check members patterns contents coverage growth; do
+  modules="$modules --module $part=examples/bootstrap/$part.anvl"
+done
+target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
+```
+
+`$modules` starts with those of the section above. That file reads `token.span.end`, and
+the program prints `197 207 Token` and `197 216 u32`: the bytes of each expression and its
+type. [01_field_reject.anvl](../basics/self_host_checks/01_field_reject.anvl) asks for a
+field that only the outer record has, and gets `T3001 212 217 Span`, with the code that the
+Rust compiler gives it. What is wrong has no type, and nothing that depends on it is
+reported again.
+
+Each type is in a table once, so two types are equal when their places are. An expression
+is checked with the type that is asked for, if there is one. A plain number takes that type,
+and a generic call learns its type parameters from it and from the arguments. The program
+also finds:
+
+- a `match` that misses a value, or an arm that nothing reaches ([coverage.anvl](coverage.anvl));
+- a value that is copied or compared although something in it cannot be, and a type that
+  would contain itself ([contents.anvl](contents.anvl));
+- a generic function or type that needs ever larger copies of itself ([growth.anvl](growth.anvl)).
+
+It does not know yet what an import brings in. An expression that depends on one has no
+line. Who owns a value and what a function may do are questions for the next steps, and so
+is computing constants.
+
+The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compare four
+programs and more than 40 mistakes with hand-worked answers. Then compiled code checks every
+example without imports. On December 26, 2026 there were 488 right ones, and all of their
+15,512 expressions have the type that the Rust checker recorded. The wrong ones have the
+same first mistake in the same place, unless it belongs to a later step. Another test puts something else in the place of every
+expression of a program, and both must again say the same. `bootstrap types FILE` prints
+Rust's types for a file.
+
+They still differ in three ways. In a constant, Rust sometimes marks only a part of the
+value. It does not know the names in `let (a, b) = pair;`, while this program says that
+only `match` can take a value apart. And the parser here stops at 24 levels.
 
 ## Verify correctness and measure performance
 

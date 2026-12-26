@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1223,
+    "code_files": 1238,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1016,
+    "declared_scope_only": 1031,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 448,
-  "linked_files": 1466,
+  "linked_files": 1477,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -1143,7 +1143,7 @@
       ]
     },
     {
-      "path": "crates/anvl-elaborate/examples/support/bootstrap_names.rs",
+      "path": "crates/anvl-elaborate/examples/support/bootstrap_checker.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -2561,6 +2561,18 @@
     },
     {
       "path": "crates/anvl-elaborate/tests/support/bootstrap_resolve.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/support/bootstrap_types.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -7802,6 +7814,30 @@
       ]
     },
     {
+      "path": "examples/basics/app_feedback/reports/blank_in_a_type.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/blank_parameter.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/box_as_value.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/app_feedback/reports/box_read.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7955,6 +7991,22 @@
     },
     {
       "path": "examples/basics/app_feedback/reports/std_name_clash.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/table_from_call.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/table_in_record.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12282,7 +12334,39 @@
       ]
     },
     {
+      "path": "examples/bootstrap/check.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/contents.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/coverage.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/declare.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/growth.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12299,6 +12383,14 @@
     },
     {
       "path": "examples/bootstrap/literals.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/members.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12338,6 +12430,14 @@
       ]
     },
     {
+      "path": "examples/bootstrap/patterns.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/places.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -12362,7 +12462,31 @@
       ]
     },
     {
+      "path": "examples/bootstrap/tables.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/types.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/values.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/written.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

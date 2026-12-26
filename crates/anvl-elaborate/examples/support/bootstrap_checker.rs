@@ -1,29 +1,36 @@
-//! What the Rust compiler says each name stands for, in the format of names.anvl.
-//! The answers are the facts that its type checker keeps for the later steps, so this
-//! does not look up any name itself. The checker keeps none for names in types and in
-//! the values of constants.
+//! What the Rust compiler says each name stands for and which type each expression has,
+//! in the formats of names.anvl and types.anvl. The answers are the facts that its type
+//! checker keeps for the later steps, so this does not look up or infer anything itself.
+//! The checker keeps none for names in types and in the values of constants.
 use anvl_resolve::{
     ModuleInput, ResolveLimits, ResolvedModule, normalize_identifier, resolve_graph,
 };
-use anvl_spec::{SyntaxKind as K, TokenKind};
+use anvl_spec::{PRELUDE_NOMINAL_TYPES, SyntaxKind as K, TokenKind};
 use anvl_syntax::{
     LeafKind, LexLimits, NodeKind, ParseLimits, Parsed, SourceText, SyntaxNodeView as SyntaxNode,
     TreeLimits, lex, parse,
 };
 use anvl_type::{
-    CheckMode, CheckedBinderDescriptor, CheckedLoweringFacts, ConstConfig, PatternConfig,
-    TypeLimits, check_modules, source_expression_id,
+    CanonicalType, CheckMode, CheckedBinderDescriptor, CheckedGraph, CheckedLoweringFacts,
+    ConstConfig, ParameterMode, PatternConfig, TypeLimits, check_modules, source_expression_id,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 type Span = (usize, usize);
 
-pub enum Names {
-    /// The lines for declarations and values, and the places of the other names.
-    Accepted(BTreeSet<String>, BTreeSet<Span>),
-    /// The code of each diagnostic and the bytes it covers.
+/// What there is to say about the first file, or the code of each diagnostic in it and
+/// the bytes it covers.
+pub enum Checked<T> {
+    Accepted(T),
     Refused(Vec<(String, Span)>),
 }
+
+/// The lines for declarations and values, and the places of the other names.
+pub type Names = Checked<(BTreeSet<String>, BTreeSet<Span>)>;
+
+/// The type of every expression that the checker has recorded, and the bytes of each
+/// constant, because it records none for their values.
+pub type Types = Checked<(BTreeMap<Span, String>, Vec<Span>)>;
 
 fn parsed(source: &str) -> Option<Parsed> {
     let text = SourceText::new(source.as_bytes());
@@ -36,8 +43,11 @@ fn parsed(source: &str) -> Option<Parsed> {
 }
 
 /// Check `(path, source)` files and describe the first one. `None` if one of them does
-/// not parse.
-pub fn names(files: &[(&str, &str)]) -> Option<Names> {
+/// not parse. Without a diagnostic, the checker has stopped before it could say where.
+fn check<T>(
+    files: &[(&str, &str)],
+    describe: impl FnOnce(&Parsed, &ResolvedModule, &[ResolvedModule], &CheckedGraph) -> T,
+) -> Option<Checked<T>> {
     let parsed: Vec<_> = files
         .iter()
         .map(|(_, source)| parsed(source))
@@ -54,47 +64,130 @@ pub fn names(files: &[(&str, &str)]) -> Option<Names> {
         let first = |found: &&anvl_resolve::ResolveDiagnostic| found.module_path() == files[0].0;
         let found = resolved.diagnostics().iter().filter(first);
         let found = found.map(|d| (d.code().into(), (d.span().start, d.span().end)));
-        return Some(Names::Refused(found.collect()));
+        return Some(Checked::Refused(found.collect()));
     }
     let limits = TypeLimits::new(256, most, most, most, 128, most, 67_108_864).unwrap();
     let (constants, patterns) = (ConstConfig::core0(64).unwrap(), PatternConfig::core0());
-    let checked = check_modules(
+    let Ok(checked) = check_modules(
         &inputs,
         &resolved,
         limits,
         CheckMode::Build,
         constants,
         patterns,
-    )
-    .unwrap();
+    ) else {
+        return Some(Checked::Refused(Vec::new()));
+    };
     let module = resolved
         .modules()
         .iter()
         .find(|module| module.module_path() == files[0].0)?;
     if !checked.is_build_accepted() {
-        // An expression is `MODULE:START:END`. Those in other modules do not count.
-        let place = |label: &str| {
-            let (label, end) = label.rsplit_once(':')?;
-            let (path, start) = label.rsplit_once(':')?;
-            (path == files[0].0).then_some((start.parse().ok()?, end.parse().ok()?))
-        };
         let found = checked.diagnostics().iter();
-        let found = found.map(|d| (d.code().into(), place(d.expression()).unwrap_or_default()));
-        return Some(Names::Refused(found.collect()));
+        let found = found.map(|d| {
+            let place = place(d.expression(), files[0].0);
+            (d.code().into(), place.unwrap_or_default())
+        });
+        return Some(Checked::Refused(found.collect()));
     }
-    let mut walk = Walk {
-        module,
-        facts: checked.lowering_facts(),
-        items: BTreeMap::new(),
-        locals: BTreeMap::new(),
-        lines: BTreeSet::new(),
-        others: BTreeSet::new(),
-        constant: false,
+    let described = describe(&parsed[0], module, resolved.modules(), &checked);
+    Some(Checked::Accepted(described))
+}
+
+/// An expression is `MODULE:START:END`. Those in other modules do not count.
+fn place(label: &str, module: &str) -> Option<Span> {
+    let (label, end) = label.rsplit_once(':')?;
+    let (path, start) = label.rsplit_once(':')?;
+    (path == module).then_some((start.parse().ok()?, end.parse().ok()?))
+}
+
+/// What every name of the first file stands for.
+pub fn names(files: &[(&str, &str)]) -> Option<Names> {
+    check(files, |parsed, module, _, checked| {
+        let mut walk = Walk {
+            module,
+            facts: checked.lowering_facts(),
+            items: BTreeMap::new(),
+            locals: BTreeMap::new(),
+            lines: BTreeSet::new(),
+            others: BTreeSet::new(),
+            constant: false,
+        };
+        let root = parsed.root().view();
+        walk.declarations(&root);
+        walk.uses(&root);
+        (walk.lines, walk.others)
+    })
+}
+
+/// The type of every expression of the first file.
+pub fn types(files: &[(&str, &str)]) -> Option<Types> {
+    check(files, |parsed, module, modules, checked| {
+        let expressions = checked.expressions().iter();
+        let own = expressions
+            .filter_map(|found| Some((place(found.id(), module.module_path())?, found.ty())));
+        let types = own.map(|(place, ty)| (place, spelled(ty, modules)));
+        let root = parsed.root().view();
+        let items = children(&root, K::Item).filter_map(|item| child(&item, K::ConstDecl));
+        let constants = items.map(|item| (item.text_range().start, item.text_range().end));
+        (types.collect(), constants.collect())
+    })
+}
+
+/// A type as a program writes it. `#0` is the first type parameter of the item.
+fn spelled(ty: &CanonicalType, modules: &[ResolvedModule]) -> String {
+    let list = |types: &[CanonicalType]| {
+        let types = types.iter().map(|ty| spelled(ty, modules));
+        types.collect::<Vec<_>>().join(", ")
     };
-    let root = parsed[0].root().view();
-    walk.declarations(&root);
-    walk.uses(&root);
-    Some(Names::Accepted(walk.lines, walk.others))
+    match ty {
+        CanonicalType::Primitive(primitive) => primitive.as_str().into(),
+        CanonicalType::Nominal { symbol, arguments } => {
+            let known = PRELUDE_NOMINAL_TYPES
+                .iter()
+                .find(|nominal| nominal.symbol == symbol.as_ref());
+            let mut declared = modules.iter().flat_map(ResolvedModule::symbols);
+            let name = match known {
+                Some(known) => known.name,
+                None => {
+                    let found = declared.find(|found| found.id() == symbol.as_ref());
+                    found.expect("a type is declared").normalized_name()
+                }
+            };
+            if arguments.is_empty() {
+                name.into()
+            } else {
+                format!("{name}<{}>", list(arguments))
+            }
+        }
+        CanonicalType::Tuple(parts) if parts.len() == 1 => format!("({},)", list(parts)),
+        CanonicalType::Tuple(parts) => format!("({})", list(parts)),
+        CanonicalType::Array { element, length } => {
+            format!("[{}; {length}]", spelled(element, modules))
+        }
+        CanonicalType::Function {
+            parameters,
+            result,
+            effects,
+        } => {
+            let parameters = parameters.iter().map(|parameter| {
+                let mode = match parameter.mode {
+                    ParameterMode::Read => "",
+                    ParameterMode::Write => "inout ",
+                    ParameterMode::Take => "take ",
+                };
+                format!("{mode}{}", spelled(&parameter.ty, modules))
+            });
+            let effects: Vec<_> = effects.iter().map(|effect| effect.as_str()).collect();
+            format!(
+                "fn({}) -> {} !{{{}}}",
+                parameters.collect::<Vec<_>>().join(", "),
+                spelled(result, modules),
+                effects.join(", ")
+            )
+        }
+        CanonicalType::Parameter { ordinal } => format!("#{ordinal}"),
+    }
 }
 
 struct Walk<'a> {

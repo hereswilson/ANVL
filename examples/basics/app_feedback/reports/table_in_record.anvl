@@ -1,0 +1,16 @@
+module main;
+
+// `sum` reads one number from each table. In a record, both tables are copied for that, so
+// `--native` refuses this with "native stack storage budget". It works, and takes
+// nanoseconds for each call, if `sum` has the two tables as parameters of their own.
+struct Tables { a: [u64; 400000], b: [u64; 400000], }
+
+fn sum(tables: Tables, i: usize) -> u64 !{panic} { tables.a[i] + tables.b[i] }
+
+// 1000 * (1 + 2)
+fn main() -> u64 !{panic} {
+    let tables = Tables { a: [1_u64; 400000], b: [2_u64; 400000] };
+    var total = 0_u64;
+    for i in 0_usize..1000 { total = total + sum(tables, i); };
+    total
+}

@@ -1,0 +1,8 @@
+module main;
+
+// `box` has the type that `keep` asks for. The checks pass, and then this stops with a raw
+// internal error, `Source("MissingFact(\"function_value_target\")")`. `fn wrap(take n: u32)
+// -> Box<u32> !{alloc} { box(n) }` works in its place.
+fn keep(store: fn(take u32) -> Box<u32> !{alloc}) -> u32 !{alloc} { unbox(store(5)) }
+
+fn main() -> u32 !{alloc} { keep(box) }

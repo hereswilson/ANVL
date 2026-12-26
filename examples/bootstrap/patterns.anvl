@@ -1,0 +1,248 @@
+use check::{check, check_core, decides, fit, is_plain, join, needs_context};
+use coverage::check_coverage;
+use lexer::Kind;
+use members::known_values;
+use names::Meaning;
+use parser::Syntax;
+use tables::{
+    BOOL, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
+    count_parts, find_member, last_part, list_length, replaced, report,
+};
+
+pub fn check_match(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, wanted: u32
+) -> u32 !{panic} {
+    let subject = usize(pieces[node].part);
+    let matched = check(inout pieces, inout words, inout types, inout s, subject, NONE);
+    var result = wanted;
+    var looked = false;
+    var decided = NONE;
+    var arm = pieces[subject].after;
+    while arm != NONE {
+        let this = usize(arm);
+        let value = usize(last_part(pieces, this));
+        var asked = if wanted == NONE && result == NEVER { NONE } else { result };
+        // `0` in an arm has the type of `n` in a later one.
+        if wanted == NONE && asked == NONE && is_plain(pieces, words, value) {
+            if !looked {
+                let after = pieces[this].after;
+                decided = look_ahead(inout pieces, inout words, inout types, inout s, after, matched);
+                looked = true;
+            };
+            asked = decided;
+        };
+        let early = pieces[this].found == 0;
+        let ty = if early { let known = pieces[this].ty; fit(inout pieces, types, value, known, asked) }
+            else { check_arm(inout pieces, inout words, inout types, inout s, this, matched, asked) };
+        if early {
+            pieces[this].found = NONE;
+            pieces[this].ty = UNKNOWN;
+        };
+        if wanted == NONE || wanted == UNKNOWN {
+            result = if result == NONE { ty } else { join(inout pieces, this, result, ty) };
+        };
+        arm = pieces[this].after;
+    };
+    if matched != UNKNOWN && is_sound(pieces, subject + 1, node) {
+        check_coverage(inout pieces, words, inout types, inout s, node, matched);
+    };
+    fit(inout pieces, types, node, if result == NONE { NEVER } else { result }, wanted)
+}
+
+// Whether nothing is wrong from one piece up to another, and no pattern has an unknown type.
+fn is_sound(pieces: Pieces, from: usize, to: usize) -> bool !{panic} {
+    for i in from..to {
+        if pieces[i].mistake != Mistake::Nothing || pieces[i].found == 0 { return false; };
+    };
+    true
+}
+
+// The type that a plain number takes from an arm after it. An arm that is checked for this
+// keeps its type, and has 0 in `found`.
+fn look_ahead(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, from: u32, matched: u32
+) -> u32 !{panic} {
+    var arm = from;
+    while arm != NONE {
+        let this = usize(arm);
+        let value = usize(last_part(pieces, this));
+        if !is_plain(pieces, words, value) && !needs_context(pieces, words, types, value) {
+            let ty = check_arm(inout pieces, inout words, inout types, inout s, this, matched, NONE);
+            pieces[this].ty = ty;
+            pieces[this].found = 0;
+            if ty != NEVER { return decides(ty); };
+        };
+        arm = pieces[this].after;
+    };
+    NONE
+}
+
+fn check_arm(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, matched: u32, wanted: u32
+) -> u32 !{panic} {
+    let pattern = usize(pieces[node].part);
+    check_pattern(inout pieces, inout words, inout types, inout s, pattern, matched);
+    var value = usize(pieces[pattern].after);
+    if words[usize(pieces[pattern].end)].kind == Kind::KwIf {
+        check(inout pieces, inout words, inout types, inout s, value, BOOL);
+        value = usize(pieces[value].after);
+    };
+    check(inout pieces, inout words, inout types, inout s, value, wanted)
+}
+
+// Compare a pattern with the type of what it matches, and give its names their types.
+pub fn check_pattern(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, ty: u32
+) !{panic} {
+    // `_` has no parts.
+    if pieces[node].part == NONE { return; };
+    let part = usize(pieces[node].part);
+    let whole = types[usize(ty)];
+    if ty == UNKNOWN && pieces[part].kind != Syntax::Identifier { pieces[part].found = 0; };
+    match pieces[part].kind {
+        Syntax::Identifier => { words[usize(pieces[part].first)].ty = ty; },
+        Syntax::Literal => {
+            let core = if pieces[part].part == NONE { part } else { usize(pieces[part].part) };
+            check_core(inout pieces, inout words, inout types, inout s, core, ty);
+        },
+        Syntax::TuplePattern => {
+            let first = pieces[part].part;
+            let count = count_parts(pieces, part, Syntax::Pattern);
+            let tuple = whole.form == Form::Tuple && list_length(types, whole.parts) == count;
+            let fits = if first == NONE { ty == UNIT } else { tuple };
+            if ty != UNKNOWN && !fits { report(inout pieces, part, Mistake::Mismatch, ty, NONE); };
+            let list = if fits { whole.parts } else { 0 };
+            check_patterns(inout pieces, inout words, inout types, inout s, first, list);
+        },
+        Syntax::VariantPattern => {
+            let first = pieces[usize(pieces[part].part)].after;
+            let values = case_values(inout pieces, words, inout types, inout s, part, ty);
+            check_patterns(inout pieces, inout words, inout types, inout s, first, values);
+        },
+        _ => { check_field_patterns(inout pieces, inout words, inout types, inout s, part, ty); },
+    };
+}
+
+// The patterns from `part` on. If the list ends early, the types are unknown.
+fn check_patterns(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, from: u32, list: u32
+) !{panic} {
+    var part = from;
+    var rest = list;
+    while part != NONE {
+        let ty = types[usize(rest)];
+        check_pattern(
+            inout pieces, inout words, inout types, inout s, usize(part), if rest == 0 { UNKNOWN } else { ty.of }
+        );
+        rest = if rest == 0 { 0 } else { ty.parts };
+        part = pieces[usize(part)].after;
+    };
+}
+
+// The types of the values that a case in a pattern holds, or 0.
+fn case_values(
+    inout pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize, ty: u32
+) -> u32 !{panic} {
+    let name = usize(pieces[usize(pieces[node].part)].end) - 1;
+    let whole = types[usize(ty)];
+    let owner = words[name - 2];
+    if words[name].meaning == Meaning::Unknown {
+        let other = words[usize(owner.spelling)].item;
+        report(inout pieces, node, if other == NONE { Mistake::NoName } else { Mistake::Mismatch }, NONE, NONE);
+        return 0;
+    };
+    var values = 0_u32;
+    match owner.meaning {
+        Meaning::BuiltIn => {
+            if ty == UNKNOWN { return 0; };
+            if owner.known < OPTION { report(inout pieces, node, Mistake::NoName, NONE, NONE); return 0; };
+            if whole.form != Form::Known || whole.of != owner.known {
+                report(inout pieces, node, Mistake::Mismatch, ty, NONE);
+                return 0;
+            };
+            if owner.known != OPTION && owner.known != RESULT { return 0; };
+            values = known_values(inout types, inout s, owner.known, words[name].known);
+        },
+        Meaning::Named(declared) => {
+            let item = words[usize(declared)].node;
+            if item == NONE || ty == UNKNOWN { return 0; };
+            if pieces[usize(item)].kind == Syntax::TypeAlias {
+                report(inout pieces, node, Mistake::Mismatch, ty, NONE);
+                return 0;
+            };
+            if whole.form != Form::Declared || whole.of != declared {
+                report(inout pieces, node, Mistake::Mismatch, ty, NONE);
+                return 0;
+            };
+            let found = find_member(words, declared, name);
+            let case = found != NONE && pieces[usize(item)].kind == Syntax::EnumDecl;
+            values = if case { words[usize(found)].ty } else { NONE };
+        },
+        _ => {},
+    };
+    if values == NONE { report(inout pieces, node, Mistake::NoCase, NONE, ty); return 0; };
+    let given = count_parts(pieces, node, Syntax::Pattern);
+    if list_length(types, values) != given {
+        report(inout pieces, node, Mistake::Count, list_length(types, values), given);
+        return 0;
+    };
+    if values == 0 { 0 } else { replaced(inout types, inout s, values, whole.parts) }
+}
+
+// The fields of a struct, or of a case with named fields.
+fn check_field_patterns(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, ty: u32
+) !{panic} {
+    let path = usize(pieces[node].part);
+    let name = usize(pieces[path].end) - 1;
+    let member = words[name].meaning == Meaning::Member;
+    let whole = types[usize(ty)];
+    let declared = match if member { words[name - 2].meaning } else { words[name].meaning } {
+        Meaning::Named(token) => token,
+        Meaning::BuiltIn => { report(
+            inout pieces, node, if member { Mistake::NoName } else { Mistake::Mismatch }, NONE, NONE
+        ); NONE },
+        _ => { report(inout pieces, node, Mistake::NoName, NONE, NONE); NONE },
+    };
+    let item = if declared == NONE { NONE } else { words[usize(declared)].node };
+    var owner = NONE;
+    if item != NONE && ty != UNKNOWN {
+        if pieces[usize(item)].kind == Syntax::TypeAlias { report(inout pieces, node, Mistake::Mismatch, ty, NONE); }
+        else if whole.form != Form::Declared || whole.of != declared {
+            report(inout pieces, node, Mistake::Mismatch, ty, NONE);
+        }
+        else {
+            owner = if member { find_member(words, declared, name) } else { declared };
+            if owner == NONE { report(inout pieces, node, Mistake::NoCase, NONE, ty); };
+        };
+    };
+    var rest = false;
+    var count = 0_u32;
+    var part = pieces[path].after;
+    while part != NONE {
+        let field = usize(part);
+        let pattern = pieces[field].part;
+        if pieces[field].kind == Syntax::RecordRestPattern { rest = true; } else {
+            let token = usize(pieces[field].first);
+            let found = if owner == NONE { NONE } else { find_member(words, owner, token) };
+            if owner != NONE && found == NONE { report(inout pieces, field, Mistake::NoField, NONE, ty); };
+            if found != NONE && words[usize(found)].seen == u32(node) {
+                report(inout pieces, field, Mistake::FieldTwice, NONE, ty);
+            };
+            if found != NONE { words[usize(found)].seen = u32(node); };
+            let inner = if found == NONE { UNKNOWN } else {
+                let written = words[usize(found)].ty;
+                replaced(inout types, inout s, written, whole.parts)
+            };
+            let nested = pieces[usize(pattern)].after;
+            if nested == NONE { words[token].ty = inner; }
+            else { check_pattern(inout pieces, inout words, inout types, inout s, usize(nested), inner); };
+            count = count + 1;
+        };
+        part = pieces[field].after;
+    };
+    if owner != NONE && !rest && count != count_parts(pieces, usize(words[usize(owner)].node), Syntax::FieldDecl) {
+        report(inout pieces, node, Mistake::MissingField, NONE, ty);
+    };
+}

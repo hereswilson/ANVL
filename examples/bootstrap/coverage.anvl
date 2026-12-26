@@ -1,0 +1,342 @@
+use lexer::Kind;
+use names::Meaning;
+use parser::Syntax;
+use tables::{
+    BOOL, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words, entry,
+    find_member, member_name, replaced, report,
+};
+
+// Whether a match handles every value, and whether each arm can be reached.
+//
+// The arms so far are rows of patterns, one for each value that is still to be looked at.
+// To find a value that none of them takes, look at the first pattern of each row: for one
+// case, keep the rows that take it and put what the case holds in front of the others.
+// This is the algorithm of Maranget, "Warnings for pattern matching" (2007), section 3.
+
+// A list of patterns. NONE is one that takes everything.
+struct Cell { pattern: u32, rest: u32, }
+
+// Rows and cells that are in use. Both are given back when a question is answered. `steps`
+// counts the questions, because a few arms can lead to millions of them.
+struct Used { rows: u32, cells: u32, steps: u32, }
+
+// One way to build a value: a case, a struct, a tuple or a literal. `values` is the list
+// of what it holds.
+struct Way { kind: u32, name: u32, value: u64, values: u32, }
+
+// The kinds of ways. A case has the token or the known name of the case as its name.
+const WHOLE: u32 = 1;
+const CASE: u32 = 2;
+const KNOWN_CASE: u32 = 3;
+const LITERAL: u32 = 4;
+
+const ROWS: u32 = 8192;
+const CELLS: u32 = 16384;
+const STEPS: u32 = 1000000;
+
+pub fn check_coverage(
+    inout pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize, matched: u32
+) !{panic} {
+    var rows = [0_u32; 8192];
+    var cells = [Cell { pattern: NONE, rest: 0 }; 16384];
+    // The first cell is the end of every list.
+    var used = Used { rows: 0, cells: 1, steps: 0 };
+    let types_left = entry(inout types, inout s, Form::Part, matched, 0, 0);
+    var kept = 0_u32;
+    var arm = pieces[usize(pieces[node].part)].after;
+    while arm != NONE {
+        let pattern = pieces[usize(arm)].part;
+        let row = add(inout cells, inout used, pattern, 0);
+        if !is_useful(
+            pieces, words, inout types, inout s, inout rows, inout cells, inout used, 0, kept, row, types_left
+        ) {
+            report(inout pieces, usize(pattern), Mistake::NeverReached, NONE, NONE);
+        } else if words[usize(pieces[usize(pattern)].end)].kind != Kind::KwIf {
+            // An arm with a condition may not take a value that its pattern takes.
+            rows[usize(kept)] = row;
+            kept = kept + 1;
+            used.rows = kept;
+        };
+        arm = pieces[usize(arm)].after;
+    };
+    let all = add(inout cells, inout used, NONE, 0);
+    if is_useful(pieces, words, inout types, inout s, inout rows, inout cells, inout used, 0, kept, all, types_left) {
+        report(inout pieces, node, Mistake::MissingCase, NONE, matched);
+    };
+}
+
+fn add(inout cells: [Cell; 16384], inout used: Used, pattern: u32, rest: u32) -> u32 !{panic} {
+    if used.cells == CELLS { panic("this match has too many patterns"); };
+    let place = used.cells;
+    cells[usize(place)] = Cell { pattern: pattern, rest: rest };
+    used.cells = place + 1;
+    place
+}
+
+// Whether the patterns of `row` take values that no row from `first` up to `end` takes.
+// `left` has the type of each.
+fn is_useful(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout rows: [u32; 8192], inout cells: [Cell; 16384], inout used: Used,
+    first: u32, end: u32, row: u32, left: u32
+) -> bool !{panic} {
+    if row == 0 { return first == end; };
+    if used.steps == STEPS { panic("this match has too many cases"); };
+    used.steps = used.steps + 1;
+    let before = used;
+    let head = cells[usize(row)];
+    let ty = types[usize(left)].of;
+    let others = types[usize(left)].parts;
+    let pattern = inner_pattern(pieces, head.pattern);
+    var found = false;
+    if pattern != NONE {
+        let way = way_of(pieces, words, inout types, inout s, usize(pattern), ty);
+        found = goes_on(
+            pieces, words, inout types, inout s, inout rows, inout cells, inout used, first, end, head, way, others
+        );
+    } else {
+        // Try every way to build such a value. If there is no end to them, look only at
+        // the rows that take all of them.
+        let count = count_ways(pieces, words, types, ty);
+        if count == NONE {
+            for i in first..end {
+                let other = cells[usize(rows[usize(i)])];
+                if inner_pattern(pieces, other.pattern) == NONE { push(inout rows, inout used, other.rest); };
+            };
+            let last = used.rows;
+            found = is_useful(
+                pieces, words, inout types, inout s, inout rows, inout cells, inout used, before.rows, last, head.rest,
+                others
+            );
+        } else {
+            for i in 0..count {
+                if !found {
+                    let way = nth_way(pieces, words, inout types, inout s, ty, i);
+                    found = goes_on(
+                        pieces, words, inout types, inout s, inout rows, inout cells, inout used, first, end, head,
+                        way, others
+                    );
+                };
+            };
+        };
+    };
+    used.rows = before.rows;
+    used.cells = before.cells;
+    found
+}
+
+fn push(inout rows: [u32; 8192], inout used: Used, row: u32) !{panic} {
+    if used.rows == ROWS { panic("this match has too many patterns"); };
+    rows[usize(used.rows)] = row;
+    used.rows = used.rows + 1;
+}
+
+// Go on with the values that are built this way, and with what they hold.
+fn goes_on(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout rows: [u32; 8192], inout cells: [Cell; 16384], inout used: Used,
+    first: u32, end: u32, head: Cell, way: Way, others: u32
+) -> bool !{panic} {
+    let before = used;
+    for i in first..end {
+        let row = cells[usize(rows[usize(i)])];
+        let pattern = inner_pattern(pieces, row.pattern);
+        let same = pattern == NONE || is_way(pieces, words, usize(pattern), way);
+        if same {
+            let longer = unfold(pieces, words, types, inout cells, inout used, pattern, way, row.rest);
+            push(inout rows, inout used, longer);
+        };
+    };
+    let pattern = inner_pattern(pieces, head.pattern);
+    let row = unfold(pieces, words, types, inout cells, inout used, pattern, way, head.rest);
+    let left = joined(inout types, inout s, way.values, others);
+    let last = used.rows;
+    let found = is_useful(
+        pieces, words, inout types, inout s, inout rows, inout cells, inout used, before.rows, last, row, left
+    );
+    used.rows = before.rows;
+    used.cells = before.cells;
+    found
+}
+
+// The first list and then the second.
+fn joined(inout types: Types, inout s: State, one: u32, other: u32) -> u32 !{panic} {
+    if one == 0 { return other; };
+    let part = types[usize(one)];
+    let rest = joined(inout types, inout s, part.parts, other);
+    entry(inout types, inout s, Form::Part, part.of, rest, 0)
+}
+
+// What stands in a pattern, or NONE for `_` and a name, which take everything.
+fn inner_pattern(pieces: Pieces, pattern: u32) -> u32 !{panic} {
+    if pattern == NONE || pieces[usize(pattern)].kind != Syntax::Pattern { return pattern; };
+    let part = pieces[usize(pattern)].part;
+    if part == NONE || pieces[usize(part)].kind == Syntax::Identifier { NONE } else { part }
+}
+
+// The way that a pattern describes. `ty` is the type of what it matches.
+fn way_of(pieces: Pieces, words: Words, inout types: Types, inout s: State, pattern: usize, ty: u32) -> Way !{panic} {
+    let piece = pieces[pattern];
+    let whole = types[usize(ty)];
+    if piece.kind == Syntax::Literal {
+        let word = words[usize(piece.first)];
+        let value = match word.kind { Kind::KwTrue => 1, Kind::KwFalse => 0, _ => word.value, };
+        return Way { kind: LITERAL, name: 0, value: value, values: 0 };
+    };
+    if piece.kind == Syntax::TuplePattern { return Way { kind: WHOLE, name: 0, value: 0, values: whole.parts }; };
+    let name = usize(pieces[usize(piece.part)].end) - 1;
+    if words[name].meaning != Meaning::Member { return whole_way(pieces, words, inout types, inout s, ty); };
+    if whole.form == Form::Known {
+        return known_way(inout types, inout s, words[name].known, whole.parts);
+    };
+    case_way(pieces, words, inout types, inout s, find_member(words, whole.of, name), whole.parts)
+}
+
+// Whether a pattern describes this way.
+fn is_way(pieces: Pieces, words: Words, pattern: usize, way: Way) -> bool !{panic} {
+    if way.kind == WHOLE { return true; };
+    let piece = pieces[pattern];
+    if way.kind == LITERAL {
+        let word = words[usize(piece.first)];
+        let value = match word.kind { Kind::KwTrue => 1, Kind::KwFalse => 0, _ => word.value, };
+        return way.value == value;
+    };
+    let name = words[usize(pieces[usize(piece.part)].end) - 1];
+    if way.kind == KNOWN_CASE { return name.known == way.name; };
+    name.spelling == words[usize(way.name)].spelling
+}
+
+// How many ways there are to build a value of this type, or NONE if they have no end.
+fn count_ways(pieces: Pieces, words: Words, types: Types, ty: u32) -> u32 !{panic} {
+    let whole = types[usize(ty)];
+    if ty == NEVER { return 0; };
+    if ty == BOOL { return 2; };
+    if ty == UNIT || whole.form == Form::Tuple { return 1; };
+    if whole.form == Form::Known {
+        return if whole.of == OPTION || whole.of == RESULT || whole.of == 24 { 2 } else { NONE };
+    };
+    if whole.form != Form::Declared { return NONE; };
+    let item = usize(words[usize(whole.of)].node);
+    if pieces[item].kind == Syntax::StructDecl { return 1; };
+    var count = 0_u32;
+    var part = pieces[item].part;
+    while part != NONE {
+        if pieces[usize(part)].kind == Syntax::VariantDecl { count = count + 1; };
+        part = pieces[usize(part)].after;
+    };
+    count
+}
+
+fn nth_way(pieces: Pieces, words: Words, inout types: Types, inout s: State, ty: u32, index: u32) -> Way !{panic} {
+    let whole = types[usize(ty)];
+    if ty == BOOL { return Way { kind: LITERAL, name: 0, value: u64(index), values: 0 }; };
+    if whole.form == Form::Known {
+        let name = (if whole.of == OPTION { 26 } else if whole.of == RESULT { 28 } else { 30 }) + index;
+        return known_way(inout types, inout s, name, whole.parts);
+    };
+    if whole.form != Form::Declared { return Way { kind: WHOLE, name: 0, value: 0, values: whole.parts }; };
+    let item = usize(words[usize(whole.of)].node);
+    if pieces[item].kind == Syntax::StructDecl { return whole_way(pieces, words, inout types, inout s, ty); };
+    var count = 0_u32;
+    var part = pieces[item].part;
+    loop {
+        let piece = pieces[usize(part)];
+        if piece.kind == Syntax::VariantDecl {
+            if count == index { return case_way(pieces, words, inout types, inout s, piece.first, whole.parts); };
+            count = count + 1;
+        };
+        part = piece.after;
+    }
+}
+
+// A case of a known type. Some and Ok hold its first argument, and Err the second.
+fn known_way(inout types: Types, inout s: State, name: u32, arguments: u32) -> Way !{panic} {
+    var values = 0_u32;
+    if name == 26 || name == 28 || name == 29 {
+        let part = if name == 29 { types[usize(arguments)].parts } else { arguments };
+        let ty = types[usize(part)].of;
+        values = entry(inout types, inout s, Form::Part, ty, 0, 0);
+    };
+    Way { kind: KNOWN_CASE, name: name, value: 0, values: values }
+}
+
+fn case_way(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, name: u32, arguments: u32
+) -> Way !{panic} {
+    let node = usize(words[usize(name)].node);
+    let list = words[usize(name)].ty;
+    let values = if list == 0 { field_list(pieces, words, inout types, inout s, pieces[node].part, arguments) }
+        else { replaced(inout types, inout s, list, arguments) };
+    Way { kind: CASE, name: name, value: 0, values: values }
+}
+
+fn whole_way(pieces: Pieces, words: Words, inout types: Types, inout s: State, ty: u32) -> Way !{panic} {
+    let whole = types[usize(ty)];
+    let node = usize(words[usize(whole.of)].node);
+    let values = field_list(pieces, words, inout types, inout s, pieces[node].part, whole.parts);
+    Way { kind: WHOLE, name: whole.of, value: 0, values: values }
+}
+
+// The types of the fields from `part` on, in the order in which they are declared.
+fn field_list(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, part: u32, arguments: u32
+) -> u32 !{panic} {
+    if part == NONE { return 0; };
+    let piece = pieces[usize(part)];
+    let rest = field_list(pieces, words, inout types, inout s, piece.after, arguments);
+    if piece.kind != Syntax::FieldDecl { return rest; };
+    let written = words[usize(member_name(words, piece.first))].ty;
+    let ty = replaced(inout types, inout s, written, arguments);
+    entry(inout types, inout s, Form::Part, ty, rest, 0)
+}
+
+// The patterns for what this way holds, and then `rest`.
+fn unfold(
+    pieces: Pieces, words: Words, types: Types, inout cells: [Cell; 16384], inout used: Used,
+    pattern: u32, way: Way, rest: u32
+) -> u32 !{panic} {
+    if way.values == 0 { return rest; };
+    if pattern != NONE && pieces[usize(pattern)].kind == Syntax::RecordPattern {
+        let node = usize(words[usize(way.name)].node);
+        return unfold_fields(pieces, words, inout cells, inout used, usize(pattern), pieces[node].part, rest);
+    };
+    unfold_values(pieces, types, inout cells, inout used, first_pattern(pieces, pattern), way.values, rest)
+}
+
+fn first_pattern(pieces: Pieces, pattern: u32) -> u32 !{panic} {
+    if pattern == NONE { return NONE; };
+    var part = pieces[usize(pattern)].part;
+    while part != NONE && pieces[usize(part)].kind != Syntax::Pattern { part = pieces[usize(part)].after; };
+    part
+}
+
+fn unfold_values(
+    pieces: Pieces, types: Types, inout cells: [Cell; 16384], inout used: Used, pattern: u32, values: u32, rest: u32
+) -> u32 !{panic} {
+    if values == 0 { return rest; };
+    let after = if pattern == NONE { NONE } else { pieces[usize(pattern)].after };
+    let others = unfold_values(pieces, types, inout cells, inout used, after, types[usize(values)].parts, rest);
+    add(inout cells, inout used, pattern, others)
+}
+
+// The pattern for each field that the item declares from `part` on.
+fn unfold_fields(
+    pieces: Pieces, words: Words, inout cells: [Cell; 16384], inout used: Used, pattern: usize, part: u32, rest: u32
+) -> u32 !{panic} {
+    if part == NONE { return rest; };
+    let piece = pieces[usize(part)];
+    let others = unfold_fields(pieces, words, inout cells, inout used, pattern, piece.after, rest);
+    if piece.kind != Syntax::FieldDecl { return others; };
+    let spelling = words[usize(member_name(words, piece.first))].spelling;
+    var given = NONE;
+    var field = pieces[pattern].part;
+    while field != NONE {
+        let here = pieces[usize(field)];
+        // Without a pattern of its own, a field takes everything.
+        if here.kind == Syntax::FieldPattern && words[usize(here.first)].spelling == spelling {
+            given = pieces[usize(here.part)].after;
+        };
+        field = here.after;
+    };
+    add(inout cells, inout used, given, others)
+}

@@ -18,9 +18,11 @@ connect imports across files with `Map` and `Vec`. Their bindings and errors
 match the Rust resolver on generated graphs and on the bootstrap's own files,
 except for the look-alike name warning. A [third program](examples/bootstrap/README.md#find-what-each-name-stands-for)
 finds the declaration of every name inside one file, in one pass over the table of
-nodes. It agrees with the Rust checker on every file of the bootstrap. Next give each
-expression a type, starting with the types that a file writes down and the cases and
-fields that they have.
+nodes. It agrees with the Rust checker on every file of the bootstrap. A
+[fourth](examples/bootstrap/README.md#give-each-expression-its-type) gives each expression
+of a file its type and finds the mistakes. It agrees with Rust on every example without
+imports. Next give it the types that imports bring in, then check who owns each value, and
+then what each function may do.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

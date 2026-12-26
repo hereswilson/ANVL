@@ -1,0 +1,8 @@
+module main;
+
+// A type with `_` in it is not compared with the value. So this compiles, and `count` is
+// a `u32`.
+fn main() -> u32 !{} {
+    let count: Option<_> = 5_u32;
+    count
+}

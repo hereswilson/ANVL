@@ -1,0 +1,15 @@
+module main;
+
+struct Pair { left: u32, right: u32, }
+
+// The table takes 9 MB, and compiled code allows 16 MB for each function. A table that a
+// call returns is stored twice, so `--native` refuses this with "native stack storage
+// budget". It works if `main` writes `[Pair { ... }; 1100000]` itself.
+fn table() -> [Pair; 1100000] !{} { [Pair { left: 1, right: 2 }; 1100000] }
+
+// 5 + 2
+fn main() -> u32 !{panic} {
+    var pairs = table();
+    pairs[1].left = 5;
+    pairs[1].left + pairs[2].right
+}

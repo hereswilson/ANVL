@@ -8,8 +8,8 @@ use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit
 use anvl_syntax::{LexLimits, LexicalKind, SourceText, lex};
 use std::{collections::BTreeSet, num::NonZeroUsize};
 
-#[path = "../../examples/support/bootstrap_names.rs"]
-mod checker;
+#[path = "../../examples/support/bootstrap_checker.rs"]
+pub(super) mod checker;
 
 const DECLARE: &[u8] = include_bytes!("../../../../examples/bootstrap/declare.anvl");
 const RESOLVE: &[u8] = include_bytes!("../../../../examples/bootstrap/resolve.anvl");
@@ -242,7 +242,7 @@ fn paths_must_lead_to_their_name() {
 fn agree(compiled: &Compilation<()>, files: &[(&str, &str)]) -> usize {
     let source = files[0].1;
     let output = run_with_limits(compiled, source, 0, whole_source_limits());
-    let checker::Names::Accepted(expected, unrecorded) = checker::names(files).unwrap() else {
+    let checker::Names::Accepted((expected, unrecorded)) = checker::names(files).unwrap() else {
         panic!("the checker refuses {}", files[0].0);
     };
     let place = |line: &&str| {

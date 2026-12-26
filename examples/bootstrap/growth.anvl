@@ -1,0 +1,151 @@
+use parser::Syntax;
+use tables::{Form, Mistake, NONE, Pieces, Types, UNKNOWN, Words, member_name, report};
+
+// A generic item gets a copy for each type that it is used with. So it cannot use itself
+// with ever larger types, as `fn f<T>(x: T)` does when it calls `f(Option::Some(x))`.
+//
+// A type parameter leads to another one when the item passes it on. It grows on the way
+// if it becomes a part of something. A circle that grows has no end.
+
+struct Flow { from: u32, to: u32, grows: bool, next: u32, }
+
+// How many flows there are, and how many type parameters still wait to be looked at.
+struct Counts { flows: u32, waiting: u32, }
+
+const FLOWS: u32 = 8192;
+
+// `functions` tells whether to look at the functions or at the types.
+pub fn check_growth(inout pieces: Pieces, inout words: Words, types: Types, file: usize, functions: bool) !{panic} {
+    var flows = [Flow { from: 0, to: 0, grows: false, next: NONE }; 8192];
+    var waiting = [0_u32; 8192];
+    var counts = Counts { flows: 0, waiting: 0 };
+    var item = pieces[file].part;
+    while item != NONE {
+        let piece = pieces[usize(item)];
+        let node = if piece.kind == Syntax::Item { usize(piece.part) } else { file };
+        let kind = pieces[node].kind;
+        if functions && kind == Syntax::FunctionDecl {
+            for i in node + 1 - usize(pieces[node].size)..node {
+                let call = pieces[i];
+                if call.calls != NONE && uses(
+                    inout words, types, inout flows, inout waiting, inout counts, pieces[node].first, call.calls,
+                    call.given
+                ) {
+                    report(inout pieces, i, Mistake::Growing, NONE, NONE);
+                    return;
+                };
+            };
+        };
+        if !functions && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
+            for i in node + 1 - usize(pieces[node].size)..node {
+                let part = pieces[i].kind;
+                if part == Syntax::FieldDecl || part == Syntax::VariantDecl {
+                    let ty = words[usize(member_name(words, pieces[i].first))].ty;
+                    if stores(inout words, types, inout flows, inout waiting, inout counts, pieces[node].first, ty) {
+                        report(inout pieces, usize(pieces[node].part), Mistake::Growing, NONE, NONE);
+                        return;
+                    };
+                };
+            };
+        };
+        item = piece.after;
+    };
+}
+
+// Enter each generic type that a type is made of. The result of this and of the next two
+// functions is whether a circle grows now.
+fn stores(
+    inout words: Words, types: Types, inout flows: [Flow; 8192], inout waiting: [u32; 8192], inout counts: Counts,
+    item: u32, ty: u32
+) -> bool !{panic} {
+    let whole = types[usize(ty)];
+    if ty == UNKNOWN || !whole.open { return false; };
+    let inner = whole.form == Form::Array || whole.form == Form::Function || whole.form == Form::Part;
+    if whole.form == Form::Declared && uses(
+        inout words, types, inout flows, inout waiting, inout counts, item, whole.of, whole.parts
+    ) {
+        return true;
+    };
+    if inner && stores(inout words, types, inout flows, inout waiting, inout counts, item, whole.of) { return true; };
+    stores(inout words, types, inout flows, inout waiting, inout counts, item, whole.parts)
+}
+
+// The item that starts at the token `item` uses the item with the name `used` with these
+// types. Its own type parameters are two tokens after its name and two apart.
+fn uses(
+    inout words: Words, types: Types, inout flows: [Flow; 8192], inout waiting: [u32; 8192], inout counts: Counts,
+    item: u32, used: u32, given: u32
+) -> bool !{panic} {
+    var part = given;
+    var to = used + 2;
+    while part != 0 {
+        if enter(
+            inout words, types, inout flows, inout waiting, inout counts, item + 3, to, types[usize(part)].of, false
+        ) {
+            return true;
+        };
+        part = types[usize(part)].parts;
+        to = to + 2;
+    };
+    false
+}
+
+// The type parameter `to` stands for something with this type in it. `first` is the first
+// type parameter of the item that says so.
+fn enter(
+    inout words: Words, types: Types, inout flows: [Flow; 8192], inout waiting: [u32; 8192], inout counts: Counts,
+    first: u32, to: u32, ty: u32, grows: bool
+) -> bool !{panic} {
+    let whole = types[usize(ty)];
+    if !whole.open { return false; };
+    if whole.form == Form::Parameter {
+        let from = first + 2 * whole.of;
+        if returns(inout words, flows, inout waiting, inout counts, to, from, grows) { return true; };
+        if counts.flows == FLOWS { panic("too many generic calls"); };
+        flows[usize(counts.flows)] = Flow { from: from, to: to, grows: grows, next: words[usize(from)].next };
+        words[usize(from)].next = counts.flows;
+        counts.flows = counts.flows + 1;
+        return false;
+    };
+    let inner = whole.form == Form::Array || whole.form == Form::Function || whole.form == Form::Part;
+    let deeper = grows || whole.form != Form::Part;
+    if inner && enter(inout words, types, inout flows, inout waiting, inout counts, first, to, whole.of, deeper) {
+        return true;
+    };
+    enter(inout words, types, inout flows, inout waiting, inout counts, first, to, whole.parts, deeper)
+}
+
+// Whether the flows lead from one type parameter to another, and grow somewhere. Each is
+// looked at once as it is and once after it has grown.
+fn returns(
+    inout words: Words, flows: [Flow; 8192], inout waiting: [u32; 8192], inout counts: Counts,
+    from: u32, goal: u32, grows: bool
+) -> bool !{panic} {
+    let question = counts.flows;
+    counts.waiting = 0;
+    wait(inout words, inout waiting, inout counts, from, grows, question);
+    while counts.waiting != 0 {
+        counts.waiting = counts.waiting - 1;
+        let entry = waiting[usize(counts.waiting)];
+        let grew = entry % 2 == 1;
+        if entry / 2 == goal && grew { return true; };
+        var place = words[usize(entry / 2)].next;
+        while place != NONE {
+            let flow = flows[usize(place)];
+            wait(inout words, inout waiting, inout counts, flow.to, grew || flow.grows, question);
+            place = flow.next;
+        };
+    };
+    false
+}
+
+fn wait(
+    inout words: Words, inout waiting: [u32; 8192], inout counts: Counts, parameter: u32, grew: bool, question: u32
+) !{panic} {
+    let word = words[usize(parameter)];
+    if (if grew { word.asked } else { word.seen }) == question { return; };
+    if grew { words[usize(parameter)].asked = question; } else { words[usize(parameter)].seen = question; };
+    if counts.waiting == FLOWS { panic("too many type parameters"); };
+    waiting[usize(counts.waiting)] = parameter * 2 + (if grew { 1 } else { 0 });
+    counts.waiting = counts.waiting + 1;
+}

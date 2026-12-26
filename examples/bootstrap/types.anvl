@@ -1,0 +1,226 @@
+use check::{check_constant, check_function};
+use contents::check_storage;
+use growth::check_growth;
+use lexer::Kind;
+use names::resolve_names;
+use nfc::nfc;
+use parser::{Syntax, empty_tree, error_end, parse_file, parser, scan};
+use string_builder::{
+    StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new,
+};
+use tables::{
+    Form, Mistake, NONE, Pieces, State, Types, UNKNOWN, Words, basic_types, empty_pieces, empty_words,
+    enter_pieces, enter_words,
+};
+use written::{enter_item, read_item};
+
+// Give each expression of one file its type, and compare it with the types that the file
+// writes down: of variables, parameters, results, fields and cases. One line for each,
+// the parts before the whole, with the bytes that it covers:
+//
+//   START END TYPE             as in `197 207 Token`. `#0` is the first type parameter
+//   CODE START END [WANTED] [FOUND]
+//                              a mistake, with the code that the Rust compiler gives it
+//
+// What an import brings in is not known here. An expression that depends on it has no
+// line, and neither has one that this program does not understand yet. If the parser
+// refuses the file, the result is only "error END".
+fn main(src: text) -> text !{alloc, panic} { types_of(src) }
+
+pub fn types_of(src: text) -> text !{alloc, panic} {
+    var words = empty_words();
+    check_words(src, inout words)
+}
+
+// A function of its own, because compiled code has 16 MiB for the tables of each function.
+fn check_words(src: text, inout words: Words) -> text !{alloc, panic} {
+    var pieces = empty_pieces();
+    let count = match read_file(src, inout words, inout pieces) {
+        Result::Ok(nodes) => nodes,
+        Result::Err(end) => { return text::concat("error ", builder_decimal(end)); },
+    };
+    var types = basic_types();
+    var s = State { types: 19, result: NONE, wanted: NONE, given: NONE };
+    check_file(inout pieces, inout words, inout types, inout s, count - 1);
+    type_lines(src, pieces, words, types, count)
+}
+
+// Read the file into the two tables. Gives the number of pieces, or where the parser had
+// to stop. The tables of the parser are only needed until then.
+fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, u64> !{alloc, panic} {
+    let tokens = scan(src);
+    var tree = empty_tree();
+    var p = parser(tokens, false, false);
+    parse_file(tokens, inout p, inout tree);
+    if p.kind == Kind::Error { return Result::Err(u64(error_end(tokens, p))); };
+    let names = resolve_names(src, tokens, tree, p.nodes);
+    enter_words(src, tokens, names, inout words);
+    enter_pieces(tree, p.nodes, inout pieces);
+    Result::Ok(p.nodes)
+}
+
+fn check_file(inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize) !{panic} {
+    // A type can be used before it is declared. So first find out who declares what, then
+    // read the written types, and only then look into the functions. Types without an end
+    // would keep that busy for ever.
+    for round in 0..4_u32 {
+        if round == 3 {
+            check_growth(inout pieces, inout words, types, file, false);
+            if is_wrong(pieces, file, true) { return; };
+        };
+        var item = pieces[file].part;
+        while item != NONE {
+            let piece = pieces[usize(item)];
+            if piece.kind == Syntax::Item {
+                let item_node = usize(piece.part);
+                if round == 0 { enter_item(pieces, inout words, inout types, inout s, item_node); };
+                if round == 1 { read_item(inout pieces, inout words, inout types, inout s, item_node); };
+                let kind = pieces[item_node].kind;
+                if round == 2 && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
+                    check_storage(inout pieces, inout words, types, item_node);
+                };
+                if round == 3 && kind == Syntax::FunctionDecl {
+                    check_function(inout pieces, inout words, inout types, inout s, item_node);
+                };
+                if round == 3 && kind == Syntax::ConstDecl {
+                    check_constant(inout pieces, inout words, inout types, inout s, item_node);
+                };
+            };
+            item = piece.after;
+        };
+    };
+    if !is_wrong(pieces, file, false) { check_growth(inout pieces, inout words, types, file, true); };
+}
+
+// Whether there is a mistake, or one that leaves a type without an end.
+fn is_wrong(pieces: Pieces, file: usize, endless: bool) -> bool !{panic} {
+    for i in 0..file {
+        match pieces[i].mistake {
+            Mistake::Nothing => {},
+            Mistake::Endless => { return true; },
+            Mistake::Growing => { return true; },
+            _ => { if !endless { return true; }; },
+        };
+    };
+    false
+}
+
+fn type_lines(src: text, pieces: Pieces, words: Words, types: Types, count: usize) -> text !{alloc, panic} {
+    var out = builder_new();
+    for i in 0..count {
+        let piece = pieces[i];
+        let wrong = piece.mistake != Mistake::Nothing;
+        if wrong || piece.ty != UNKNOWN {
+            if wrong { builder_append(inout out, code(piece.mistake)); };
+            let start = if piece.first == 0 { 0 } else { words[usize(piece.first) - 1].end };
+            let end = if piece.end == 0 { 0 } else { words[usize(piece.end) - 1].end };
+            builder_append_owned(inout out, builder_decimal(u64(start)));
+            builder_append(inout out, " ");
+            builder_append_owned(inout out, builder_decimal(u64(end)));
+            if wrong {
+                show_detail(inout out, src, words, types, piece.mistake, piece.wanted);
+                show_detail(inout out, src, words, types, piece.mistake, piece.found);
+            } else {
+                builder_append(inout out, " ");
+                show_type(inout out, src, words, types, piece.ty);
+            };
+            builder_append(inout out, "\n");
+        };
+    };
+    builder_finish(take out)
+}
+
+fn code(mistake: Mistake) -> text {
+    match mistake {
+        Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Range => "T3002 ",
+        Mistake::Conversion => "T3003 ", Mistake::NeedsType => "T3004 ", Mistake::Ignored => "T3012 ",
+        Mistake::Endless => "T3006 ", Mistake::Growing => "T3008 ",
+        Mistake::MissingCase => "T3020 ", Mistake::NeverReached => "T3021 ",
+        Mistake::NotATruth => "T3030 ", Mistake::NoOperator => "T3040 ", Mistake::MoreEffects => "E5001 ",
+        Mistake::NoResultYet => "C6002 ", Mistake::OutOfOrder => "C6002 ", Mistake::OneName => "CLI0001 ",
+        _ => "T3001 ",
+    }
+}
+
+fn show_detail(
+    inout out: StringBuilder, src: text, words: Words, types: Types, mistake: Mistake, ty: u32
+) !{alloc, panic} {
+    if ty == NONE || mistake == Mistake::Count { return; };
+    builder_append(inout out, " ");
+    show_type(inout out, src, words, types, ty);
+}
+
+// A type as a program writes it.
+fn show_type(inout out: StringBuilder, src: text, words: Words, types: Types, ty: u32) !{alloc, panic} {
+    let whole = types[usize(ty)];
+    match whole.form {
+        Form::Unknown => { builder_append(inout out, "?"); },
+        Form::Basic => { builder_append(inout out, basic_name(ty)); },
+        Form::Known => {
+            builder_append(
+                inout out, match whole.of { 22 => "Option", 23 => "Result", 24 => "AllocError", _ => "Box", }
+            );
+            show_arguments(inout out, src, words, types, whole.parts);
+        },
+        Form::Declared => {
+            let word = words[usize(whole.of)];
+            builder_append_owned(inout out, nfc(src, usize(word.from), usize(word.to)));
+            show_arguments(inout out, src, words, types, whole.parts);
+        },
+        Form::Parameter => {
+            builder_append(inout out, "#");
+            builder_append_owned(inout out, builder_decimal(u64(whole.of)));
+        },
+        Form::Tuple => {
+            builder_append(inout out, "(");
+            show_list(inout out, src, words, types, whole.parts);
+            builder_append(inout out, if types[usize(whole.parts)].parts == 0 { ",)" } else { ")" });
+        },
+        Form::Array => {
+            builder_append(inout out, "[");
+            show_type(inout out, src, words, types, whole.of);
+            builder_append(inout out, "; ");
+            builder_append_owned(inout out, builder_decimal(whole.size));
+            builder_append(inout out, "]");
+        },
+        Form::Function => {
+            builder_append(inout out, "fn(");
+            show_list(inout out, src, words, types, whole.parts);
+            builder_append(inout out, ") -> ");
+            show_type(inout out, src, words, types, whole.of);
+            builder_append(inout out, match whole.size {
+                0 => " !{}", 1 => " !{alloc}", 2 => " !{io}", 3 => " !{alloc, io}", 4 => " !{panic}",
+                5 => " !{alloc, panic}", 6 => " !{io, panic}", _ => " !{alloc, io, panic}",
+            });
+        },
+        Form::Part => {},
+    };
+}
+
+fn show_arguments(inout out: StringBuilder, src: text, words: Words, types: Types, list: u32) !{alloc, panic} {
+    if list == 0 { return; };
+    builder_append(inout out, "<");
+    show_list(inout out, src, words, types, list);
+    builder_append(inout out, ">");
+}
+
+fn show_list(inout out: StringBuilder, src: text, words: Words, types: Types, list: u32) !{alloc, panic} {
+    var part = list;
+    while part != 0 {
+        let entry_ = types[usize(part)];
+        if part != list { builder_append(inout out, ", "); };
+        if entry_.size == 1 { builder_append(inout out, "inout "); };
+        if entry_.size == 2 { builder_append(inout out, "take "); };
+        show_type(inout out, src, words, types, entry_.of);
+        part = entry_.parts;
+    };
+}
+
+fn basic_name(ty: u32) -> text {
+    match ty {
+        1 => "u8", 2 => "u16", 3 => "u32", 4 => "u64", 5 => "u128",
+        6 => "i8", 7 => "i16", 8 => "i32", 9 => "i64", 10 => "i128",
+        11 => "usize", 12 => "f32", 13 => "f64", 14 => "char", 15 => "bool",
+        16 => "text", 17 => "unit", _ => "never",
+    }
+}

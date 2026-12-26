@@ -35,11 +35,12 @@ pub enum Meaning { Other, Declared, Taken(u32), Named(u32), BuiltIn, Member, Res
 // One entry for each token, though only identifiers use them. All with one spelling
 // share the first of them, `first`. That one keeps what the name stands for at this
 // point of the file, as a value and as a type: nothing (0), a token (one more than its
-// index), or BUILT_IN.
+// index), or BUILT_IN. `known` says which of the names in `known_name` it spells, as one
+// more than its place there, or 0.
 //
 // A declaration keeps what its name stood for before, and which one was made before it.
 pub struct Name {
-    pub meaning: Meaning, pub first: u32,
+    pub meaning: Meaning, pub first: u32, pub known: u32,
     value: u32, typed: u32, hidden: u32, below: u32,
 }
 
@@ -56,7 +57,8 @@ struct Scope { visible: u32, waiting: u32, imports: u32, result: u32, own: u32, 
 // statement makes the new names visible, and a block has seen all of its names when
 // they go out of scope at its end.
 pub fn resolve_names(src: text, tokens: Tokens, tree: Tree, count: usize) -> Names !{alloc, panic} {
-    var names = [Name { meaning: Meaning::Other, first: 0, value: 0, typed: 0, hidden: 0, below: 0 }; 65537];
+    let nothing = Name { meaning: Meaning::Other, first: 0, known: 0, value: 0, typed: 0, hidden: 0, below: 0 };
+    var names = [nothing; 65537];
     var scope = Scope { visible: 0, waiting: 0, imports: 0, result: 0, own: 0 };
     spell(src, tokens, inout names, inout scope);
     declare_items(tokens, tree, count, inout names, inout scope);
@@ -134,27 +136,38 @@ fn spell(src: text, tokens: Tokens, inout names: Names, inout scope: Scope) !{al
         };
         i = i + 1;
     };
-    // Look for the built-in names in the file. Most files use only a few of them.
-    for index in 0..25_u32 {
-        let known = spelled(src, tokens, slots, built_in(index));
-        if known != 0 {
-            if index < 18 { names[usize(known - 1)].value = BUILT_IN; };
-            if index >= 3 { names[usize(known - 1)].typed = BUILT_IN; };
+    // Look for the known names in the file. Most files use only a few of them.
+    for index in 0..52_u32 {
+        let found = spelled(src, tokens, slots, known_name(index));
+        if found != 0 {
+            names[usize(found - 1)].known = index + 1;
+            if index < 18 { names[usize(found - 1)].value = BUILT_IN; };
+            if index >= 3 && index < 25 { names[usize(found - 1)].typed = BUILT_IN; };
         };
     };
     scope.result = spelled(src, tokens, slots, "result");
     scope.own = spelled(src, tokens, slots, "main");
 }
 
-// The first three are values and the last seven are types. A conversion is both.
-fn built_in(index: u32) -> text {
+// The first three are built-in values, and those from `text` to `Box` are types. A
+// conversion is both. The rest belongs to a type or a clause, and means something only
+// there: the cases, the functions of `text`, the ways to convert a number, the effects,
+// what a function returns, and the ends of an integer type.
+fn known_name(index: u32) -> text {
     match index {
         0 => "box", 1 => "try_box", 2 => "unbox",
         3 => "u8", 4 => "u16", 5 => "u32", 6 => "u64", 7 => "u128",
         8 => "i8", 9 => "i16", 10 => "i32", 11 => "i64", 12 => "i128",
         13 => "usize", 14 => "f32", 15 => "f64", 16 => "char", 17 => "bool",
         18 => "text", 19 => "unit", 20 => "never",
-        21 => "Option", 22 => "Result", 23 => "AllocError", _ => "Box",
+        21 => "Option", 22 => "Result", 23 => "AllocError", 24 => "Box",
+        25 => "Some", 26 => "None", 27 => "Ok", 28 => "Err",
+        29 => "OutOfMemory", 30 => "CapacityOverflow",
+        31 => "clone", 32 => "try_clone", 33 => "concat", 34 => "try_concat", 35 => "slice",
+        36 => "from_char", 37 => "byte_len", 38 => "scalar_count", 39 => "scalar_at",
+        40 => "checked_from", 41 => "wrapping_from", 42 => "saturating_from",
+        43 => "trunc_from", 44 => "round_from", 45 => "floor_from", 46 => "ceil_from",
+        47 => "alloc", 48 => "io", 49 => "result", 50 => "MIN", _ => "MAX",
     }
 }
 

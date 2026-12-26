@@ -1,0 +1,641 @@
+use check::{check, fit, value_type, needs_context};
+use lexer::Kind;
+use names::Meaning;
+use parser::Syntax;
+use tables::{
+    ALLOC_ERROR, BOOL, BOX, CHAR, CHECKED_FROM, F32, F64, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT,
+    RESULT_NAME, State, TEXT, Types, UNKNOWN, USIZE, Words, arity, count_parts, entry, find_member,
+    is_integer, list_length, made, replaced, report,
+};
+
+// The suffixes of a value, from left to right: calls, fields, elements and `?`.
+pub fn check_postfix(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, wanted: u32
+) -> u32 !{panic} {
+    let primary = usize(pieces[node].part);
+    var link = pieces[primary].after;
+    let name = called_name(pieces, primary);
+    var ty = UNKNOWN;
+    // What is called by its name is no value of its own.
+    if name != NONE && pieces[usize(link)].kind == Syntax::CallSuffix && !is_variable(pieces, words, usize(name)) {
+        let call = usize(link);
+        link = pieces[call].after;
+        let asked = if link == NONE { wanted } else { NONE };
+        ty = call_name(inout pieces, inout words, inout types, inout s, node, usize(name), call, asked);
+    } else { ty = check(inout pieces, inout words, inout types, inout s, primary, NONE); };
+    while link != NONE {
+        let part = usize(link);
+        let piece = pieces[part];
+        ty = match piece.kind {
+            Syntax::CallSuffix => {
+                let asked = if piece.after == NONE { wanted } else { NONE };
+                check_call(inout pieces, inout words, inout types, inout s, node, part, ty, 0, asked)
+            },
+            Syntax::FieldSuffix => {
+                let field = usize(pieces[usize(piece.part)].first);
+                field_type(inout pieces, words, inout types, inout s, part, ty, field)
+            },
+            Syntax::IndexSuffix => {
+                let index = usize(piece.part);
+                let element = element_type(inout pieces, inout words, inout types, inout s, part, index, ty);
+                pieces[part].ty = element;
+                element
+            },
+            _ => returned_early(inout pieces, types, s, part, ty),
+        };
+        link = piece.after;
+    };
+    fit(inout pieces, types, node, ty, wanted)
+}
+
+// Whether the name stands for a variable or a constant, or for nothing.
+fn is_variable(pieces: Pieces, words: Words, name: usize) -> bool !{panic} {
+    match words[name].meaning {
+        Meaning::Member => false,
+        Meaning::BuiltIn => false,
+        Meaning::Named(declared) => {
+            let item = words[usize(declared)].node;
+            if item == NONE { return words[usize(declared)].ty != UNKNOWN; };
+            let kind = pieces[usize(item)].kind;
+            kind != Syntax::FunctionDecl && kind != Syntax::TypeAlias
+        },
+        _ => true,
+    }
+}
+
+// The function that a name stands for, if it is declared in this file.
+pub fn called_function(pieces: Pieces, words: Words, name: usize) -> u32 !{panic} {
+    match words[name].meaning {
+        Meaning::Named(declared) => {
+            let item = words[usize(declared)].node;
+            if item != NONE && pieces[usize(item)].kind == Syntax::FunctionDecl { declared } else { NONE }
+        },
+        _ => NONE,
+    }
+}
+
+// The last name of a path that is called, also in parentheses.
+fn called_name(pieces: Pieces, primary: usize) -> u32 !{panic} {
+    var node = primary;
+    loop {
+        let piece = pieces[node];
+        if piece.kind == Syntax::PathPrimary {
+            return if pieces[usize(piece.part)].after == NONE { piece.end - 1 } else { NONE };
+        };
+        if piece.part == NONE || pieces[usize(piece.part)].after != NONE { return NONE; };
+        let part = pieces[usize(piece.part)];
+        let steps = piece.first == part.first && piece.end == part.end;
+        if !steps && piece.kind != Syntax::TupleOrGroup { return NONE; };
+        node = usize(piece.part);
+    }
+}
+
+// Call what has this name: a function, a case, or a type that converts numbers.
+fn call_name(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, name: usize, call: usize, wanted: u32
+) -> u32 !{panic} {
+    let word = words[name];
+    match word.meaning {
+        Meaning::Member => check_member(inout pieces, inout words, inout types, inout s, node, name, u32(call), wanted),
+        Meaning::BuiltIn => {
+            if word.known > 3 {
+                return convert(inout pieces, inout words, inout types, inout s, node, call, word.known - 3, 0);
+            };
+            let ty = known_function(inout types, inout s, word.known);
+            check_call(inout pieces, inout words, inout types, inout s, node, call, ty, 1, wanted)
+        },
+        Meaning::Named(declared) => {
+            let ty = words[usize(declared)].ty;
+            let item = words[usize(declared)].node;
+            // An import.
+            if item == NONE {
+                let list = argument_list(pieces, call);
+                check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
+                return UNKNOWN;
+            };
+            if pieces[usize(item)].kind == Syntax::TypeAlias {
+                if is_callable(ty) {
+                    return convert(inout pieces, inout words, inout types, inout s, node, call, ty, 0);
+                };
+                let list = argument_list(pieces, call);
+                check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
+                return if ty == UNKNOWN { UNKNOWN } else { report(
+                    inout pieces, usize(pieces[node].part), Mistake::NoName, NONE, NONE
+                ) };
+            };
+            let count = arity(pieces, usize(item));
+            if count != 0 { pieces[node].calls = declared; };
+            check_call(inout pieces, inout words, inout types, inout s, node, call, ty, count, wanted)
+        },
+        _ => UNKNOWN,
+    }
+}
+
+fn argument_list(pieces: Pieces, call: usize) -> u32 !{panic} {
+    let list = pieces[call].part;
+    if list == NONE { NONE } else { pieces[usize(list)].part }
+}
+
+// The expression of an argument, which can have `inout` before it.
+fn argument_value(pieces: Pieces, argument: u32) -> usize !{panic} { usize(pieces[usize(argument)].part) }
+
+fn check_arguments(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, list: u32, wanted: u32
+) !{panic} {
+    var argument = list;
+    while argument != NONE {
+        let value = argument_value(pieces, argument);
+        check(inout pieces, inout words, inout types, inout s, value, wanted);
+        argument = pieces[usize(argument)].after;
+    };
+}
+
+// Call a value with this type. `count` is how many type parameters it has. What they stand
+// for follows from what is asked for and from the arguments.
+fn check_call(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, call: usize, ty: u32, count: u32, wanted: u32
+) -> u32 !{panic} {
+    let list = argument_list(pieces, call);
+    let function = types[usize(ty)];
+    let size = list_length(types, function.parts);
+    let passed = if list == NONE { 0 } else { count_parts(pieces, usize(pieces[call].part), Syntax::Argument) };
+    if function.form != Form::Function || size != passed || count > 16 {
+        if function.form == Form::Function { report(inout pieces, node, Mistake::Count, size, passed); }
+        else if ty != UNKNOWN { report(inout pieces, node, Mistake::NotCallable, NONE, ty); };
+        check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
+        return UNKNOWN;
+    };
+    var given = [UNKNOWN; 16];
+    if wanted != NONE && !infer(types, function.of, wanted, inout given) {
+        return report(inout pieces, node, Mistake::Mismatch, wanted, NONE);
+    };
+    var vague = wanted == UNKNOWN;
+    // An argument that learns its type from the others waits for them.
+    var waits = false;
+    for round in 0..2_u32 {
+        var argument = list;
+        var parameter = function.parts;
+        while argument != NONE {
+            let here = usize(argument);
+            let taken = types[usize(parameter)];
+            let need = filled(inout types, inout s, taken.of, given, count);
+            let value = argument_value(pieces, argument);
+            let later = need == UNKNOWN && round == 0 && needs_context(pieces, words, types, value);
+            if later { waits = true; pieces[here].found = 0; }
+            else if round == 0 || pieces[here].found == 0 {
+                pieces[here].found = NONE;
+                let marked = words[usize(pieces[here].first)].kind == Kind::KwInout;
+                if marked != (taken.size == 1) { report(inout pieces, here, Mistake::Mismatch, NONE, NONE); };
+                let hint = if need == UNKNOWN && wanted != UNKNOWN && taken.of != UNKNOWN { NONE } else { need };
+                // A generic function says nothing about the types that this one has.
+                if hint == NONE && is_generic_value(pieces, words, value) {
+                    return report(inout pieces, node, Mistake::NeedsType, NONE, NONE);
+                };
+                let got = check(inout pieces, inout words, inout types, inout s, value, hint);
+                if got == UNKNOWN { vague = true; };
+                if !infer(types, taken.of, got, inout given) {
+                    report(inout pieces, here, Mistake::Mismatch, NONE, got);
+                };
+            };
+            argument = pieces[here].after;
+            parameter = taken.parts;
+        };
+        if !waits { break; };
+    };
+    pieces[node].given = given_list(inout types, inout s, given, 0, count);
+    let result = filled(inout types, inout s, function.of, given, count);
+    if result == UNKNOWN && function.of != UNKNOWN && !vague {
+        report(inout pieces, node, Mistake::NeedsType, NONE, NONE);
+    };
+    result
+}
+
+// Whether the expression is only the name of a generic function.
+fn is_generic_value(pieces: Pieces, words: Words, value: usize) -> bool !{panic} {
+    let name = called_name(pieces, value);
+    if name == NONE { return false; };
+    let declared = called_function(pieces, words, usize(name));
+    declared != NONE && arity(pieces, usize(words[usize(declared)].node)) != 0
+}
+
+// The type or list with its type parameters replaced by what is known about them.
+fn filled(inout types: Types, inout s: State, ty: u32, given: [u32; 16], count: u32) -> u32 !{panic} {
+    if !types[usize(ty)].open || count == 0 { return ty; };
+    let list = given_list(inout types, inout s, given, 0, count);
+    replaced(inout types, inout s, ty, list)
+}
+
+// The list of the first `count` types in `given`.
+fn given_list(inout types: Types, inout s: State, given: [u32; 16], from: u32, count: u32) -> u32 !{panic} {
+    if from == count { return 0; };
+    let rest = given_list(inout types, inout s, given, from + 1, count);
+    entry(inout types, inout s, Form::Part, given[usize(from)], rest, 0)
+}
+
+// Find out what the type parameters of `pattern` stand for. The result is whether it can
+// describe `ty` at all. Effects do not matter here.
+fn infer(types: Types, pattern: u32, ty: u32, inout given: [u32; 16]) -> bool !{panic} {
+    let whole = types[usize(pattern)];
+    let actual = types[usize(ty)];
+    if !whole.open || ty == UNKNOWN { return true; };
+    if whole.form == Form::Parameter {
+        let place = usize(whole.of);
+        if given[place] == UNKNOWN { given[place] = ty; };
+        return given[place] == ty || ty == NEVER;
+    };
+    if ty == NEVER { return true; };
+    if whole.form != actual.form || (whole.parts == 0) != (actual.parts == 0) { return false; };
+    let inner = whole.form == Form::Array || whole.form == Form::Function || whole.form == Form::Part;
+    if inner && !infer(types, whole.of, actual.of, inout given) { return false; };
+    if !inner && whole.of != actual.of { return false; };
+    if whole.form != Form::Function && whole.size != actual.size { return false; };
+    whole.parts == 0 || infer(types, whole.parts, actual.parts, inout given)
+}
+
+// A generic function as a value. Only the place that asks for it says which types it has.
+pub fn check_generic_value(
+    inout pieces: Pieces, inout types: Types, inout s: State, node: usize, ty: u32, count: u32, wanted: u32
+) -> u32 !{panic} {
+    if wanted == UNKNOWN { return UNKNOWN; };
+    if wanted == NONE || types[usize(wanted)].form != Form::Function {
+        return report(inout pieces, node, Mistake::NeedsType, NONE, ty);
+    };
+    var given = [UNKNOWN; 16];
+    if !infer(types, ty, wanted, inout given) { return report(inout pieces, node, Mistake::Mismatch, wanted, ty); };
+    pieces[node].given = given_list(inout types, inout s, given, 0, count);
+    wanted
+}
+
+// `u8(n)` and `u8::checked_from(n)`. `way` is the known name behind the type, or 0.
+fn convert(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, call: usize, target: u32, way: u32
+) -> u32 !{panic} {
+    let argument = argument_list(pieces, call);
+    if argument == NONE || pieces[usize(argument)].after != NONE {
+        check_arguments(inout pieces, inout words, inout types, inout s, argument, NONE);
+        return report(inout pieces, node, Mistake::Count, 1, 0);
+    };
+    if words[usize(pieces[usize(argument)].first)].kind == Kind::KwInout {
+        report(inout pieces, usize(argument), Mistake::Mismatch, NONE, NONE);
+    };
+    let value = argument_value(pieces, argument);
+    let source = check(inout pieces, inout words, inout types, inout s, value, NONE);
+    if source != UNKNOWN && source != NEVER && !converts(source, target, way) {
+        return report(inout pieces, value, Mistake::NoConversion, target, source);
+    };
+    if way != CHECKED_FROM { return target; };
+    let list = entry(inout types, inout s, Form::Part, target, 0, 0);
+    made(inout types, inout s, Form::Known, OPTION, list, 0)
+}
+
+// Which conversions there are. A number wraps or gets checked only on its way to an
+// integer, and a fraction needs a word on how to round it.
+fn converts(source: u32, target: u32, way: u32) -> bool {
+    let whole = is_integer(source);
+    let fraction = source == F32 || source == F64;
+    if target == CHAR { return way == CHECKED_FROM && whole; };
+    if target == F32 || target == F64 { return way == 0 && (whole || fraction); };
+    if !is_integer(target) { return false; };
+    match way {
+        0 => whole || source == CHAR,
+        41 => whole || fraction,
+        42 => whole,
+        43 => whole || fraction,
+        _ => fraction,
+    }
+}
+
+// The type of a built-in function, or UNKNOWN if there is none with this known name.
+pub fn known_function(inout types: Types, inout s: State, known: u32) -> u32 !{panic} {
+    let hole = made(inout types, inout s, Form::Parameter, 0, 0, 0);
+    let boxed = wrapped(inout types, inout s, BOX, hole, 0);
+    // What it takes, one after the other, and what it returns.
+    var first = TEXT;
+    var second = 0_u32;
+    var third = 0_u32;
+    var mode = 0_u64;
+    var effects = 1_u64;
+    var result = TEXT;
+    if known <= 3 {
+        mode = 2;
+        first = if known == 3 { boxed } else { hole };
+        result = if known == 3 { hole } else { boxed };
+        if known == 3 { effects = 0; };
+        if known == 2 { result = fallible(inout types, inout s, boxed); };
+    } else {
+        match known {
+            32 => {},
+            33 => { result = fallible(inout types, inout s, TEXT); },
+            34 => { second = TEXT; },
+            35 => { second = TEXT; result = fallible(inout types, inout s, TEXT); },
+            36 => { second = USIZE; third = USIZE; result = wrapped(inout types, inout s, OPTION, TEXT, 0); },
+            37 => { first = CHAR; },
+            38 => { effects = 0; result = USIZE; },
+            39 => { effects = 0; result = USIZE; },
+            40 => { effects = 0; second = USIZE; result = wrapped(inout types, inout s, OPTION, CHAR, 0); },
+            _ => { return UNKNOWN; },
+        };
+    };
+    var list = 0_u32;
+    if third != 0 { list = entry(inout types, inout s, Form::Part, third, list, 0); };
+    if second != 0 { list = entry(inout types, inout s, Form::Part, second, list, 0); };
+    list = entry(inout types, inout s, Form::Part, first, list, mode);
+    made(inout types, inout s, Form::Function, result, list, effects)
+}
+
+// A known type with one argument, or with two if `rest` is a list.
+fn wrapped(inout types: Types, inout s: State, known: u32, ty: u32, rest: u32) -> u32 !{panic} {
+    let list = entry(inout types, inout s, Form::Part, ty, rest, 0);
+    made(inout types, inout s, Form::Known, known, list, 0)
+}
+
+// What is returned if there may not be enough memory.
+fn fallible(inout types: Types, inout s: State, ty: u32) -> u32 !{panic} {
+    let error = made(inout types, inout s, Form::Known, ALLOC_ERROR, 0, 0);
+    let rest = entry(inout types, inout s, Form::Part, error, 0, 0);
+    wrapped(inout types, inout s, RESULT, ty, rest)
+}
+
+// The type of a field of `base`. `name` is the token that names it.
+pub fn field_type(
+    inout pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize, base: u32, name: usize
+) -> u32 !{panic} {
+    if base == UNKNOWN { return UNKNOWN; };
+    let whole = types[usize(base)];
+    if whole.form == Form::Declared {
+        let field = find_member(words, whole.of, name);
+        // A case is a member too, but no field.
+        if field != NONE && words[usize(field)].node == NONE {
+            return replaced(inout types, inout s, words[usize(field)].ty, whole.parts);
+        };
+    };
+    report(inout pieces, node, Mistake::NoField, NONE, base)
+}
+
+pub fn element_type(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, index: usize, base: u32
+) -> u32 !{panic} {
+    check(inout pieces, inout words, inout types, inout s, index, USIZE);
+    // Here a number of another type is no conversion that someone forgot.
+    for i in index + 1 - usize(pieces[index].size)..index + 1 {
+        if pieces[i].mistake == Mistake::Conversion { pieces[i].mistake = Mistake::Mismatch; };
+    };
+    let whole = types[usize(base)];
+    if whole.form == Form::Array { return whole.of; };
+    if base != UNKNOWN { report(inout pieces, node, Mistake::NotAnArray, NONE, base); };
+    UNKNOWN
+}
+
+// `?` gives what is in an Option or Result, or returns early with the rest.
+fn returned_early(inout pieces: Pieces, types: Types, s: State, node: usize, ty: u32) -> u32 !{panic} {
+    if ty == UNKNOWN { return UNKNOWN; };
+    let value = types[usize(ty)];
+    let result = types[usize(s.result)];
+    if s.result == UNKNOWN { return if value.parts == 0 { UNKNOWN } else { types[usize(value.parts)].of }; };
+    let same = value.form == Form::Known && result.form == Form::Known && value.of == result.of
+        && (value.of == OPTION || value.of == RESULT);
+    if !same || types[usize(value.parts)].parts != types[usize(result.parts)].parts {
+        return report(inout pieces, node, Mistake::NoReturn, s.result, ty);
+    };
+    types[usize(value.parts)].of
+}
+
+// What stands behind a type: one of its cases, or a function that belongs to it. `call`
+// has the arguments, and is NONE without parentheses.
+pub fn check_member(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, name: usize, call: u32, wanted: u32
+) -> u32 !{panic} {
+    let owner = words[name - 2];
+    let known = words[name].known;
+    // The name itself is what is wrong, not the call.
+    let place = if call == NONE { node } else { usize(pieces[node].part) };
+    match owner.meaning {
+        Meaning::BuiltIn => {
+            if owner.known >= OPTION && owner.known < BOX {
+                let values = known_values(inout types, inout s, owner.known, known);
+                if values == NONE { return report(inout pieces, node, Mistake::NoCase, NONE, NONE); };
+                let count: u32 = if owner.known == RESULT { 2 } else if owner.known == OPTION { 1 } else { 0 };
+                return build_case(
+                    inout pieces, inout words, inout types, inout s, node, call, Form::Known, owner.known, count,
+                    values, wanted
+                );
+            };
+            let target = owner.known - 3;
+            if target == TEXT {
+                return call_text(inout pieces, inout words, inout types, inout s, node, call, known, wanted);
+            };
+            if call == NONE && is_integer(target) && known > RESULT_NAME {
+                return fit(inout pieces, types, node, target, wanted);
+            };
+            if call == NONE || known < CHECKED_FROM || known > CHECKED_FROM + 6 {
+                return report(inout pieces, place, Mistake::NoName, NONE, NONE);
+            };
+            convert(inout pieces, inout words, inout types, inout s, node, usize(call), target, known)
+        },
+        Meaning::Named(declared) => {
+            let item = words[usize(declared)].node;
+            let kind = if item == NONE { Syntax::UseDecl } else { pieces[usize(item)].kind };
+            let target = words[usize(declared)].ty;
+            if kind == Syntax::TypeAlias && call != NONE && is_callable(target) {
+                return convert(inout pieces, inout words, inout types, inout s, node, usize(call), target, known);
+            };
+            if kind != Syntax::EnumDecl {
+                if call != NONE {
+                    let list = argument_list(pieces, usize(call));
+                    check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
+                };
+                return if item == NONE { UNKNOWN } else { report(inout pieces, place, Mistake::NoName, NONE, NONE) };
+            };
+            let found = find_member(words, declared, name);
+            if found == NONE { return report(inout pieces, node, Mistake::NoCase, NONE, NONE); };
+            // A case has its values in parentheses, in braces or not at all.
+            let shape = words[usize(found) + 1].kind;
+            let values = words[usize(found)].ty;
+            if (call != NONE) != (shape == Kind::LeftParen) {
+                return report(inout pieces, node, Mistake::Count, list_length(types, values), 0);
+            };
+            if shape == Kind::LeftBrace { return report(inout pieces, node, Mistake::Count, 0, 0); };
+            let count = arity(pieces, usize(item));
+            build_case(
+                inout pieces, inout words, inout types, inout s, node, call, Form::Declared, declared, count, values,
+                wanted
+            )
+        },
+        _ => UNKNOWN,
+    }
+}
+
+// The numbers, `char` and `bool`. Their names can be called like a function.
+fn is_callable(ty: u32) -> bool { ty != UNKNOWN && ty <= BOOL }
+
+// A function that belongs to `text`, called or as a value.
+fn call_text(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, call: u32, known: u32, wanted: u32
+) -> u32 !{panic} {
+    let ty = if known < 32 { UNKNOWN } else { known_function(inout types, inout s, known) };
+    let place = if call == NONE { node } else { usize(pieces[node].part) };
+    if ty == UNKNOWN { return report(inout pieces, place, Mistake::NoName, NONE, NONE); };
+    if call == NONE { return fit(inout pieces, types, node, ty, wanted); };
+    check_call(inout pieces, inout words, inout types, inout s, node, usize(call), ty, 0, wanted)
+}
+
+// The values that a case of a known type holds, or NONE if there is no such case.
+pub fn known_values(inout types: Types, inout s: State, owner: u32, member: u32) -> u32 !{panic} {
+    let belongs = match member {
+        26 => OPTION, 27 => OPTION, 28 => RESULT, 29 => RESULT, 30 => ALLOC_ERROR, 31 => ALLOC_ERROR, _ => 0,
+    };
+    if belongs != owner { return NONE; };
+    if member == 27 || owner == ALLOC_ERROR { return 0; };
+    let parameter = made(inout types, inout s, Form::Parameter, if member == 29 { 1 } else { 0 }, 0, 0);
+    entry(inout types, inout s, Form::Part, parameter, 0, 0)
+}
+
+// Make a case of the type `of`, which has `count` type parameters. `values` is the list of
+// what the case holds.
+fn build_case(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, call: u32,
+    form: Form, of: u32, count: u32, values: u32, wanted: u32
+) -> u32 !{panic} {
+    let list = if call == NONE { NONE } else { argument_list(pieces, usize(call)) };
+    let size = list_length(types, values);
+    let passed = if list == NONE { 0 } else { count_parts(pieces, usize(pieces[usize(call)].part), Syntax::Argument) };
+    if size != passed || count > 16 {
+        check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
+        return report(inout pieces, node, Mistake::Count, size, passed);
+    };
+    var given = [UNKNOWN; 16];
+    if wanted != NONE && wanted != UNKNOWN && wanted != NEVER {
+        let asked = types[usize(wanted)];
+        if asked.form != form || asked.of != of { return report(inout pieces, node, Mistake::Mismatch, wanted, NONE); };
+        var part = asked.parts;
+        for i in 0..usize(count) { given[i] = types[usize(part)].of; part = types[usize(part)].parts; };
+    };
+    var argument = list;
+    var held = values;
+    var vague = wanted == UNKNOWN;
+    while argument != NONE {
+        let value = types[usize(held)];
+        let need = filled(inout types, inout s, value.of, given, count);
+        let hint = if need == UNKNOWN && !vague && value.of != UNKNOWN { NONE } else { need };
+        let expression = argument_value(pieces, argument);
+        let ty = check(inout pieces, inout words, inout types, inout s, expression, hint);
+        if ty == UNKNOWN { vague = true; };
+        if !infer(types, value.of, ty, inout given) { report(inout pieces, node, Mistake::Mismatch, NONE, ty); };
+        argument = pieces[usize(argument)].after;
+        held = value.parts;
+    };
+    let arguments = given_list(inout types, inout s, given, 0, count);
+    let ty = made(inout types, inout s, form, of, arguments, 0);
+    if ty == UNKNOWN && !vague { report(inout pieces, node, Mistake::NeedsType, NONE, NONE); };
+    fit(inout pieces, types, node, ty, wanted)
+}
+
+// Build a struct, or a case with named fields.
+pub fn check_record(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    node: usize, name: usize, record: usize, wanted: u32
+) -> u32 !{panic} {
+    let member = words[name].meaning == Meaning::Member;
+    let owner = if member { words[name - 2] } else { words[name] };
+    let declared = match owner.meaning {
+        Meaning::Named(token) => token,
+        // The cases of the built-in types have no named fields.
+        _ => {
+            let case = member && known_values(inout types, inout s, owner.known, words[name].known) != NONE;
+            report(inout pieces, node, if case { Mistake::Count } else { Mistake::NoName }, NONE, NONE);
+            NONE
+        },
+    };
+    let item = if declared == NONE { NONE } else { words[usize(declared)].node };
+    var fields = declared;
+    if item != NONE {
+        let kind = pieces[usize(item)].kind;
+        if kind != (if member { Syntax::EnumDecl } else { Syntax::StructDecl }) {
+            report(inout pieces, node, Mistake::NoName, NONE, NONE);
+            fields = NONE;
+        } else if member {
+            fields = find_member(words, declared, name);
+            if fields == NONE { report(inout pieces, node, Mistake::NoCase, NONE, NONE); }
+            else if words[usize(fields) + 1].kind != Kind::LeftBrace {
+                report(inout pieces, node, Mistake::Count, 0, 0);
+                fields = NONE;
+            };
+        };
+    };
+    if item == NONE || fields == NONE {
+        check_fields(inout pieces, inout words, inout types, inout s, record, NONE, 0);
+        return UNKNOWN;
+    };
+    // A generic record takes its types from the place that asks for it.
+    let asked = if wanted == NONE { types[0] } else { types[usize(wanted)] };
+    let same = asked.form == Form::Declared && asked.of == declared;
+    let generic = arity(pieces, usize(item)) != 0;
+    if generic && !same && wanted == NONE { report(inout pieces, node, Mistake::NeedsType, NONE, NONE); }
+    else if generic && !same && wanted != UNKNOWN { report(inout pieces, node, Mistake::Mismatch, wanted, NONE); };
+    let ty = if same { wanted } else if generic { UNKNOWN } else { made(
+        inout types, inout s, Form::Declared, declared, 0, 0
+    ) };
+    if same_fields(inout pieces, inout words, node, record, fields, ty) {
+        check_fields(
+            inout pieces, inout words, inout types, inout s, record, fields, if same { asked.parts } else { 0 }
+        );
+    };
+    fit(inout pieces, types, node, ty, wanted)
+}
+
+// Every field has to be there once.
+fn same_fields(
+    inout pieces: Pieces, inout words: Words, node: usize, record: usize, owner: u32, ty: u32
+) -> bool !{panic} {
+    var count = 0_u32;
+    var part = pieces[record].part;
+    while part != NONE {
+        let field = usize(part);
+        let found = find_member(words, owner, usize(pieces[field].first));
+        if found == NONE { report(inout pieces, field, Mistake::NoField, NONE, ty); return false; };
+        if words[usize(found)].seen == u32(node) {
+            report(inout pieces, field, Mistake::FieldTwice, NONE, ty);
+            return false;
+        };
+        words[usize(found)].seen = u32(node);
+        count = count + 1;
+        part = pieces[field].after;
+    };
+    let item = usize(words[usize(owner)].node);
+    if count != count_parts(pieces, item, Syntax::FieldDecl) {
+        report(inout pieces, node, Mistake::MissingField, NONE, ty);
+        return false;
+    };
+    true
+}
+
+// The values of the fields. `owner` is NONE if nothing is known about them.
+fn check_fields(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    record: usize, owner: u32, arguments: u32
+) !{panic} {
+    var part = pieces[record].part;
+    while part != NONE {
+        let field = usize(part);
+        let name = usize(pieces[field].first);
+        let found = if owner == NONE { NONE } else { find_member(words, owner, name) };
+        let wanted = if found == NONE { UNKNOWN } else {
+            let ty = words[usize(found)].ty;
+            let open = types[usize(ty)].open && arguments == 0;
+            if open { UNKNOWN } else { replaced(inout types, inout s, ty, arguments) }
+        };
+        let value = pieces[usize(pieces[field].part)].after;
+        if value != NONE { check(inout pieces, inout words, inout types, inout s, usize(value), wanted); } else {
+            // Without a value, the field takes the variable with its name.
+            let ty = value_type(inout pieces, words, s, field, name);
+            pieces[field].ty = fit(inout pieces, types, field, ty, wanted);
+        };
+        part = pieces[field].after;
+    };
+}

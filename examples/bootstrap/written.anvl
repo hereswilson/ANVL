@@ -1,0 +1,253 @@
+use lexer::Kind;
+use names::Meaning;
+use parser::Syntax;
+use tables::{
+    BOX, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN, Words, arity,
+    count_parts, entry, find_part, made, member_name, replaced, report,
+};
+
+pub fn enter_item(pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
+    let name = pieces[node].first + 1;
+    words[usize(name)].node = u32(node);
+    let spelling = usize(words[usize(name)].spelling);
+    words[spelling].item = name;
+    let generics = find_part(pieces, node, Syntax::GenericParams);
+    if generics != NONE {
+        var parameter = pieces[usize(generics)].part;
+        var ordinal = 0_u32;
+        while parameter != NONE {
+            let token = usize(pieces[usize(parameter)].first);
+            words[token].node = generics;
+            words[token].ty = made(inout types, inout s, Form::Parameter, ordinal, 0, 0);
+            ordinal = ordinal + 1;
+            parameter = pieces[usize(parameter)].after;
+        };
+    };
+    if pieces[node].kind == Syntax::StructDecl { enter_fields(pieces, inout words, node, name); };
+    if pieces[node].kind == Syntax::EnumDecl {
+        var part = pieces[node].part;
+        while part != NONE {
+            let variant = pieces[usize(part)];
+            if variant.kind == Syntax::VariantDecl {
+                words[usize(variant.first)].node = part;
+                enter_member(inout words, variant.first, name);
+                enter_fields(pieces, inout words, usize(part), variant.first);
+            };
+            part = variant.after;
+        };
+    };
+}
+
+fn enter_fields(pieces: Pieces, inout words: Words, node: usize, owner: u32) !{panic} {
+    var part = pieces[node].part;
+    while part != NONE {
+        let field = pieces[usize(part)];
+        if field.kind == Syntax::FieldDecl {
+            let name = member_name(words, field.first);
+            enter_member(inout words, name, owner);
+        };
+        part = field.after;
+    };
+}
+
+fn enter_member(inout words: Words, name: u32, owner: u32) !{panic} {
+    let spelling = usize(words[usize(name)].spelling);
+    words[usize(name)].owner = owner;
+    words[usize(name)].next = words[spelling].members;
+    words[spelling].members = name;
+}
+
+// Read the types that an item writes down.
+pub fn read_item(inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
+    let kind = pieces[node].kind;
+    let name = usize(pieces[node].first) + 1;
+    if kind == Syntax::TypeAlias { alias_type(inout pieces, inout words, inout types, inout s, name); return; };
+    if kind == Syntax::StructDecl { read_fields(inout pieces, inout words, inout types, inout s, node); return; };
+    let written = find_part(pieces, node, Syntax::Type);
+    let result = if written == NONE { UNIT } else {
+        read_type(inout pieces, inout words, inout types, inout s, usize(written))
+    };
+    if kind == Syntax::ConstDecl { words[name].ty = result; };
+    if kind == Syntax::FunctionDecl {
+        let list = find_part(pieces, node, Syntax::ParameterList);
+        let parameters = if list == NONE { 0 } else {
+            let first = pieces[usize(list)].part;
+            read_parameters(inout pieces, inout words, inout types, inout s, first)
+        };
+        let effects = read_effects(pieces, words, node);
+        words[name].ty = entry(inout types, inout s, Form::Function, result, parameters, effects);
+    };
+    if kind == Syntax::EnumDecl {
+        var part = pieces[node].part;
+        while part != NONE {
+            let variant = usize(part);
+            if pieces[variant].kind == Syntax::VariantDecl {
+                let values = find_part(pieces, variant, Syntax::TypeList);
+                if values != NONE {
+                    let first = pieces[usize(values)].part;
+                    let list = read_types(inout pieces, inout words, inout types, inout s, first);
+                    words[usize(pieces[variant].first)].ty = list;
+                };
+                read_fields(inout pieces, inout words, inout types, inout s, variant);
+            };
+            part = pieces[variant].after;
+        };
+    };
+}
+
+fn read_fields(inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
+    var part = pieces[node].part;
+    while part != NONE {
+        let field = pieces[usize(part)];
+        if field.kind == Syntax::FieldDecl {
+            let written = pieces[usize(field.part)].after;
+            let ty = read_type(inout pieces, inout words, inout types, inout s, usize(written));
+            words[usize(member_name(words, field.first))].ty = ty;
+        };
+        part = field.after;
+    };
+}
+
+// The list of the parameters from `part` on, of a function or of a function type.
+fn read_parameters(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, part: u32
+) -> u32 !{panic} {
+    if part == NONE { return 0; };
+    let node = usize(part);
+    let written = find_part(pieces, node, Syntax::Type);
+    let ty = read_type(inout pieces, inout words, inout types, inout s, usize(written));
+    let name = find_part(pieces, node, Syntax::Identifier);
+    if name != NONE { words[usize(pieces[usize(name)].first)].ty = ty; };
+    let mode = match words[usize(pieces[node].first)].kind { Kind::KwInout => 1, Kind::KwTake => 2, _ => 0_u64, };
+    let after = pieces[node].after;
+    let rest = read_parameters(inout pieces, inout words, inout types, inout s, after);
+    entry(inout types, inout s, Form::Part, ty, rest, mode)
+}
+
+// One bit for each effect that the clause of a function names.
+fn read_effects(pieces: Pieces, words: Words, node: usize) -> u64 !{panic} {
+    let clause = find_part(pieces, node, Syntax::EffectClause);
+    if clause == NONE { return 0; };
+    var effects = 0_u64;
+    var part = pieces[usize(clause)].part;
+    while part != NONE {
+        let word = words[usize(pieces[usize(part)].first)];
+        let effect: u64 = if word.kind == Kind::KwPanic { 4 } else if word.known == 48 { 1 } else { 2 };
+        effects = effects | effect;
+        part = pieces[usize(part)].after;
+    };
+    effects
+}
+
+// The list of the types from `part` on.
+fn read_types(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, part: u32
+) -> u32 !{panic} {
+    if part == NONE { return 0; };
+    let ty = read_type(inout pieces, inout words, inout types, inout s, usize(part));
+    let after = pieces[usize(part)].after;
+    let rest = read_types(inout pieces, inout words, inout types, inout s, after);
+    entry(inout types, inout s, Form::Part, ty, rest, 0)
+}
+
+pub fn read_type(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
+) -> u32 !{panic} {
+    let piece = pieces[node];
+    // `_` has no parts, and only a variable can leave its type open.
+    if piece.part == NONE { return report(inout pieces, node, Mistake::NotAType, NONE, NONE); };
+    let part = usize(piece.part);
+    match piece.kind {
+        Syntax::FunctionType => {
+            let list = find_part(pieces, node, Syntax::ParameterTypeList);
+            let parameters = if list == NONE { 0 } else {
+                let first = pieces[usize(list)].part;
+                read_parameters(inout pieces, inout words, inout types, inout s, first)
+            };
+            let result = usize(find_part(pieces, node, Syntax::Type));
+            let returned = read_type(inout pieces, inout words, inout types, inout s, result);
+            let effects = read_effects(pieces, words, node);
+            made(inout types, inout s, Form::Function, returned, parameters, effects)
+        },
+        Syntax::ArrayType => {
+            let element = read_type(inout pieces, inout words, inout types, inout s, part);
+            let length = words[usize(pieces[usize(pieces[part].after)].first)].value;
+            made(inout types, inout s, Form::Array, element, 0, length)
+        },
+        Syntax::PrimaryType => match pieces[part].kind {
+            Syntax::Path => named_type(inout pieces, inout words, inout types, inout s, node),
+            Syntax::TupleType => {
+                let first = pieces[part].part;
+                if first == NONE { return UNIT; };
+                let list = read_types(inout pieces, inout words, inout types, inout s, first);
+                made(inout types, inout s, Form::Tuple, 0, list, 0)
+            },
+            _ => read_type(inout pieces, inout words, inout types, inout s, part),
+        },
+        _ => read_type(inout pieces, inout words, inout types, inout s, part),
+    }
+}
+
+// A name and its arguments, as in Option<u32>.
+fn named_type(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
+) -> u32 !{panic} {
+    let path = usize(pieces[node].part);
+    let arguments = pieces[path].after;
+    let list = if arguments == NONE { 0 } else {
+        let first = pieces[usize(arguments)].part;
+        read_types(inout pieces, inout words, inout types, inout s, first)
+    };
+    let given = if arguments == NONE { 0 } else { count_parts(pieces, usize(arguments), Syntax::Type) };
+    let name = words[usize(pieces[path].end) - 1];
+    let basic = name.known > 3 && name.known < OPTION;
+    let declared = match name.meaning {
+        // Here, a struct that is called `text` does not hide the built-in type.
+        Meaning::Named(token) => if basic && !is_parameter(pieces, words, token) { NONE } else { token },
+        Meaning::BuiltIn => NONE,
+        _ => {
+            let other = words[usize(name.spelling)].item;
+            let mistake = if other == NONE { Mistake::NoName } else { Mistake::NotAType };
+            return report(inout pieces, path, mistake, NONE, NONE);
+        },
+    };
+    if declared == NONE {
+        let wanted: u32 = match name.known { 22 => 1, 23 => 2, 25 => 1, _ => 0, };
+        if given != wanted { return report(inout pieces, path, Mistake::Count, wanted, given); };
+        return if basic { name.known - 3 } else { made(inout types, inout s, Form::Known, name.known, list, 0) };
+    };
+    let item = words[usize(declared)].node;
+    // An import.
+    if item == NONE { return UNKNOWN; };
+    let kind = pieces[usize(item)].kind;
+    let wanted = if kind == Syntax::GenericParams { 0 } else { arity(pieces, usize(item)) };
+    if given != wanted { return report(inout pieces, path, Mistake::Count, wanted, given); };
+    if kind == Syntax::GenericParams { return words[usize(declared)].ty; };
+    if kind == Syntax::TypeAlias {
+        let target = alias_type(inout pieces, inout words, inout types, inout s, usize(declared));
+        return replaced(inout types, inout s, target, list);
+    };
+    made(inout types, inout s, Form::Declared, declared, list, 0)
+}
+
+fn is_parameter(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
+    let node = words[usize(name)].node;
+    node != NONE && pieces[usize(node)].kind == Syntax::GenericParams
+}
+
+// What an alias stands for. It is read when it is first used, wherever it is declared.
+fn alias_type(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, name: usize
+) -> u32 !{panic} {
+    let node = usize(words[name].node);
+    if words[name].seen == NONE {
+        words[name].seen = 0;
+        let target = usize(find_part(pieces, node, Syntax::Type));
+        let ty = read_type(inout pieces, inout words, inout types, inout s, target);
+        words[name].ty = ty;
+        words[name].seen = 1;
+    };
+    // An alias that is still being read leads back to itself.
+    if words[name].seen == 0 { report(inout pieces, usize(pieces[node].part), Mistake::AliasCycle, NONE, NONE); };
+    words[name].ty
+}
