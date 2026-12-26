@@ -1,0 +1,103 @@
+use lexer::Kind;
+use names::Meaning;
+use parser::Syntax;
+use tables::{NONE, Pieces, Words, enter_member, find_member};
+
+// Several files in one text. The first is the one to check. Then come the files that it
+// uses, and those that they use, in any order. Each of them starts with `module` and its
+// name.
+
+// Every public name of a file belongs to the first token of the file.
+pub fn enter_names(pieces: Pieces, inout words: Words, file: usize, node: usize) !{panic} {
+    let piece = pieces[node];
+    let first = usize(piece.first);
+    if words[first].kind != Kind::KwPub { return; };
+    let owner = pieces[file].first;
+    // `pub fn name` and so on.
+    if piece.kind == Syntax::Item { enter_member(inout words, piece.first + 2, owner); };
+    if piece.kind == Syntax::UseDecl {
+        for name in first..usize(piece.end) {
+            if is_imported(words, name) { enter_member(inout words, u32(name), owner); };
+        };
+    };
+}
+
+// An import gives the last name before a comma, a brace or the semicolon.
+fn is_imported(words: Words, name: usize) -> bool !{panic} {
+    let next = words[name + 1].kind;
+    let ends = next == Kind::Comma || next == Kind::RightBrace || next == Kind::Semicolon;
+    ends && words[name].kind == Kind::Identifier
+}
+
+// An import stands for the item that it names in another file. If there is none, it stays
+// unknown. Then let every name that stands for an import stand for that item.
+pub fn link_imports(pieces: Pieces, inout words: Words, count: usize) !{panic} {
+    var rest = count;
+    while rest != 0 {
+        let file = rest - 1;
+        var part = pieces[file].part;
+        while part != NONE {
+            let node = usize(part);
+            if pieces[node].kind == Syntax::UseDecl { link_import(pieces, inout words, count, node); };
+            part = pieces[node].after;
+        };
+        rest = rest - usize(pieces[file].size);
+    };
+    for i in 0..usize(pieces[count - 1].end) {
+        let meaning = words[i].meaning;
+        match meaning {
+            Meaning::Named(name) => { words[i].meaning = Meaning::Named(origin(words, name)); },
+            _ => {},
+        };
+    };
+}
+
+// `use path::{a, b as c};` or `use path::a as b;`
+fn link_import(pieces: Pieces, inout words: Words, count: usize, node: usize) !{panic} {
+    var first = usize(pieces[node].first);
+    if words[first].kind == Kind::KwPub { first = first + 1; };
+    first = first + 1;
+    var last = first;
+    while words[last + 1].kind == Kind::PathSeparator && words[last + 2].kind == Kind::Identifier { last = last + 2; };
+    // Without braces, the last name of the path is the item itself.
+    if words[last + 1].kind != Kind::PathSeparator {
+        if last == first { return; };
+        last = last - 2;
+    };
+    let file = find_file(pieces, words, count, first, last);
+    if file == NONE { return; };
+    for name in last + 2..usize(pieces[node].end) {
+        if is_imported(words, name) {
+            let there = if words[name - 1].kind == Kind::KwAs { name - 2 } else { name };
+            let found = find_member(words, file, there);
+            if found != NONE { words[name].meaning = Meaning::Named(found); };
+        };
+    };
+}
+
+// The first token of the file whose name is the path from `first` to `last`.
+fn find_file(pieces: Pieces, words: Words, count: usize, first: usize, last: usize) -> u32 !{panic} {
+    var rest = count;
+    while rest != 0 {
+        let file = pieces[rest - 1];
+        let start = usize(file.first);
+        var i = 0_usize;
+        while first + i <= last && words[start + 1 + i].spelling == words[first + i].spelling { i = i + 2; };
+        let named = words[start].kind == Kind::KwModule && first + i > last;
+        if named && words[start + i].kind == Kind::Semicolon { return file.first; };
+        rest = rest - usize(file.size);
+    };
+    NONE
+}
+
+// A file can pass on what it imports. If that leads around in a circle, there is no item.
+fn origin(words: Words, name: u32) -> u32 !{panic} {
+    var found = name;
+    for _ in 0..100 {
+        match words[usize(found)].meaning {
+            Meaning::Named(next) => { found = next; },
+            _ => { return found; },
+        };
+    };
+    name
+}

@@ -20,9 +20,9 @@ except for the look-alike name warning. A [third program](examples/bootstrap/REA
 finds the declaration of every name inside one file, in one pass over the table of
 nodes. It agrees with the Rust checker on every file of the bootstrap. A
 [fourth](examples/bootstrap/README.md#give-each-expression-its-type) gives each expression
-of a file its type and finds the mistakes. It agrees with Rust on every example without
-imports. Next give it the types that imports bring in, then check who owns each value, and
-then what each function may do.
+of a file its type and finds the mistakes. It agrees with Rust on every example and on
+every file of this compiler, itself included. Next check who owns each value, and then what
+each function may do.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

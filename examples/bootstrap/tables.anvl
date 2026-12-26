@@ -78,12 +78,12 @@ pub enum Mistake {
     Nothing, NoName, NoCase, NotAType, NoField, MissingField, FieldTwice, Count, Mismatch,
     Conversion, NoConversion, Range, Disagree, NotCallable, NotAnArray, NoReturn, NoOperator,
     NeedsType, Ignored, AliasCycle, NotATruth, NoResultYet, OutOfOrder, Endless, NotCopied,
-    MissingCase, NeverReached, MoreEffects, Growing, OneName,
+    MissingCase, NeverReached, MoreEffects, Growing, OneName, Private,
 }
 
 // How many types there are, what the function returns, and what its innermost loop should
-// give and has given so far.
-pub struct State { pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, }
+// give and has given so far. The file to check ends at the token `own`.
+pub struct State { pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, pub own: u32, }
 
 pub fn basic_types() -> Types !{panic} {
     let nothing = Type {
@@ -316,6 +316,31 @@ pub fn report(inout pieces: Pieces, node: usize, mistake: Mistake, wanted: u32, 
         pieces[node].found = found;
     };
     UNKNOWN
+}
+
+// Fields and cases belong to their type, and the public names of a file to the file.
+pub fn enter_member(inout words: Words, name: u32, owner: u32) !{panic} {
+    let spelling = usize(words[usize(name)].spelling);
+    words[usize(name)].owner = owner;
+    words[usize(name)].next = words[spelling].members;
+    words[spelling].members = name;
+}
+
+// Whether a struct of another file keeps some of its fields to itself.
+pub fn hides_fields(pieces: Pieces, words: Words, s: State, name: u32) -> bool !{panic} {
+    if name < s.own { return false; };
+    var part = pieces[usize(words[usize(name)].node)].part;
+    while part != NONE {
+        let field = pieces[usize(part)];
+        if field.kind == Syntax::FieldDecl && words[usize(field.first)].kind != Kind::KwPub { return true; };
+        part = field.after;
+    };
+    false
+}
+
+// Whether this is a field that only the other file can use.
+pub fn is_hidden(words: Words, s: State, owner: u32, field: u32) -> bool !{panic} {
+    owner >= s.own && words[usize(field) - 1].kind != Kind::KwPub
 }
 
 // The field or case of `owner` that is spelled like the token `name`.

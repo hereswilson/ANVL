@@ -349,14 +349,20 @@ fn holds(ty: u32, word: Word) -> bool !{panic} {
 pub fn value_type(inout pieces: Pieces, words: Words, s: State, node: usize, name: usize) -> u32 !{panic} {
     match words[name].meaning {
         Meaning::Named(declared) => {
-            let item = words[usize(declared)].node;
-            let alias = item != NONE && pieces[usize(item)].kind == Syntax::TypeAlias;
-            if alias { report(inout pieces, node, Mistake::NoName, NONE, NONE) } else { words[usize(declared)].ty }
+            if !is_type(pieces, words, declared) { return words[usize(declared)].ty; };
+            report(inout pieces, node, Mistake::NoName, NONE, NONE)
         },
         Meaning::Result => s.result,
         // A type is no value.
         _ => report(inout pieces, node, Mistake::NoName, NONE, NONE),
     }
+}
+
+// Whether this is the name of a type that is declared here or in another file.
+pub fn is_type(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
+    let item = words[usize(name)].node;
+    let kind = if item == NONE { Syntax::Block } else { pieces[usize(item)].kind };
+    kind == Syntax::StructDecl || kind == Syntax::EnumDecl || kind == Syntax::TypeAlias
 }
 
 // `(a)` is `a`, and `(a,)` a tuple.

@@ -1,8 +1,9 @@
 //! The type of each expression: types.anvl against hand-worked answers, against the
-//! acceptance pairs, and against the Rust checker on every example without imports.
+//! acceptance pairs, and against the Rust checker on the examples and on its own files.
 use super::bootstrap_names::checker::{self, Checked};
 use super::{
-    BUILDER, LEXER, NAMES, NFC, PARSER, TARGET, budget, measure, run, whole_source_limits,
+    BUILDER, LEXER, NAMES, NFC, PARSER, PLACES, RECOVER, TARGET, budget, measure, run,
+    whole_source_limits,
 };
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
 use anvl_native::shared::{
@@ -23,8 +24,11 @@ macro_rules! modules {
 }
 
 const TYPES: &[u8] = include_bytes!("../../../../examples/bootstrap/types.anvl");
-const PARTS: [ModuleSource; 8] = modules!(
-    "tables", "written", "check", "members", "patterns", "contents", "coverage", "growth"
+const INTERFACE: &[u8] = include_bytes!("../../../../examples/bootstrap/interface.anvl");
+const MAP: &[u8] = include_bytes!("../../../../library/map.anvl");
+const VEC: &[u8] = include_bytes!("../../../../library/vec.anvl");
+const PARTS: [ModuleSource; 9] = modules!(
+    "tables", "written", "check", "members", "patterns", "contents", "coverage", "growth", "files"
 );
 
 fn modules() -> Vec<ModuleSource<'static>> {
@@ -528,11 +532,11 @@ fn the_first_self_host_checks_pass() {
         (pair!("02_payload"), "T3003 11_u16"),
         (pair!("06_case"), "N2001 Delim::End"),
     ] {
-        assert_eq!(differs(right, &run(&compiled, right, 0)), None);
+        assert_eq!(differs(&[("main", right)], &run(&compiled, right, 0)), None);
         let found = described(wrong, &run(&compiled, wrong, 0));
         let mistakes = found.iter().filter(|line| line.as_str() == expected);
         assert_eq!(mistakes.count(), 1, "{found:?}");
-        assert_eq!(differs(wrong, &run(&compiled, wrong, 0)), None);
+        assert_eq!(differs(&[("main", wrong)], &run(&compiled, wrong, 0)), None);
     }
 }
 
@@ -541,9 +545,10 @@ fn is_later(code: &str) -> bool {
     matches!(code, "N2002" | "N2004" | "N2006" | "C6001") || code.starts_with(['O', 'E', 'K'])
 }
 
-/// What the ANVL and the Rust checker do not agree on.
-fn differs(source: &str, output: &str) -> Option<String> {
-    let Some(theirs) = checker::types(&[("main", source)]) else {
+/// What the ANVL and the Rust checker do not agree on in the first of these files.
+fn differs(files: &[(&str, &str)], output: &str) -> Option<String> {
+    let source = files[0].1;
+    let Some(theirs) = checker::types(files) else {
         return (!output.starts_with("error ")).then(|| "only Rust refuses the syntax".into());
     };
     if output.starts_with("error ") {
@@ -595,6 +600,215 @@ fn differs(source: &str, output: &str) -> Option<String> {
     })
 }
 
+macro_rules! example {
+    ($path:literal) => {
+        include_str!(concat!("../../../../examples/basics/", $path))
+    };
+}
+
+const SHAPES: (&str, &str) = ("shapes", example!("modules/shapes.anvl"));
+const VAULT: (&str, &str) = ("vault", example!("modules/vault.anvl"));
+const OFFSETS: (&str, &str) = ("offsets", example!("self_host_checks/offsets.anvl"));
+
+/// The file to check comes first, then the others in any order.
+fn joined(files: &[(&str, &str)]) -> String {
+    let sources: Vec<_> = files.iter().map(|(_, source)| *source).collect();
+    sources.join("\n")
+}
+
+#[test]
+fn an_import_has_the_types_of_its_file() {
+    let compiled = compiled();
+    let programs: [&[(&str, &str)]; 5] = [
+        &[("main", example!("modules/01_shapes.anvl")), SHAPES],
+        &[
+            ("main", example!("modules/02_generic.anvl")),
+            ("pairs", example!("modules/pairs.anvl")),
+        ],
+        &[
+            ("main", example!("modules/03_mutual_recursion.anvl")),
+            ("even", example!("modules/even.anvl")),
+            ("odd", example!("modules/odd.anvl")),
+        ],
+        &[("main", example!("modules/07_checked_value.anvl")), VAULT],
+        &[
+            ("main", example!("self_host_checks/05_import.anvl")),
+            OFFSETS,
+        ],
+    ];
+    for files in programs {
+        for first in 0..files.len() {
+            let mut files = files.to_vec();
+            files.swap(0, first);
+            assert_eq!(differs(&files, &run(&compiled, &joined(&files), 0)), None);
+        }
+    }
+    // A file can pass on what it imports, under another name too.
+    let files = [
+        (
+            "main",
+            "module main; use b::{Size, twice as double}; fn main() -> Size !{panic} { double(4) }",
+        ),
+        (
+            "b",
+            "module b; pub use c::Length as Size; pub use c::twice; struct Size2 { a: u8, }",
+        ),
+        (
+            "c",
+            "module c; pub type Length = u16; pub fn twice(n: Length) -> Length !{panic} { n * 2 }",
+        ),
+    ];
+    let found = described(files[0].1, &run(&compiled, &joined(&files), 0));
+    assert_eq!(found, ["4: u16", "double(4): u16"]);
+    // The first two answers are those of `expected.json`, with the place added by hand.
+    let mistake = |files: &[(&str, &str)], expected: &str| {
+        let output = run(&compiled, &joined(files), 0);
+        let found = described(files[0].1, &output);
+        assert!(found.iter().any(|line| line == expected), "{found:?}");
+        assert_eq!(differs(files, &output), None);
+    };
+    mistake(
+        &[
+            ("main", example!("modules/08_forged_value_rejected.anvl")),
+            VAULT,
+        ],
+        "N2005 Verified { level: 9_u32, user: 7_u32 }",
+    );
+    mistake(
+        &[
+            ("main", example!("modules/09_private_field_rejected.anvl")),
+            VAULT,
+        ],
+        "N2005 .user",
+    );
+    mistake(
+        &[
+            ("main", example!("self_host_checks/05_import_reject.anvl")),
+            OFFSETS,
+        ],
+        "T3001 initial",
+    );
+    let pattern = "module main; use vault::Verified;
+        fn main(v: Verified) -> u32 !{} { match v { Verified { level } => level, } }";
+    mistake(&[("main", pattern), VAULT], "N2005 Verified { level }");
+    let value = "module main; use shapes::{Rect, area}; fn main() -> u32 !{} { let a = Rect; 1 }";
+    mistake(&[("main", value), SHAPES], "N2001 Rect");
+}
+
+#[test]
+fn an_interface_has_what_other_files_need() {
+    let modules = [PARSER, LEXER, BUILDER];
+    let compiled = compile(INTERFACE, &modules);
+    let source = "// The first comment.
+module app::sizes;
+use other::{Unit, scale as grow};
+
+/// A size.
+pub struct Size { pub wide: u32, high: Hidden, } // in pixels
+struct Hidden { value: u32, }
+enum Kind { Small, Large(u8), }
+type Pair = (Size, Size);
+pub const MOST: u32 = 5;
+const LEAST: u32 = 1;
+pub fn area(take size: Size, inout count: u32) -> u32 !{alloc, panic}
+    requires count > LEAST;
+{ size.wide * size.high.value }
+pub fn plain<T>(x: T) -> (T, { u32 }) { x }
+fn helper() -> u32 !{} { 1 }
+";
+    let source = source.replace(", { u32 })", ", u32)");
+    let expected = "module app::sizes;
+use other::{Unit, scale as grow};
+pub struct Size { pub wide: u32, high: Hidden, }
+struct Hidden { value: u32, }
+enum Kind { Small, Large(u8), }
+type Pair = (Size, Size);
+pub const MOST: u32 = 5;
+pub fn area(take size: Size, inout count: u32) -> u32 !{alloc, panic} { }
+pub fn plain<T>(x: T) -> (T, u32) { }
+";
+    assert_eq!(run(&compiled, &source, 0), expected);
+    assert_eq!(run(&compiled, "fn main( {", 0), "error 10");
+}
+
+/// Each file of the ANVL compiler and of its library, with the interfaces of the files that
+/// it uses. Rust gets the files themselves.
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host"
+)]
+fn every_file_of_the_compiler_has_the_types_of_the_checker() {
+    let main = many("interface", "interface_of");
+    let interface = ModuleSource {
+        path: "interface",
+        bytes: INTERFACE,
+    };
+    let others = modules!(
+        "types",
+        "declare",
+        "resolve",
+        "literals",
+        "values",
+        "interface"
+    );
+    // `recover` calls itself the main program.
+    let named = [
+        ("map", MAP),
+        ("vec", VEC),
+        ("places", PLACES),
+        ("main", RECOVER),
+    ];
+    let library = named.map(|(path, bytes)| ModuleSource { path, bytes });
+    let files: Vec<_> = modules().into_iter().chain(others).chain(library).collect();
+    let text = |file: &ModuleSource<'static>| std::str::from_utf8(file.bytes).unwrap();
+    let sources: Vec<_> = files.iter().map(|file| text(file).to_string()).collect();
+    let compiled = compile(main.as_bytes(), &[interface, PARSER, LEXER, BUILDER]);
+    let interfaces = compiled_runs(&compiled, &sources);
+    // What a file uses, and what those files use.
+    let used = |first: usize| {
+        let mut found = vec![first];
+        let mut next = 0;
+        while let Some(&file) = found.get(next) {
+            for line in sources[file].lines() {
+                let path = line
+                    .strip_prefix("use ")
+                    .and_then(|path| path.split("::").next());
+                let used = path.map(|path| files.iter().position(|file| file.path == path));
+                let used = used.map(|used| used.expect("every import has its file"));
+                found.extend(used.filter(|used| !found.contains(used)));
+            }
+            next += 1;
+        }
+        found
+    };
+    let inputs = (0..files.len()).map(|first| {
+        let rest = used(first).into_iter().skip(1);
+        // The names of these files come from the command line.
+        let rest = rest.map(|file| format!("module {};\n{}", files[file].path, interfaces[file]));
+        let rest: Vec<_> = rest.collect();
+        format!("{}\n{}", sources[first], rest.join("\n"))
+    });
+    let answers = compiled_answers(&inputs.collect::<Vec<_>>());
+    let wrong: Vec<_> = std::thread::scope(|scope| {
+        let compared = answers.iter().enumerate().map(|(first, answer)| {
+            let files: Vec<_> = used(first)
+                .into_iter()
+                .map(|file| (files[file].path, text(&files[file])))
+                .collect();
+            scope.spawn(move || Some(format!("{}: {}", files[0].0, differs(&files, answer)?)))
+        });
+        let compared: Vec<_> = compared.collect();
+        compared
+            .into_iter()
+            .filter_map(|run| run.join().unwrap())
+            .collect()
+    });
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    let lines: usize = answers.iter().map(|answer| answer.lines().count()).sum();
+    assert!(lines > 20_000, "{lines}");
+}
+
 #[test]
 fn types_cost_grows_with_the_file() {
     let compiled = compiled();
@@ -616,28 +830,33 @@ fn types_cost_grows_with_the_file() {
     }
 }
 
-/// Check many files in one run, with the character U+0001 after each.
-const MANY: &[u8] = b"use lexer::at;
-use string_builder::{builder_append, builder_append_owned, builder_finish, builder_new};
-use types::types_of;
+/// A program that gives many files to a function of a module, with the character U+0001
+/// after each file.
+fn many(module: &str, function: &str) -> String {
+    format!(
+        "use lexer::at;
+use string_builder::{{builder_append, builder_append_owned, builder_finish, builder_new}};
+use {module}::{function};
 
-fn main(src: text) -> text !{alloc, panic} {
+fn main(src: text) -> text !{{alloc, panic}} {{
     var out = builder_new();
     var from = 0_usize;
-    for i in 0..text::scalar_count(src) {
-        if at(src, i) == '\\u{1}' {
-            let said = match text::slice(src, from, i) {
-                Option::Some(file) => types_of(file),
+    for i in 0..text::scalar_count(src) {{
+        if at(src, i) == '\\u{{1}}' {{
+            let said = match text::slice(src, from, i) {{
+                Option::Some(file) => {function}(file),
                 Option::None => panic(\"a file has both ends\"),
-            };
+            }};
             builder_append_owned(inout out, take said);
-            builder_append(inout out, \"\\u{1}\");
+            builder_append(inout out, \"\\u{{1}}\");
             from = i + 1;
-        };
-    };
+        }};
+    }};
     builder_finish(take out)
+}}
+"
+    )
 }
-";
 
 /// What types.anvl says about each source, as compiled code.
 fn compiled_answers(sources: &[String]) -> Vec<String> {
@@ -646,7 +865,13 @@ fn compiled_answers(sources: &[String]) -> Vec<String> {
         bytes: TYPES,
     };
     let modules: Vec<_> = modules().into_iter().chain([types]).collect();
-    let compiled = compile(MANY, &modules);
+    compiled_runs(
+        &compile(many("types", "types_of").as_bytes(), &modules),
+        sources,
+    )
+}
+
+fn compiled_runs(compiled: &Compilation<()>, sources: &[String]) -> Vec<String> {
     let target = if cfg!(windows) {
         shared::Target::WindowsX64V2
     } else {
@@ -674,7 +899,7 @@ fn compiled_answers(sources: &[String]) -> Vec<String> {
     }
     let mut answers = Vec::new();
     for source in &inputs {
-        let execution = linked.execute_ordinary(&input(&compiled, source)).unwrap();
+        let execution = linked.execute_ordinary(&input(compiled, source)).unwrap();
         let outcome = execution.observation.outcome();
         let Some(Outcome::Return(RuntimeValue::Text(answered))) = outcome else {
             panic!("{outcome:?}");
@@ -741,7 +966,7 @@ fn every_example_has_the_types_of_the_checker() {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples"),
         &mut files,
     );
-    // What an import brings in is not known yet.
+    // The programs with imports have their own tests.
     files.retain(|(_, source)| !source.lines().any(|line| line.starts_with("use ")));
     files.sort();
     let sources: Vec<_> = files.iter().map(|(_, source)| source.clone()).collect();
@@ -753,7 +978,7 @@ fn every_example_has_the_types_of_the_checker() {
         // ANVL parser stops at 24 levels.
         let known = path.ends_with("app_feedback/reports/let_tuple.anvl")
             || path.ends_with("log-analysis/kernel.anvl");
-        let wrong = differs(source, answer).filter(|_| !known);
+        let wrong = differs(&[("main", source)], answer).filter(|_| !known);
         wrong.map(|wrong| format!("{path}: {wrong}"))
     });
     let wrong: Vec<_> = compared.collect();
@@ -783,7 +1008,12 @@ fn every_wrong_value_is_found() {
     let answers = compiled_answers(&changed);
     let compared = std::iter::zip(&changed, &answers);
     let wrong: Vec<_> = compared
-        .filter_map(|(source, answer)| Some(format!("{}\n{source}", differs(source, answer)?)))
+        .filter_map(|(source, answer)| {
+            Some(format!(
+                "{}\n{source}",
+                differs(&[("main", source)], answer)?
+            ))
+        })
         .collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

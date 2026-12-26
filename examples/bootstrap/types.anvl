@@ -1,5 +1,6 @@
 use check::{check_constant, check_function};
 use contents::check_storage;
+use files::{enter_names, link_imports};
 use growth::check_growth;
 use lexer::Kind;
 use names::resolve_names;
@@ -39,19 +40,26 @@ fn check_words(src: text, inout words: Words) -> text !{alloc, panic} {
         Result::Ok(nodes) => nodes,
         Result::Err(end) => { return text::concat("error ", builder_decimal(end)); },
     };
+    // The first file is the one that starts with the first token.
+    var own = count;
+    while pieces[own - 1].first != 0 { own = own - usize(pieces[own - 1].size); };
     var types = basic_types();
-    var s = State { types: 19, result: NONE, wanted: NONE, given: NONE };
-    check_file(inout pieces, inout words, inout types, inout s, count - 1);
-    type_lines(src, pieces, words, types, count)
+    var s = State { types: 19, result: NONE, wanted: NONE, given: NONE, own: pieces[own - 1].end };
+    check_files(inout pieces, inout words, inout types, inout s, own, count);
+    type_lines(src, pieces, words, types, own)
 }
 
-// Read the file into the two tables. Gives the number of pieces, or where the parser had
+// Read the files into the two tables. Gives the number of pieces, or where the parser had
 // to stop. The tables of the parser are only needed until then.
 fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, u64> !{alloc, panic} {
     let tokens = scan(src);
     var tree = empty_tree();
     var p = parser(tokens, false, false);
-    parse_file(tokens, inout p, inout tree);
+    p.several = true;
+    loop {
+        parse_file(tokens, inout p, inout tree);
+        if p.kind != Kind::KwModule { break; };
+    };
     if p.kind == Kind::Error { return Result::Err(u64(error_end(tokens, p))); };
     let names = resolve_names(src, tokens, tree, p.nodes);
     enter_words(src, tokens, names, inout words);
@@ -59,37 +67,52 @@ fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usiz
     Result::Ok(p.nodes)
 }
 
-fn check_file(inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize) !{panic} {
-    // A type can be used before it is declared. So first find out who declares what, then
-    // read the written types, and only then look into the functions. Types without an end
-    // would keep that busy for ever.
-    for round in 0..4_u32 {
-        if round == 3 {
-            check_growth(inout pieces, inout words, types, file, false);
-            if is_wrong(pieces, file, true) { return; };
+// A type can be used before it is declared. So first find out who declares what, then read
+// the written types of all files, and only then look into the functions of the first one.
+// It has `own` pieces. Types without an end would keep that busy for ever.
+fn check_files(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, own: usize, count: usize
+) !{panic} {
+    for round in 0..2_u32 {
+        var rest = count;
+        while rest != 0 {
+            check_items(inout pieces, inout words, inout types, inout s, rest - 1, round);
+            rest = rest - usize(pieces[rest - 1].size);
         };
-        var item = pieces[file].part;
-        while item != NONE {
-            let piece = pieces[usize(item)];
-            if piece.kind == Syntax::Item {
-                let item_node = usize(piece.part);
-                if round == 0 { enter_item(pieces, inout words, inout types, inout s, item_node); };
-                if round == 1 { read_item(inout pieces, inout words, inout types, inout s, item_node); };
-                let kind = pieces[item_node].kind;
-                if round == 2 && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
-                    check_storage(inout pieces, inout words, types, item_node);
-                };
-                if round == 3 && kind == Syntax::FunctionDecl {
-                    check_function(inout pieces, inout words, inout types, inout s, item_node);
-                };
-                if round == 3 && kind == Syntax::ConstDecl {
-                    check_constant(inout pieces, inout words, inout types, inout s, item_node);
-                };
-            };
-            item = piece.after;
-        };
+        if round == 0 { link_imports(pieces, inout words, count); };
     };
+    let file = own - 1;
+    check_items(inout pieces, inout words, inout types, inout s, file, 2);
+    check_growth(inout pieces, inout words, types, file, false);
+    if is_wrong(pieces, file, true) { return; };
+    check_items(inout pieces, inout words, inout types, inout s, file, 3);
     if !is_wrong(pieces, file, false) { check_growth(inout pieces, inout words, types, file, true); };
+}
+
+fn check_items(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize, round: u32
+) !{panic} {
+    var item = pieces[file].part;
+    while item != NONE {
+        let piece = pieces[usize(item)];
+        if round == 0 { enter_names(pieces, inout words, file, usize(item)); };
+        if piece.kind == Syntax::Item {
+            let node = usize(piece.part);
+            let kind = pieces[node].kind;
+            if round == 0 { enter_item(pieces, inout words, inout types, inout s, node); };
+            if round == 1 { read_item(inout pieces, inout words, inout types, inout s, node); };
+            if round == 2 && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
+                check_storage(inout pieces, inout words, types, node);
+            };
+            if round == 3 && kind == Syntax::FunctionDecl {
+                check_function(inout pieces, inout words, inout types, inout s, node);
+            };
+            if round == 3 && kind == Syntax::ConstDecl {
+                check_constant(inout pieces, inout words, inout types, inout s, node);
+            };
+        };
+        item = piece.after;
+    };
 }
 
 // Whether there is a mistake, or one that leaves a type without an end.
@@ -132,7 +155,7 @@ fn type_lines(src: text, pieces: Pieces, words: Words, types: Types, count: usiz
 
 fn code(mistake: Mistake) -> text {
     match mistake {
-        Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Range => "T3002 ",
+        Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Private => "N2005 ", Mistake::Range => "T3002 ",
         Mistake::Conversion => "T3003 ", Mistake::NeedsType => "T3004 ", Mistake::Ignored => "T3012 ",
         Mistake::Endless => "T3006 ", Mistake::Growing => "T3008 ",
         Mistake::MissingCase => "T3020 ", Mistake::NeverReached => "T3021 ",

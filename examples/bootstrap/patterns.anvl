@@ -6,7 +6,7 @@ use names::Meaning;
 use parser::Syntax;
 use tables::{
     BOOL, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
-    count_parts, find_member, last_part, list_length, replaced, report,
+    count_parts, find_member, hides_fields, is_hidden, last_part, list_length, replaced, report,
 };
 
 pub fn check_match(
@@ -227,6 +227,9 @@ fn check_field_patterns(
             let token = usize(pieces[field].first);
             let found = if owner == NONE { NONE } else { find_member(words, owner, token) };
             if owner != NONE && found == NONE { report(inout pieces, field, Mistake::NoField, NONE, ty); };
+            if found != NONE && !member && is_hidden(words, s, owner, found) {
+                report(inout pieces, field, Mistake::Private, NONE, ty);
+            };
             if found != NONE && words[usize(found)].seen == u32(node) {
                 report(inout pieces, field, Mistake::FieldTwice, NONE, ty);
             };
@@ -243,6 +246,7 @@ fn check_field_patterns(
         part = pieces[field].after;
     };
     if owner != NONE && !rest && count != count_parts(pieces, usize(words[usize(owner)].node), Syntax::FieldDecl) {
-        report(inout pieces, node, Mistake::MissingField, NONE, ty);
+        let hidden = !member && hides_fields(pieces, words, s, owner);
+        report(inout pieces, node, if hidden { Mistake::Private } else { Mistake::MissingField }, NONE, ty);
     };
 }

@@ -49,20 +49,35 @@ pub type Names = [Name; 65537];
 const BUILT_IN: u32 = 70000;
 
 // The newest declaration that is visible, and the newest that waits for the end of its
-// statement. Both go on in `below`. `imports` is where the imports end. The last two
-// are how `result` and `main` are spelled here, if they are.
-struct Scope { visible: u32, waiting: u32, imports: u32, result: u32, own: u32, }
+// statement. Both go on in `below`. The file starts at the token `start`, and its imports
+// end at `imports`. The last two are how `result` and `main` are spelled here, if they are.
+struct Scope { visible: u32, waiting: u32, start: usize, imports: u32, result: u32, own: u32, }
+
+// Look at each file of the text on its own. The last node of a file says how many it has.
+pub fn resolve_names(src: text, tokens: Tokens, tree: Tree, count: usize) -> Names !{alloc, panic} {
+    let nothing = Name { meaning: Meaning::Other, first: 0, known: 0, value: 0, typed: 0, hidden: 0, below: 0 };
+    var names = [nothing; 65537];
+    var scope = Scope { visible: 0, waiting: 0, start: 0, imports: 0, result: 0, own: 0 };
+    spell(src, tokens, inout names, inout scope);
+    var rest = count;
+    while rest != 0 {
+        let from = rest - usize(tree[rest - 1].size);
+        resolve_file(tokens, tree, from, rest, inout names, inout scope);
+        rest = from;
+    };
+    names
+}
 
 // The parts of a node come before it. So a name is looked up before the end of its
 // statement makes the new names visible, and a block has seen all of its names when
 // they go out of scope at its end.
-pub fn resolve_names(src: text, tokens: Tokens, tree: Tree, count: usize) -> Names !{alloc, panic} {
-    let nothing = Name { meaning: Meaning::Other, first: 0, known: 0, value: 0, typed: 0, hidden: 0, below: 0 };
-    var names = [nothing; 65537];
-    var scope = Scope { visible: 0, waiting: 0, imports: 0, result: 0, own: 0 };
-    spell(src, tokens, inout names, inout scope);
-    declare_items(tokens, tree, count, inout names, inout scope);
-    for i in 0..count {
+fn resolve_file(
+    tokens: Tokens, tree: Tree, from: usize, count: usize, inout names: Names, inout scope: Scope
+) !{panic} {
+    scope.start = usize(tree[count - 1].first);
+    scope.imports = 0;
+    declare_items(tokens, tree, from, count, inout names, inout scope);
+    for i in from..count {
         let node = tree[i];
         let first = usize(node.first);
         match node.kind {
@@ -113,7 +128,17 @@ pub fn resolve_names(src: text, tokens: Tokens, tree: Tree, count: usize) -> Nam
             _ => {},
         };
     };
-    names
+    // The names of its items mean nothing in the next file.
+    for i in scope.start..usize(tree[count - 1].end) {
+        if tokens[i].kind == Kind::Identifier { forget(usize(names[i].first), inout names); };
+    };
+}
+
+// Only the built-in names mean something everywhere.
+fn forget(spelling: usize, inout names: Names) !{panic} {
+    let known = names[spelling].known;
+    names[spelling].value = if known >= 1 && known <= 18 { BUILT_IN } else { 0 };
+    names[spelling].typed = if known >= 4 && known <= 25 { BUILT_IN } else { 0 };
 }
 
 // ---- Spelling ----
@@ -141,8 +166,7 @@ fn spell(src: text, tokens: Tokens, inout names: Names, inout scope: Scope) !{al
         let found = spelled(src, tokens, slots, known_name(index));
         if found != 0 {
             names[usize(found - 1)].known = index + 1;
-            if index < 18 { names[usize(found - 1)].value = BUILT_IN; };
-            if index >= 3 && index < 25 { names[usize(found - 1)].typed = BUILT_IN; };
+            forget(usize(found - 1), inout names);
         };
     };
     scope.result = spelled(src, tokens, slots, "result");
@@ -211,9 +235,11 @@ fn is_ascii(token: Token) -> bool !{panic} { token.end - token.start == token.to
 
 // The items and imports of a file are visible in all of it. The parts of the file go
 // from the last to the first, because each one says how many nodes it has.
-fn declare_items(tokens: Tokens, tree: Tree, count: usize, inout names: Names, inout scope: Scope) !{panic} {
+fn declare_items(
+    tokens: Tokens, tree: Tree, from: usize, count: usize, inout names: Names, inout scope: Scope
+) !{panic} {
     var rest = count - 1;
-    while rest > 0 {
+    while rest > from {
         let node = tree[rest - 1];
         let first = usize(node.first);
         if node.kind == Syntax::Item {
@@ -348,11 +374,11 @@ fn stands_for(tokens: Tokens, first: usize, last: usize, want: Want, scope: Scop
             || keyword == Kind::KwEnum || keyword == Kind::KwType;
         if !item { return 0; };
         // Without a declaration of its own, the module is `main`.
-        if tokens[0].kind != Kind::KwModule {
+        if tokens[scope.start].kind != Kind::KwModule {
             return if last - first == 2 && names[first].first + 1 == scope.own { code } else { 0 };
         };
-        start = 1;
-        if tokens[last - first].kind != Kind::Semicolon { return 0; };
+        start = scope.start + 1;
+        if tokens[scope.start + last - first].kind != Kind::Semicolon { return 0; };
     };
     var i = 0_usize;
     while first + i < last {
@@ -396,7 +422,9 @@ fn name_lines(tokens: Tokens, names: Names) -> text !{alloc, panic} {
                 line(inout out, "N2002 ", taken);
             },
             Meaning::Named(name) => {
-                let both = text::concat(text::concat(place(tokens, i, i), " "), place(tokens, usize(name), usize(name)));
+                let both = text::concat(
+                    text::concat(place(tokens, i, i), " "), place(tokens, usize(name), usize(name))
+                );
                 line(inout out, "name ", both);
             },
             Meaning::BuiltIn => { line(inout out, "built_in ", place(tokens, i, i)); },

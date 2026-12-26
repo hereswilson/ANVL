@@ -187,7 +187,7 @@ expression a type. It checks that these types fit the ones that the file writes 
 variables, parameters, results, fields and cases.
 
 ```sh
-for part in names tables written check members patterns contents coverage growth; do
+for part in names tables written check members patterns contents coverage growth files; do
   modules="$modules --module $part=examples/bootstrap/$part.anvl"
 done
 target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
@@ -210,15 +210,34 @@ also finds:
   would contain itself ([contents.anvl](contents.anvl));
 - a generic function or type that needs ever larger copies of itself ([growth.anvl](growth.anvl)).
 
-It does not know yet what an import brings in. An expression that depends on one has no
-line. Who owns a value and what a function may do are questions for the next steps, and so
-is computing constants.
+Who owns a value and what a function may do are questions for the next steps, and so is
+computing constants.
+
+The files that it imports, and those that they import, come after the file in the same
+text, in any order. Each starts with its `module` line. Of such a file only the types, the
+constants and the first line of each public function count.
+[interface.anvl](interface.anvl) keeps just those. The parser shrinks from 42 KB to 2.4 KB
+that way, so each file of the compiler fits into the 64 KB together with all that it uses.
+
+```sh
+shared="--module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
+target/release/anvl run examples/bootstrap/interface.anvl $shared --input examples/basics/modules/shapes.anvl > target/shapes.anvl
+cat examples/basics/modules/01_shapes.anvl target/shapes.anvl > target/joined.anvl
+target/release/anvl run examples/bootstrap/types.anvl $modules --input target/joined.anvl
+```
+
+An import that leads nowhere is left to resolve.anvl above. So is a circle of ever larger
+copies that goes through several files to the step that makes the copies, because an
+interface does not say what a function calls.
 
 The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compare four
 programs and more than 40 mistakes with hand-worked answers. Then compiled code checks every
 example without imports. On December 26, 2026 there were 488 right ones, and all of their
 15,512 expressions have the type that the Rust checker recorded. The wrong ones have the
-same first mistake in the same place, unless it belongs to a later step. Another test puts something else in the place of every
+same first mistake in the same place, unless it belongs to a later step. The same goes for
+the examples with several files, and for the 24 files of this compiler and its library:
+their 20,747 expressions, the type checker included, have the types that Rust gives them.
+Another test puts something else in the place of every
 expression of a program, and both must again say the same. `bootstrap types FILE` prints
 Rust's types for a file.
 

@@ -3,14 +3,14 @@ use names::Meaning;
 use parser::Syntax;
 use tables::{
     BOX, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN, Words, arity,
-    count_parts, entry, find_part, made, member_name, replaced, report,
+    count_parts, enter_member, entry, find_part, made, member_name, replaced, report,
 };
 
 pub fn enter_item(pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
     let name = pieces[node].first + 1;
     words[usize(name)].node = u32(node);
     let spelling = usize(words[usize(name)].spelling);
-    words[spelling].item = name;
+    if name < s.own { words[spelling].item = name; };
     let generics = find_part(pieces, node, Syntax::GenericParams);
     if generics != NONE {
         var parameter = pieces[usize(generics)].part;
@@ -48,13 +48,6 @@ fn enter_fields(pieces: Pieces, inout words: Words, node: usize, owner: u32) !{p
         };
         part = field.after;
     };
-}
-
-fn enter_member(inout words: Words, name: u32, owner: u32) !{panic} {
-    let spelling = usize(words[usize(name)].spelling);
-    words[usize(name)].owner = owner;
-    words[usize(name)].next = words[spelling].members;
-    words[spelling].members = name;
 }
 
 // Read the types that an item writes down.
@@ -220,6 +213,10 @@ fn named_type(
     // An import.
     if item == NONE { return UNKNOWN; };
     let kind = pieces[usize(item)].kind;
+    // An import can also bring in a function or a constant.
+    if kind == Syntax::FunctionDecl || kind == Syntax::ConstDecl {
+        return report(inout pieces, path, Mistake::NotAType, NONE, NONE);
+    };
     let wanted = if kind == Syntax::GenericParams { 0 } else { arity(pieces, usize(item)) };
     if given != wanted { return report(inout pieces, path, Mistake::Count, wanted, given); };
     if kind == Syntax::GenericParams { return words[usize(declared)].ty; };

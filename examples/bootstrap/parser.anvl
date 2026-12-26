@@ -108,7 +108,7 @@ fn syntax_line(kind: Syntax) -> text {
 // keyword, so zero means none. `holes` accepts typed holes such as ?todo, which a
 // build refuses.
 pub struct Parser {
-    pub at: usize, pub kind: Kind, pub nodes: usize,
+    pub at: usize, pub kind: Kind, pub nodes: usize, pub several: bool,
     recoverable: bool, holes: bool, insertion: u32,
 }
 
@@ -221,7 +221,9 @@ pub fn empty_tree() -> Tree !{} {
 
 // Start at the first token.
 pub fn parser(tokens: Tokens, recoverable: bool, holes: bool) -> Parser !{} {
-    Parser { at: 0, kind: tokens[0].kind, nodes: 0, recoverable: recoverable, holes: holes, insertion: 0 }
+    Parser {
+        at: 0, kind: tokens[0].kind, nodes: 0, several: false, recoverable: recoverable, holes: holes, insertion: 0
+    }
 }
 
 fn reject(inout p: Parser) { p.kind = Kind::Error; }
@@ -263,6 +265,8 @@ pub fn parse_file(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
     };
     var imports = true;
     while p.kind != Kind::Eof && p.kind != Kind::Error {
+        // With several files in one text, the next one starts with its name.
+        if p.several && p.kind == Kind::KwModule { break; };
         let start = mark(p);
         consume(tokens, inout p, Kind::KwPub);
         if imports && consume(tokens, inout p, Kind::KwUse) {
@@ -276,7 +280,7 @@ pub fn parse_file(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
     };
     if p.kind == Kind::Error { return; };
     // EOF and what stands before it belong to the file.
-    p.at = p.at + 1;
+    if p.kind == Kind::Eof { p.at = p.at + 1; };
     close(inout tree, inout p, from, Syntax::SourceFile);
 }
 

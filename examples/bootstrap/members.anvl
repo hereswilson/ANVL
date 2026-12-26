@@ -1,11 +1,11 @@
-use check::{check, fit, value_type, needs_context};
+use check::{check, fit, is_type, needs_context, value_type};
 use lexer::Kind;
 use names::Meaning;
 use parser::Syntax;
 use tables::{
     ALLOC_ERROR, BOOL, BOX, CHAR, CHECKED_FROM, F32, F64, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT,
     RESULT_NAME, State, TEXT, Types, UNKNOWN, USIZE, Words, arity, count_parts, entry, find_member,
-    is_integer, list_length, made, replaced, report,
+    hides_fields, is_hidden, is_integer, list_length, made, replaced, report,
 };
 
 // The suffixes of a value, from left to right: calls, fields, elements and `?`.
@@ -114,15 +114,15 @@ fn call_name(
                 check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
                 return UNKNOWN;
             };
-            if pieces[usize(item)].kind == Syntax::TypeAlias {
-                if is_callable(ty) {
+            if is_type(pieces, words, declared) {
+                let alias = pieces[usize(item)].kind == Syntax::TypeAlias;
+                if alias && is_callable(ty) {
                     return convert(inout pieces, inout words, inout types, inout s, node, call, ty, 0);
                 };
                 let list = argument_list(pieces, call);
                 check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
-                return if ty == UNKNOWN { UNKNOWN } else { report(
-                    inout pieces, usize(pieces[node].part), Mistake::NoName, NONE, NONE
-                ) };
+                if alias && ty == UNKNOWN { return UNKNOWN; };
+                return report(inout pieces, usize(pieces[node].part), Mistake::NoName, NONE, NONE);
             };
             let count = arity(pieces, usize(item));
             if count != 0 { pieces[node].calls = declared; };
@@ -369,6 +369,9 @@ pub fn field_type(
         let field = find_member(words, whole.of, name);
         // A case is a member too, but no field.
         if field != NONE && words[usize(field)].node == NONE {
+            if is_hidden(words, s, whole.of, field) {
+                return report(inout pieces, node, Mistake::Private, NONE, base);
+            };
             return replaced(inout types, inout s, words[usize(field)].ty, whole.parts);
         };
     };
@@ -571,6 +574,9 @@ pub fn check_record(
     if item == NONE || fields == NONE {
         check_fields(inout pieces, inout words, inout types, inout s, record, NONE, 0);
         return UNKNOWN;
+    };
+    if !member && hides_fields(pieces, words, s, declared) {
+        return report(inout pieces, node, Mistake::Private, NONE, NONE);
     };
     // A generic record takes its types from the place that asks for it.
     let asked = if wanted == NONE { types[0] } else { types[usize(wanted)] };
