@@ -148,6 +148,15 @@ fn development_capacity(parent: usize, payload: usize, worker: u64) -> Option<us
 impl LinkedProgram<'_> {
     /// Only the worker freshly emitted by the admitted linker can be packaged.
     pub fn save(&self, source: &[u8], output: &Path) -> Result<(), NativeError> {
+        self.save_dev(source, output, None)
+    }
+
+    pub(super) fn save_dev(
+        &self,
+        source: &[u8],
+        output: &Path,
+        saved: Option<&mut SavedLink>,
+    ) -> Result<(), NativeError> {
         entry(self.program)?;
         #[cfg(target_os = "linux")]
         if self.minimal {
@@ -159,24 +168,36 @@ impl LinkedProgram<'_> {
         // Avoid growing a full CLI buffer on the first append. Metadata is
         // only a hint: pack still reads and bounds the actual worker bytes.
         let mut bytes = Vec::new();
-        if let Some(capacity) = fs::metadata(&self.executable)
-            .ok()
-            .and_then(|m| development_capacity(len, source.len(), m.len()))
-        {
+        let size = match saved.as_ref() {
+            Some(link) if link.reused => link.worker.as_ref().map(|w| w.len() as u64),
+            _ => fs::metadata(&self.executable).ok().map(|m| m.len()),
+        };
+        if let Some(capacity) = size.and_then(|n| development_capacity(len, source.len(), n)) {
             let _ = bytes.try_reserve_exact(capacity);
         }
         bytes.resize(len, 0);
         image.read_exact(&mut bytes).map_err(io_error)?;
         let slot = digest_offset(&bytes, &SLOT.tag)?;
-        self.pack(bytes, slot, source, output)
+        self.pack_worker(bytes, slot, source, output, saved)
     }
 
     fn pack(
+        &self,
+        bytes: Vec<u8>,
+        slot: usize,
+        payload: &[u8],
+        output: &Path,
+    ) -> Result<(), NativeError> {
+        self.pack_worker(bytes, slot, payload, output, None)
+    }
+
+    fn pack_worker(
         &self,
         mut bytes: Vec<u8>,
         slot: usize,
         payload: &[u8],
         output: &Path,
+        saved: Option<&mut SavedLink>,
     ) -> Result<(), NativeError> {
         if bytes[slot - 1..slot + DIGEST_AND_OFFSET] != [0; 1 + DIGEST_AND_OFFSET]
             || payload.len() > MAX_PAYLOAD
@@ -185,9 +206,18 @@ impl LinkedProgram<'_> {
         }
         bytes.extend_from_slice(payload);
         let before = bytes.len();
-        fs::File::open(&self.executable)
-            .and_then(|worker| worker.take(MAX_IMAGE as u64 + 1).read_to_end(&mut bytes))
-            .map_err(io_error)?;
+        if let Some(link) = saved.as_ref().filter(|link| link.reused) {
+            bytes.extend_from_slice(link.worker.as_deref().ok_or(CORRUPT)?);
+        } else {
+            fs::File::open(&self.executable)
+                .and_then(|worker| worker.take(MAX_IMAGE as u64 + 1).read_to_end(&mut bytes))
+                .map_err(io_error)?;
+            if let Some(expected) = saved.as_ref().and_then(|link| link.worker.as_deref())
+                && expected != &bytes[before..]
+            {
+                return Err(NativeError::Invalid("session link mismatch"));
+            }
+        }
         let worker_len = bytes.len() - before;
         bytes.extend_from_slice(&self.contract);
         put32(&mut bytes, payload.len() as u32);
@@ -215,6 +245,17 @@ impl LinkedProgram<'_> {
         #[cfg(unix)]
         file.set_permissions(fs::Permissions::from_mode(0o700))
             .map_err(io_error)?;
+        // Retain the published bytes without reopening or retaining the output path.
+        if let Some(link) = saved
+            && link.worker.is_none()
+            && worker_len != 0
+        {
+            let mut copy = Vec::new();
+            if copy.try_reserve_exact(worker_len).is_ok() {
+                copy.extend_from_slice(&bytes[before..before + worker_len]);
+                link.worker = Some(copy);
+            }
+        }
         Ok(())
     }
 }

@@ -223,6 +223,7 @@ fn verified_build_repackages_each_request_and_never_overwrites_output() {
         assert_eq!(row["mode"], "build", "{row}");
         assert_eq!(row["unchanged"], false, "{row}");
         assert_eq!(row["frontend_reused"], exact, "{row}");
+        assert_eq!(row["link_reused"], false, "{row}");
         let [compiled, reused, compared] =
             ["codegen_compiled", "codegen_reused", "codegen_compared"].map(|key| {
                 row[key]
@@ -290,6 +291,80 @@ fn verified_build_repackages_each_request_and_never_overwrites_output() {
         "{collision}"
     );
     assert_eq!(fs::read(&app).unwrap(), b"keep me");
+    assert_eq!(child.wait().unwrap().code(), Some(1));
+    assert!(out.fill_buf().unwrap().is_empty());
+}
+
+#[test]
+#[cfg_attr(not(anvl_native_sdk), ignore = "requires the pinned native SDK")]
+fn only_an_unchanged_successful_run_can_skip_the_linker() {
+    let work = Work::new();
+    let src = work.0.join("main.anvl");
+    let app = work.output();
+    let mut child = work
+        .build("none")
+        .arg("--session")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut out = BufReader::new(child.stdout.take().unwrap());
+    let mut request = |action: &str, reused: bool, error: Option<&str>| {
+        writeln!(child.stdin.as_mut().unwrap(), "{action}").unwrap();
+        let mut line = String::new();
+        assert_ne!(out.read_line(&mut line).unwrap(), 0);
+        let row: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(row["link_reused"], reused, "{row}");
+        if let Some(message) = error {
+            assert_eq!(row["status"], "incomplete", "{row}");
+            assert!(row["error"].as_str().unwrap().contains(message), "{row}");
+        } else {
+            assert_eq!(row["status"], "pass", "{row}");
+            assert!(row["error"].is_null(), "{row}");
+        }
+    };
+
+    request("run", false, None);
+    let cold = fs::read(&app).unwrap();
+    // The output is untrusted after publication. Never read it back for reuse.
+    fs::write(&app, b"occupied").unwrap();
+    fs::rename(&app, work.0.join("tampered")).unwrap();
+    request("run", true, None);
+    assert!(fs::read(&app).unwrap() == cold);
+    let result = Command::new(&app).output().unwrap();
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"44\n");
+    assert!(result.stderr.is_empty());
+    fs::write(&app, b"occupied").unwrap();
+    request("run", false, Some("output already exists"));
+    assert_eq!(fs::read(&app).unwrap(), b"occupied");
+    fs::rename(&app, work.0.join("collision")).unwrap();
+    request("run", false, None);
+    fs::rename(&app, work.0.join("recovered")).unwrap();
+    request("fresh", false, None);
+    assert!(fs::read(&app).unwrap() == cold);
+    fs::rename(&app, work.0.join("fresh")).unwrap();
+
+    // Trailing whitespace can leave identical object bytes.
+    fs::write(&src, format!("{SOURCE}\n")).unwrap();
+    request("run", false, None);
+    fs::rename(&app, work.0.join("space")).unwrap();
+    let edit = SOURCE.replace("42_u8", "43_u8");
+    fs::write(&src, &edit).unwrap();
+    request("run", false, None);
+    fs::rename(&app, work.0.join("edited")).unwrap();
+    request("run", true, None);
+    let result = Command::new(&app).output().unwrap();
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"45\n");
+    assert!(result.stderr.is_empty());
+    fs::rename(&app, work.0.join("edited-repeat")).unwrap();
+    fs::write(&src, SOURCE.replace("42_u8", "false")).unwrap();
+    request("run", false, Some("T3001:"));
+    assert!(!app.try_exists().unwrap());
+    fs::write(&src, edit).unwrap();
+    request("run", false, None);
+    assert!(fs::read(&app).unwrap() == fs::read(work.0.join("edited")).unwrap());
     assert_eq!(child.wait().unwrap().code(), Some(1));
     assert!(out.fill_buf().unwrap().is_empty());
 }

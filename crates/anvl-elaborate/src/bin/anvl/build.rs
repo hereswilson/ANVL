@@ -142,7 +142,7 @@ pub(super) fn emit(
     backend: Backend,
     output: &Path,
     options: native::Options,
-    session: Option<&mut native::SessionCodegen>,
+    session: Option<(&mut native::SessionCodegen, bool)>,
 ) -> Result<(), String> {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     {
@@ -155,7 +155,7 @@ pub(super) fn emit(
             );
         }
         let profile = profiling();
-        let linked = if let Some(cache) = session {
+        if let Some((cache, exact)) = session {
             if release.is_some()
                 || backend.minimal
                 || backend.llvm
@@ -165,8 +165,15 @@ pub(super) fn emit(
             {
                 return Err("codegen reuse requires a verified development build".into());
             }
-            cache.compile(program, &options)
-        } else if backend.minimal {
+            return cache
+                .build_dev(program, &options, source, output, exact, |name, time| {
+                    if profile {
+                        stage(name, time);
+                    }
+                })
+                .map_err(|e| format!("native build failed: {e:?}"));
+        }
+        let linked = if backend.minimal {
             native::compile_minimal(program, &options)
         } else {
             compile(backend.llvm, program, &options)

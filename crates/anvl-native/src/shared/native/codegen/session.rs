@@ -4,6 +4,8 @@ use super::*;
 pub struct SessionCodegen {
     verify: bool,
     previous: Option<Generation>,
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    link: Option<Box<process::SavedLink>>,
     counts: (usize, usize, usize),
 }
 
@@ -47,6 +49,8 @@ impl SessionCodegen {
         Self {
             verify,
             previous: None,
+            #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+            link: None,
             counts: (0, 0, 0),
         }
     }
@@ -56,11 +60,46 @@ impl SessionCodegen {
         self.counts
     }
 
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn link_reused(&self) -> bool {
+        self.link.as_ref().is_some_and(|link| link.reused)
+    }
+
+    /// Only an exact source match in the fixed-path session may offer a prior link.
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn build_dev(
+        &mut self,
+        program: &VerifiedLoweredProgram,
+        options: &Options,
+        source: &[u8],
+        output: &std::path::Path,
+        exact: bool,
+        report: impl Fn(&str, std::time::Duration),
+    ) -> Result<(), NativeError> {
+        let prior = self.link.take().filter(|_| exact);
+        let artifact = self.compile(program, options)?;
+        report("Cranelift", artifact.times.cranelift);
+        report("native object", artifact.times.object);
+        self.link = Some(artifact.save_session(
+            options.workers,
+            source,
+            output,
+            prior,
+            self.verify,
+            report,
+        )?);
+        Ok(())
+    }
+
     pub fn compile<'a>(
         &mut self,
         program: &'a VerifiedLoweredProgram,
         options: &Options,
     ) -> Result<Artifact<'a>, NativeError> {
+        #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+        {
+            self.link = None;
+        }
         let result = if options.optimization == Optimization::None
             && options.verifier
             && process::host_target() == Ok(program.target())

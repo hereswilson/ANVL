@@ -205,6 +205,29 @@ pub(super) fn llvm_object_checked(
     Ok(bytes)
 }
 
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+#[derive(PartialEq)]
+struct LinkInputs {
+    target: Target,
+    workers: NonZeroUsize,
+    contract: [u8; 32],
+    linker: PathBuf,
+    pins: std::collections::BTreeMap<String, String>,
+    before: Vec<String>,
+    after: Vec<String>,
+    env: Vec<(std::ffi::OsString, Option<std::ffi::OsString>)>,
+    cwd: PathBuf,
+}
+
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+#[derive(Default)]
+pub(super) struct SavedLink {
+    inputs: Option<LinkInputs>,
+    object: Vec<u8>,
+    worker: Option<Vec<u8>>,
+    pub(super) reused: bool,
+}
+
 pub struct LinkedProgram<'a> {
     program: &'a VerifiedLoweredProgram,
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
@@ -261,12 +284,74 @@ impl<'a> Artifact<'a> {
             .map(|(linked, (), _)| linked)
     }
 
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub(super) fn save_session(
+        self,
+        workers: NonZeroUsize,
+        source: &[u8],
+        output: &Path,
+        prior: Option<Box<SavedLink>>,
+        verify: bool,
+        report: impl Fn(&str, Duration),
+    ) -> Result<Box<SavedLink>, NativeError> {
+        let mut saved = prior.unwrap_or_default();
+        // Only the full embedded dev runtime is reachable here. Its bytes and
+        // the linker pin are fixed for this process. Recheck every pin first.
+        let (linked, (), _) = self.link_using(
+            workers,
+            self.dev_runtime()?,
+            false,
+            |_, _| (),
+            |sdk, command| {
+                let inputs = std::env::current_dir().ok().map(|cwd| LinkInputs {
+                    target: self.program.target(),
+                    workers,
+                    contract: self.contract,
+                    linker: sdk.linker.path(),
+                    pins: sdk.pins.clone(),
+                    before: sdk.link_before.clone(),
+                    after: sdk.link_after.clone(),
+                    env: command
+                        .get_envs()
+                        .map(|(k, v)| (k.to_owned(), v.map(Into::into)))
+                        .collect(),
+                    cwd,
+                });
+                if inputs.is_none() || saved.inputs != inputs || saved.object != self.object {
+                    saved.worker = None;
+                }
+                saved.inputs = inputs;
+                saved.reused = !verify && saved.worker.is_some();
+                saved.reused
+            },
+        )?;
+        report("native SDK verification", linked.sdk_time);
+        report("native staging", linked.staging_time);
+        report("native link", linked.link_time);
+        let start = Instant::now();
+        linked.save_dev(source, output, Some(&mut saved))?;
+        report("native packaging", start.elapsed());
+        saved.object = self.object;
+        Ok(saved)
+    }
+
     fn link_prepared<T>(
         &self,
         workers: NonZeroUsize,
         runtime: &[u8],
         release: bool,
         prepare: impl FnOnce(&Directory, &Path) -> T,
+    ) -> Result<(LinkedProgram<'a>, T, Instant), NativeError> {
+        self.link_using(workers, runtime, release, prepare, |_, _| false)
+    }
+
+    fn link_using<T>(
+        &self,
+        workers: NonZeroUsize,
+        runtime: &[u8],
+        release: bool,
+        prepare: impl FnOnce(&Directory, &Path) -> T,
+        reuse: impl FnOnce(&crate::dev_sdk::Sdk, &Command) -> bool,
     ) -> Result<(LinkedProgram<'a>, T, Instant), NativeError> {
         let target = self.program.target();
         if target != host_target()? {
@@ -328,20 +413,27 @@ impl<'a> Artifact<'a> {
         // Dropped before the directory on every linker error.
         let pending = prepare(&directory, &executable);
         let started = Instant::now();
-        let result = command.output().map_err(io_error)?;
-        let finished = Instant::now();
+        // Only session packaging can consume a memory-only worker. Execution
+        // and release callers always invoke the linker and require its file.
+        let finished = if reuse(&sdk, &command) {
+            started
+        } else {
+            let result = command.output().map_err(io_error)?;
+            let finished = Instant::now();
+            if !result.status.success() {
+                return Err(NativeError::Link(
+                    String::from_utf8_lossy(&result.stderr)
+                        .chars()
+                        .take(4096)
+                        .collect(),
+                ));
+            }
+            if !executable.is_file() {
+                return Err(NativeError::Protocol("linker produced no executable"));
+            }
+            finished
+        };
         let link_time = finished - started;
-        if !result.status.success() {
-            return Err(NativeError::Link(
-                String::from_utf8_lossy(&result.stderr)
-                    .chars()
-                    .take(4096)
-                    .collect(),
-            ));
-        }
-        if !executable.is_file() {
-            return Err(NativeError::Protocol("linker produced no executable"));
-        }
         let linked = LinkedProgram {
             program: self.program,
             #[cfg(all(target_os = "linux", target_arch = "x86_64"))]

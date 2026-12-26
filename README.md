@@ -912,6 +912,9 @@ New bodies use the existing verifier. Verification compares compiled bodies
 and reassembled object bytes. `fresh` or an incomplete request drops resident state.
 Each successful request freshly admits and lowers the program, reassembles the
 object, verifies the SDK, links and packages it through the existing checks.
+When nothing changed since the previous successful build, only the linker is skipped:
+the session packages the worker it still has in memory and answers `link_reused=true`.
+`fresh` and `--verify-reuse` always link.
 The existing isolated package parent, limits and safety checks remain in force.
 
 The packager uses exclusive creation (`create_new`). The session never overwrites,

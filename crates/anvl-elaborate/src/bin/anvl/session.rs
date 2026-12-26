@@ -155,6 +155,7 @@ fn check_row(
         "ssa_verified":ssa.verified,"ssa_reused":ssa.reused,"ssa_compared":ssa.compared});
     if matches!(mode, Mode::Build(_)) {
         row["frontend_reused"] = false.into();
+        row["link_reused"] = false.into();
     }
     row
 }
@@ -331,12 +332,17 @@ impl Checker {
             let cache = self
                 .codegen
                 .get_or_insert_with(|| SessionCodegen::new(self.verify));
-            let error = emit_dev(path, &program, &compiled, output, workers, cache, counts).err();
+            let error = emit_dev(path, &program, &compiled, output, workers, cache, hit).err();
+            *counts = cache.counts();
             if error.is_none() {
                 self.built = Some(compiled);
             }
             let mut row = check_row(mode, stats, false, error);
             row["frontend_reused"] = hit.into();
+            #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+            if row["status"] == "pass" {
+                row["link_reused"] = cache.link_reused().into();
+            }
             return row;
         }
 
@@ -370,9 +376,9 @@ fn emit_dev(
     output: &Path,
     workers: std::num::NonZeroUsize,
     cache: &mut SessionCodegen,
-    counts: &mut (usize, usize, usize),
+    exact: bool,
 ) -> Result<(), String> {
-    let result = super::build::emit(
+    super::build::emit(
         program,
         &compiled.source,
         None,
@@ -393,10 +399,8 @@ fn emit_dev(
                 &compiled.program,
             ),
         },
-        Some(&mut *cache),
-    );
-    *counts = cache.counts();
-    result
+        Some((cache, exact)),
+    )
 }
 
 #[test]
