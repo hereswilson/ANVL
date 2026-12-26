@@ -6,8 +6,8 @@ share a scanner and can run alongside it. Each file is a
 needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
 For scanning, values, parsing and recovery, the Rust example provides
 independent expected outputs. It also joins their files into one source for
-`anvl build`, which takes a single file. The last three sections of programs, for
-imports, names and types, are compared with Rust in their tests.
+`anvl build`, which takes a single file. The last four sections of programs, for
+imports, names, types and whole programs, are compared with Rust in their tests.
 
 ## Run a program
 
@@ -187,9 +187,10 @@ expression a type. It checks that these types fit the ones that the file writes 
 variables, parameters, results, fields and cases.
 
 ```sh
-for part in names tables written check members patterns contents coverage growth files ownership owners effects numbers fractions decimal constants; do
+for part in names tables written check members patterns contents coverage growth circles lines files ownership owners effects numbers fractions decimal constants; do
   modules="$modules --module $part=examples/bootstrap/$part.anvl"
 done
+modules="$modules --module map=library/map.anvl"
 target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
 ```
 
@@ -197,8 +198,8 @@ target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/
 program prints `197 207 Token` and `197 216 u32`: the bytes of each expression and its type.
 [01_field_reject.anvl](../basics/self_host_checks/01_field_reject.anvl) asks for a field
 that only the outer record has, and gets `T3001 212 217 Span`, with the code that the Rust
-compiler gives it. What is wrong has no type. Nothing that depends on it is reported again,
-and neither is the whole around it.
+compiler gives it. What is wrong has no type, and nothing that depends on it is reported
+again.
 
 Each type is in a table once, so two types are equal when their places are. An expression is
 checked with the type that is asked for, if there is one. Where that has `_`, nothing is
@@ -208,7 +209,9 @@ its type parameters from it and from the arguments. The program also finds:
 - a `match` that misses a value, or an arm that nothing reaches ([coverage.anvl](coverage.anvl));
 - a value that is copied or compared although something in it cannot be, and a type that
   would contain itself ([contents.anvl](contents.anvl));
-- a generic function or type that needs ever larger copies of itself ([growth.anvl](growth.anvl));
+- a generic function or type that needs ever larger copies of itself
+  ([growth.anvl](growth.anvl) lists what each one passes on, and
+  [circles.anvl](circles.anvl) finds a circle that grows);
 - a type of more than 65,536 parts or 128 levels, which a few lines of `let b = (a, a);` make.
 
 Then [ownership.anvl](ownership.anvl) follows each function that has no mistake so far, in
@@ -235,45 +238,91 @@ What is certain is computed exactly, as a running program would.
 [fractions.anvl](fractions.anvl) for fractions. [decimal.anvl](decimal.anvl) finds the `f64`
 nearest to a written number, however many digits it has. [constants.anvl](constants.anvl)
 computes every constant with them. It finds a part that a constant cannot have, such as a
-call or a `text` (K6101), a constant that needs itself (K6102), and the first operation that
-fails (K6103). `A == [1, 2] || 1 / 0 == 1` has no mistake if `A` is `[1, 2]`, because `||`
+call or a `text` (K6101), every constant that needs itself (K6102), and the first operation
+that fails (K6103). `A == [1, 2] || 1 / 0 == 1` has no mistake if `A` is `[1, 2]`, because `||`
 then skips the rest. All constants together may hold 262,144 values and take 1,000,000 steps
 (K6104).
 
 The files that it imports, and those that they import, come after the file in the same text,
 in any order. Each starts with its `module` line, and so does the file itself if one of them
-uses it. Of such a file only the types, the constants and the first line of each public
-function count. [interface.anvl](interface.anvl) keeps just those. The parser shrinks from
-42 KB to 2.4 KB that way, so each file of the compiler fits into the 64 KB together with all
-that it uses.
+uses it. Of such a file only what others can use counts: its public types and constants, the
+first line of each public function, and what these need. [interface.anvl](interface.anvl)
+keeps just that. Of anything else it keeps the name, because a private name that someone
+imports is another mistake than one that is not there. The parser shrinks from 42 KB to
+3.2 KB that way, so each file of the compiler fits into the 64 KB together with all that it
+needs.
 
 ```sh
-shared="--module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
+shared="--module names=examples/bootstrap/names.anvl --module nfc=examples/bootstrap/nfc.anvl --module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
 target/release/anvl run examples/bootstrap/interface.anvl $shared --input examples/basics/modules/shapes.anvl > target/shapes.anvl
 cat examples/basics/modules/01_shapes.anvl target/shapes.anvl > target/joined.anvl
 target/release/anvl run examples/bootstrap/types.anvl $modules --input target/joined.anvl
 ```
 
-An import that leads nowhere is left to resolve.anvl above. So is a circle of ever larger
-copies that goes through several files to the step that makes the copies, because an
-interface does not say what a function calls.
+An import that leads nowhere is left to the next section. So is a circle of ever larger
+copies that goes through the functions of several files, because an interface does not say
+what a function calls.
 
 The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compare four
 programs, more than 160 mistakes and the values of 36 constants with hand-worked answers.
-Then compiled code checks every example without imports. On December 26, 2026 there were 488
-right ones, and all of their 15,512 expressions have the type that the Rust checker
+Then compiled code checks every example without imports. On December 26, 2026 there were 489
+right ones, and all of their 15,556 expressions have the type that the Rust checker
 recorded. Of several mistakes, Rust shows a user the first one in the file. That one has to
 be the same here, with its place, unless it belongs to a later step. The same goes for the
-examples with several files, and for the 31 files of this compiler and its library: their
-29,267 expressions, the checker itself included, have the types that Rust gives them.
+examples with several files, and for the 36 files of this compiler and its library: their
+32,327 expressions, the checker itself included, have the types that Rust gives them.
 Another test puts something else in the place of every expression and every list of effects,
 and takes away or adds a `take` everywhere. Both must again say the same.
 `bootstrap types FILE` prints Rust's types for a file.
 
-They still differ in three ways. In a constant, Rust sometimes marks another part of the
-same value, or says something else about a name that cannot be called there. It does not
-know the names in `let (a, b) = pair;`, while this program says that only `match` can take a
-value apart. And the parser here stops at 24 levels.
+They still differ in two ways. Rust does not know the names in `let (a, b) = pair;`, while
+this program says that only `match` can take a value apart. And the parser here stops at 24
+levels.
+
+## Check a whole program
+
+[program.anvl](program.anvl) puts the parts above together. It takes every file of a
+program, each behind a line with its name, and answers `checked` or what is wrong. Of
+several mistakes, the first line is the one that `anvl check` shows, with the same code,
+file and place.
+
+All files have to fit into one input of 64 KB for that. A larger program goes file by file:
+
+1. [outline.anvl](outline.anvl) lists the files that one file imports, and gives its
+   interface.
+2. program.anvl checks one file, with the interfaces of the files that it imports and of
+   those that these need.
+3. [join.anvl](join.anvl) makes one answer of all results.
+
+An answer depends on nothing but its input. So it stays right until the file or one of
+these interfaces changes. A change inside a function concerns only its own file. A change
+to the first line of a public function, to a type or to a constant concerns every file that
+can see it.
+
+```sh
+target/release/examples/bootstrap check examples/bootstrap/program.anvl
+```
+
+This runs the three steps as compiled code. The example checks this compiler with itself:
+30 files in about 2.5 seconds on the development laptop, most of it to start a process for
+each step. A file that is not given as `PATH=FILE` is looked for beside the main file and in
+the library.
+
+The Rust compiler stops after a step that finds a mistake. It looks at imports first, then at
+the names in written types, at what aliases stand for, at types that have no end, and at
+everything else at last. Each file says where it stopped, and join.anvl keeps the mistakes of
+the earliest step, by file and place. Some things take all files: generic functions that pass
+ever larger types around in a circle, the limit for all constants, and a missing `main`. If
+several files go over that limit only together, the answer has no place. An array of texts and
+the few other things that only the later steps of the Rust compiler cannot build yet are
+right here.
+
+The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_program.rs) have 40 programs
+with a mistake that takes several files, worked out by hand. Every example with modules is
+checked too, and more than 300 versions of a program of four files with one change each: a
+value, a type, a list of effects, a `take`, a `pub`. All of them get the same first mistake at
+once, file by file and from Rust. Then thirteen edits must have exactly those files checked
+again that they concern, with the answer that Rust gives. At last the compiler checks itself.
 
 ## Verify correctness and measure performance
 

@@ -217,7 +217,13 @@ fn check_call(
                     return report(inout pieces, node, Mistake::NeedsType, NONE, NONE);
                 };
                 let got = check(inout pieces, inout words, inout types, inout s, value, hint);
-                if got == UNKNOWN { vague = true; wrong = true; };
+                // Another argument can still say what a wrong one has to be. Then that counts.
+                let again = got == UNKNOWN && unsure && round == 0;
+                if again {
+                    forget_mistakes(inout pieces, here);
+                    pieces[here].found = 0;
+                    waits = true;
+                } else if got == UNKNOWN { vague = true; wrong = true; };
                 // A loop without an end says nothing about a type parameter.
                 let nothing = marked && types[usize(taken.of)].open && pieces[value].ty == NEVER;
                 if nothing || !infer(types, taken.of, got, inout given) {
@@ -325,12 +331,12 @@ fn convert(
         check_arguments(inout pieces, inout words, inout types, inout s, argument, NONE);
         return report(inout pieces, node, Mistake::Count, 1, 0);
     };
-    if words[usize(pieces[usize(argument)].first)].kind == Kind::KwInout {
-        report(inout pieces, usize(argument), Mistake::Mismatch, NONE, NONE);
-    };
+    let marked = words[usize(pieces[usize(argument)].first)].kind == Kind::KwInout;
+    if marked { report(inout pieces, usize(argument), Mistake::Mismatch, NONE, NONE); };
     let value = argument_value(pieces, argument);
     let source = check(inout pieces, inout words, inout types, inout s, value, NONE);
-    if source != UNKNOWN && source != NEVER && !converts(source, target, way) {
+    if marked || source == UNKNOWN { return UNKNOWN; };
+    if source != NEVER && !converts(source, target, way) {
         return report(inout pieces, value, Mistake::NoConversion, target, source);
     };
     if way != CHECKED_FROM { return target; };
@@ -429,7 +435,7 @@ pub fn element_type(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
     node: usize, index: usize, base: u32
 ) -> u32 !{panic} {
-    check(inout pieces, inout words, inout types, inout s, index, USIZE);
+    let known = check(inout pieces, inout words, inout types, inout s, index, USIZE) != UNKNOWN;
     // Here a number of another type is no conversion that someone forgot.
     for i in index + 1 - usize(pieces[index].size)..index + 1 {
         if pieces[i].mistake == Mistake::Conversion { pieces[i].mistake = Mistake::Mismatch; };
@@ -437,7 +443,7 @@ pub fn element_type(
     let whole = types[usize(base)];
     if whole.form == Form::Array {
         pieces[index].given = u32::saturating_from(whole.size);
-        return whole.of;
+        return if known { whole.of } else { UNKNOWN };
     };
     if base != UNKNOWN { report(inout pieces, node, Mistake::NotAnArray, NONE, base); };
     UNKNOWN
@@ -577,17 +583,19 @@ fn build_case(
     var argument = list;
     var held = values;
     var vague = wanted == UNKNOWN;
+    var wrong = false;
     while argument != NONE {
         let value = types[usize(held)];
         let need = filled(inout types, inout s, value.of, given, count);
         let hint = if need == UNKNOWN && !vague && value.of != UNKNOWN { NONE } else { need };
         let expression = argument_value(pieces, argument);
         let ty = check(inout pieces, inout words, inout types, inout s, expression, hint);
-        if ty == UNKNOWN { vague = true; };
+        if ty == UNKNOWN { vague = true; wrong = true; };
         // A case keeps what it gets, so nothing is passed to it as `inout`.
         let changes = words[usize(pieces[usize(argument)].first)].kind == Kind::KwInout;
         if changes || !infer(types, value.of, ty, inout given) {
             report(inout pieces, node, Mistake::Mismatch, NONE, ty);
+            wrong = true;
         };
         argument = pieces[usize(argument)].after;
         held = value.parts;
@@ -596,6 +604,7 @@ fn build_case(
         if !vague { report(inout pieces, node, Mistake::NeedsType, NONE, NONE); };
         return UNKNOWN;
     };
+    if wrong { return UNKNOWN; };
     let arguments = given_list(inout types, inout s, given, 0, count);
     let ty = made(inout types, inout s, form, of, arguments, 0);
     fit(inout pieces, inout types, inout s, node, ty, wanted)
@@ -658,7 +667,9 @@ pub fn check_record(
     for i in 0..usize(count) { given[i] = types[usize(argument)].of; argument = types[usize(argument)].parts; };
     if !same_fields(inout pieces, inout words, node, record, fields, ty) { return UNKNOWN; };
     let known = if same { asked.parts } else { 0 };
-    check_fields(inout pieces, inout words, inout types, inout s, record, fields, known, inout given, count);
+    if !check_fields(inout pieces, inout words, inout types, inout s, record, fields, known, inout given, count) {
+        return UNKNOWN;
+    };
     if !open { return fit(inout pieces, inout types, inout s, node, ty, wanted); };
     if leaves_open(types, given, count) { return report(inout pieces, node, Mistake::NeedsType, NONE, NONE); };
     let arguments = given_list(inout types, inout s, given, 0, count);
@@ -670,7 +681,14 @@ fn same_fields(
     inout pieces: Pieces, inout words: Words, node: usize, record: usize, owner: u32, ty: u32
 ) -> bool !{panic} {
     var count = 0_u32;
+    // The same record can be looked at twice.
     var part = pieces[record].part;
+    while part != NONE {
+        let found = find_member(words, owner, usize(pieces[usize(part)].first));
+        if found != NONE { words[usize(found)].seen = NONE; };
+        part = pieces[usize(part)].after;
+    };
+    part = pieces[record].part;
     while part != NONE {
         let field = usize(part);
         let found = find_member(words, owner, usize(pieces[field].first));
@@ -692,11 +710,13 @@ fn same_fields(
 }
 
 // The values of the fields. `owner` is NONE if nothing is known about them. With a `count`,
-// what the type parameters stand for is in `given`, and the fields can decide it.
+// what the type parameters stand for is in `given`, and the fields can decide it. The result
+// is whether all of them are right.
 fn check_fields(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
     record: usize, owner: u32, arguments: u32, inout given: [u32; 16], count: u32
-) !{panic} {
+) -> bool !{panic} {
+    var right = true;
     var part = pieces[record].part;
     while part != NONE {
         let field = usize(part);
@@ -716,7 +736,10 @@ fn check_fields(
         };
         if count != 0 && !infer(types, declared, got, inout given) {
             report(inout pieces, field, Mistake::Mismatch, NONE, got);
+            right = false;
         };
+        right = right && got != UNKNOWN;
         part = pieces[field].after;
     };
+    right
 }

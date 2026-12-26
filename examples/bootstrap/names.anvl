@@ -46,7 +46,7 @@ pub struct Name {
 
 pub type Names = [Name; 65537];
 
-const BUILT_IN: u32 = 70000;
+pub const BUILT_IN: u32 = 70000;
 
 // The newest declaration that is visible, and the newest that waits for the end of its
 // statement. Both go on in `below`. The file starts at the token `start`, and its imports

@@ -375,7 +375,9 @@ fn main(count: u32) -> u32 !{panic} {
             .collect();
         let wrong = format!("{}nobody{}", &source[..bytes[0]], &source[bytes[1]..]);
         let end = bytes[0] + "nobody".len();
-        let checker::Names::Refused(errors) = checker::names(&[("main", &wrong)]).unwrap() else {
+        let (checker::Names::Unconnected(errors) | checker::Names::Refused(errors)) =
+            checker::names(&[("main", &wrong)]).unwrap()
+        else {
             panic!("{wrong}");
         };
         // A path is unknown as a whole, so only its start is certain.

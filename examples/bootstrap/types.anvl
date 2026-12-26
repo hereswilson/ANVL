@@ -1,11 +1,12 @@
 use check::{check_constant, check_function};
-use constants::{Work, compute_constants};
+use circles::{Place, first_circle};
+use constants::{Work, compute_constants, refuse_circles};
 use contents::check_storage;
 use effects::check_effects;
 use files::{enter_names, link_imports};
-use growth::check_growth;
+use growth::list_flows;
 use lexer::Kind;
-use names::resolve_names;
+use names::{BUILT_IN, Meaning, resolve_names};
 use nfc::nfc;
 use ownership::check_ownership;
 use parser::{Syntax, empty_tree, error_end, parse_file, parser, scan};
@@ -14,7 +15,7 @@ use string_builder::{
 };
 use tables::{
     Form, Mistake, NONE, Pieces, State, Types, UNKNOWN, Words, basic_types, empty_pieces, empty_words,
-    enter_pieces, enter_words, find_part, refuse_large,
+    enter_pieces, enter_words, find_part, refuse_large, report,
 };
 use written::{enter_item, read_item, read_type};
 
@@ -33,25 +34,92 @@ fn main(src: text) -> text !{alloc, panic} { types_of(src) }
 
 pub fn types_of(src: text) -> text !{alloc, panic} {
     var words = empty_words();
-    check_words(src, inout words)
+    check_words(src, inout words, 0)
+}
+
+// Only the mistakes, in the first `files` files. Each of them is checked as `types_of` checks
+// the first one. The first line is `step STEP VALUES STEPS`: where this stopped, as join.anvl
+// counts, and what the constants of these files took. Then come the mistakes and what generic
+// types and functions pass on, as growth.anvl lists it. Whether that leads around in a circle
+// is a question for the whole program.
+pub fn mistakes_of(src: text, files: usize) -> text !{alloc, panic} {
+    var words = empty_words();
+    check_words(src, inout words, files)
 }
 
 // A function of its own, because compiled code has 16 MiB for the tables of each function.
-fn check_words(src: text, inout words: Words) -> text !{alloc, panic} {
+// Without a number of `files`, this lists the types in the first one as well.
+fn check_words(src: text, inout words: Words, files: usize) -> text !{alloc, panic} {
     var pieces = empty_pieces();
     let count = match read_file(src, inout words, inout pieces) {
         Result::Ok(nodes) => nodes,
         Result::Err(end) => { return text::concat("error ", builder_decimal(end)); },
     };
-    // The first file is the one that starts with the first token.
-    var own = count;
-    while pieces[own - 1].first != 0 { own = own - usize(pieces[own - 1].size); };
     var types = basic_types();
+    let own = end_of_files(pieces, count, if files == 0 { 1 } else { files });
     var s = State {
-        types: 20, result: NONE, wanted: NONE, given: NONE, own: pieces[own - 1].end, large: false, blanks: false
+        types: 21, result: NONE, wanted: NONE, given: NONE, file: NONE, first: 0, item: 0, own: 0, large: false, blanks: false
     };
-    check_files(inout pieces, inout words, inout types, inout s, own, count);
-    type_lines(src, pieces, words, types, own)
+    var work = Work {
+        values: 0, steps: 0, size: 0, why: Mistake::Nothing, circle: false, end: pieces[own - 1].end,
+        own_values: 0, own_steps: 0,
+    };
+    let step = check_files(src, inout pieces, inout words, inout types, inout s, inout work, own, count);
+    var out = builder_new();
+    if files == 0 {
+        builder_append_owned(inout out, type_lines(src, pieces, words, types, own, true));
+        let wrong = has_mistake(pieces, own);
+        if !wrong && (step == 0 || step == 4) {
+            match circle(src, pieces, words, types, if step == 0 { own } else { count }, step == 0) {
+                Option::Some(place) => { circle_line(inout out, pieces, words, own, place.start, place.end); },
+                Option::None => {},
+            };
+        };
+        return builder_finish(take out);
+    };
+    builder_append(inout out, "step ");
+    builder_append_owned(inout out, builder_decimal(u64(step)));
+    builder_append(inout out, " ");
+    builder_append_owned(inout out, builder_decimal(work.own_values));
+    builder_append(inout out, " ");
+    builder_append_owned(inout out, builder_decimal(work.own_steps));
+    builder_append(inout out, "\n");
+    builder_append_owned(inout out, type_lines(src, pieces, words, types, own, false));
+    if step == 0 || step > 3 { list_flows(inout out, src, pieces, words, types, own, false); };
+    if step == 0 { list_flows(inout out, src, pieces, words, types, own, true); };
+    builder_finish(take out)
+}
+
+// Where generic types or functions need ever larger copies of each other.
+fn circle(
+    src: text, pieces: Pieces, words: Words, types: Types, count: usize, functions: bool
+) -> Option<Place> !{alloc, panic} {
+    var flows = builder_new();
+    list_flows(inout flows, src, pieces, words, types, count, functions);
+    first_circle(builder_finish(take flows), if functions { "flow " } else { "type " })
+}
+
+// The mistake can be in another file. Then it is said when that one is checked.
+fn circle_line(
+    inout out: StringBuilder, pieces: Pieces, words: Words, own: usize, start: usize, end: usize
+) !{alloc, panic} {
+    if end > usize(words[usize(pieces[own - 1].end) - 1].end) { return; };
+    builder_append(inout out, "T3008 ");
+    builder_append_owned(inout out, builder_decimal(u64(start)));
+    builder_append(inout out, " ");
+    builder_append_owned(inout out, builder_decimal(u64(end)));
+    builder_append(inout out, "\n");
+}
+
+// The number of pieces in the first `files` files. The first piece of each is behind the last
+// one of the file before.
+fn end_of_files(pieces: Pieces, count: usize, files: usize) -> usize !{panic} {
+    var total = 0_usize;
+    var rest = count;
+    while rest != 0 { rest = rest - usize(pieces[rest - 1].size); total = total + 1; };
+    rest = count;
+    while total > files { rest = rest - usize(pieces[rest - 1].size); total = total - 1; };
+    rest
 }
 
 // Read the files into the two tables. Gives the number of pieces, or where the parser had
@@ -73,41 +141,135 @@ fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usiz
 }
 
 // A type can be used before it is declared. So first find out who declares what, then read
-// the written types of all files, and only then look into the functions of the first one.
-// It has `own` pieces. Types without an end would keep that busy for ever.
+// the written types of all files, and only then look into the functions. The files to check
+// have the pieces up to `own`. Of the others, only what those use counts.
+//
+// After a step that finds something wrong there is no next one, as in the Rust compiler. The
+// result is that step, as join.anvl counts them.
 fn check_files(
-    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, own: usize, count: usize
+    src: text, inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, inout work: Work,
+    own: usize, count: usize
+) -> u32 !{alloc, panic} {
+    for step in 0..6_u32 {
+        // Constants can be used everywhere, also those of other files.
+        var rest = if step == 5 { own } else { count };
+        while rest != 0 {
+            let file = rest - 1;
+            turn_to(pieces, inout words, inout s, file);
+            if step < 4 { check_items(inout pieces, inout words, inout types, inout s, file, step); };
+            if step == 1 {
+                read_inner_types(inout pieces, inout words, inout types, inout s, file);
+                refuse_known_names(inout pieces, words, file);
+            };
+            if step == 4 { compute_constants(inout pieces, inout words, inout work, file); };
+            if step == 5 {
+                if work.circle { refuse_circles(inout pieces, words, file); };
+                check_functions(inout pieces, inout words, inout types, inout s, file);
+            };
+            rest = file + 1 - usize(pieces[file].size);
+        };
+        if step == 0 { link_imports(pieces, inout words, count); };
+        if step == 1 {
+            let names = forget_later(inout pieces, own);
+            only_large(inout pieces, own);
+            if is_wrong(pieces, 0, own, false) { return if names { 2 } else { 3 }; };
+        };
+        if step == 2 {
+            // Without these types, the rest could go on forever.
+            if is_wrong(pieces, 0, own, true) || has_circle(src, pieces, words, types, count) { return 4; };
+        };
+    };
+    only_large(inout pieces, own);
+    if has_mistake(pieces, own) { 5 } else { 0 }
+}
+
+fn has_circle(src: text, pieces: Pieces, words: Words, types: Types, count: usize) -> bool !{alloc, panic} {
+    match circle(src, pieces, words, types, count, false) { Option::Some(_) => true, Option::None => false, }
+}
+
+// A type that is too large ends everything. Then nothing else counts.
+fn only_large(inout pieces: Pieces, count: usize) !{panic} {
+    var large = false;
+    for i in 0..count { large = large || pieces[i].mistake == Mistake::LargeType; };
+    if !large { return; };
+    for i in 0..count { if pieces[i].mistake != Mistake::LargeType { pieces[i].mistake = Mistake::Nothing; }; };
+}
+
+fn has_mistake(pieces: Pieces, count: usize) -> bool !{panic} {
+    for i in 0..count { if pieces[i].mistake != Mistake::Nothing { return true; }; };
+    false
+}
+
+// Look at another file now. A name in it can stand for one of its items.
+fn turn_to(pieces: Pieces, inout words: Words, inout s: State, file: usize) !{panic} {
+    if s.file != NONE { enter_items(pieces, inout words, usize(s.file), false); };
+    enter_items(pieces, inout words, file, true);
+    s.file = u32(file);
+    s.first = pieces[file].first;
+    s.own = pieces[file].end;
+}
+
+fn enter_items(pieces: Pieces, inout words: Words, file: usize, here: bool) !{panic} {
+    var item = pieces[file].part;
+    while item != NONE {
+        let piece = pieces[usize(item)];
+        if piece.kind == Syntax::Item {
+            let name = pieces[usize(piece.part)].first + 1;
+            let spelling = usize(words[usize(name)].spelling);
+            words[spelling].item = if here { name } else { NONE };
+        };
+        item = piece.after;
+    };
+}
+
+// What an alias stands for only matters if every written type has its names. The result is
+// whether one has not.
+fn forget_later(inout pieces: Pieces, count: usize) -> bool !{panic} {
+    var names = false;
+    for i in 0..count {
+        let mistake = pieces[i].mistake;
+        let later = mistake == Mistake::AliasCycle || mistake == Mistake::LargeType;
+        names = names || (mistake != Mistake::Nothing && !later);
+    };
+    for i in 0..count {
+        let mistake = pieces[i].mistake;
+        let later = mistake == Mistake::AliasCycle || mistake == Mistake::LargeType;
+        if names && later { pieces[i].mistake = Mistake::Nothing; };
+    };
+    names
+}
+
+// What a function without a list of effects does is part of its type. So the functions that
+// use it as a value are looked at again when that is known.
+fn check_functions(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize
 ) !{panic} {
-    for round in 0..2_u32 {
-        var rest = count;
-        while rest != 0 {
-            check_items(inout pieces, inout words, inout types, inout s, rest - 1, round);
-            rest = rest - usize(pieces[rest - 1].size);
-        };
-        if round == 0 { link_imports(pieces, inout words, count); };
-    };
-    let file = own - 1;
-    read_inner_types(inout pieces, inout words, inout types, inout s, file);
-    if is_wrong(pieces, 0, file, false) { return; };
-    check_items(inout pieces, inout words, inout types, inout s, file, 2);
-    check_growth(inout pieces, inout words, types, file, false);
-    if is_wrong(pieces, 0, file, true) { return; };
-    // Constants can be used everywhere, also those of other files.
-    var work = Work { values: 0, steps: 0, size: 0, why: Mistake::Nothing };
-    for round in 0..2_u32 {
-        var rest = count;
-        while rest != 0 {
-            if round == 0 { check_items(inout pieces, inout words, inout types, inout s, rest - 1, 3); }
-            else { compute_constants(inout pieces, inout words, inout work, rest - 1); };
-            rest = rest - usize(pieces[rest - 1].size);
-        };
-    };
     loop {
         check_items(inout pieces, inout words, inout types, inout s, file, 4);
-        if !check_effects(inout pieces, inout words, inout types, inout s, file) { break; };
+        if !check_effects(inout pieces, inout words, inout types, inout s, file) { return; };
         forget_blocks(inout pieces, file);
+    }
+}
+
+// No variable can have the name of a type that converts numbers, such as `u8`, and no type
+// parameter the name of another one.
+fn refuse_known_names(inout pieces: Pieces, words: Words, file: usize) !{panic} {
+    for node in file + 1 - usize(pieces[file].size)..file {
+        let word = words[usize(pieces[node].first)];
+        if pieces[node].kind == Syntax::Identifier && word.meaning == Meaning::Taken(BUILT_IN) && word.known > 3 {
+            report(inout pieces, node, Mistake::NameTaken, NONE, NONE);
+        };
+        if pieces[node].kind == Syntax::GenericParams {
+            var part = pieces[node].part;
+            while part != NONE {
+                match words[usize(pieces[usize(part)].first)].meaning {
+                    Meaning::Taken(_) => { report(inout pieces, usize(part), Mistake::NameTaken, NONE, NONE); },
+                    _ => {},
+                };
+                part = pieces[usize(part)].after;
+            };
+        };
     };
-    if !is_wrong(pieces, 0, file, false) { check_growth(inout pieces, inout words, types, file, true); };
 }
 
 // Read the types that variables in functions have. A name in one of them that is no type is
@@ -115,13 +277,19 @@ fn check_files(
 fn read_inner_types(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize
 ) !{panic} {
-    for node in 0..file {
-        if pieces[node].kind == Syntax::LetStatement || pieces[node].kind == Syntax::VarStatement {
-            let written = find_part(pieces, node, Syntax::Type);
-            s.blanks = true;
-            if written != NONE { read_type(inout pieces, inout words, inout types, inout s, usize(written)); };
-            s.blanks = false;
+    var item = pieces[file].part;
+    while item != NONE {
+        let node = usize(pieces[usize(item)].part);
+        s.item = pieces[node].part;
+        for i in node + 1 - usize(pieces[node].size)..node {
+            if pieces[i].kind == Syntax::LetStatement || pieces[i].kind == Syntax::VarStatement {
+                let written = find_part(pieces, i, Syntax::Type);
+                s.blanks = true;
+                if written != NONE { read_type(inout pieces, inout words, inout types, inout s, usize(written)); };
+                s.blanks = false;
+            };
         };
+        item = pieces[usize(item)].after;
     };
 }
 
@@ -135,6 +303,7 @@ fn check_items(
         if piece.kind == Syntax::Item {
             let node = usize(piece.part);
             let kind = pieces[node].kind;
+            s.item = pieces[node].part;
             if round == 0 { enter_item(pieces, inout words, inout types, inout s, node); };
             if round == 1 { read_item(inout pieces, inout words, inout types, inout s, node); };
             if round == 2 && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
@@ -150,7 +319,7 @@ fn check_items(
             if round == 3 && kind == Syntax::ConstDecl {
                 check_constant(inout pieces, inout words, inout types, inout s, node);
             };
-            refuse_large(inout pieces, inout s, node);
+            refuse_large(inout pieces, inout s);
         };
         item = piece.after;
     };
@@ -158,7 +327,7 @@ fn check_items(
 
 // Look at each function again from the start. What its first line says stays.
 fn forget_blocks(inout pieces: Pieces, file: usize) !{panic} {
-    for node in 0..file {
+    for node in file + 1 - usize(pieces[file].size)..file {
         let kind = pieces[node].kind;
         if kind == Syntax::Block || kind == Syntax::ContractClause {
             for i in node + 1 - usize(pieces[node].size)..node + 1 {
@@ -180,7 +349,6 @@ fn is_wrong(pieces: Pieces, from: usize, to: usize, endless: bool) -> bool !{pan
         match pieces[i].mistake {
             Mistake::Nothing => {},
             Mistake::Endless => { return true; },
-            Mistake::Growing => { return true; },
             Mistake::MoreEffects => {},
             _ => { if !endless { return true; }; },
         };
@@ -188,12 +356,14 @@ fn is_wrong(pieces: Pieces, from: usize, to: usize, endless: bool) -> bool !{pan
     false
 }
 
-fn type_lines(src: text, pieces: Pieces, words: Words, types: Types, count: usize) -> text !{alloc, panic} {
+fn type_lines(
+    src: text, pieces: Pieces, words: Words, types: Types, count: usize, listed: bool
+) -> text !{alloc, panic} {
     var out = builder_new();
     for i in 0..count {
         let piece = pieces[i];
         let wrong = piece.mistake != Mistake::Nothing;
-        if wrong || piece.ty != UNKNOWN {
+        if wrong || (listed && piece.ty != UNKNOWN) {
             if wrong { builder_append(inout out, code(piece.mistake)); };
             let start = if piece.first == 0 { 0 } else { words[usize(piece.first) - 1].end };
             let end = if piece.end == 0 { 0 } else { words[usize(piece.end) - 1].end };
@@ -216,9 +386,10 @@ fn type_lines(src: text, pieces: Pieces, words: Words, types: Types, count: usiz
 fn code(mistake: Mistake) -> text {
     match mistake {
         Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Private => "N2005 ",
+        Mistake::NameTaken => "N2002 ",
         Mistake::Range => "T3002 ",
         Mistake::Conversion => "T3003 ", Mistake::NeedsType => "T3004 ", Mistake::Ignored => "T3012 ",
-        Mistake::Endless => "T3006 ", Mistake::LargeType => "T3007 ", Mistake::Growing => "T3008 ",
+        Mistake::Endless => "T3006 ", Mistake::LargeType => "T3007 ",
         Mistake::MissingCase => "T3020 ", Mistake::NeverReached => "T3021 ",
         Mistake::Empty => "O4001 ", Mistake::NeedsTake => "O4002 ", Mistake::OnlyRead => "O4003 ",
         Mistake::InUse => "O4004 ", Mistake::OnlyLent => "O4005 ", Mistake::OnlyPart => "O4006 ",
@@ -246,6 +417,7 @@ fn show_type(inout out: StringBuilder, src: text, words: Words, types: Types, ty
     match whole.form {
         Form::Unknown => { builder_append(inout out, "?"); },
         Form::Blank => { builder_append(inout out, "_"); },
+        Form::Circle => { builder_append(inout out, "?"); },
         Form::Basic => { builder_append(inout out, basic_name(ty)); },
         Form::Known => {
             builder_append(

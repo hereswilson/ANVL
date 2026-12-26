@@ -2,15 +2,14 @@ use lexer::Kind;
 use names::Meaning;
 use parser::Syntax;
 use tables::{
-    BLANK, BOX, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN, Words, arity,
-    count_parts, enter_member, entry, find_part, made, member_name, refuse_large, replaced, report,
+    BLANK, BOX, CIRCLE, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN,
+    Words, arity, count_parts, enter_member, entry, find_part, made, member_name, refuse_large, replaced,
+    report,
 };
 
 pub fn enter_item(pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
     let name = pieces[node].first + 1;
     words[usize(name)].node = u32(node);
-    let spelling = usize(words[usize(name)].spelling);
-    if name < s.own { words[spelling].item = name; };
     let generics = find_part(pieces, node, Syntax::GenericParams);
     if generics != NONE {
         var parameter = pieces[usize(generics)].part;
@@ -68,7 +67,7 @@ pub fn read_item(inout pieces: Pieces, inout words: Words, inout types: Types, i
             read_parameters(inout pieces, inout words, inout types, inout s, first)
         };
         let effects = read_effects(pieces, words, node);
-        if u32(name) < s.own { check_effect_clauses(inout pieces, words, node); };
+        check_effect_clauses(inout pieces, words, node);
         words[name].ty = entry(inout types, inout s, Form::Function, result, parameters, effects);
     };
     if kind == Syntax::EnumDecl {
@@ -174,7 +173,7 @@ pub fn read_type(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
 ) -> u32 !{panic} {
     let ty = read_core(inout pieces, inout words, inout types, inout s, node);
-    if refuse_large(inout pieces, inout s, node) { UNKNOWN } else { ty }
+    if refuse_large(inout pieces, inout s) { UNKNOWN } else { ty }
 }
 
 fn read_core(
@@ -268,19 +267,21 @@ fn is_parameter(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
     node != NONE && pieces[usize(node)].kind == Syntax::GenericParams
 }
 
-// What an alias stands for. It is read when it is first used, wherever it is declared.
+// What an alias stands for. It is read when it is first used, wherever it is declared. One
+// that is needed while it is still read leads around in a circle. So does every alias that has
+// it in its type, wherever the circle was entered.
 fn alias_type(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, name: usize
 ) -> u32 !{panic} {
-    let node = usize(words[name].node);
+    if words[name].seen == 0 { return CIRCLE; };
     if words[name].seen == NONE {
+        let node = usize(words[name].node);
         words[name].seen = 0;
         let target = usize(find_part(pieces, node, Syntax::Type));
         let ty = read_type(inout pieces, inout words, inout types, inout s, target);
         words[name].ty = ty;
         words[name].seen = 1;
+        if types[usize(ty)].round { report(inout pieces, usize(pieces[node].part), Mistake::AliasCycle, NONE, NONE); };
     };
-    // An alias that is still being read leads back to itself.
-    if words[name].seen == 0 { report(inout pieces, usize(pieces[node].part), Mistake::AliasCycle, NONE, NONE); };
     words[name].ty
 }

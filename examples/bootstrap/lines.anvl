@@ -1,0 +1,48 @@
+use lexer::at;
+use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal};
+
+// Lines of words with one blank between them, as the parts of the compiler give them to each
+// other.
+
+pub fn line_end(src: text, from: usize) -> usize !{panic} {
+    var i = from;
+    while at(src, i) != '\n' {
+        if at(src, i) == '\u{0}' { panic("a line has an end"); };
+        i = i + 1;
+    };
+    i
+}
+
+// The next blank, or the end of the line.
+pub fn word_end(src: text, from: usize) -> usize !{panic} {
+    var i = from;
+    while at(src, i) != ' ' && at(src, i) != '\n' && at(src, i) != '\u{0}' { i = i + 1; };
+    i
+}
+
+pub fn piece(src: text, from: usize, to: usize) -> text !{alloc, panic} {
+    match text::slice(src, from, to) { Option::Some(part) => take part, Option::None => panic("a part has both ends"), }
+}
+
+pub fn begins(src: text, from: usize, word: text) -> bool !{panic} {
+    for i in 0..text::byte_len(word) { if at(src, from + i) != at(word, i) { return false; }; };
+    true
+}
+
+pub fn number_at(src: text, from: usize) -> usize !{panic} {
+    var i = from;
+    var number = 0_usize;
+    while at(src, i) >= '0' && at(src, i) <= '9' {
+        number = number * 10 + usize(u32(at(src, i)) - 48);
+        i = i + 1;
+    };
+    number
+}
+
+// Text to sort by: with zeros before it, a larger number comes later.
+pub fn add_sorted(inout out: StringBuilder, number: usize) !{alloc, panic} {
+    let digits = builder_decimal(u64(number));
+    for i in text::byte_len(digits)..20 { builder_append(inout out, "0"); };
+    builder_append_owned(inout out, take digits);
+    builder_append(inout out, " ");
+}

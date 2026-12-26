@@ -7,7 +7,7 @@ use numbers::inside;
 use parser::Syntax;
 use tables::{
     BOOL, BOX, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
-    count_parts, find_member, has_wrong_part, hides_fields, is_hidden, last_part, list_length, narrowed, replaced, report,
+    count_parts, find_member, has_wrong_part, hides_fields, is_hidden, is_taken, last_part, list_length, narrowed, replaced, report,
 };
 
 pub fn check_match(
@@ -18,6 +18,7 @@ pub fn check_match(
     var result = wanted;
     var looked = false;
     var decided = NONE;
+    var wrong = false;
     var arm = pieces[subject].after;
     while arm != NONE {
         let this = usize(arm);
@@ -40,7 +41,9 @@ pub fn check_match(
             pieces[this].found = NONE;
             pieces[this].ty = UNKNOWN;
         };
-        if wanted == NONE || wanted == UNKNOWN {
+        // A wrong arm says nothing about the type. The others still do.
+        if ty == UNKNOWN && has_wrong_part(pieces, this) { wrong = true; }
+        else if wanted == NONE || wanted == UNKNOWN {
             result = if result == NONE { ty } else { join(inout pieces, this, result, ty) };
         } else { result = narrowed(types, result, ty); };
         arm = pieces[this].after;
@@ -48,6 +51,7 @@ pub fn check_match(
     if matched != UNKNOWN && are_sound(pieces, pieces[subject].after) && !has_wrong_part(pieces, node) {
         check_coverage(inout pieces, words, inout types, inout s, node, matched);
     };
+    if matched == UNKNOWN || (wrong && result == NONE) { return UNKNOWN; };
     fit(inout pieces, inout types, inout s, node, if result == NONE || types[usize(result)].blank { NEVER } else { result }, wanted)
 }
 
@@ -114,7 +118,10 @@ pub fn check_pattern(
     let whole = types[usize(ty)];
     if ty == UNKNOWN && pieces[part].kind != Syntax::Identifier { pieces[part].found = 0; };
     match pieces[part].kind {
-        Syntax::Identifier => { words[usize(pieces[part].first)].ty = ty; },
+        Syntax::Identifier => {
+            words[usize(pieces[part].first)].ty = ty;
+            if is_taken(pieces, words, pieces[part].first) { report(inout pieces, part, Mistake::NameTaken, NONE, NONE); };
+        },
         Syntax::Literal => {
             let core = if pieces[part].part == NONE { part } else { usize(pieces[part].part) };
             check_core(inout pieces, inout words, inout types, inout s, core, ty);

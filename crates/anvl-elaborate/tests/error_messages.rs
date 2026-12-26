@@ -104,6 +104,59 @@ fn a_missing_effect_is_shown_where_it_is_needed_first() {
     check(&program, message);
 }
 
+/// The names of the types change nothing.
+#[test]
+fn of_types_that_only_grow_the_later_one_has_the_error() {
+    for (first, second) in [("Left", "Right"), ("Right", "Left")] {
+        for (one, other) in [("(X, X)", "X"), ("X", "(X, X)")] {
+            let types = format!(
+                "struct {first}<X> {{ f: Option<Box<{second}<{one}>>>, }}
+                struct ^{second}<X> {{ f: Option<Box<{first}<{other}>>>, }}"
+            );
+            check(
+                &types,
+                "T3008: A generic instantiation cycle grows a type argument; reported at the use closing the cycle, including in uncalled definitions.",
+            );
+        }
+    }
+}
+
+/// Declarations that need each other are all wrong. The first one is shown, whatever they are
+/// called, and in its place among other mistakes.
+#[test]
+fn a_circle_is_shown_where_it_starts() {
+    for (one, other) in [("Left", "Right"), ("Right", "Left")] {
+        for (circle, message) in [
+            (
+                format!("struct ^{one} {{ f: {other}, }} struct {other} {{ f: {one}, }}"),
+                "T3006: Nominal storage recursion does not cross `Box<T>`.",
+            ),
+            (
+                format!("type ^{one} = {other}; type {other} = {one};"),
+                "T3001: Type alias cycle has no finite expansion.",
+            ),
+            (
+                format!("const ^{one}: i64 = {other}; const {other}: i64 = {one};"),
+                "K6102: Constant dependency graph contains a cycle.",
+            ),
+        ] {
+            check(&circle, message);
+        }
+        let constants = format!("const {one}: i64 = {other}; const {other}: i64 = {one};");
+        check(
+            &format!("fn f() -> i64 {{ ^true }} {constants}"),
+            "T3001: Expected `i64`, found `bool`.",
+        );
+        check(
+            &format!(
+                "{} fn f() -> i64 {{ true }}",
+                constants.replacen("const ", "const ^", 1)
+            ),
+            "K6102: Constant dependency graph contains a cycle.",
+        );
+    }
+}
+
 #[test]
 fn unknown_names_come_with_the_nearest_one_or_where_to_find_it() {
     for (program, message) in [
@@ -532,7 +585,7 @@ fn constants_report_the_same_mistakes_as_functions() {
             "T3001: This case holds 1 value, and none is given here.",
         ),
         (
-            "const C: E = E::Busy^(1, 2);",
+            "const C: E = ^E::Busy(1, 2);",
             "T3001: This case holds 1 value, and 2 are given here.",
         ),
         (
@@ -540,7 +593,7 @@ fn constants_report_the_same_mistakes_as_functions() {
             "T3001: This case has no named fields. Write its values in parentheses, as in `Shape::Round(1)`, or nothing if it has none.",
         ),
         (
-            "const C: E = E::Box^(1, 2);",
+            "const C: E = ^E::Box(1, 2);",
             "T3001: This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`.",
         ),
         (
@@ -552,7 +605,7 @@ fn constants_report_the_same_mistakes_as_functions() {
             "T3001: `S` has no field `b`. It has `a`.",
         ),
         (
-            "struct S { a: i64, b: i64, } const C: S = S ^{ a: 1 };",
+            "struct S { a: i64, b: i64, } const C: S = ^S { a: 1 };",
             "T3001: `S` also has `b`.",
         ),
         (

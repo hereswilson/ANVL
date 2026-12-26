@@ -11,7 +11,7 @@ use parser::Syntax;
 use patterns::{check_match, check_pattern};
 use tables::{
     BLANK, BOOL, CHAR, F32, F64, Form, I32, Mistake, NEVER, NONE, Pieces, RESULT, RESULT_NAME, State, TEXT, Type, Types, UNIT,
-    UNKNOWN, USIZE, Word, Words, answers, arity, count_parts, entry, find_member, find_part, is_integer, is_numeric, last_part,
+    UNKNOWN, USIZE, Word, Words, answers, arity, count_parts, entry, find_member, find_part, is_integer, is_numeric, is_taken, last_part,
     list_length, made, mentions, narrowed, refuse_large, report,
 };
 use written::read_type;
@@ -25,6 +25,16 @@ pub fn check_function(
     var part = pieces[node].part;
     while part != NONE {
         let piece = pieces[usize(part)];
+        if piece.kind == Syntax::ParameterList {
+            var parameter = piece.part;
+            while parameter != NONE {
+                let site = usize(find_part(pieces, usize(parameter), Syntax::Identifier));
+                if is_taken(pieces, words, pieces[site].first) {
+                    report(inout pieces, site, Mistake::NameTaken, NONE, NONE);
+                };
+                parameter = pieces[usize(parameter)].after;
+            };
+        };
         if piece.kind == Syntax::ContractClause {
             check_contract(inout pieces, inout words, inout types, inout s, usize(part), ensured);
             ensured = ensured || words[usize(piece.first)].kind == Kind::KwEnsures;
@@ -165,7 +175,11 @@ fn check_statement(
             let ty = if piece.part == NONE { UNIT } else {
                 check(inout pieces, inout words, inout types, inout s, usize(piece.part), wanted)
             };
-            s.given = if s.given == NONE { ty } else { join(inout pieces, node, s.given, ty) };
+            // After a wrong value, the loop has no type.
+            let known = ty != UNKNOWN && s.given != UNKNOWN;
+            s.given = if !known { UNKNOWN } else if s.given == NONE { ty } else {
+                join(inout pieces, node, s.given, ty)
+            };
             return true;
         },
         _ => { return true; },
@@ -177,6 +191,11 @@ fn check_binding(inout pieces: Pieces, inout words: Words, inout types: Types, i
     let pattern = usize(pieces[node].part);
     var value = usize(pieces[pattern].after);
     var wanted = NONE;
+    // Then the name still means what it did before.
+    if is_taken(pieces, words, pieces[pattern].first) {
+        report(inout pieces, node, Mistake::NameTaken, NONE, NONE);
+        return;
+    };
     if pieces[value].kind == Syntax::Type {
         s.blanks = true;
         wanted = read_type(inout pieces, inout words, inout types, inout s, value);
@@ -238,7 +257,7 @@ pub fn check(
     // Where a type is left open, nothing is asked for.
     let asked = if wanted == BLANK { NONE } else { wanted };
     let found = check_core(inout pieces, inout words, inout types, inout s, core, asked);
-    let ty = if refuse_large(inout pieces, inout s, core) { UNKNOWN } else { found };
+    let ty = if refuse_large(inout pieces, inout s) { UNKNOWN } else { found };
     // A loop without a `break` never gives a value, whatever is asked for.
     let kept = if pieces[core].ty == NEVER { NEVER } else { ty };
     pieces[core].ty = UNKNOWN;
@@ -495,12 +514,13 @@ fn check_if(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, wanted: u32
 ) -> u32 !{panic} {
     let condition = usize(pieces[node].part);
-    check(inout pieces, inout words, inout types, inout s, condition, BOOL);
+    let known = check(inout pieces, inout words, inout types, inout s, condition, BOOL) != UNKNOWN;
     let one = usize(pieces[condition].after);
     let after = pieces[one].after;
     if after == NONE {
         // Without `else` there is no value.
         let ty = check_block(inout pieces, inout words, inout types, inout s, one, wanted);
+        if !known || ty == UNKNOWN { return UNKNOWN; };
         let none = fit(inout pieces, inout types, inout s, node, UNIT, wanted);
         return if wanted == NONE { join(inout pieces, node, ty, none) } else { none };
     };
@@ -509,6 +529,7 @@ fn check_if(
     if wanted == NONE && is_plain(pieces, words, one) && !is_plain(pieces, words, other) {
         let ty = check_branch(inout pieces, inout words, inout types, inout s, other, NONE);
         let first = check_branch(inout pieces, inout words, inout types, inout s, one, decides(ty));
+        if !known || first == UNKNOWN || ty == UNKNOWN { return UNKNOWN; };
         return join(inout pieces, node, first, ty);
     };
     let ty = check_branch(inout pieces, inout words, inout types, inout s, one, wanted);
@@ -516,6 +537,7 @@ fn check_if(
         decides(ty)
     } else { narrowed(types, wanted, ty) };
     let last = check_branch(inout pieces, inout words, inout types, inout s, other, asked);
+    if !known || ty == UNKNOWN || last == UNKNOWN { return UNKNOWN; };
     let open = wanted == NONE || wanted == UNKNOWN || types[usize(wanted)].blank;
     if open { join(inout pieces, node, ty, last) } else { wanted }
 }
@@ -540,7 +562,7 @@ fn check_loop(
     s.given = if kind == Syntax::LoopExpression { NONE } else { UNIT };
     var body = usize(pieces[node].part);
     if kind == Syntax::WhileExpression {
-        check(inout pieces, inout words, inout types, inout s, body, BOOL);
+        if check(inout pieces, inout words, inout types, inout s, body, BOOL) == UNKNOWN { s.given = UNKNOWN; };
         body = usize(pieces[body].after);
     };
     if kind == Syntax::ForExpression { body = check_range(inout pieces, inout words, inout types, inout s, body); };
@@ -568,7 +590,10 @@ fn check_range(
     // The other end has the same type, so with a wrong one it says nothing new.
     if ty == UNKNOWN || is_integer(ty) { check(inout pieces, inout words, inout types, inout s, other, ty); }
     else { report(inout pieces, one, Mistake::Mismatch, NONE, ty); };
-    if named { words[usize(pieces[part].first)].ty = ty; };
+    if named {
+        words[usize(pieces[part].first)].ty = ty;
+        if is_taken(pieces, words, pieces[part].first) { report(inout pieces, part, Mistake::NameTaken, NONE, NONE); };
+    };
     usize(pieces[end].after)
 }
 
@@ -609,6 +634,7 @@ fn check_binary(
         };
     };
     var ty = check(inout pieces, inout words, inout types, inout s, first, asked);
+    var sound = ty != UNKNOWN;
     var before = first;
     while pieces[before].after != NONE {
         let right = usize(pieces[before].after);
@@ -619,11 +645,12 @@ fn check_binary(
             else { check(inout pieces, inout words, inout types, inout s, right, need) };
         let compared = level != Syntax::Equality || allows(pieces, words, inout types, inout s, ty, Use::Compare);
         let fits = (ty == UNKNOWN || takes(sign, ty)) && (!shifts || other == UNKNOWN || is_integer(other)) && compared;
-        if !fits { report(inout pieces, node, Mistake::NoOperator, NONE, ty); };
+        if !fits && other != UNKNOWN { report(inout pieces, node, Mistake::NoOperator, NONE, ty); };
+        sound = sound && fits && other != UNKNOWN;
         ty = if compares || logical { BOOL } else if fits { ty } else { UNKNOWN };
         before = right;
     };
-    fit(inout pieces, inout types, inout s, node, ty, wanted)
+    if sound { fit(inout pieces, inout types, inout s, node, ty, wanted) } else { UNKNOWN }
 }
 
 // The type of the number of places that a shift moves: `usize` for a plain number.

@@ -779,6 +779,9 @@ fn type_declarations_that_never_stop_growing_are_rejected() {
     ] {
         assert_eq!(codes(declarations, ""), [code], "{declarations}");
     }
+    // A type that contains itself comes before one that only grows.
+    let both = "enum E<X> { More(Box<E<(X,X)>>), End, } struct L { l:L, }";
+    assert_eq!(codes(both, ""), ["T3006"]);
     // The last error must also stop a check that goes on to use the type.
     let inline = "enum V<T> { None, One(T), } enum E<X> { More(V<E<(X,X)>>), End, }";
     assert_eq!(codes(inline, "let e:E<u8> = E::End;"), ["T3006"]);

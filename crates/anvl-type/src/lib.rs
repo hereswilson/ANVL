@@ -1415,6 +1415,8 @@ pub struct TypeChecker {
     pattern_config: PatternConfig,
     pattern_metrics: PatternMetrics,
     source_modules: ExpressionModules,
+    /// Where the name of each declaration is, as a label.
+    places: BTreeMap<Box<str>, Box<str>>,
     source_types: BTreeMap<SourceExpressionId, CanonicalType>,
     /// What never finishes although the code around it asked for a value.
     never_finished: BTreeSet<SourceExpressionId>,
@@ -1471,6 +1473,7 @@ impl TypeChecker {
             pattern_config: PatternConfig::core0(),
             pattern_metrics: PatternMetrics::default(),
             source_modules: ExpressionModules::default(),
+            places: BTreeMap::new(),
             source_types: BTreeMap::new(),
             never_finished: BTreeSet::new(),
             source_effects: BTreeMap::new(),
@@ -2276,6 +2279,12 @@ impl TypeChecker {
         });
     }
 
+    /// Where a diagnostic is: at the name of the declaration that it is about, or where its
+    /// label says.
+    fn place<'a>(&'a self, label: &'a str) -> &'a str {
+        self.places.get(label).map_or(label, |place| place)
+    }
+
     fn emit_reason(
         &mut self,
         code: &'static str,
@@ -2776,7 +2785,10 @@ fn validate_storage_into(definitions: &[NominalDefinition], checker: &mut TypeCh
             break;
         }
     }
-    for root in summaries.keys() {
+    // Of several types that hold each other, the first one in the files has the error.
+    let mut roots = summaries.keys().copied().collect::<Vec<_>>();
+    roots.sort_by_key(|root| checker.place(root).to_owned());
+    for root in &roots {
         let mut pending = vec![*root];
         let mut visited = BTreeSet::new();
         while let Some(current) = pending.pop() {
@@ -7482,10 +7494,22 @@ pub fn check_modules_with_workers(
 }
 
 /// By place, so that the first one is the first in the file.
-fn sort_diagnostics(diagnostics: &mut [TypeDiagnostic]) {
+/// The declarations of a file from its start to its end. The resolver keeps them by name.
+fn in_file(module: &ResolvedModule) -> Vec<&anvl_resolve::Symbol> {
+    let mut symbols = module.symbols().iter().collect::<Vec<_>>();
+    symbols.sort_by_key(|symbol| symbol.span().start);
+    symbols
+}
+
+/// The first one is what a user sees. A diagnostic about a whole declaration counts as one at
+/// its name.
+fn sort_diagnostics(checker: &mut TypeChecker) {
+    let mut diagnostics = std::mem::take(&mut checker.diagnostics);
     diagnostics.sort_by(|left, right| {
-        (left.expression(), left.code()).cmp(&(right.expression(), right.code()))
+        let place = |found: &TypeDiagnostic| checker.place(found.expression()).to_owned();
+        (place(left), left.code()).cmp(&(place(right), right.code()))
     });
+    checker.diagnostics = diagnostics;
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -7522,6 +7546,14 @@ fn check_modules_inner(
         .iter()
         .map(|module| module.module_path().into())
         .collect();
+    for module in resolved.modules() {
+        for symbol in module.symbols() {
+            let (ordinal, span) = (module.source_ordinal(), symbol.span());
+            let place = SourceExpressionId::new(ordinal, span.start, span.end);
+            let place = place.expression_text(&checker.source_modules);
+            checker.places.insert(symbol.id().into(), place);
+        }
+    }
     checker.retain_accepted_types = false;
     checker.pattern_config = pattern_config;
     let mut declarations = Vec::new();
@@ -7577,7 +7609,10 @@ fn check_modules_inner(
             );
         }
     }
-    for (symbol, alias) in &aliases {
+    // The first one that is too large ends the check, so go by the place in the files.
+    let mut in_files = aliases.iter().collect::<Vec<_>>();
+    in_files.sort_by_key(|(symbol, _)| checker.place(symbol).to_owned());
+    for (symbol, alias) in in_files {
         if !checker.charge_operations(1) {
             break;
         }
@@ -7607,7 +7642,7 @@ fn check_modules_inner(
         let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
             .ok_or(TypeError::RejectedInput)?;
-        for symbol in module.symbols().iter().filter(|symbol| {
+        for symbol in in_file(module).into_iter().filter(|symbol| {
             matches!(
                 symbol.kind(),
                 DeclarationKind::Struct | DeclarationKind::Enum
@@ -7653,7 +7688,11 @@ fn check_modules_inner(
         limits.max_type_depth,
     )?;
     validate_storage_into(&storage_definitions(&equality_definitions)?, &mut checker);
-    instantiation::check_type_cycles(&equality_definitions, &mut checker);
+    if checker.diagnostics.is_empty() {
+        let mut in_files = equality_definitions.iter().collect::<Vec<_>>();
+        in_files.sort_by_key(|definition| checker.place(&definition.symbol).to_owned());
+        instantiation::check_type_cycles(&in_files, &mut checker);
+    }
     let endless = |diagnostic: &TypeDiagnostic| matches!(diagnostic.code, "T3006" | "T3008");
     if checker.exhausted || checker.diagnostics.iter().any(endless) {
         // The rest of the check expands these types, so it needs them to end.
@@ -7664,7 +7703,7 @@ fn check_modules_inner(
         let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
             .ok_or(TypeError::RejectedInput)?;
-        for symbol in module.symbols() {
+        for symbol in in_file(module) {
             if !checker.charge_operations(1) {
                 // The symbol is resolved even when its type cannot be checked.
                 declarations.push(CheckedDeclaration {
@@ -7950,7 +7989,7 @@ fn check_modules_inner(
             .for_each(|declaration| declaration.ty = None);
     }
     let build_accepted = checker.is_build_accepted();
-    sort_diagnostics(&mut checker.diagnostics);
+    sort_diagnostics(&mut checker);
     let mut expression_types = std::collections::HashMap::new();
     let expressions = checker
         .source_types

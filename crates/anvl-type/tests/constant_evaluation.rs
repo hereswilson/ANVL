@@ -547,6 +547,35 @@ fn remaining_operator_families_and_ieee_edges_evaluate() {
     assert_eq!(nan, 0x7fc0_0000);
 }
 
+/// The first mistake in a record is the first one that is written, not the first one that is
+/// declared.
+#[test]
+fn record_fields_are_checked_and_computed_as_they_are_written() {
+    let source = |record: &str| {
+        let types = "struct P { x: u8, y: u8, } enum E { Named { x: u8, y: u8, }, }";
+        format!("module main; {types} const a: {record};")
+    };
+    let first = |source: &str| {
+        let (checked, _) = check(&[("main", source)], core0());
+        let found = checked.diagnostics().first().expect(source);
+        let place: Vec<_> = found.expression().rsplit(':').collect();
+        let (end, start) = (place[0].parse().unwrap(), place[1].parse().unwrap());
+        let text: &str = &source[start..end];
+        format!("{} {}", found.code(), text.trim())
+    };
+    for record in ["P = P", "E = E::Named"] {
+        let failing = source(&format!("{record} {{ y: 200 + 100, x: 1 / 0 }}"));
+        assert_eq!(first(&failing), "K6103 200 + 100");
+        let wrong = source(&format!("{record} {{ y: true, x: 300 }}"));
+        assert_eq!(first(&wrong), "T3001 true");
+        let (right, _) = check(
+            &[("main", &source(&format!("{record} {{ y: 2, x: 1 }}")))],
+            core0(),
+        );
+        assert!(right.is_build_accepted(), "{:?}", right.diagnostics());
+    }
+}
+
 #[test]
 fn forbidden_subtrees_still_participate_in_syntactic_cycle_discovery() {
     let (checked, _) = check(
@@ -556,7 +585,8 @@ fn forbidden_subtrees_still_participate_in_syntactic_cycle_discovery() {
         )],
         core0(),
     );
-    assert_eq!(checked.diagnostic_codes(), vec!["K6101", "K6102"]);
+    // The one about the whole constant is at its name.
+    assert_eq!(checked.diagnostic_codes(), vec!["K6102", "K6101"]);
 }
 
 #[test]

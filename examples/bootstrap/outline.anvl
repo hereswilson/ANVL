@@ -1,0 +1,44 @@
+use declare::facts_of;
+use interface::interface_of;
+use lexer::at;
+use lines::{begins, line_end, piece, word_end};
+use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_finish, builder_new};
+
+// What to know about each file before a program can be checked one file at a time:
+//
+//   imports MODULE...      the files that it uses
+//   needs MODULE...        those that its interface uses
+//
+// and then the interface. If the parser refuses the file, the result is only "error END".
+// To check a file, program.anvl takes it with the interfaces of the files that it imports,
+// and of those that these need.
+fn main(src: text) -> text !{alloc, panic} { outline_of(src) }
+
+pub fn outline_of(src: text) -> text !{alloc, panic} {
+    let shown = interface_of(src);
+    if begins(shown, 0, "error ") { return take shown; };
+    var out = builder_new();
+    list_modules(inout out, "imports", facts_of(src));
+    list_modules(inout out, "needs", facts_of(shown));
+    builder_append_owned(inout out, take shown);
+    builder_finish(take out)
+}
+
+// The files in the lines `use MODULE NAME ...`. One `use` can have many names of one file.
+fn list_modules(inout out: StringBuilder, label: text, facts: text) !{alloc, panic} {
+    builder_append(inout out, label);
+    var last = "-";
+    var from = 0_usize;
+    while at(facts, from) != '\u{0}' {
+        if begins(facts, from, "use ") {
+            let module_ = piece(facts, from + 4, word_end(facts, from + 4));
+            if module_ != last && module_ != "-" {
+                builder_append(inout out, " ");
+                builder_append(inout out, module_);
+                last = take module_;
+            };
+        };
+        from = line_end(facts, from) + 1;
+    };
+    builder_append(inout out, "\n");
+}

@@ -6,6 +6,8 @@
 mod bootstrap;
 #[path = "support/bootstrap_names.rs"]
 mod bootstrap_names;
+#[path = "support/bootstrap_program.rs"]
+mod bootstrap_program;
 #[path = "support/bootstrap_resolve.rs"]
 mod bootstrap_resolve;
 #[path = "support/bootstrap_types.rs"]

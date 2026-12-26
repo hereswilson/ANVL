@@ -1,0 +1,129 @@
+use circles::first_circle;
+use lexer::at;
+use lines::{add_sorted, begins, line_end, number_at, piece, word_end};
+use map::{Map, map_first, map_new, map_put, map_text_order};
+use string_builder::{builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
+
+// Join what program.anvl says about each file of a program into one answer, the same as if it
+// had seen all files at once. The input is each of its results, one after the other:
+//
+//   step STEP VALUES STEPS        where it stopped, and what the constants of the file took
+//   CODE MODULE START END ...     its mistakes
+//   flow|type MODULE ...          what its generic items pass on, for circles.anvl
+//   main                          the program can start in this file
+//
+// The steps are
+//
+//   1  imports and names of items           4  types without an end
+//   2  names in written types               5  everything else
+//   3  what aliases stand for               0  no mistake
+//
+// The Rust compiler does not go on after a step that finds a mistake. So only the files that
+// stopped at the lowest step count. The answer is `checked`, `missing main` or their
+// mistakes, and the first line is the one that Rust shows.
+fn main(results: text) -> text !{alloc, panic} { answer(results) }
+
+// What the constants of a whole program may take, as in constants.anvl.
+const MOST_VALUES: usize = 262144;
+const MOST_STEPS: usize = 1000000;
+
+pub fn answer(results: text) -> text !{alloc, panic} {
+    var lowest = 6_usize;
+    var step = 0_usize;
+    var values = 0_usize;
+    var steps = 0_usize;
+    var has_main = false;
+    // The mistakes of the lowest step so far.
+    var kept = builder_new();
+    var from = 0_usize;
+    while at(results, from) != '\u{0}' {
+        let to = line_end(results, from) + 1;
+        if begins(results, from, "step ") {
+            let first = word_end(results, from) + 1;
+            let second = word_end(results, first) + 1;
+            step = number_at(results, first);
+            values = values + number_at(results, second);
+            steps = steps + number_at(results, word_end(results, second) + 1);
+            if step != 0 && step < lowest {
+                lowest = step;
+                kept = builder_new();
+            };
+        } else if begins(results, from, "main\n") { has_main = true; }
+        else {
+            let passes_on = begins(results, from, "flow ") || begins(results, from, "type ");
+            if step == lowest && !passes_on { builder_append_owned(inout kept, piece(results, from, to)); };
+        };
+        from = to;
+    };
+    let mistakes = builder_finish(take kept);
+    if lowest < 4 { return in_order(mistakes, lowest == 1); };
+    if lowest > 4 || mistakes == "" {
+        let circle = circle_line(results, "type ");
+        if circle != "" { return take circle; };
+    };
+    if lowest < 6 { return in_order(mistakes, false); };
+    // Which constant is the one too many is not known here.
+    if values > MOST_VALUES || steps > MOST_STEPS { return "K6104\n"; };
+    let circle = circle_line(results, "flow ");
+    if circle != "" { return take circle; };
+    if has_main { "checked\n" } else { "missing main\n" }
+}
+
+fn circle_line(results: text, word: text) -> text !{alloc, panic} {
+    match first_circle(results, word) {
+        Option::None => "",
+        Option::Some(place) => {
+            var out = builder_new();
+            builder_append(inout out, "T3008 ");
+            builder_append(inout out, place.path);
+            builder_append(inout out, " ");
+            builder_append_owned(inout out, builder_decimal(u64(place.start)));
+            builder_append(inout out, " ");
+            builder_append_owned(inout out, builder_decimal(u64(place.end)));
+            builder_append(inout out, "\n");
+            builder_finish(take out)
+        },
+    }
+}
+
+// The mistakes in the order of the Rust compiler. That is by file, start, code and end in the
+// first step, and by file, start, end and code in the others, where it compares the names of
+// files with a colon behind them.
+fn in_order(lines: text, imports: bool) -> text !{alloc, panic} {
+    if lines == "" { panic("a file has a mistake that no file shows"); };
+    var found: Map<text, text> = map_new();
+    // A type that is too large ends everything. Then nothing else counts.
+    var large = false;
+    var from = 0_usize;
+    while at(lines, from) != '\u{0}' {
+        let to = line_end(lines, from) + 1;
+        if begins(lines, from, "T3007 ") && !large {
+            large = true;
+            found = map_new();
+        };
+        if large && !begins(lines, from, "T3007 ") {
+            from = to;
+            continue;
+        };
+        let path = word_end(lines, from) + 1;
+        let start = word_end(lines, path) + 1;
+        let end = number_at(lines, word_end(lines, start) + 1);
+        let code = piece(lines, from, path);
+        var place = builder_new();
+        builder_append_owned(inout place, piece(lines, path, start - 1));
+        builder_append(inout place, if imports { " " } else { ":" });
+        add_sorted(inout place, number_at(lines, start));
+        if imports { builder_append(inout place, code); };
+        add_sorted(inout place, end);
+        builder_append(inout place, code);
+        map_put(inout found, builder_finish(take place), piece(lines, from, to), map_text_order);
+        from = to;
+    };
+    var out = builder_new();
+    loop {
+        match map_first(inout found) {
+            Option::None => { return builder_finish(take out); },
+            Option::Some((_, line)) => { builder_append_owned(inout out, take line); },
+        };
+    }
+}

@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1252,
+    "code_files": 1259,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1045,
+    "declared_scope_only": 1052,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 449,
-  "linked_files": 1490,
+  "linked_files": 1495,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -1144,6 +1144,18 @@
     },
     {
       "path": "crates/anvl-elaborate/examples/support/bootstrap_checker.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/examples/support/bootstrap_program.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -2561,6 +2573,18 @@
     },
     {
       "path": "crates/anvl-elaborate/tests/support/bootstrap_names.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/support/bootstrap_program.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -12390,6 +12414,14 @@
       ]
     },
     {
+      "path": "examples/bootstrap/circles.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/constants.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -12470,7 +12502,23 @@
       ]
     },
     {
+      "path": "examples/bootstrap/join.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/lexer.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/lines.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12511,6 +12559,14 @@
     },
     {
       "path": "examples/bootstrap/numbers.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/outline.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12559,6 +12615,14 @@
     },
     {
       "path": "examples/bootstrap/places.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/program.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

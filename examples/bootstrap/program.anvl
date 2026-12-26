@@ -1,0 +1,231 @@
+use declare::facts_of;
+use join::answer;
+use lexer::at;
+use lines::{begins, line_end, number_at, piece, word_end};
+use map::{Map, map_get, map_new, map_put, map_text_order};
+use resolve::resolved;
+use string_builder::{
+    StringBuilder, builder_append, builder_append_owned, builder_byte_len, builder_decimal, builder_finish, builder_new,
+};
+use types::mistakes_of;
+
+// Check a whole program. The input has its files, each behind a line `file` with the name of
+// its module and before the character U+0001. The result is `checked` or what is wrong, and
+// the first line is what the Rust compiler shows:
+//
+//   error MODULE END              a file that does not parse
+//   CODE MODULE START END [WANTED] [FOUND]
+//   missing main
+//
+// Or check one file on its own. The input starts with a line `part` in the place of `file`.
+// In the place of every other file that it uses, and that those use, it has a line `interface`
+// and what interface.anvl says about it. The result is a part of the answer, as join.anvl
+// takes it from all files.
+fn main(src: text) -> text !{alloc, panic} { check_program(src) }
+
+// A file of the program. Its name has the characters from `name` up to `end`, and it starts
+// at the byte `base` of the text that has all files.
+struct Part { name: usize, end: usize, text: usize, stop: usize, base: usize, }
+
+// As many files as the Rust compiler accepts.
+const MOST: usize = 64;
+
+type Parts = [Part; 64];
+
+pub fn check_program(src: text) -> text !{alloc, panic} {
+    var parts = [Part { name: 0, end: 0, text: 0, stop: 0, base: 0 }; 64];
+    var count = 0_usize;
+    var files = 0_usize;
+    var from = 0_usize;
+    while at(src, from) != '\u{0}' {
+        if count == MOST { panic("too many files"); };
+        if !begins(src, from, "interface ") { files = files + 1; };
+        let name = word_end(src, from) + 1;
+        let end = line_end(src, name);
+        var stop = end + 1;
+        while at(src, stop) != '\u{1}' {
+            if at(src, stop) == '\u{0}' { panic("a file has an end"); };
+            stop = stop + 1;
+        };
+        parts[count] = Part { name: name, end: end, text: end + 1, stop: stop, base: 0 };
+        count = count + 1;
+        from = stop + 1;
+        // The line behind it can end there.
+        if at(src, from) == '\n' { from = from + 1; };
+    };
+    var facts = builder_new();
+    var others = builder_new();
+    var all = builder_new();
+    for i in 0..count {
+        let path = path_of(src, parts[i]);
+        let own = piece(src, parts[i].text, parts[i].stop);
+        let said = facts_of(own);
+        if begins(said, 0, "error ") {
+            return text::concat(text::concat("error ", path), text::concat(piece(said, 5, text::byte_len(said)), "\n"));
+        };
+        // A file can leave out the line with its name.
+        if !begins(said, 0, "module ") {
+            builder_append(inout all, "module ");
+            builder_append(inout all, path);
+            builder_append(inout all, ";\n");
+        };
+        parts[i].base = builder_byte_len(all);
+        builder_append(inout all, own);
+        builder_append(inout all, "\n");
+        let named = text::concat(text::concat("file app ", path), text::concat("\n", said));
+        if i < files { builder_append_owned(inout facts, take named); }
+        else { builder_append_owned(inout others, take named); };
+    };
+    let own = builder_finish(take facts);
+    let known = resolved(text::concat(own, needed_facts(own, builder_finish(take others))));
+    var out = builder_new();
+    let named = known == "" || begins(known, 0, "name ");
+    if named {
+        let said = mistakes_of(builder_finish(take all), files);
+        let first = line_end(said, 0) + 1;
+        builder_append_owned(inout out, piece(said, 0, first));
+        with_modules(inout out, src, parts, count, piece(said, first, text::scalar_count(said)));
+        if starts_here(src, parts[0], known) { builder_append(inout out, "main\n"); };
+    } else {
+        builder_append(inout out, "step 1 0 0\n");
+        wrong_names(inout out, src, parts, files, known);
+    };
+    let result = builder_finish(take out);
+    if begins(src, 0, "part ") { take result } else { answer(result) }
+}
+
+// What declare.anvl says about other files, without the names that no import leads to. A large
+// file can use so many others that finding all of their names would take too much memory.
+fn needed_facts(own: text, others: text) -> text !{alloc, panic} {
+    var wanted: Map<text, ()> = map_new();
+    enter_imports(inout wanted, own, false);
+    enter_imports(inout wanted, others, true);
+    var out = builder_new();
+    var from = 0_usize;
+    while at(others, from) != '\u{0}' {
+        let to = line_end(others, from) + 1;
+        var name = word_end(others, from) + 1;
+        let imports = begins(others, from, "use ");
+        if imports { name = import_name(others, name); };
+        let end = word_end(others, name);
+        let needed = match map_get(wanted, piece(others, name, end), map_text_order, copied) {
+            Option::Some(_) => true,
+            Option::None => begins(others, from, "file ") || begins(others, from, "module "),
+        };
+        if needed || (imports && begins(others, end, " pub ")) {
+            builder_append_owned(inout out, piece(others, from, to));
+        };
+        from = to;
+    };
+    builder_finish(take out)
+}
+
+// The names that these files import from others, or only those that they also pass on.
+fn enter_imports(inout wanted: Map<text, ()>, facts: text, public: bool) !{alloc, panic} {
+    var from = 0_usize;
+    while at(facts, from) != '\u{0}' {
+        if begins(facts, from, "use ") {
+            let name = word_end(facts, from + 4) + 1;
+            let local = import_name(facts, from + 4);
+            if !public || begins(facts, word_end(facts, local), " pub ") {
+                map_put(inout wanted, piece(facts, name, local - 1), (), map_text_order);
+            };
+        };
+        from = line_end(facts, from) + 1;
+    };
+}
+
+// In `use MODULE NAME LOCAL ...`, the last of these names.
+fn import_name(facts: text, from: usize) -> usize !{panic} { word_end(facts, word_end(facts, from) + 1) + 1 }
+
+fn copied(nothing: ()) -> () !{alloc, panic} { nothing }
+
+fn path_of(src: text, part: Part) -> text !{alloc, panic} { piece(src, part.name, part.end) }
+
+// Whether this file is the main one and has the function that runs first.
+fn starts_here(src: text, part: Part, known: text) -> bool !{alloc, panic} {
+    if path_of(src, part) != "main" { return false; };
+    var from = 0_usize;
+    while at(known, from) != '\u{0}' {
+        if begins(known, from, "name app main main ") { return true; };
+        from = line_end(known, from) + 1;
+    };
+    false
+}
+
+// The lines `CODE app MODULE START END` about the files to check, without `app`. They come
+// before those with names. What is wrong in another file is said when that one is checked.
+fn wrong_names(
+    inout out: StringBuilder, src: text, parts: Parts, files: usize, known: text
+) !{alloc, panic} {
+    var from = 0_usize;
+    while at(known, from) != '\u{0}' && !begins(known, from, "name ") {
+        let to = line_end(known, from) + 1;
+        let package = word_end(known, from) + 1;
+        let path = word_end(known, package) + 1;
+        let name = piece(known, path, word_end(known, path));
+        var own = false;
+        for i in 0..files { own = own || path_of(src, parts[i]) == name; };
+        if own {
+            builder_append_owned(inout out, piece(known, from, package));
+            builder_append_owned(inout out, piece(known, path, to));
+        };
+        from = to;
+    };
+}
+
+// Each line counts the bytes of all files together. Say in which file it is, and count from
+// there. There are two kinds of lines:
+//
+//   CODE START END ...
+//   flow|type - START END PLACE:NAME PARAMETER PLACE:NAME PARAMETER same|grows
+//
+// The name of a file takes the place of the dash and of each PLACE.
+fn with_modules(inout out: StringBuilder, src: text, parts: Parts, count: usize, lines: text) !{alloc, panic} {
+    var from = 0_usize;
+    while at(lines, from) != '\u{0}' {
+        let to = line_end(lines, from) + 1;
+        let passes_on = begins(lines, from, "flow ") || begins(lines, from, "type ");
+        let rest = word_end(lines, from) + 1;
+        let first = if passes_on { rest + 2 } else { rest };
+        let second = word_end(lines, first) + 1;
+        let start = number_at(lines, first);
+        let end = number_at(lines, second);
+        let file = file_with(parts, count, end);
+        let base = parts[file].base;
+        builder_append_owned(inout out, piece(lines, from, rest));
+        builder_append_owned(inout out, path_of(src, parts[file]));
+        builder_append(inout out, " ");
+        // The first item of a file can start at its name, which was put before it.
+        builder_append_owned(inout out, builder_decimal(u64(if start < base { 0 } else { start - base })));
+        builder_append(inout out, " ");
+        builder_append_owned(inout out, builder_decimal(u64(end - base)));
+        var done = word_end(lines, second);
+        if passes_on {
+            for _ in 0..2 {
+                let place = done + 1;
+                let name = after_digits(lines, place);
+                let parameter = word_end(lines, name) + 1;
+                builder_append(inout out, " ");
+                builder_append_owned(inout out, path_of(src, parts[file_with(parts, count, number_at(lines, place))]));
+                done = word_end(lines, parameter);
+                builder_append_owned(inout out, piece(lines, name, done));
+            };
+        };
+        builder_append_owned(inout out, piece(lines, done, to));
+        from = to;
+    };
+}
+
+fn after_digits(src: text, from: usize) -> usize !{panic} {
+    var i = from;
+    while at(src, i) >= '0' && at(src, i) <= '9' { i = i + 1; };
+    i
+}
+
+// The file that has the byte before this one.
+fn file_with(parts: Parts, count: usize, end: usize) -> usize !{panic} {
+    var file = count - 1;
+    while file > 0 && parts[file].base >= end { file = file - 1; };
+    file
+}

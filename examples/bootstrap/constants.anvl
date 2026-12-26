@@ -29,7 +29,12 @@ const SOME: u32 = 26;
 const NOTHING: u32 = 27;
 
 // What was made and done so far, how many values the last result holds, and why it stopped.
-pub struct Work { pub values: u64, pub steps: u64, pub size: u64, pub why: Mistake, }
+// The constants before the token `end` are in the files to check, and what they took is in
+// `own_values` and `own_steps`. `circle` says whether one of them needs itself.
+pub struct Work {
+    pub values: u64, pub steps: u64, pub size: u64, pub why: Mistake, pub circle: bool,
+    pub end: u32, pub own_values: u64, pub own_steps: u64,
+}
 
 // Compute each constant of a file. They can use later ones.
 pub fn compute_constants(inout pieces: Pieces, inout words: Words, inout work: Work, file: usize) !{panic} {
@@ -42,9 +47,48 @@ pub fn compute_constants(inout pieces: Pieces, inout words: Words, inout work: W
     };
 }
 
+// Find each constant of a file that needs itself. All of them are wrong, so it does not matter
+// where the circle was entered.
+pub fn refuse_circles(inout pieces: Pieces, words: Words, file: usize) !{panic} {
+    var item = pieces[file].part;
+    while item != NONE {
+        let piece = pieces[usize(item)];
+        if piece.kind == Syntax::Item && pieces[usize(piece.part)].kind == Syntax::ConstDecl {
+            let name = pieces[usize(piece.part)].first + 1;
+            if needs(inout pieces, words, usize(name), name) {
+                report(inout pieces, usize(pieces[usize(piece.part)].part), Mistake::Circle, NONE, NONE);
+            };
+        };
+        item = piece.after;
+    };
+}
+
+// Whether a constant needs the one with the name `wanted`, even where it would be skipped.
+// Each is looked into once for that. The piece with its name remembers the question.
+fn needs(inout pieces: Pieces, words: Words, name: usize, wanted: u32) -> bool !{panic} {
+    let value = usize(find_part(pieces, usize(words[name].node), Syntax::Expression));
+    for i in pieces[value].first..pieces[value].end {
+        let meaning = words[usize(i)].meaning;
+        match meaning {
+            Meaning::Named(other) => {
+                if is_constant(pieces, words, other) {
+                    if other == wanted { return true; };
+                    let place = usize(pieces[usize(words[usize(other)].node)].part);
+                    if pieces[place].given != wanted {
+                        pieces[place].given = wanted;
+                        if needs(inout pieces, words, usize(other), wanted) { return true; };
+                    };
+                };
+            },
+            _ => {},
+        };
+    };
+    false
+}
+
 fn compute(inout pieces: Pieces, inout words: Words, inout work: Work, name: usize) !{panic} {
     let node = usize(words[name].node);
-    if words[name].bits & BUSY != 0 { report(inout pieces, node, Mistake::Circle, NONE, NONE); };
+    if words[name].bits & BUSY != 0 { work.circle = true; };
     if words[name].bits != 0 { return; };
     words[name].bits = BUSY;
     let value = usize(find_part(pieces, node, Syntax::Expression));
@@ -65,7 +109,12 @@ fn compute(inout pieces: Pieces, inout words: Words, inout work: Work, name: usi
     for i in node + 1 - usize(pieces[node].size)..node + 1 {
         if pieces[i].mistake != Mistake::Nothing { return; };
     };
+    let before = work;
     let stop = run(inout pieces, words, inout work, value);
+    if u32(name) < work.end {
+        work.own_values = work.own_values + work.values - before.values;
+        work.own_steps = work.own_steps + work.steps - before.steps;
+    };
     if stop != NONE {
         let why = work.why;
         if why != Mistake::Nothing { report(inout pieces, usize(stop), why, NONE, NONE); };

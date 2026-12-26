@@ -19,9 +19,10 @@ use std::collections::{BTreeMap, BTreeSet};
 type Span = (usize, usize);
 
 /// What there is to say about the first file, or the code of each diagnostic in it and
-/// the bytes it covers.
+/// the bytes it covers. The names of all files are connected before the types are checked.
 pub enum Checked<T> {
     Accepted(T),
+    Unconnected(Vec<(String, Span)>),
     Refused(Vec<(String, Span)>),
 }
 
@@ -64,7 +65,7 @@ fn check<T>(
         let first = |found: &&anvl_resolve::ResolveDiagnostic| found.module_path() == files[0].0;
         let found = resolved.diagnostics().iter().filter(first);
         let found = found.map(|d| (d.code().into(), (d.span().start, d.span().end)));
-        return Some(Checked::Refused(found.collect()));
+        return Some(Checked::Unconnected(found.collect()));
     }
     let limits = TypeLimits::new(256, most, most, most, 128, most, 67_108_864).unwrap();
     let (constants, patterns) = (ConstConfig::core0(64).unwrap(), PatternConfig::core0());
@@ -83,10 +84,16 @@ fn check<T>(
         .iter()
         .find(|module| module.module_path() == files[0].0)?;
     if !checked.is_build_accepted() {
-        let found = checked.diagnostics().iter();
-        let found = found.map(|d| {
+        // A mistake about a whole declaration is at its name.
+        let item = |label: &str| {
+            let item = module.symbols().iter().find(|item| item.id() == label)?;
+            Some((item.span().start, item.span().end))
+        };
+        let found = checked.diagnostics().iter().filter_map(|d| {
             let place = place(d.expression(), files[0].0);
-            (d.code().into(), place.unwrap_or_default())
+            let place = place.or_else(|| item(d.expression()));
+            let place = place.or_else(|| item(d.declaration()?));
+            Some((d.code().into(), place?))
         });
         return Some(Checked::Refused(found.collect()));
     }

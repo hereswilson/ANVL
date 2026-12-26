@@ -15,7 +15,9 @@ use vec::{Vec, vec_new, vec_pop, vec_push};
 // PACKAGE PATH` if declare.anvl refused it, or `duplicate PACKAGE PATH` if its
 // module was already supplied. The caller checks package names, which cannot
 // contain spaces here, and module paths.
-fn main(facts: text) -> text !{alloc, panic} {
+fn main(facts: text) -> text !{alloc, panic} { resolved(facts) }
+
+pub fn resolved(facts: text) -> text !{alloc, panic} {
     var homes: Map<text, text> = map_new();
     var names: Map<text, Name> = map_new();
     var imports: Map<Import, ()> = map_new();

@@ -4,17 +4,12 @@
 #[path = "open_types.rs"]
 mod open_types;
 use super::bootstrap_names::checker::{self, Checked};
+use super::bootstrap_program::driver::Native;
 use super::{
     BUILDER, LEXER, NAMES, NFC, PARSER, PLACES, RECOVER, TARGET, budget, measure, run,
     whole_source_limits,
 };
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
-use anvl_native::shared::{
-    self,
-    native::{Optimization, Options},
-};
-use anvl_runtime::{MachineInput, MachineLimits, Outcome, RuntimeValue, ValidatedValue};
-use anvl_type::{CanonicalType, PrimitiveType};
 use std::{collections::BTreeMap, fs, num::NonZeroUsize, path::Path};
 
 macro_rules! modules {
@@ -30,7 +25,7 @@ const TYPES: &[u8] = include_bytes!("../../../../examples/bootstrap/types.anvl")
 const INTERFACE: &[u8] = include_bytes!("../../../../examples/bootstrap/interface.anvl");
 const MAP: &[u8] = include_bytes!("../../../../library/map.anvl");
 const VEC: &[u8] = include_bytes!("../../../../library/vec.anvl");
-const PARTS: [ModuleSource; 16] = modules!(
+const PARTS: [ModuleSource; 18] = modules!(
     "tables",
     "written",
     "check",
@@ -39,6 +34,8 @@ const PARTS: [ModuleSource; 16] = modules!(
     "contents",
     "coverage",
     "growth",
+    "circles",
+    "lines",
     "files",
     "ownership",
     "owners",
@@ -54,7 +51,11 @@ fn modules() -> Vec<ModuleSource<'static>> {
         path: "names",
         bytes: NAMES,
     };
-    let front = [names, PARSER, LEXER, NFC, BUILDER];
+    let map = ModuleSource {
+        path: "map",
+        bytes: MAP,
+    };
+    let front = [names, PARSER, LEXER, NFC, BUILDER, map];
     front.into_iter().chain(PARTS).collect()
 }
 
@@ -62,7 +63,7 @@ fn compiled() -> Compilation<()> {
     compile(TYPES, &modules())
 }
 
-fn compile(main: &[u8], modules: &[ModuleSource<'static>]) -> Compilation<()> {
+pub(super) fn compile(main: &[u8], modules: &[ModuleSource]) -> Compilation<()> {
     compile_modules_for_process_exit_with_workers(
         main,
         modules,
@@ -75,7 +76,7 @@ fn compile(main: &[u8], modules: &[ModuleSource<'static>]) -> Compilation<()> {
 }
 
 /// Do this for each item, with a few threads. The results keep the order.
-fn each<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+pub(super) fn each<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
     std::thread::scope(|scope| {
         let parts = items.chunks(items.len().div_ceil(8));
         let runs = parts.map(|part| scope.spawn(|| part.iter().map(&work).collect::<Vec<_>>()));
@@ -85,7 +86,7 @@ fn each<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> 
     })
 }
 
-type Span = (usize, usize);
+pub(super) type Span = (usize, usize);
 
 /// A line of types.anvl: the code of a mistake if it is one, the bytes, and the rest.
 fn read(line: &str) -> (&str, Span, &str) {
@@ -102,7 +103,7 @@ fn read(line: &str) -> (&str, Span, &str) {
 }
 
 /// The first line of the code at these bytes, without the space around it.
-fn shown(source: &str, (start, end): Span) -> &str {
+pub(super) fn shown(source: &str, (start, end): Span) -> &str {
     source[start..end].trim().lines().next().unwrap_or("")
 }
 
@@ -444,7 +445,7 @@ const WRONG: &[(&str, &str)] = &[
          fn main() -> u32 !{} { a(1) }",
         "T3008 a(Option::Some(take x))",
     ),
-    ("type A = B; type B = A; fn main() -> u32 !{} { 1 }", "T3001 A"),
+    ("type A = B; type B = A; fn main() -> u32 !{} { 1 }", "T3001 A\nT3001 B"),
     // Every value needs an arm, and every arm a value.
     (
         "enum Delim { Open, Close, } fn main(d: Delim) -> u32 !{} { match d { Delim::Open => 1, } }",
@@ -891,10 +892,10 @@ const WRONG_CONSTANTS: &[(&str, &str)] = &[
     ("fn f() -> u32 !{} { 1 } const A: u32 = f;", "N2001 f"),
     ("const A: u8 = u32::MAX;", "T3003 u32::MAX"),
     // A constant that needs itself, also where it would be skipped.
-    ("const A: u32 = 1 + A;", "K6102 const A: u32 = 1 + A;"),
+    ("const A: u32 = 1 + A;", "K6102 A"),
     (
         "const A: bool = true || B; const B: bool = A;",
-        "K6102 const A: bool = true || B;",
+        "K6102 A\nK6102 B",
     ),
     // An operation that fails. The first one counts.
     ("const A: u8 = 250; const B: u8 = A + 6;", "K6103 A + 6"),
@@ -1229,13 +1230,15 @@ fn mistakes_are_found_where_they_are() {
     let all: Vec<_> = all.chain(constants).collect();
     each(&all, |(source, expected)| {
         let found = described(source, &run(&compiled, source, 0));
-        let wrong = found
-            .iter()
-            .filter(|line| !line.contains(": ") || line.starts_with(expected));
+        let expected: Vec<_> = expected.lines().collect();
+        let wrong = found.iter().filter(|line| {
+            let known = expected.iter().any(|expected| line.starts_with(expected));
+            !line.contains(": ") || known
+        });
         let wrong: Vec<_> = wrong.collect();
-        assert_eq!(wrong, [*expected], "{source}: {found:?}");
-        // The Rust compiler says the same, but it names a whole item instead of its place.
-        // It refuses `let (a, b)` in a later step.
+        assert_eq!(wrong, expected, "{source}: {found:?}");
+        // The Rust compiler says the same. It refuses `let (a, b)` in a later step.
+        let expected = expected[0];
         let theirs = match checker::types(&[("main", source)]) {
             Some(Checked::Refused(theirs)) => theirs,
             _ => Vec::new(),
@@ -1247,10 +1250,7 @@ fn mistakes_are_found_where_they_are() {
         let (code, _) = expected.split_once(' ').unwrap();
         assert_eq!(theirs, code, "{source}");
         let place = shown(source, *place);
-        assert!(
-            place.is_empty() || expected.ends_with(place),
-            "{source}: {place}"
-        );
+        assert!(expected.ends_with(place), "{source}: {place}");
     });
 }
 
@@ -1319,9 +1319,9 @@ fn a_type_stays_within_the_limits() {
     let inside = |i: usize| format!("Option<A{i}>");
     let programs = [
         (aliases(13, &twice), None),
-        (aliases(24, &twice), Some("T3007 (A15, A15)")),
+        (aliases(24, &twice), Some("T3007 A16")),
         (aliases(127, &inside), None),
-        (aliases(200, &inside), Some("T3007 Option<A127>")),
+        (aliases(200, &inside), Some("T3007 A128")),
     ];
     each(&programs, |(source, expected)| {
         let found = described(source, &run(&compiled, source, 0));
@@ -1353,10 +1353,7 @@ fn the_rest_of_an_open_type_counts() {
         let output = run(&compiled, &source, 0);
         let found = described(&source, &output);
         let expected = format!("{code} {place}");
-        assert!(
-            found.iter().any(|line| *line == expected),
-            "{body}: {found:?}"
-        );
+        assert!(found.contains(&expected), "{body}: {found:?}");
         assert_eq!(differs(&[("main", &source)], &output), None, "{body}");
     });
 }
@@ -1424,7 +1421,7 @@ fn the_first_self_host_checks_pass() {
     }
 }
 
-/// These need the names of a whole program.
+/// Rust connects the names of all files first. program.anvl finds these mistakes in them.
 fn is_later(code: &str) -> bool {
     matches!(code, "N2002" | "N2004" | "N2006")
 }
@@ -1447,19 +1444,11 @@ fn differs(files: &[(&str, &str)], output: &str) -> Option<String> {
             let found = !mistakes.is_empty();
             return (!found).then(|| "only Rust refuses it, without a place".into());
         }
-        Checked::Refused(theirs) => {
-            // Rust sorts them by place and then by code. Of two that start together, the
-            // shorter one is first.
+        Checked::Unconnected(theirs) => {
             let first = theirs.iter().find(|(code, _)| !is_later(code))?;
-            let mine = mistakes
-                .iter()
-                .min_by_key(|(code, place, _)| (*place, *code));
-            // It names a whole item instead of a place.
-            let same = mine.is_some_and(|(code, place, _)| {
-                *code == first.0 && (first.1 == (0, 0) || *place == first.1)
-            });
-            return (!same).then(|| format!("Rust says {first:?} first, ANVL {mine:?}"));
+            return another_first(first, &mistakes);
         }
+        Checked::Refused(theirs) => return another_first(&theirs[0], &mistakes),
     };
     if !mistakes.is_empty() {
         return Some(format!("only ANVL refuses it: {mistakes:?}"));
@@ -1487,6 +1476,16 @@ fn differs(files: &[(&str, &str)], output: &str) -> Option<String> {
         let mine = found.get(place);
         format!("{:?} is {ty}, ANVL says {mine:?}", shown(source, *place))
     })
+}
+
+/// Rust sorts its mistakes by place and then by code. Of two that start together, the shorter
+/// one is first.
+fn another_first(first: &(String, Span), mistakes: &[&(&str, Span, &str)]) -> Option<String> {
+    let mine = mistakes
+        .iter()
+        .min_by_key(|(code, place, _)| (*place, *code));
+    let same = mine.is_some_and(|(code, place, _)| *code == first.0 && *place == first.1);
+    (!same).then(|| format!("Rust says {first:?} first, ANVL {mine:?}"))
 }
 
 macro_rules! example {
@@ -1601,8 +1600,7 @@ fn an_import_has_the_types_of_its_file() {
 
 #[test]
 fn an_interface_has_what_other_files_need() {
-    let modules = [PARSER, LEXER, BUILDER];
-    let compiled = compile(INTERFACE, &modules);
+    let compiled = compile(INTERFACE, &modules());
     let source = "// The first comment.
 module app::sizes;
 use other::{Unit, scale as grow};
@@ -1622,18 +1620,52 @@ fn helper() -> u32 !{} { 1 }
 ";
     let source = source.replace(", { u32 })", ", u32)");
     let expected = "module app::sizes;
-use other::{Unit, scale as grow};
 pub struct Size { pub wide: u32, high: Hidden, }
 struct Hidden { value: u32, }
-enum Kind { Small, Large(u8), }
-type Pair = (Size, Size);
+fn Kind() { }
+fn Pair() { }
 pub const MOST: u32 = 5;
-const LEAST: u32 = 1;
+fn LEAST() { }
 pub fn area(take size: Size, inout count: u32) -> u32 !{alloc, panic} { }
 pub fn plain<T>(x: T) -> (T, u32) { }
+fn helper() { }
 ";
     assert_eq!(run(&compiled, &source, 0), expected);
     assert_eq!(run(&compiled, "fn main( {", 0), "error 10");
+    // What no other file can use, and no public part needs, is only a name.
+    let source = "module app;
+use a::{b, c as d};
+use e::f;
+pub use g::h;
+use i::{j, k};
+pub fn one(x: j) -> u8 !{} { helper(b(x)) }
+fn helper(x: f) -> u8 !{} { 1 }
+struct Left { a: Hidden, }
+struct Hidden { a: u8, }
+pub struct Shown { a: Kept, b: u8, }
+struct Kept { a: Alias, }
+type Alias = Option<Late>;
+pub const SIZE: usize = HALF + HALF;
+const OTHER: u8 = 1;
+enum Late { Case, }
+const HALF: usize = 2;
+";
+    let expected = "module app;
+pub use g::h;
+use i::{j, k};
+pub fn one(x: j) -> u8 !{} { }
+fn helper() { }
+fn Left() { }
+fn Hidden() { }
+pub struct Shown { a: Kept, b: u8, }
+struct Kept { a: Alias, }
+type Alias = Option<Late>;
+pub const SIZE: usize = HALF + HALF;
+fn OTHER() { }
+enum Late { Case, }
+const HALF: usize = 2;
+";
+    assert_eq!(run(&compiled, source, 0), expected);
 }
 
 /// Each file of the ANVL compiler and of its library, with the interfaces of the files that
@@ -1644,26 +1676,19 @@ pub fn plain<T>(x: T) -> (T, u32) { }
     ignore = "the pinned native SDK is not usable on this host"
 )]
 fn every_file_of_the_compiler_has_the_types_of_the_checker() {
-    let main = many("interface", "interface_of");
-    let interface = ModuleSource {
-        path: "interface",
-        bytes: INTERFACE,
-    };
     let others = modules!(
         "types",
         "declare",
         "resolve",
         "literals",
         "values",
-        "interface"
+        "interface",
+        "outline",
+        "program",
+        "join"
     );
     // `recover` calls itself the main program.
-    let named = [
-        ("map", MAP),
-        ("vec", VEC),
-        ("places", PLACES),
-        ("main", RECOVER),
-    ];
+    let named = [("vec", VEC), ("places", PLACES), ("main", RECOVER)];
     let library = named.map(|(path, bytes)| ModuleSource { path, bytes });
     let files: Vec<_> = modules().into_iter().chain(others).chain(library).collect();
     // The names of these files come from the command line. Two of them use each other, so
@@ -1675,14 +1700,15 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
         if named { text.into() } else { first + text }
     };
     let sources: Vec<String> = files.iter().map(named).collect();
-    let compiled = compile(main.as_bytes(), &[interface, PARSER, LEXER, BUILDER]);
-    let interfaces = compiled_runs(&compiled, &sources);
-    // What a file uses, and what those files use.
-    let used = |first: usize| {
+    let interface = Native::new(&many("interface", "interface_of"));
+    let interfaces = in_groups(&interface, &sources, 25_000);
+    // What a file uses, and what those files use. Their interfaces need less than they do.
+    let reached = |first: usize, others: &[String]| {
         let mut found = vec![first];
         let mut next = 0;
         while let Some(&file) = found.get(next) {
-            for line in sources[file].lines() {
+            let text = if next == 0 { &sources } else { others };
+            for line in text[file].lines() {
                 let path = line
                     .strip_prefix("use ")
                     .and_then(|path| path.split("::").next());
@@ -1695,7 +1721,7 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
         found
     };
     let inputs = (0..files.len()).map(|first| {
-        let rest = used(first).into_iter().skip(1);
+        let rest = reached(first, &interfaces).into_iter().skip(1);
         let rest: Vec<_> = rest.map(|file| interfaces[file].as_str()).collect();
         format!("{}\n{}", sources[first], rest.join("\n"))
     });
@@ -1703,7 +1729,7 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
     let numbered: Vec<_> = answers.iter().enumerate().collect();
     let paths: Vec<_> = files.iter().map(|file| file.path).collect();
     let compared = each(&numbered, |&(first, answer)| {
-        let files = used(first).into_iter();
+        let files = reached(first, &sources).into_iter();
         let files = files.map(|file| (paths[file], sources[file].as_str()));
         let files: Vec<_> = files.collect();
         Some(format!("{}: {}", files[0].0, differs(&files, answer)?))
@@ -1743,17 +1769,19 @@ fn types_cost_grows_with_the_file() {
     let costs = each(&[12, 24, 48], |&count| {
         let items = (0..count).map(|i| {
             format!(
-                "struct S{i} {{ a: u32, b: Option<(u32, bool)>, }} fn f{i}<T>(a: S{i}, take b: T) -> u32 !{{panic}} {{
+                "struct S{i} {{ a: u32, b: Option<(u32, bool)>, }}
+                fn use{i}<T>(a: S{i}, take b: T) -> u32 !{{alloc, panic}} {{
                     let d = text::clone(\"x\"); for i in 0..3_u32 {{ let e = text::clone(d); let f = take e; }};
-                    let c = f{}(a, (a.a, true)); match a.b {{ Option::Some((s, _)) => s + c, Option::None => 1, }} }}
-                fn g{i}(n: u32) -> u32 {{ g{}(n) }}\n",
+                    let c = give{}((a.a, true)); match a.b {{ Option::Some((s, _)) => s + c, Option::None => 1, }} }}
+                fn give{i}<T>(take b: T) -> u32 !{{}} {{ 1 }}
+                fn next{i}(n: u32) -> u32 {{ next{}(n) }}\n",
                 i / 2,
                 (i + 1).min(count - 1)
             )
         });
         let source: String = items.collect();
         let (output, costs) = measure(&compiled, &source, 0, whole_source_limits());
-        assert!(output.lines().count() > count * 10);
+        assert_eq!(differs(&[("main", &source)], &output), None);
         costs.transitions
     });
     for pair in costs.windows(2) {
@@ -1761,8 +1789,8 @@ fn types_cost_grows_with_the_file() {
     }
 }
 
-/// A program that gives many files to a function of a module, with the character U+0001
-/// after each file.
+/// A program that gives many inputs to a function of a module, with the character U+0002
+/// after each of them.
 fn many(module: &str, function: &str) -> String {
     format!(
         "use lexer::at;
@@ -1773,13 +1801,13 @@ fn main(src: text) -> text !{{alloc, panic}} {{
     var out = builder_new();
     var from = 0_usize;
     for i in 0..text::scalar_count(src) {{
-        if at(src, i) == '\\u{{1}}' {{
+        if at(src, i) == '\\u{{2}}' {{
             let said = match text::slice(src, from, i) {{
-                Option::Some(file) => {function}(file),
-                Option::None => panic(\"a file has both ends\"),
+                Option::Some(input) => {function}(input),
+                Option::None => panic(\"an input has both ends\"),
             }};
             builder_append_owned(inout out, take said);
-            builder_append(inout out, \"\\u{{1}}\");
+            builder_append(inout out, \"\\u{{2}}\");
             from = i + 1;
         }};
     }};
@@ -1791,84 +1819,30 @@ fn main(src: text) -> text !{{alloc, panic}} {{
 
 /// What types.anvl says about each source, as compiled code.
 fn compiled_answers(sources: &[String]) -> Vec<String> {
-    let types = ModuleSource {
-        path: "types",
-        bytes: TYPES,
-    };
-    let modules: Vec<_> = modules().into_iter().chain([types]).collect();
-    compiled_runs(
-        &compile(many("types", "types_of").as_bytes(), &modules),
-        sources,
-    )
+    let types = Native::new(&many("types", "types_of"));
+    in_groups(&types, sources, 25_000)
 }
 
-fn compiled_runs(compiled: &Compilation<()>, sources: &[String]) -> Vec<String> {
-    let target = if cfg!(windows) {
-        shared::Target::WindowsX64V2
-    } else {
-        shared::Target::LinuxX64V2
-    };
-    let workers = NonZeroUsize::new(4).unwrap();
-    let limits = shared::Limits::default();
-    let lowered = shared::lower_and_verify(&compiled.program, target, limits, workers).unwrap();
-    let options = Options {
-        workers,
-        optimization: Optimization::None,
-        ..Options::default()
-    };
-    let artifact = shared::native::compile(&lowered, &options).unwrap();
-    let linked = artifact.link(workers).unwrap();
-    // A compiled run can ask for memory 65,536 times. Each line takes about 14.
-    let mut inputs = vec![String::new()];
+/// What the program says about each source. One run gets as many of them as have this many
+/// bytes together, because compiled code can ask for memory 65,536 times.
+pub(super) fn in_groups(program: &Native, sources: &[String], most: usize) -> Vec<String> {
+    let mut groups = vec![String::new()];
     for source in sources {
-        if inputs.last().unwrap().len() + source.len() > 25_000 {
-            inputs.push(String::new());
+        if groups.last().unwrap().len() + source.len() > most {
+            groups.push(String::new());
         }
-        let input = inputs.last_mut().unwrap();
-        input.push_str(source);
-        input.push('\u{1}');
+        let group = groups.last_mut().unwrap();
+        group.push_str(source);
+        group.push('\u{2}');
     }
     let mut answers = Vec::new();
-    for source in &inputs {
-        let execution = linked.execute_ordinary(&input(compiled, source)).unwrap();
-        let outcome = execution.observation.outcome();
-        let Some(Outcome::Return(RuntimeValue::Text(answered))) = outcome else {
-            panic!("{outcome:?}");
-        };
-        let mut parts: Vec<_> = answered.split('\u{1}').map(String::from).collect();
+    for answered in program.run(&groups) {
+        let mut parts: Vec<_> = answered.split('\u{2}').map(String::from).collect();
         parts.pop();
         answers.append(&mut parts);
     }
     assert_eq!(answers.len(), sources.len());
     answers
-}
-
-fn input(compiled: &Compilation<()>, source: &str) -> MachineInput {
-    let context = compiled.program.nominal_context().unwrap();
-    let entry = compiled.program.entry();
-    let source = RuntimeValue::Text(source.into());
-    let mut budget = budget();
-    let source = ValidatedValue::from_untyped(
-        source,
-        CanonicalType::Primitive(PrimitiveType::Text),
-        context.clone(),
-        TARGET,
-        &mut budget,
-    );
-    let limits = MachineLimits::generous();
-    let arguments = vec![source.unwrap()];
-    MachineInput::from_typed(
-        arguments,
-        [],
-        [],
-        limits,
-        context,
-        entry,
-        TARGET,
-        &mut budget,
-    )
-    .unwrap()
-    .with_sufficient_resources()
 }
 
 fn sources_in(directory: &Path, found: &mut Vec<(String, String)>) {

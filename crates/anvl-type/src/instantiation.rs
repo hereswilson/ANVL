@@ -362,7 +362,7 @@ pub(super) fn rejected_graph(
     mut checker: TypeChecker,
     pointer_width: u16,
 ) -> CheckedGraph {
-    super::sort_diagnostics(&mut checker.diagnostics);
+    super::sort_diagnostics(&mut checker);
     CheckedGraph {
         target_pointer_width: pointer_width,
         nominal_definitions: Vec::new().into(),
@@ -403,7 +403,7 @@ pub(super) fn check_cycles(checker: &mut TypeChecker) {
         .iter()
         .map(|(id, site)| (*id, site.clone()))
         .collect::<Vec<_>>();
-    uses.sort_by_key(|(id, site)| (id.start(), site.expression.clone()));
+    uses.sort_by(|(_, left), (_, right)| left.expression.cmp(&right.expression));
     for (_, site) in uses {
         if closes_cycle(
             &mut graph,
@@ -425,7 +425,7 @@ pub(super) fn check_cycles(checker: &mut TypeChecker) {
 /// Reject a type whose declaration needs ever larger copies of itself, as in
 /// `enum E<X> { More(Box<E<(X, X)>>), End, }`. `Box` keeps its storage finite,
 /// but not the number of types that have to be built.
-pub(super) fn check_type_cycles(definitions: &[EqualityDefinition], checker: &mut TypeChecker) {
+pub(super) fn check_type_cycles(definitions: &[&EqualityDefinition], checker: &mut TypeChecker) {
     let mut graph: FlowGraph = BTreeMap::new();
     for definition in definitions {
         if definition.generic_arity == 0 {

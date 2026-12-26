@@ -1,6 +1,6 @@
 use decimal::nearest;
 use lexer::{Cursor, Kind, at, escape, number_radix};
-use names::{Meaning, Names};
+use names::{BUILT_IN, Meaning, Names};
 use parser::{Syntax, Tokens, Tree};
 
 // No token, no piece, or no type that the place around an expression asks for.
@@ -23,6 +23,9 @@ pub const NEVER: u32 = 18;
 // expression is asked for, never in the type that one has.
 pub const BLANK: u32 = 19;
 
+// The place of an alias in its own type.
+pub const CIRCLE: u32 = 20;
+
 // Known names, as names.anvl counts them.
 pub const OPTION: u32 = 22;
 pub const RESULT: u32 = 23;
@@ -31,7 +34,7 @@ pub const BOX: u32 = 25;
 pub const CHECKED_FROM: u32 = 41;
 pub const RESULT_NAME: u32 = 50;
 
-pub enum Form { Unknown, Blank, Basic, Declared, Known, Parameter, Tuple, Array, Function, Part, }
+pub enum Form { Unknown, Blank, Circle, Basic, Declared, Known, Parameter, Tuple, Array, Function, Part, }
 
 // Every type is in the table once, so two types are equal when their places are.
 //
@@ -42,13 +45,15 @@ pub enum Form { Unknown, Blank, Basic, Declared, Known, Parameter, Tuple, Array,
 //   Part               one entry of a list: `of` is its type, and `parts` the rest of it
 //
 // `parts` is a list: the arguments of a type, the parts of a tuple or the parameters of a
-// function. There, `size` is how a parameter is passed. `open` has a type parameter in
-// it, `blank` a part that is left open, and `vague` something unknown. `copied` and `compared` are 1 if its values can
-// be, 2 if not and 0 before anyone asks. `count` has all of its parts, as often as they are
-// in it, and `depth` how far they are inside each other. `bucket` and `chain` find an entry
-// again.
+// function. There, `size` is how a parameter is passed.
+//
+// A type is `open` with a type parameter in it, `blank` with a part that is left open, `vague`
+// with something unknown and `round` with an alias that needs itself. `copied` and `compared`
+// are 1 if its values can be, 2 if not and 0 before anyone asks. `count` has all of its parts,
+// as often as they are in it, and `depth` how far they are inside each other. `bucket` and
+// `chain` find an entry again.
 pub struct Type {
-    pub form: Form, pub of: u32, pub parts: u32, pub size: u64, pub open: bool, pub blank: bool, pub vague: bool,
+    pub form: Form, pub of: u32, pub parts: u32, pub size: u64, pub open: bool, pub blank: bool, pub vague: bool, pub round: bool,
     pub copied: u8, pub compared: u8, pub count: u32, pub depth: u32, pub bucket: u32, pub chain: u32,
 }
 
@@ -94,23 +99,24 @@ pub enum Mistake {
     Nothing, NoName, NoCase, NotAType, NoField, MissingField, FieldTwice, Count, Mismatch,
     Conversion, NoConversion, Range, Disagree, NotCallable, NotAnArray, NoReturn, NoOperator,
     NeedsType, Ignored, AliasCycle, NotATruth, NoResultYet, OutOfOrder, Endless, NotCopied,
-    MissingCase, NeverReached, MoreEffects, Growing, OneName, Private,
+    MissingCase, NeverReached, MoreEffects, OneName, Private,
     Empty, NeedsTake, OnlyRead, InUse, OnlyLent, OnlyPart, NotChangeable,
-    NeedsPanic, NotPure, WrongClause, NotConstant, Circle, Fails, TooLarge, LargeType,
+    NeedsPanic, NotPure, WrongClause, NotConstant, Circle, Fails, TooLarge, LargeType, NameTaken,
 }
 
 // How many types there are, what the function returns, and what its innermost loop should
-// give and has given so far. The file to check ends at the token `own`. `large` says that the
-// last type was too large to go on with, and `blanks` that the type which is read now can have
-// `_` in it.
+// give and has given so far. The file that is checked now is the piece `file` and has the
+// tokens from `first` up to `own`. `item` is the piece with the name of the item that is
+// looked at. `large` says that the last type was too large to go on with, and `blanks` that
+// the type which is read now can have `_` in it.
 pub struct State {
-    pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, pub own: u32, pub large: bool,
-    pub blanks: bool,
+    pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, pub file: u32, pub first: u32, pub item: u32,
+    pub own: u32, pub large: bool, pub blanks: bool,
 }
 
 pub fn basic_types() -> Types !{panic} {
     let nothing = Type {
-        form: Form::Unknown, of: 0, parts: 0, size: 0, open: false, blank: false, vague: true,
+        form: Form::Unknown, of: 0, parts: 0, size: 0, open: false, blank: false, vague: true, round: false,
         copied: 0, compared: 0, count: 1, depth: 1, bucket: 0, chain: 0
     };
     var types = [nothing; 8192];
@@ -122,6 +128,9 @@ pub fn basic_types() -> Types !{panic} {
     types[usize(BLANK)].form = Form::Blank;
     types[usize(BLANK)].vague = false;
     types[usize(BLANK)].blank = true;
+    types[usize(CIRCLE)].form = Form::Circle;
+    types[usize(CIRCLE)].vague = false;
+    types[usize(CIRCLE)].round = true;
     types
 }
 
@@ -145,7 +154,7 @@ pub fn entry(inout types: Types, inout s: State, form: Form, of: u32, parts: u32
     let one: u32 = if form == Form::Part { 0 } else { 1 };
     var whole = Type {
         form: form, of: of, parts: parts, size: size, open: form == Form::Parameter, blank: false, vague: false,
-        copied: 0, compared: 0, count: one, depth: one,
+        round: false, copied: 0, compared: 0, count: one, depth: one,
         bucket: types[usize(place)].bucket, chain: types[bucket].bucket
     };
     if inner { add_part(types, of, inout whole); };
@@ -169,17 +178,10 @@ fn add_part(types: Types, part: u32, inout whole: Type) !{panic} {
     whole.open = whole.open || inner.open;
     whole.blank = whole.blank || inner.blank;
     whole.vague = whole.vague || inner.vague;
+    whole.round = whole.round || inner.round;
     whole.count = whole.count + inner.count;
     let depth = if whole.form == Form::Part { inner.depth } else { inner.depth + 1 };
     if depth > whole.depth { whole.depth = depth; };
-}
-
-// Whether a wrong part can be the reason for this mistake of the whole.
-fn follows(mistake: Mistake) -> bool !{} {
-    match mistake {
-        Mistake::Mismatch => true, Mistake::Conversion => true, Mistake::NoConversion => true,
-        Mistake::NeedsType => true, Mistake::Disagree => true, Mistake::NoOperator => true, _ => false,
-    }
 }
 
 // Whether something is wrong with a part that a value depends on. Of a block, that is only
@@ -201,12 +203,12 @@ pub fn forget_mistakes(inout pieces: Pieces, node: usize) !{panic} {
     for i in node + 1 - usize(pieces[node].size)..node + 1 { pieces[i].mistake = Mistake::Nothing; };
 }
 
-// Report a type that got too large while this was checked. From then on it is like one that
-// is not known.
-pub fn refuse_large(inout pieces: Pieces, inout s: State, node: usize) -> bool !{panic} {
+// Report a type that got too large while this was checked, at the item that needs it. From
+// then on it is like one that is not known.
+pub fn refuse_large(inout pieces: Pieces, inout s: State) -> bool !{panic} {
     if !s.large { return false; };
     s.large = false;
-    report(inout pieces, node, Mistake::LargeType, NONE, NONE);
+    report(inout pieces, usize(s.item), Mistake::LargeType, NONE, NONE);
     true
 }
 
@@ -384,8 +386,6 @@ pub fn count_parts(pieces: Pieces, whole: usize, kind: Syntax) -> u32 !{panic} {
 
 // Only the first mistake of a piece counts. What is wrong has no type.
 pub fn report(inout pieces: Pieces, node: usize, mistake: Mistake, wanted: u32, found: u32) -> u32 !{panic} {
-    // A wrong part says enough about the type of the whole.
-    if follows(mistake) && has_wrong_part(pieces, node) { return UNKNOWN; };
     if pieces[node].mistake == Mistake::Nothing {
         pieces[node].mistake = mistake;
         pieces[node].wanted = wanted;
@@ -414,6 +414,25 @@ pub fn narrowed(types: Types, wanted: u32, ty: u32) -> u32 !{panic} {
     if ty == NONE || ty == UNKNOWN || ty == NEVER { wanted } else { ty }
 }
 
+// Whether something visible has the name of this variable already. A type does not count, and
+// that an import is a type is only known now.
+pub fn is_taken(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
+    match words[usize(name)].meaning {
+        Meaning::Taken(code) => {
+            if code == BUILT_IN { return true; };
+            match words[usize(code) - 1].meaning {
+                Meaning::Named(item) => {
+                    let node = words[usize(item)].node;
+                    let kind = if node == NONE { Syntax::Item } else { pieces[usize(node)].kind };
+                    kind != Syntax::StructDecl && kind != Syntax::EnumDecl && kind != Syntax::TypeAlias
+                },
+                _ => true,
+            }
+        },
+        _ => false,
+    }
+}
+
 // Fields and cases belong to their type, and the public names of a file to the file.
 pub fn enter_member(inout words: Words, name: u32, owner: u32) !{panic} {
     let spelling = usize(words[usize(name)].spelling);
@@ -424,7 +443,7 @@ pub fn enter_member(inout words: Words, name: u32, owner: u32) !{panic} {
 
 // Whether a struct of another file keeps some of its fields to itself.
 pub fn hides_fields(pieces: Pieces, words: Words, s: State, name: u32) -> bool !{panic} {
-    if name < s.own { return false; };
+    if name >= s.first && name < s.own { return false; };
     var part = pieces[usize(words[usize(name)].node)].part;
     while part != NONE {
         let field = pieces[usize(part)];
@@ -436,7 +455,7 @@ pub fn hides_fields(pieces: Pieces, words: Words, s: State, name: u32) -> bool !
 
 // Whether this is a field that only the other file can use.
 pub fn is_hidden(words: Words, s: State, owner: u32, field: u32) -> bool !{panic} {
-    owner >= s.own && words[usize(field) - 1].kind != Kind::KwPub
+    (owner < s.first || owner >= s.own) && words[usize(field) - 1].kind != Kind::KwPub
 }
 
 // The field or case of `owner` that is spelled like the token `name`.

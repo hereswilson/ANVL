@@ -1,0 +1,112 @@
+use lexer::at;
+use lines::{add_sorted, begins, line_end, number_at, piece, word_end};
+use map::{Map, map_copy_usize, map_first, map_get, map_new, map_put, map_text_order};
+use string_builder::{builder_append, builder_append_owned, builder_finish, builder_new};
+
+// A generic item gets a copy for each type that it is used with. So it cannot use itself with
+// ever larger types, as `fn f<T>(x: T)` does when it calls `f(Option::Some(x))`. That can also
+// go through several items, and these can be in different files. Each file lists where its
+// items pass on their type parameters, and this finds a circle that grows. The lines are
+//
+//   flow|type MODULE START END ITEM PARAMETER ITEM PARAMETER same|grows
+//
+// At these bytes, a type parameter of the first item becomes one of the second item, as it is
+// or as a part of something. Parameters are counted from 0. The mistake is at the first place
+// that closes such a circle, going by file, start and end, as in the Rust compiler.
+pub struct Place { pub path: text, pub start: usize, pub end: usize, }
+
+struct Flow { to: usize, grows: bool, next: usize, }
+
+const FLOWS: usize = 8192;
+const NONE: usize = 1000000;
+
+// `word` is what the lines that count begin with.
+pub fn first_circle(flows: text, word: text) -> Option<Place> !{alloc, panic} {
+    var lines: Map<text, usize> = map_new();
+    var from = 0_usize;
+    while at(flows, from) != '\u{0}' {
+        if begins(flows, from, word) {
+            let path = word_end(flows, from) + 1;
+            let start = word_end(flows, path) + 1;
+            var place = builder_new();
+            builder_append_owned(inout place, piece(flows, path, start - 1));
+            builder_append(inout place, ":");
+            add_sorted(inout place, number_at(flows, start));
+            add_sorted(inout place, number_at(flows, word_end(flows, start) + 1));
+            // A place can have several lines.
+            add_sorted(inout place, from);
+            map_put(inout lines, builder_finish(take place), path, map_text_order);
+        };
+        from = line_end(flows, from) + 1;
+    };
+    var known: Map<text, usize> = map_new();
+    var all = [Flow { to: 0, grows: false, next: NONE }; 8192];
+    var first = [NONE; 8192];
+    var count = 0_usize;
+    var parameters = 0_usize;
+    loop {
+        match map_first(inout lines) {
+            Option::None => { return Option::None; },
+            Option::Some((_, path)) => {
+                let start = word_end(flows, path) + 1;
+                let end = word_end(flows, start) + 1;
+                let owner = word_end(flows, end) + 1;
+                let used = word_end(flows, word_end(flows, owner) + 1) + 1;
+                let last = word_end(flows, word_end(flows, used) + 1) + 1;
+                let a = parameter(inout known, inout parameters, piece(flows, owner, used - 1));
+                let b = parameter(inout known, inout parameters, piece(flows, used, last - 1));
+                if count == FLOWS || parameters > FLOWS { panic("too many generic calls"); };
+                let grows = at(flows, last) == 'g';
+                if leads(all, first, b, a, grows) {
+                    let place = Place {
+                        path: piece(flows, path, start - 1), start: number_at(flows, start), end: number_at(flows, end),
+                    };
+                    return Option::Some(take place);
+                };
+                all[count] = Flow { to: b, grows: grows, next: first[a] };
+                first[a] = count;
+                count = count + 1;
+            },
+        };
+    }
+}
+
+fn parameter(inout known: Map<text, usize>, inout count: usize, take name: text) -> usize !{alloc, panic} {
+    match map_get(known, name, map_text_order, map_copy_usize) {
+        Option::Some(number) => number,
+        Option::None => {
+            let number = count;
+            map_put(inout known, take name, number, map_text_order);
+            count = count + 1;
+            number
+        },
+    }
+}
+
+// Whether one type parameter leads to another one and grows somewhere on the way, or did so
+// before. Each is looked at once as it is and once after it has grown.
+fn leads(all: [Flow; 8192], first: [usize; 8192], from: usize, goal: usize, grows: bool) -> bool !{panic} {
+    var seen = [false; 16384];
+    var waiting = [0_usize; 16384];
+    var count = 1_usize;
+    waiting[0] = from * 2 + (if grows { 1 } else { 0 });
+    seen[waiting[0]] = true;
+    while count != 0 {
+        count = count - 1;
+        let entry = waiting[count];
+        let grew = entry % 2 == 1;
+        if entry / 2 == goal && grew { return true; };
+        var place = first[entry / 2];
+        while place != NONE {
+            let flow = all[place];
+            let next = flow.to * 2 + (if grew || flow.grows { 1 } else { 0 });
+            if !seen[next] {
+                seen[next] = true;
+                waiting[count] = next;
+                count = count + 1;
+            };
+            place = flow.next;
+        };
+    };
+    false
+}

@@ -14,7 +14,9 @@ use string_builder::{StringBuilder, builder_append, builder_append_owned, builde
 //
 // If the parser refuses the file, as it does for a typed hole, the result is only
 // "error END".
-fn main(src: text) -> text !{alloc, panic} {
+fn main(src: text) -> text !{alloc, panic} { facts_of(src) }
+
+pub fn facts_of(src: text) -> text !{alloc, panic} {
     let tokens = scan(src);
     var tree = empty_tree();
     var p = parser(tokens, false, false);

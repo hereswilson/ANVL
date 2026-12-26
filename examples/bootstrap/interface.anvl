@@ -1,15 +1,21 @@
 use lexer::Kind;
-use parser::{Syntax, Token, Tokens, Tree, empty_tree, error_end, parse_file, parser, scan};
+use names::{Meaning, Names, resolve_names};
+use parser::{Syntax, Tokens, Tree, empty_tree, error_end, parse_file, parser, scan};
 use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
 
-// What other files need of one file, as ANVL code: its name, its imports, its types, its
-// constants and its public functions. A function loses its contracts and what it does. A
-// private function is left out, because no other file can name it. A private constant can
-// be a part of a public one.
+// What other files need of one file, as ANVL code: its name, its public types, constants and
+// functions, and what these use. A function loses its contracts and what it does. Of every
+// other declaration, only the name is left, as in `fn helper() { }`. To import a private name
+// is another mistake than to import one that is not there. An import is no name for others,
+// so one that nothing here needs is left out.
 //
-// types.anvl takes this in the place of the file. If the parser refuses the file, the
+// So a change inside of a function, or of something that only this file uses, changes nothing
+// here. program.anvl takes this in the place of the file. If the parser refuses the file, the
 // result is only "error END".
 fn main(src: text) -> text !{alloc, panic} { interface_of(src) }
+
+// The declarations that others need, by the token that names them.
+type Needed = [bool; 65537];
 
 pub fn interface_of(src: text) -> text !{alloc, panic} {
     let tokens = scan(src);
@@ -17,37 +23,73 @@ pub fn interface_of(src: text) -> text !{alloc, panic} {
     var p = parser(tokens, false, false);
     parse_file(tokens, inout p, inout tree);
     if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
-    var out = builder_new();
+    let names = resolve_names(src, tokens, tree, p.nodes);
     let file = p.nodes - 1;
-    var i = file + 1 - usize(tree[file].size);
-    // The parts of a node come before it, so an item follows its last part.
-    while i < file {
+    let needed = find_needed(tokens, tree, names, file);
+    var out = builder_new();
+    for i in file + 1 - usize(tree[file].size)..file {
         let node = tree[i];
         let first = usize(node.first);
-        if node.kind == Syntax::ModuleDecl || node.kind == Syntax::UseDecl {
-            copy(src, tokens, first, usize(node.end), "\n", inout out);
+        let end = usize(node.end);
+        if node.kind == Syntax::ModuleDecl { copy(src, tokens, first, end, "\n", inout out); };
+        if node.kind == Syntax::UseDecl {
+            var used = tokens[first].kind == Kind::KwPub;
+            for name in first..end { used = used || needed[name]; };
+            if used { copy(src, tokens, first, end, "\n", inout out); };
         };
-        if node.kind == Syntax::Item { copy_item(src, tokens, tree, i, inout out); };
-        i = i + 1;
+        if node.kind == Syntax::Item {
+            let name = item_name(tokens, first);
+            let after = if tree[i - 1].kind == Syntax::FunctionDecl { " { }\n" } else { "\n" };
+            if needed[name] { copy(src, tokens, first, visible_end(tokens, tree, i), after, inout out); }
+            else {
+                builder_append(inout out, "fn ");
+                copy(src, tokens, name, name + 1, "() { }\n", inout out);
+            };
+        };
     };
     builder_finish(take out)
 }
 
-fn copy_item(src: text, tokens: Tokens, tree: Tree, item: usize, inout out: StringBuilder) !{alloc, panic} {
-    let kind = tree[item - 1].kind;
-    let first = usize(tree[item].first);
-    let end = usize(tree[item].end);
-    let public = tokens[first].kind == Kind::KwPub;
-    if kind != Syntax::FunctionDecl {
-        copy(src, tokens, first, end, "\n", inout out);
-        return;
-    };
-    if !public { return; };
-    // The first contract or the block ends what others see.
-    var stop = first;
+// A public declaration is needed, and so is every declaration that a needed one uses. That can
+// come later in the file, so look again until there is nothing new.
+fn find_needed(tokens: Tokens, tree: Tree, names: Names, file: usize) -> Needed !{panic} {
+    var needed = [false; 65537];
+    var done = [false; 65537];
+    loop {
+        var more = false;
+        for i in file + 1 - usize(tree[file].size)..file {
+            if tree[i].kind == Syntax::Item {
+                let first = usize(tree[i].first);
+                let name = item_name(tokens, first);
+                if !done[name] && (needed[name] || tokens[first].kind == Kind::KwPub) {
+                    needed[name] = true;
+                    done[name] = true;
+                    more = true;
+                    for used in first..visible_end(tokens, tree, i) {
+                        match names[used].meaning {
+                            Meaning::Named(declared) => { needed[usize(declared)] = true; },
+                            _ => {},
+                        };
+                    };
+                };
+            };
+        };
+        if !more { return needed; };
+    }
+}
+
+// `fn name` and so on, or `pub fn name`.
+fn item_name(tokens: Tokens, first: usize) -> usize !{panic} {
+    if tokens[first].kind == Kind::KwPub { first + 2 } else { first + 1 }
+}
+
+// The end of what others see. The first contract or the block ends that of a function.
+fn visible_end(tokens: Tokens, tree: Tree, item: usize) -> usize !{panic} {
+    if tree[item - 1].kind != Syntax::FunctionDecl { return usize(tree[item].end); };
+    var stop = usize(tree[item].first);
     while tokens[stop].kind != Kind::KwRequires && tokens[stop].kind != Kind::KwEnsures
         && !is_block(tokens, stop) { stop = stop + 1; };
-    copy(src, tokens, first, stop, " { }\n", inout out);
+    stop
 }
 
 // The effects have a `!` before their brace.
@@ -60,7 +102,7 @@ fn copy(
     src: text, tokens: Tokens, first: usize, end: usize, after: text, inout out: StringBuilder
 ) !{alloc, panic} {
     match text::slice(src, usize(tokens[first].from), usize(tokens[end - 1].to)) {
-        Option::Some(code) => { builder_append(inout out, code); },
+        Option::Some(code) => { builder_append_owned(inout out, take code); },
         Option::None => {},
     };
     builder_append(inout out, after);

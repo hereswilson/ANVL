@@ -898,7 +898,7 @@ impl ConstBuilder<'_> {
                     },
                 });
             }
-            return self.build_variant_call(&primary, &suffixes[0], expected, depth + 1);
+            return self.build_variant_call(node, &primary, &suffixes[0], expected, depth + 1);
         }
         self.invalid(&expression_id(self.module, node), "forbidden_postfix")
     }
@@ -1063,7 +1063,7 @@ impl ConstBuilder<'_> {
     ) -> Option<ConstExpr> {
         let path = child(node, SyntaxKind::Path)?;
         if let Some(initializer) = child(node, SyntaxKind::RecordInitializer) {
-            return self.build_record(&path, &initializer, expected, depth + 1);
+            return self.build_record(node, &path, &initializer, expected, depth + 1);
         }
         let segments = pattern::path_segments(&path);
         if let Some(value) = self.build_prelude_integer(&segments, expected, node) {
@@ -1218,12 +1218,13 @@ impl ConstBuilder<'_> {
 
     fn build_variant_call(
         &mut self,
+        node: &SyntaxNode,
         primary: &SyntaxNode,
         suffix: &SyntaxNode,
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
-        let id = expression_id(self.module, suffix);
+        let id = expression_id(self.module, node);
         let values = child(suffix, SyntaxKind::ArgumentList)
             .map(|list| children_vec(&list, SyntaxKind::Argument))
             .unwrap_or_default();
@@ -1232,31 +1233,31 @@ impl ConstBuilder<'_> {
                 let segments = pattern::path_segments(&path);
                 self.build_case(&segments, Some(&values), expected, &id, depth)
             })
-            .unwrap_or_else(|| self.invalid(&id, "call"))
+            .unwrap_or_else(|| self.invalid(&expression_id(self.module, suffix), "call"))
     }
 
     fn build_record(
         &mut self,
+        node: &SyntaxNode,
         path: &SyntaxNode,
         initializer: &SyntaxNode,
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
         let segments = pattern::path_segments(path);
-        let id = expression_id(self.module, initializer);
-        let place = expression_id(self.module, path);
+        let id = expression_id(self.module, node);
         let Some((symbol, case)) =
             pattern::record_constructor(self.definitions, self.module, &segments)
         else {
             let name = segments.join("::");
             self.checker
-                .emit_no_type(&place, &name, expected, self.module, &[]);
+                .emit_no_type(&id, &name, expected, self.module, &[]);
             return None;
         };
-        let (ty, _, definition) = self.nominal(symbol, expected, &place)?;
+        let (ty, _, definition) = self.nominal(symbol, expected, &id)?;
         if pattern::private_field(self.definitions, self.module, &ty, None) {
             self.checker
-                .emit_reason("N2005", &place, "private_field_build");
+                .emit_reason("N2005", &id, "private_field_build");
             return None;
         }
         let (case, fields) = match case {
@@ -1264,7 +1265,7 @@ impl ConstBuilder<'_> {
             Some(case) => match pattern::record_variant_fields(self.definitions, &ty, case)? {
                 Ok((ordinal, fields)) => (Some(ordinal as usize), fields),
                 Err(problem) => {
-                    pattern::emit_not_a_variant(problem, &place, expected, self.checker);
+                    pattern::emit_not_a_variant(problem, &id, expected, self.checker);
                     return None;
                 }
             },
@@ -1275,18 +1276,17 @@ impl ConstBuilder<'_> {
         };
         let sites = children_vec(initializer, SyntaxKind::FieldInit);
         let ordinals = field_ordinals(&sites, &fields, &ty, &id, self.module, self.checker)?;
-        let mut given = vec![None; fields.len()];
+        // Look at them as they are written, and at all of them.
+        let mut built = vec![None; fields.len()];
         for (site, ordinal) in sites.iter().zip(&ordinals) {
-            given[*ordinal as usize] = Some(site);
-        }
-        let built = fields.iter().zip(given).map(|((name, ty), site)| {
-            let value = match child(site?, SyntaxKind::Expression) {
-                Some(value) => self.build(&value, Some(ty), depth + 1)?,
-                None => self.build_reference(std::slice::from_ref(name), Some(ty), site?)?,
+            let (name, ty) = &fields[*ordinal as usize];
+            let value = match child(site, SyntaxKind::Expression) {
+                Some(value) => self.build(&value, Some(ty), depth + 1),
+                None => self.build_reference(std::slice::from_ref(name), Some(ty), site),
             };
-            Some((name.clone(), value))
-        });
-        let built = built.collect::<Option<Box<[_]>>>()?;
+            built[*ordinal as usize] = value.map(|value| (name.clone(), value));
+        }
+        let built = built.into_iter().collect::<Option<Box<[_]>>>()?;
         let symbol = symbol.into();
         Some(ConstExpr {
             ty: check_synthesized(ty, expected, &id, self.checker)?,
@@ -1403,7 +1403,9 @@ fn evaluate_entries(
             .cloned()
             .collect::<Box<[_]>>();
         let truncated = shown.len() != full_path.len();
-        let expression = component[0].as_ref();
+        // The first one in the files has the error.
+        let first = component.iter().min_by_key(|symbol| checker.place(symbol));
+        let expression = first.expect("a cycle has constants").as_ref();
         if truncated {
             let attempted = state
                 .metrics
@@ -1619,6 +1621,29 @@ enum EvalError {
     Limit,
 }
 
+type NamedValue<Name> = (Name, Arc<ConstValue>);
+
+/// Compute the fields as they are written, like a running program. They stay in the order in
+/// which they are declared.
+fn evaluate_fields<Name: Clone>(
+    fields: &[(Name, ConstExpr)],
+    constants: &BTreeMap<Box<str>, Arc<ConstValue>>,
+    state: &mut ConstState,
+    checker: &mut TypeChecker,
+) -> Result<Box<[NamedValue<Name>]>, EvalError> {
+    let mut written = (0..fields.len()).collect::<Vec<_>>();
+    written.sort_by(|left, right| {
+        let place = |at: &usize| &fields[*at].1.expression;
+        place(left).cmp(place(right))
+    });
+    let mut values = vec![None; fields.len()];
+    for at in written {
+        let (name, field) = &fields[at];
+        values[at] = Some((name.clone(), evaluate(field, constants, state, checker)?));
+    }
+    Ok(values.into_iter().flatten().collect())
+}
+
 fn evaluate(
     expression: &ConstExpr,
     constants: &BTreeMap<Box<str>, Arc<ConstValue>>,
@@ -1753,12 +1778,7 @@ fn evaluate(
             Ok(Arc::new(ConstValue::Array(values.into_boxed_slice())))
         }
         ConstExprKind::Record { symbol, fields } => {
-            let values = fields
-                .iter()
-                .map(|(name, field)| {
-                    Ok((name.clone(), evaluate(field, constants, state, checker)?))
-                })
-                .collect::<Result<Box<[_]>, EvalError>>()?;
+            let values = evaluate_fields(fields, constants, state, checker)?;
             state.value(
                 ConstValue::Record {
                     symbol: symbol.clone(),
@@ -1773,15 +1793,7 @@ fn evaluate(
             name,
             fields,
         } => {
-            let values = fields
-                .iter()
-                .map(|(field_name, field)| {
-                    Ok((
-                        field_name.clone(),
-                        evaluate(field, constants, state, checker)?,
-                    ))
-                })
-                .collect::<Result<Box<[_]>, EvalError>>()?;
+            let values = evaluate_fields(fields, constants, state, checker)?;
             state.value(
                 ConstValue::Variant {
                     symbol: symbol.clone(),
