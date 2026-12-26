@@ -325,8 +325,9 @@ int main(int argc, char **argv) {
 #endif
     uint32_t length = response(START);
     const unsigned char *start = start_frame;
-    if (length < 72 || get32(start) != 0 || (get32(start + 8) & ~1u) ||
-        get32(start + 68) != 0) infrastructure(4);
+    if (length < 72 || get32(start) != 0 || get32(start + 68) != 0) infrastructure(4);
+    uint32_t flags = get32(start + 8);
+    if (flags > 1 && flags != 3) infrastructure(4);
     argument_count = get32(start + 4);
     uint32_t format = get32(start + 12);
     if (format == 1) {
@@ -349,6 +350,21 @@ int main(int argc, char **argv) {
     value_limit_elements=get64(start+56);
     value_limit_depth=get32(start+64);
     owned_limit=get64(start+48);
+    /* START flags 0 and 1 keep full replay. Local receipts also require
+       sufficient resources and a fresh, non-minimal worker. */
+    if (flags == 3) {
+#ifdef ANVL_MINIMAL_WORKER
+        infrastructure(4);
+#else
+#ifndef _WIN32
+        if (prewarm) infrastructure(4);
+#endif
+        uint64_t requests=get64(start+16),trace=get64(start+24);
+        local_receipts=requests<trace?requests:trace;
+        if (local_receipts>HEAP_MAX) local_receipts=HEAP_MAX;
+        if (!local_receipts) infrastructure(4);
+#endif
+    }
     for (uint64_t i=1;i<anvl_native_function_count;++i)
         if (anvl_native_functions[i]<=anvl_native_functions[i-1]) infrastructure(40);
 #ifdef _WIN32

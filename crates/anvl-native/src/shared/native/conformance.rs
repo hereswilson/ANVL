@@ -168,6 +168,7 @@ fn prelude() -> String {
 mod bounds;
 mod e7_v0;
 mod inline;
+mod ordinary;
 mod simd;
 mod storage;
 

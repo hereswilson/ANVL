@@ -488,6 +488,44 @@ impl LinkedProgram<'_> {
         &self.program.program
     }
 
+    /// Ordinary CLI only. An eligible run omits allocation events; use execute
+    /// for comparisons, replay and any consumer requiring a complete transcript.
+    pub fn execute_ordinary(&self, input: &MachineInput) -> Result<Execution, NativeError> {
+        let program = self.lowered();
+        // Composite results can contain boxes whose ordinals need the transcript.
+        let result = self.result();
+        let plain = result.scalar_kind().is_some()
+            || result
+                .aggregate_id()
+                .and_then(|id| program.layouts.get(id as usize))
+                .is_some_and(|layout| layout.is_text);
+        let local = plain
+            && input.sufficient_resources()
+            && input.allocator().is_empty()
+            && input.host().is_empty()
+            && input.limits().allocator_requests() != 0
+            && input.limits().trace_events() != 0
+            && !program.stream
+            && self.only_infallible_requests();
+        self.run_worker(input, local, || {
+            Worker::launch(&self.directory, &self.executable, self.contract, false)
+        })
+    }
+
+    fn only_infallible_requests(&self) -> bool {
+        // Never split a transcript, even across an untaken fallible branch.
+        let mut found = false;
+        for op in self.lowered().functions.iter().flat_map(|f| &f.operations) {
+            if let Op::Request { operation, .. } = op {
+                if operation.is_fallible() {
+                    return false;
+                }
+                found = true;
+            }
+        }
+        found
+    }
+
     pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
         self.execute_worker(input, || {
             Worker::launch(&self.directory, &self.executable, self.contract, false)
@@ -720,6 +758,15 @@ trait WorkerContract: super::value::Outputs + Sized {
         input: &MachineInput,
         launch: impl FnOnce() -> Result<Worker, NativeError>,
     ) -> Result<Execution, NativeError> {
+        self.run_worker(input, false, launch)
+    }
+
+    fn run_worker(
+        &self,
+        input: &MachineInput,
+        local: bool,
+        launch: impl FnOnce() -> Result<Worker, NativeError>,
+    ) -> Result<Execution, NativeError> {
         let parameters = self.arguments()?;
         if input.arguments().len() != parameters.len() {
             return Err(NativeError::Protocol("entry argument count"));
@@ -733,7 +780,10 @@ trait WorkerContract: super::value::Outputs + Sized {
         let mut text_bytes: &[u8] = &[];
         put32(&mut start, 0);
         put32(&mut start, input.arguments().len() as u32);
-        put32(&mut start, u32::from(input.sufficient_resources()));
+        // START +8: retain the sufficient-resources bit for full replay.
+        // Only 3 opts in to local receipts. Older runtimes reject bit 1.
+        let flags = u32::from(input.sufficient_resources()) | (u32::from(local) << 1);
+        put32(&mut start, flags);
         let text = matches!(parameters.as_slice(), [None]);
         put32(&mut start, u32::from(text));
         for limit in [
@@ -827,6 +877,23 @@ trait WorkerContract: super::value::Outputs + Sized {
                     8 => anvl_runtime::AllocationOperation::TextSlice,
                     _ => return Err(NativeError::Protocol("allocation operation")),
                 };
+                if local {
+                    // Only the first unfunded request crosses the channel.
+                    // Match replay::Allocator's request-before-trace precedence.
+                    let requests = input.limits().allocator_requests().min(HEAP_MAX);
+                    let trace = input.limits().trace_events();
+                    if get64(&bytes, 0)? != requests.min(trace) as u64
+                        || operation.is_fallible()
+                        || get32(&bytes, 12)? != 0
+                    {
+                        return Err(NativeError::Protocol("allocator request binding"));
+                    }
+                    return Err(NativeError::Incomplete(if requests <= trace {
+                        anvl_runtime::EvaluationLimit::AllocatorRequests
+                    } else {
+                        anvl_runtime::EvaluationLimit::TraceEvents
+                    }));
+                }
                 if get64(&bytes, 0)? != allocator.events.len() as u64
                     || get32(&bytes, 12)? != u32::from(operation.is_fallible())
                 {

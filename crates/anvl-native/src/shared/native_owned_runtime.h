@@ -14,6 +14,7 @@ enum owned_primitive {OWN_REQUEST=0,OWN_NEW_BOX=1,OWN_NEW_TEXT=2,OWN_FREE=3,OWN_
 struct owned_entry {void *pointer;uint64_t type,size,ordinal;unsigned live;};
 static struct owned_entry owned_table[HEAP_SLOTS];
 static uint64_t owned_created,owned_live,owned_bytes,owned_limit,allocation_ordinal;
+static uint64_t local_receipts;
 /* Small payloads can outlive the constructing frame. Keep a bounded set in
    the child with stable addresses and the same ownership records as malloc.
    One slot fits a text descriptor or a pair of 128-bit scalars. */
@@ -60,6 +61,7 @@ static struct owned_entry *owned_get(const void *pointer,uint64_t type) {
 }
 static void *owned_allocate(uint64_t type,uint64_t size,uint64_t receipt) {
     if (!(receipt&1) || owned_created>=owned_limit || owned_created>=HEAP_MAX || size>value_limit_bytes-owned_bytes) infrastructure(33);
+    if (local_receipts && ((receipt>>1)!=owned_created || allocation_ordinal!=owned_created+1)) infrastructure(35);
     void *pointer=NULL;
     struct owned_entry *entry=NULL;
     if (size<=INLINE_BYTES) {
@@ -326,7 +328,9 @@ static void owned_drop(uint64_t id,unsigned char *bytes) {
         drop_tasks[used++]=(struct drop_task){child,0,pointer,0};
     }
 }
-static void owned_normal_exit(void) {if (owned_live) infrastructure(38);}
+static void owned_normal_exit(void) {
+    if (owned_live || (local_receipts && owned_created!=allocation_ordinal)) infrastructure(38);
+}
 static void owned_copy(uint64_t id,unsigned char *to,const unsigned char *from) {
     if (!(id&UINT64_C(0x80000000))) {memcpy(to,from,scalar_bytes(id));return;}
     const struct anvl_native_type *type=owned_type(id);
@@ -348,7 +352,18 @@ uint64_t anvl_owned(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint
 #endif
     if (op==OWN_TEXT_SCALAR_COUNT||op==OWN_TEXT_SCALAR_AT) return text_scalar((const unsigned char *)(uintptr_t)a,b,c,op==OWN_TEXT_SCALAR_COUNT);
     if (op==OWN_TEXT_OFFSET) return text_offset((const unsigned char *)(uintptr_t)a,b,c);
-    if (op==OWN_REQUEST) return owned_request(a,b);
+    if (op==OWN_REQUEST) {
+        if (!local_receipts) return owned_request(a,b);
+        /* Only infallible requests: Box, Clone, Concat, FromChar and Slice. */
+        if (a>8 || (a&1) || allocation_ordinal!=owned_created) infrastructure(35);
+        if (allocation_ordinal>=local_receipts) {
+            /* The parent must reject this ordinal without issuing a receipt. */
+            (void)owned_request(a,b);
+            infrastructure(35);
+        }
+        /* Logical permission only. The constructor still checks and obtains storage. */
+        return (allocation_ordinal++<<1)|1;
+    }
     if (op==OWN_ENCODE_CHAR) return encode_char(a,(unsigned char *)(uintptr_t)b);
     if (op==OWN_NEW_BOX) {
         const struct anvl_native_type *type=owned_type(a);

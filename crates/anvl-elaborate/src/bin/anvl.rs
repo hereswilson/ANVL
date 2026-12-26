@@ -1146,7 +1146,7 @@ fn execute_native(
         }
     }
     let execution = linked
-        .execute(input)
+        .execute_ordinary(input)
         .map_err(|e| format!("native execution failed: {e:?}"))?;
     if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         for (stage, time) in [
