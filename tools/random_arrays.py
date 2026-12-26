@@ -24,15 +24,17 @@ import sys
 import tempfile
 
 SIZES = [8, 8, 8, 2, 3, 5, 6, 7, 16, 40]
-TYPES = {"A": "A", "B": "B", "u": "u32"}
+TYPES = {"A": "A", "B": "B", "E": "E", "u": "u32"}
 
 HEAD = """module main;
 enum K {{ X, Y, Z, }}
 struct R {{ k: K, p: u32, q: u32, }}
 type A = [u32; {n}];
 type B = [R; {n}];
+enum E {{ One(A), Seven(u32, u32, u32, u32, u32, u32, u32), Nil, }}
 struct HA {{ x: A, n: u32, }}
 struct HB {{ x: B, n: u32, }}
+struct HE {{ x: E, n: u32, }}
 fn kind(k: K) -> u32 {{ match k {{ K::X => 1, K::Y => 2, K::Z => 3, }} }}
 fn sumA(x: A) -> u32 !{{panic}} {{
     var t = 0_u32;
@@ -43,11 +45,18 @@ fn sumB(x: B) -> u32 !{{panic}} {{
     var t = 0_u32;
     for i in 0..{n}_usize {{ t = (t * 3 + x[i].p + x[i].q * 2 + kind(x[i].k)) % 997; }};
     t
+}}
+fn sumE(x: E) -> u32 !{{panic}} {{
+    match x {{
+        E::One(whole) => sumA(whole),
+        E::Seven(first, _, third, _, _, _, last) => first + third * 2 + last * 3,
+        E::Nil => 5,
+    }}
 }}"""
 
 
 class Variable:
-    """`kind` is A or B for an array, and u for a number."""
+    """`kind` is A or B for an array, E for an enum of that size, and u for a number."""
 
     def __init__(self, name, kind, mutable):
         self.name, self.kind, self.mutable = name, kind, mutable
@@ -78,7 +87,7 @@ class Program:
     # ---- Values ----
 
     def arrays(self, scope, kind=None, mutable=False):
-        kinds = "AB" if kind is None else kind
+        kinds = "ABE" if kind is None else kind
         return [v for v in scope if v.kind in kinds and (v.mutable or not mutable)]
 
     def number(self, scope):
@@ -104,6 +113,12 @@ class Program:
         return f"R {{ k: K::{case}, p: {self.number(scope)}, q: {self.number(scope)} }}"
 
     def fresh(self, scope, kind):
+        if kind == "E":
+            case = self.random.random()
+            if case < 0.6:
+                return f"E::One({self.value(scope, 'A')})"
+            numbers = ", ".join(self.number(scope) for _ in range(7))
+            return f"E::Seven({numbers})" if case < 0.9 else "E::Nil"
         if kind == "A" and self.chance(0.4):
             return "[" + ", ".join(self.number(scope) for _ in range(self.size)) + "]"
         return f"[{self.element(scope, kind)}; {self.size}]"
@@ -122,7 +137,13 @@ class Program:
     def observe(self, array):
         """Everything in the array has an effect on the result."""
         name = array.name
-        if self.chance(0.35):
+        if array.kind == "E" and self.chance(0.5):
+            whole = self.name("x")
+            arms = f"E::One({whole}) => {whole}[0] + {whole}[1] * 2, E::Seven(_, two, _, _, _, _, _) => two, E::Nil => 3,"
+            return f"acc = (acc * 7 + (match {name} {{ {arms} }})) % 99991;".replace(
+                "two", self.name("x")
+            )
+        if self.chance(0.35) or array.kind == "E":
             all_of_it = f"sum{array.kind}({name})"
         elif array.kind == "A":
             all_of_it = " + ".join(f"{name}[{i}] * {i + 1}" for i in range(self.size))
@@ -179,6 +200,9 @@ class Program:
                 call = self.call(scope, function, array.name)
                 if call:
                     return self.run(call, function)
+        if array.kind == "E":
+            others = [v for v in scope if v.name != array.name]
+            return f"{array.name} = {self.value(others, 'E')};"
         if array.kind == "B" and self.chance(0.25):
             field = self.random.choice("pq")
             return f"{array.name}[{self.index(scope)}].{field} = {self.number(scope)};"
@@ -235,7 +259,7 @@ class Program:
         return self.random.choices(choices, weights)[0](scope, depth)
 
     def declare(self, scope, depth):
-        kind = self.random.choice("AABu")
+        kind = self.random.choice("AABEu")
         value = self.number(scope) if kind == "u" else self.value(scope, kind)
         new = Variable(self.name("v"), kind, self.chance(0.6))
         scope.append(new)
@@ -264,8 +288,9 @@ class Program:
 
     def old_and_new_in_one_call(self, scope, depth):
         array = self.random.choice(self.arrays(scope, None, True))
-        both = {("inout", array.kind), ("read", array.kind)}
-        takers = [f for f in self.functions if both <= set(f.parameters)]
+        kept = {("read", array.kind), ("take", array.kind)}
+        takers = [f for f in self.functions if ("inout", array.kind) in f.parameters]
+        takers = [f for f in takers if kept & set(f.parameters)]
         if not takers:
             return self.keep_old(scope, depth)
         function = self.random.choice(takers)
@@ -284,7 +309,7 @@ class Program:
 
     def array_of_its_own(self, scope, depth):
         """The new array may never be used again after the branch that changes it."""
-        kind = self.random.choice("AAB")
+        kind = self.random.choice("AABE")
         makers = [f for f in self.functions if f.result == kind]
         value = None
         if makers and self.chance(0.4):
@@ -304,7 +329,8 @@ class Program:
     def hold_in_record(self, scope, depth):
         array = self.random.choice(self.arrays(scope))
         holder = self.name("h")
-        lines = [f"var {holder} = H{array.kind} {{ x: {array.name}, n: {self.number(scope)} }};"]
+        fields = f"x: {array.name}, n: {self.number(scope)}"
+        lines = [f"var {holder} = H{array.kind} {{ {fields} }};"]
         if array.mutable:
             lines.append(self.change(scope, array))
         held = Variable(self.name("v"), array.kind, False)
@@ -341,14 +367,16 @@ class Program:
     def function(self):
         name, scope, parameters, declared = self.name("f"), [Variable("acc", "u", True)], [], []
         for _ in range(self.random.randrange(1, 4)):
-            kind = self.random.choice("AAABu")
+            kind = self.random.choice("AAABEu")
             mode = "inout" if self.chance(0.3 if kind == "u" else 0.65) else "read"
+            if mode == "read" and kind != "u" and self.chance(0.3):
+                mode = "take"
             parameter = Variable(self.name("p"), kind, mode == "inout")
             scope.append(parameter)
             parameters.append((mode, kind))
-            word = "inout " if mode == "inout" else ""
+            word = "" if mode == "read" else f"{mode} "
             declared.append(f"{word}{parameter.name}: {TYPES[kind]}")
-        result = self.random.choice(["u", "A", "B", "unit", "unit"])
+        result = self.random.choice(["u", "A", "B", "E", "unit", "unit"])
         body = []
         if result != "unit" and self.chance(0.3):
             early = self.result(scope, result)

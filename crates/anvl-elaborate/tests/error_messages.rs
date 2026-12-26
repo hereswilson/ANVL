@@ -960,6 +960,14 @@ fn a_program_that_does_not_parse_says_what_to_write() {
             "P1102: `return` is a statement and gives no value. Put it in a block, as in `{ return; }`.",
         ),
         (
+            "fn f(a: i64) -> i64 { 1 + ^match a { 1 => 2, _ => 3, } }",
+            "P1102: Put this `match` in parentheses to use its value here.",
+        ),
+        (
+            "fn f(a: bool) -> i64 { 2 * ^if a { 1 } else { 2 } }",
+            "P1102: Put this `if` in parentheses to use its value here.",
+        ),
+        (
             "fn f(a: i64, b^) {}",
             "P1102: Every parameter needs its type, as in `b: i64`.",
         ),

@@ -40,6 +40,39 @@ pub(crate) fn message(source: &str, lexed: &Lexed, issue: &ParseDiagnostic) -> S
     }
 }
 
+fn is_arithmetic(kind: T) -> bool {
+    matches!(
+        kind,
+        T::Plus
+            | T::Minus
+            | T::Star
+            | T::Slash
+            | T::Percent
+            | T::Ampersand
+            | T::Pipe
+            | T::Caret
+            | T::ShiftLeft
+            | T::ShiftRight
+    )
+}
+
+fn is_operator(kind: T) -> bool {
+    is_arithmetic(kind)
+        || matches!(
+            kind,
+            T::EqualEqual
+                | T::BangEqual
+                | T::Less
+                | T::LessEqual
+                | T::Greater
+                | T::GreaterEqual
+                | T::LogicalAnd
+                | T::LogicalOr
+                | T::Bang
+                | T::Tilde
+        )
+}
+
 const CLOSURE: &str = "ANVL has no closures. Declare a function and use its name.";
 
 fn capital(text: &str) -> String {
@@ -169,6 +202,9 @@ impl<'a> Stop<'a> {
                     .into()
             }
             T::KwElse => "This `else` has no `if` in front of it.".into(),
+            T::KwIf | T::KwMatch | T::KwLoop if previous.is_some_and(is_operator) => {
+                format!("Put this `{}` in parentheses to use its value here.", found.text)
+            }
             T::KwReturn | T::KwBreak | T::KwContinue
                 if matches!(previous, Some(T::FatArrow | T::Assign)) =>
             {
@@ -176,16 +212,7 @@ impl<'a> Stop<'a> {
                 format!("`{word}` is a statement and gives no value. Put it in a block, as in `{{ {word}; }}`.")
             }
             T::Assign => match previous? {
-                T::Plus
-                | T::Minus
-                | T::Star
-                | T::Slash
-                | T::Percent
-                | T::Ampersand
-                | T::Pipe
-                | T::Caret
-                | T::ShiftLeft
-                | T::ShiftRight => {
+                sign if is_arithmetic(sign) => {
                     let sign = self.token(-1)?.text;
                     format!("ANVL has no `{sign}=`. Name the variable twice, as in `n = n {sign} 1`.")
                 }
