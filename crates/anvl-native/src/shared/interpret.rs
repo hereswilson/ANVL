@@ -1379,6 +1379,18 @@ impl Machine<'_> {
                             },
                         )?;
                     }
+                    Op::Contents { result, boxed } => {
+                        let Value::Box { pointer, ordinal } = self.value(*boxed)? else {
+                            return Err(InterpretError::Invalid("box contents"));
+                        };
+                        if self.memory.box_ordinal(pointer)? != ordinal {
+                            return Err(InterpretError::Invalid("Box identity"));
+                        }
+                        let ty = function.types[*result as usize]
+                            .ok_or(InterpretError::Invalid("box contents type"))?;
+                        let value = load_value(&self.memory, &self.program.layouts, pointer, ty)?;
+                        self.set(*result, value)?;
+                    }
                     Op::Unbox { result, boxed } => {
                         let Value::Box { pointer, ordinal } = self.value(*boxed)? else {
                             return Err(InterpretError::Invalid("unbox value"));

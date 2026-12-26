@@ -841,9 +841,38 @@ fn moves_changes_and_effects_say_how_to_fix_them() {
             "fn f() -> i64 { change(inout ^E::Ready); 1 }",
             "T3001: Expected `text`, found `E`.",
         ),
+        // `unbox` without `take` only reads.
+        (
+            "fn f() -> text { let b = box(\"a\"); unbox(^b) }",
+            "O4002: `unbox(b)` only reads what the box holds. Write `unbox(take b)` to take it out, or copy it (`text::clone(unbox(b))` for a text).",
+        ),
+        (
+            "fn f() -> text { let b = box(\"a\"); take unbox(^b) }",
+            "O4002: `unbox(b)` only reads what the box holds. Write `unbox(take b)` to take it out, or copy it (`text::clone(unbox(b))` for a text).",
+        ),
+        (
+            "fn f(b: Box<text>) -> text { unbox(^b) }",
+            "O4005: `b` is only lent here, so what it holds has to stay in the box. Copy it (`text::clone(unbox(b))` for a text), or ask for `b` with `take`.",
+        ),
+        (
+            "fn f(b: Box<text>) -> text { unbox(take ^b) }",
+            "O4005: `b` is only lent here, so it cannot be moved, kept or returned. Copy it, or ask for it with `take`.",
+        ),
+        (
+            "fn f() -> i64 { var b = box(\"a\"); change(^inout unbox(b)); 1 }",
+            "O4007: What a box holds can only be read in place. Take it out with `unbox(take ...)`, change it, and put it back in a new box.",
+        ),
         (
             "enum S { A(text), B, } fn f() -> i64 { var x = S::A(\"a\"); match x { S::A(t) => { ^x = S::B; 1 }, S::B => 2, } }",
             "O4004: `x` is still being read here, so it cannot be changed, taken or passed as `inout` yet. Write `match take x`, and give `x` a new value in each branch.",
+        ),
+        (
+            "enum S { A(text), B, } fn f() -> i64 { var x = box(S::A(\"a\")); match unbox(x) { S::A(t) => { ^x = box(S::B); 1 }, S::B => 2, } }",
+            "O4004: `x` is still being read here, so it cannot be changed, taken or passed as `inout` yet. Write `match unbox(take x)`, and give `x` a new value in each branch.",
+        ),
+        (
+            "fn two(a: text, take b: Box<text>) !{} { () } fn f() -> i64 { let x = box(\"a\"); two(unbox(x), take ^x); 1 }",
+            "O4004: `x` is still being read here, so it cannot be changed, taken or passed as `inout` yet.",
         ),
         (
             "fn two(inout a: text, b: text) !{} { () } fn f() -> i64 { var x = \"a\"; two(inout x, ^x); 1 }",

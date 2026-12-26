@@ -9,8 +9,8 @@ fn main() -> text !{alloc, panic} {
     assert(vec_len(v) == 65_usize);
     assert(vec_set(inout v, 14_usize, 99_usize) == Option::Some(14_usize));
     assert(vec_set(inout v, 65_usize, 7_usize) == Option::None);
-    assert(vec_get(inout v, 14_usize, copy_number) == Option::Some(99_usize));
-    assert(vec_get(inout v, 65_usize, copy_number) == Option::None);
+    assert(vec_get(v, 14_usize, copy_number) == Option::Some(99_usize));
+    assert(vec_get(v, 65_usize, copy_number) == Option::None);
     var i = 65_usize;
     while i > 0_usize {
         i = i - 1_usize;
@@ -23,7 +23,7 @@ fn main() -> text !{alloc, panic} {
     vec_push(inout words, text::clone("🐈"));
     vec_push(inout words, text::clone("é"));
     vec_push(inout words, text::clone("水"));
-    let copied = vec_get(inout words, 1_usize, copy_word);
+    let copied = vec_get(words, 1_usize, copy_word);
     let replaced = vec_set(inout words, 2_usize, "cat");
     match (take copied, take replaced, vec_pop(inout words)) {
         (Option::Some(n), Option::Some(m), Option::Some(p)) => text::concat(text::concat(n, m), p),

@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1219,
+    "code_files": 1223,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1012,
+    "declared_scope_only": 1016,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 447,
-  "linked_files": 1462,
+  "markdown_pages": 448,
+  "linked_files": 1466,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -2235,6 +2235,18 @@
         "LOG-002",
         "PROCESS-016"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/source_boxes.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -7438,6 +7450,22 @@
       ]
     },
     {
+      "path": "examples/basics/89_read_what_a_box_holds.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/90_box_keeps_owned_content.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -11799,6 +11827,14 @@
     },
     {
       "path": "examples/basics/programs/11_generic_helpers.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/programs/12_json_value.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

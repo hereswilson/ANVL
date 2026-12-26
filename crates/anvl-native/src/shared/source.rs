@@ -167,7 +167,7 @@ pub(super) fn parameter_places(
                 // Reading a field or matching by reference creates a view.
                 // A consuming match uses UnpackPattern and owns its results.
                 S::Pure {
-                    operation: P::ProjectField { .. } | P::PatternBorrow { .. },
+                    operation: P::ProjectField { .. } | P::Contents | P::PatternBorrow { .. },
                     ..
                 } if owned[ins.results()[0].id().get() as usize] => {
                     (ins.results()[0].id().get() as usize, PlaceOrigin::Borrowed)
@@ -376,6 +376,7 @@ pub(super) enum HeapFact {
     Allocate(anvl_runtime::AllocationOperation, Box<[Reg]>, Repr),
     Query(Reg, anvl_runtime::TextQuery, Ids),
     Unbox(Reg, Reg),
+    Contents(Reg, Reg),
 }
 fn pattern_texts(
     pattern: &anvl_ssa::PatternShape,
@@ -709,6 +710,14 @@ pub(super) fn facts<'a>(
                     if !texts.is_empty() {
                         heap.insert(source_origin, HeapFact::PatternTexts(texts));
                     }
+                }
+                S::Pure {
+                    operation: P::Contents,
+                    arguments,
+                    ..
+                } => {
+                    let fact = HeapFact::Contents(first()?, arguments[0].get());
+                    heap.insert(source_origin, fact);
                 }
                 S::Pure {
                     operation: P::Unbox,

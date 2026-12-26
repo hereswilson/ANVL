@@ -32,7 +32,9 @@ impl Explained<'_> {
         if let Some(conflict) = issue.access_conflict() {
             // Both places start at one variable. Show only that, because a field
             // inside a pattern may have no name.
-            let name = conflict.prior_place().split(['.', '[']).next()?;
+            let place = conflict.prior_place();
+            let root = place.trim_start_matches("unbox(");
+            let name = root.split(['.', '[', ')']).next()?;
             if conflict.prior_mode() != "read" {
                 return Some(format!(
                     "`{name}` is already passed as `inout` here, so nothing else can use it yet."
@@ -42,7 +44,12 @@ impl Explained<'_> {
             let read = self.position(start);
             let matched = self.kind(read.checked_sub(1)?) == Some(TokenKind::KwMatch);
             let advice = if matched {
-                format!(" Write `match take {name}`, and give `{name}` a new value in each branch.")
+                let taken = if root.len() < place.len() {
+                    format!("unbox(take {name})")
+                } else {
+                    format!("take {name}")
+                };
+                format!(" Write `match {taken}`, and give `{name}` a new value in each branch.")
             } else {
                 String::new()
             };
@@ -82,7 +89,11 @@ impl Explained<'_> {
             "O4002" | "O4006" => {
                 let place = found()?;
                 let copy = format!("copy it (`text::clone({place})` for a text)");
-                if place.contains('[') {
+                if self.in_unbox() {
+                    format!(
+                        "`unbox({place})` only reads what the box holds. Write `unbox(take {place})` to take it out, or copy it (`text::clone(unbox({place}))` for a text)."
+                    )
+                } else if place.contains('[') {
                     format!("`{place}` cannot be moved out of its array. You can {copy}.")
                 } else if place.contains('.') {
                     format!(
@@ -96,16 +107,32 @@ impl Explained<'_> {
                 "`{}` is only lent for reading here, so it cannot be changed. Lend it as `inout`, or copy it into a `var`.",
                 variable(&found()?)?
             ),
-            "O4005" => format!(
-                "`{}` is only lent here, so it cannot be moved, kept or returned. Copy it, or ask for it with `take`.",
-                variable(&found()?)?
-            ),
-            "O4007" => match variable(&found()?) {
-                Some(name) => format!(
-                    "`{name}` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one."
-                ),
-                None => "Only a `var` can be changed, and this is just a value.".into(),
-            },
+            "O4005" => {
+                let place = found()?;
+                let name = variable(&place)?;
+                if self.in_unbox() {
+                    format!(
+                        "`{name}` is only lent here, so what it holds has to stay in the box. Copy it (`text::clone(unbox({place}))` for a text), or ask for `{name}` with `take`."
+                    )
+                } else {
+                    format!(
+                        "`{name}` is only lent here, so it cannot be moved, kept or returned. Copy it, or ask for it with `take`."
+                    )
+                }
+            }
+            "O4007" => {
+                let place = found()?;
+                match variable(&place) {
+                    Some(name) => format!(
+                        "`{name}` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one."
+                    ),
+                    None if place.starts_with("inout unbox(") => {
+                        "What a box holds can only be read in place. Take it out with `unbox(take ...)`, change it, and put it back in a new box."
+                            .into()
+                    }
+                    None => "Only a `var` can be changed, and this is just a value.".into(),
+                }
+            }
             "T3020" => format!(
                 "This match does not handle every possible value. Missing case: {}",
                 issue.pattern_witness()?
@@ -465,6 +492,14 @@ impl Explained<'_> {
         (!text.is_empty() && !text.contains('\n')).then_some(text)
     }
 
+    /// The place stands alone in the brackets of `unbox`, so there is no `take`.
+    fn in_unbox(&self) -> bool {
+        range(self.issue.expression()).is_some_and(|(start, end)| {
+            let (first, next) = (self.position(start), self.position(end));
+            let is = |at: usize, text: &str| self.tokens.get(at).is_some_and(|t| t.text() == text);
+            first >= 2 && is(first - 1, "(") && is(first - 2, "unbox") && is(next, ")")
+        })
+    }
     fn at_block(&self) -> bool {
         let start = range(self.issue.expression()).map(|(start, _)| self.position(start));
         start.and_then(|start| self.kind(start)) == Some(TokenKind::LeftBrace)

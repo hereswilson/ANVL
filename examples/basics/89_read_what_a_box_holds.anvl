@@ -1,0 +1,20 @@
+module main;
+
+enum Tree { Leaf, Node(Box<Tree>, i64), }
+
+fn sum(tree: Tree) -> i64 !{panic} {
+    match tree {
+        Tree::Leaf => 0,
+        // Without `take`, the box keeps what it holds.
+        Tree::Node(rest, n) => n + sum(unbox(rest)),
+    }
+}
+
+fn main() -> i64 !{alloc, panic} {
+    let tree = box(Tree::Node(box(Tree::Node(box(Tree::Leaf), 4)), 30));
+    let row = box([5_i64, 6, 7]);
+    // Read twice and only then taken out.
+    let twice = sum(unbox(tree)) + sum(unbox(tree));
+    let last = match unbox(take tree) { Tree::Leaf => 0, Tree::Node(rest, n) => n, };
+    twice * 1000 + last * 10 + unbox(row)[2]
+}

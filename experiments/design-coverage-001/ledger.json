@@ -7,9 +7,33 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-12-25",
+  "reviewed_on": "2026-12-26",
   "decision_root": "spec/decisions",
   "sources": [
+    {
+      "id": "S134",
+      "kind": "official_documentation",
+      "title": "Swift Evolution SE-0432: borrowing and consuming pattern matching for noncopyable types",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0432-noncopyable-switch.md",
+      "pin": "accessed 2026-12-26",
+      "accessed_on": "2026-12-26",
+      "supports": [
+        "0062"
+      ],
+      "caution": "About enums that cannot be copied, not about boxes."
+    },
+    {
+      "id": "S133",
+      "kind": "official_documentation",
+      "title": "The Rust Standard Library: std::boxed",
+      "url": "https://doc.rust-lang.org/std/boxed/index.html",
+      "pin": "accessed 2026-12-26",
+      "accessed_on": "2026-12-26",
+      "supports": [
+        "0062"
+      ],
+      "caution": "In Rust, `*b` reads or moves depending on where it stands. ANVL needs `take` to move."
+    },
     {
       "id": "S132",
       "kind": "official_documentation",
@@ -1391,6 +1415,39 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0062",
+      "path": "spec/decisions/0062-read-what-a-box-holds.md",
+      "content_hash": "sha256:aa7ccb0af76da25794890de745f8d209a24cee4248b613b4ead3b599a1306b8a",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S133",
+        "S134"
+      ],
+      "alternatives_reviewed": [
+        "Add a sign such as `*b`, as in Rust",
+        "Build a growable array into the compiler",
+        "Allow reading and changing in one step"
+      ],
+      "executable_evidence": [
+        "crates/anvl-elaborate/tests/source_boxes.rs",
+        "crates/anvl-elaborate/tests/error_messages.rs",
+        "library/tests/vec.anvl",
+        "library/tests/map.anvl",
+        "examples/basics/expected.json",
+        "examples/basics/programs/expected.json"
+      ],
+      "migration_and_rollback": "Calls of `vec_get` and `map_get` drop their `inout`, and the compiler names each one. Programs without these calls check as before. Taking the rule back would refuse the programs that read a box in place.",
+      "revisit_triggers": [
+        "Before what a box holds may be passed as `inout`, compare it with a growable array built into the compiler.",
+        "Before a value that was only lent may be kept or returned, decide how long it may live."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Built as a trial first and approved by the owner on 2026-12-26. It adds one kind of place to Decision 0025. The rule text and the rule-set hash changed, so every function identity did too."
+    },
     {
       "id": "0061",
       "path": "spec/decisions/0061-copy-part-of-a-text.md",

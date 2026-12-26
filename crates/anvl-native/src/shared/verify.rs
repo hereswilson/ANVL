@@ -471,6 +471,7 @@ pub(super) fn result(op: &Op) -> Option<Reg> {
         | Op::NewText { result, .. }
         | Op::NewSlice { result, .. }
         | Op::Unbox { result, .. }
+        | Op::Contents { result, .. }
         | Op::FitsConversion { result, .. }
         | Op::CheckedCast { result, .. }
         | Op::Variant { result, .. }
@@ -1296,6 +1297,15 @@ fn verify_function(
                         {
                             return Err(Error::Invalid("text construction type"));
                         }
+                    }
+                }
+                Op::Contents { result, boxed } => {
+                    read(*boxed)?;
+                    if layout(*boxed)?.box_element != Some(value_type(f, *result)?)
+                        || !matches!(heap,Some(source::HeapFact::Contents(r,b)) if r==result && b==boxed)
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("box contents binding"));
                     }
                 }
                 Op::Unbox { result, boxed } => {

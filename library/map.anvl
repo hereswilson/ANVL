@@ -183,35 +183,19 @@ pub fn map_remove<K, V>(
     }
 }
 
-// Box storage is uniquely owned. A lookup returns an explicit copy of the
-// value, so affine values never escape a read.
+// A lookup reads the map where it is and returns an explicit copy of the value,
+// so affine values never escape a read.
 pub fn map_get<K, V>(
-    inout m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
+    m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
     copy_value: fn(V) -> V !{alloc, panic}
 ) -> Option<V> !{alloc, panic} {
-    // Lookup preserves shape. Keep the cached metadata and only rebox a
-    // child if we actually descended into it. A hit keeps both boxes.
-    match take m {
-        Map { len, height, root } => match take root {
-            MapNode::Empty => { m = map_new(); Option::None },
-            MapNode::Branch(k, v, l, r) => {
-                let order = cmp(key, k);
-                if order < 0_i64 {
-                    var left = unbox(take l);
-                    let item = map_get(inout left, key, cmp, copy_value);
-                    m = Map { len: len, height: height, root: MapNode::Branch(take k, take v, box(take left), take r) };
-                    take item
-                } else if order > 0_i64 {
-                    var right = unbox(take r);
-                    let item = map_get(inout right, key, cmp, copy_value);
-                    m = Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, box(take right)) };
-                    take item
-                } else {
-                    let copy = copy_value(v);
-                    m = Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, take r) };
-                    Option::Some(take copy)
-                }
-            },
+    match m.root {
+        MapNode::Empty => Option::None,
+        MapNode::Branch(k, v, l, r) => {
+            let order = cmp(key, k);
+            if order < 0 { map_get(unbox(l), key, cmp, copy_value) }
+            else if order > 0 { map_get(unbox(r), key, cmp, copy_value) }
+            else { Option::Some(copy_value(v)) }
         },
     }
 }

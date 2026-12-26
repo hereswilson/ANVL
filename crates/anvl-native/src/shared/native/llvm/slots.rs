@@ -169,6 +169,7 @@ impl Slots {
                 | Op::NewText { .. }
                 | Op::NewSlice { .. }
                 | Op::Unbox { .. }
+                | Op::Contents { .. }
                 | Op::Constant { .. }
                 | Op::Impossible { .. }
                 | Op::FitsConversion { .. }

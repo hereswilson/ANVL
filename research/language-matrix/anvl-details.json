@@ -977,6 +977,18 @@
       "path": "spec/decisions/0061-copy-part-of-a-text.md",
       "kind": "specification",
       "inspected": "Accepted contract for copying the characters between two positions of a text. No view and no search."
+    },
+    {
+      "id": "A164",
+      "path": "spec/decisions/0062-read-what-a-box-holds.md",
+      "kind": "specification",
+      "inspected": "Accepted contract for reading what a box holds where it is. Changing it in place stays open."
+    },
+    {
+      "id": "A165",
+      "path": "crates/anvl-elaborate/tests/source_boxes.rs",
+      "kind": "test",
+      "inspected": "Boxed trees, records, arrays and texts on reference/SSA W32/W64: repeated reads without allocation, nested boxes, matches, and refused moves and overlapping changes."
     }
   ],
   "claims": [
@@ -2076,10 +2088,11 @@
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "for counts over a range only. A loop over a collection waits for a way to read what it holds in place.",
+      "note": "for counts over a range only. What a box holds can be read in place (A164), but a function cannot hand back an item for reading only, so a loop over a collection still waits.",
       "sources": [
         "A11",
-        "A12"
+        "A12",
+        "A164"
       ],
       "remaining": "Compare range/collection protocols, early cleanup and mutation before choosing syntax and implementation."
     },
@@ -2306,7 +2319,7 @@
       ],
       "current": "bounded",
       "intent": "candidate",
-      "note": "The provisional --std Vec<T> is a growable indexed tree. Push, pop, get and set consume the old vector and return its successor. Tests cover growth past 64, past-end None, replacement, empty pop and owned text. There is no contiguous storage guarantee.",
+      "note": "The provisional --std Vec<T> is a growable indexed tree. Push, pop and set change a vector passed as inout and build the path to the item again. Get only reads it (A164). Tests cover growth past 64, past-end None, replacement, empty pop and owned text. There is no contiguous storage guarantee.",
       "sources": [
         "A11",
         "A12",
@@ -2314,7 +2327,8 @@
         "A130",
         "A134",
         "A135",
-        "A140"
+        "A140",
+        "A164"
       ],
       "remaining": "Measure path rebuilding, allocation and retention. Qualify contiguous layout or borrowed views separately if a consumer needs them."
     },
@@ -3895,13 +3909,15 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "Core-0 read is a nonescaping second-class parameter/projection access. Checker accepts overlapping reads and holds Copy-place read reservations for the full call; not a constructible reference value. At a7f55af (feat/enums, unmerged) read text parameters execute: a text is read twice through text::scalar_at without being consumed and stays alive through later arguments (A101). This is source evidence for one access shape; status unchanged.",
+      "note": "Core-0 read is a nonescaping second-class parameter/projection access. Checker accepts overlapping reads and holds Copy-place read reservations for the full call; not a constructible reference value. At a7f55af (feat/enums, unmerged) read text parameters execute: a text is read twice through text::scalar_at without being consumed and stays alive through later arguments (A101). This is source evidence for one access shape; status unchanged. What a box holds is a projection too and can be read, lent and matched in place (A164, A165).",
       "sources": [
         "A14",
         "A57",
         "A58",
         "A2",
-        "A101"
+        "A101",
+        "A164",
+        "A165"
       ],
       "remaining": "At B5 qualify source/backend call-duration behavior and retained-view pressure; first-class borrowing remains separately gated."
     },

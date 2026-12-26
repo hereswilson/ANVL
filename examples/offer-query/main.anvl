@@ -92,7 +92,7 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
         map_put(inout owners, id, group, map_i64_order);
         if map_len(owners) == count { return Result::Err(InputError::DuplicateId(id)); };
         if eligible == 1_i64 {
-            let current = map_get(inout winners, group, map_i64_order, copy_offer);
+            let current = map_get(winners, group, map_i64_order, copy_offer);
             let candidate = Offer { id, cents };
             if better(candidate, current) {
                 map_put(inout winners, group, candidate, map_i64_order);
@@ -102,13 +102,13 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
 
     var output = builder_new();
     for i in 0..vec_len(requests) {
-        let group = match vec_get(inout requests, i, map_copy_i64) {
+        let group = match vec_get(requests, i, map_copy_i64) {
             Option::Some(key) => key,
             Option::None => panic("missing request"),
         };
         if i > 0_usize { builder_append_owned(inout output, "\n"); };
         builder_append_i64(inout output, group);
-        match map_get(inout winners, group, map_i64_order, copy_offer) {
+        match map_get(winners, group, map_i64_order, copy_offer) {
             Option::None => { builder_append_owned(inout output, ",none"); },
             Option::Some(offer) => {
                 builder_append_owned(inout output, ",");

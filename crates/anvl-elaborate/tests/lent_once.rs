@@ -128,7 +128,7 @@ fn one_pass_over_a_text_and_a_growing_list_stay_in_proportion() {
              fn main(n: usize) -> usize !{{alloc, panic}} {{
                  var list: Vec<usize> = vec_new(); var sum = 0_usize;
                  for i in 0..{n}_usize {{ vec_push(inout list, i); }};
-                 for i in 0..n {{ match vec_get(inout list, i % {n}, same) {{
+                 for i in 0..n {{ match vec_get(list, i % {n}, same) {{
                      Option::Some(x) => {{ sum = sum + x; }}, Option::None => {{ }}, }}; }}; sum }}"
         )
     };

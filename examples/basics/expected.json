@@ -976,5 +976,25 @@
     },
     "provisional": false,
     "note": "TXT-002: positions count characters. The last piece ends one past the text."
+  },
+  {
+    "file": "89_read_what_a_box_holds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "68307"
+    },
+    "provisional": false,
+    "note": "ACC-006: the sum is 34. Twice that is 68, so 68000, then 30 * 10, then 7."
+  },
+  {
+    "file": "90_box_keeps_owned_content.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:16: O4002"
+    },
+    "provisional": false,
+    "note": "ACC-006: a text can leave the box only with `unbox(take name)`."
   }
 ]

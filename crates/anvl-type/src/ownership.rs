@@ -130,6 +130,8 @@ impl AccessMode {
 enum PlaceSegment {
     Field(Box<str>),
     Index(Option<u128>),
+    /// What a box holds.
+    Contents,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -165,6 +167,7 @@ impl NormalizedPlace {
                     output.push(']');
                 }
                 PlaceSegment::Index(None) => output.push_str("[?]"),
+                PlaceSegment::Contents => output = format!("unbox({output})"),
             }
         }
         output
@@ -182,6 +185,14 @@ struct ActiveAccess {
     mode: AccessMode,
     place: NormalizedPlace,
     source: SourceExpressionId,
+}
+
+struct BoxRead {
+    call: SyntaxNode,
+    argument: SyntaxNode,
+    local_root: Box<str>,
+    place: NormalizedPlace,
+    held: CanonicalType,
 }
 
 enum PlaceDesignation {
@@ -963,12 +974,76 @@ impl Walker<'_> {
         self.use_root(name, context, node, flow)
     }
 
+    /// `unbox(b)` without `take`, with the fields or elements read from it: the
+    /// call, its argument and the place that `b` names.
+    fn box_read(&mut self, node: &SyntaxNode, flow: &Flow) -> Option<BoxRead> {
+        let mut suffixes = node.children().skip(1);
+        let call = suffixes.next()?;
+        let projection = |suffix: &SyntaxNode| {
+            let kind = syntax_kind(suffix);
+            kind == Some(SyntaxKind::FieldSuffix) || kind == Some(SyntaxKind::IndexSuffix)
+        };
+        let calls = &self.checker.source_builtin_calls;
+        let built_in = calls.get(&expression_id(self.module, &call));
+        if !matches!(
+            built_in,
+            Some(CheckedBuiltinCall::Unbox | CheckedBuiltinCall::Contents)
+        ) || !suffixes.all(|suffix| projection(&suffix))
+        {
+            return None;
+        }
+        let argument = child(
+            &child(&call, SyntaxKind::ArgumentList)?,
+            SyntaxKind::Argument,
+        )?;
+        let argument = child(&argument, SyntaxKind::Expression)?;
+        let PlaceDesignation::Place {
+            local_root,
+            normalized: mut place,
+        } = self.designate_place(&argument, flow)
+        else {
+            return None;
+        };
+        place.segments.push(PlaceSegment::Contents);
+        let held = match self.expression_type(&argument)? {
+            CanonicalType::Nominal { arguments, .. } => arguments.first()?.clone(),
+            _ => return None,
+        };
+        Some(BoxRead {
+            call,
+            argument,
+            local_root,
+            place,
+            held,
+        })
+    }
+
     fn walk_postfix(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
         let propagation_context = if child(node, SyntaxKind::TrySuffix).is_some() {
             UseContext::Own
         } else {
             context
         };
+        // Giving away an owned value still needs `unbox(take b)`.
+        if let Some(read) = self.box_read(node, flow)
+            && (!context.owns()
+                || self.expression_type(node).is_some_and(|ty| {
+                    is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
+                }))
+        {
+            let mut valid = self.walk_expression(&read.argument, UseContext::Read, flow);
+            for index in children(node, SyntaxKind::IndexSuffix) {
+                if let Some(index) = child(&index, SyntaxKind::Expression) {
+                    valid &= self.walk_expression(&index, UseContext::Read, flow);
+                }
+            }
+            for step in [node, &read.call] {
+                let step = expression_id(self.module, step);
+                let calls = &mut self.checker.source_builtin_calls;
+                calls.insert(step, CheckedBuiltinCall::Contents);
+            }
+            return valid;
+        }
         let calls = children_vec(node, SyntaxKind::CallSuffix);
         if !calls.is_empty() {
             let mut valid = child(node, SyntaxKind::Primary)
@@ -1153,18 +1228,23 @@ impl Walker<'_> {
                 }
             }
             SyntaxKind::Postfix => {
-                let Some(primary) = child(node, SyntaxKind::Primary) else {
-                    return PlaceDesignation::NotPlace;
-                };
-                let PlaceDesignation::Place {
-                    local_root,
-                    mut normalized,
-                } = self.designate_place(&primary, flow)
-                else {
-                    return PlaceDesignation::NotPlace;
-                };
-                let mut ty = self.expression_type(&primary);
-                for suffix in node.children().skip(1) {
+                let (local_root, mut normalized, mut ty, first) =
+                    if let Some(read) = self.box_read(node, flow) {
+                        (read.local_root, read.place, Some(read.held), 2)
+                    } else {
+                        let Some(primary) = child(node, SyntaxKind::Primary) else {
+                            return PlaceDesignation::NotPlace;
+                        };
+                        let PlaceDesignation::Place {
+                            local_root,
+                            normalized,
+                        } = self.designate_place(&primary, flow)
+                        else {
+                            return PlaceDesignation::NotPlace;
+                        };
+                        (local_root, normalized, self.expression_type(&primary), 1)
+                    };
+                for suffix in node.children().skip(first) {
                     match syntax_kind(&suffix) {
                         Some(SyntaxKind::FieldSuffix) => {
                             let Some(field) = token_text(&suffix, TokenKind::Identifier) else {
@@ -1448,6 +1528,14 @@ impl Walker<'_> {
                                 } else {
                                     AccessMode::Shared
                                 };
+                                // What a box holds can only be read in place so far.
+                                if access_mode == AccessMode::Exclusive
+                                    && normalized.segments.contains(&PlaceSegment::Contents)
+                                {
+                                    self.emit("O4007", argument);
+                                    valid = false;
+                                    continue;
+                                }
                                 if !self.access_allowed(&local_root, access_mode, argument, flow) {
                                     valid = false;
                                     continue;

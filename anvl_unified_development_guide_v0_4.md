@@ -1150,6 +1150,10 @@ fn example() -> text !{} {
 | --- | --- |
 
 
+| ACC-006 | What a box holds. `unbox(b)` without `take`, where `b` names a place, designates the content of the box as one more step of that place, like a field or an element. It is read where it is, the box keeps it and nothing is allocated. A Copy value may be copied out of it. Giving away an affine value needs `unbox(take b)`, which takes the content and uses up the box; without `take` it is O4002, or O4005 when `b` is only lent. ACC-002 applies to the content as to any other projection, so assigning `b`, taking it or passing it as `inout` while the content is read is O4004. The content MUST NOT be passed as `inout`, which is O4007. An operand that names no place, such as `unbox(box(x))`, is taken. Decision 0062. |
+| --- | --- |
+
+
 ### 7.3 Initialization and destruction
 
 | LIFE-001 | Definite initialization. Every readable place must be definitely initialized on all reachable control-flow paths. A join treats a root as initialized only when every reachable predecessor does; terminated paths do not join, short-circuit right operands and possibly zero-trip loop bodies are optional paths, and loops iterate to a finite fixed point or fail closed with T3007. `var` declarations require an initializer in Core-0. A moved `var` or `inout` parameter may be reassigned before later use. |
@@ -1401,7 +1405,7 @@ The prelude is compiler-known only where representation, access, or primitive op
 | `Option<T>` | `enum Option<T> { Some(T), None }`; Copy iff T is Copy. |
 | `Result<T,E>` | `enum Result<T,E> { Ok(T), Err(E) }`; Copy iff T and E are Copy; `?` requires exact E. |
 | `AllocError` | `enum AllocError { OutOfMemory, CapacityOverflow }`; explicit fallible allocation returns `Result::Err(AllocError::OutOfMemory)` for a matching host failure and `Result::Err(AllocError::CapacityOverflow)` for checked logical-size overflow before a request. |
-| `Box<T>` | Unique affine indirection. `box(take value) -> Box<T> !{alloc}` may ResourceAbort on host exhaustion. `try_box(take value) -> Result<Box<T>,AllocError> !{alloc}` is fallible. `unbox(take value) -> T !{}`. Cycles are impossible. |
+| `Box<T>` | Unique affine indirection. `box(take value) -> Box<T> !{alloc}` may ResourceAbort on host exhaustion. `try_box(take value) -> Result<Box<T>,AllocError> !{alloc}` is fallible. `unbox(take value) -> T !{}` takes the content and uses up the box. `unbox(place)` reads the content in place (ACC-006). Cycles are impossible. |
 | `text` | Affine immutable Unicode text. Exact functions are `text::clone(read text) -> text !{alloc}`, `text::try_clone(read text) -> Result<text,AllocError> !{alloc}`, `text::concat(read text, read text) -> text !{alloc}`, `text::try_concat(read text, read text) -> Result<text,AllocError> !{alloc}`, `text::slice(read text, usize, usize) -> Option<text> !{alloc}`, `text::byte_len(read text) -> usize !{}`, `text::scalar_count(read text) -> usize !{}`, and `text::scalar_at(read text, usize) -> Option<char> !{}`. Infallible clone/concat/slice may ResourceAbort; `try_` variants preserve ordinary `AllocError`. |
 | `assert` | `assert(bool) -> unit !{panic}`; false creates `AssertionFailed`. |
 | `panic` | `panic(text) -> never !{panic}`. |

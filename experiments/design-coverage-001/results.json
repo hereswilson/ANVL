@@ -1,10 +1,11 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "decisions_through_0061_recorded_native_qualification_pending",
+  "status": "decisions_through_0062_recorded_native_qualification_pending",
   "owner_outcome": {
     "reviewer": "hereswilson",
     "accepted": [
+      "Decision 0062 lets a program read what a box holds without taking it out",
       "Decision 0061 added `text::slice`, which copies part of a text",
       "Decision 0060 lets a plain number in a branch or an array take the type of the value beside it",
       "Decision 0059 lets a plain number take the type of the other side of an operator",
@@ -68,7 +69,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:7d5b886dc20b635a74170df6c7d940c7f9db98a479cd73443cd0cdc3b69a230e"
+    "ledger": "sha256:0fbdb5c2ae163505a7f9e90c5ac9f5d3cdbba48ff7e82f23ffc678c57a40eec4"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -126,14 +127,20 @@
   ],
   "decision_audit": {
     "scope": "Decisions 0001 through 0054. The 2026-12-12 update links the accepted 0050–0054 contracts and amendments to local evidence and outstanding gates. Earlier rows retain their dated scopes, including the 0049 frontend checkpoint and pending execution and startup gates. The original policy comparison and holdout results remain unchanged.",
-    "count": 61,
+    "count": 62,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 49,
+      "sufficient_with_trigger": 50,
       "bounded_repair_required": 7,
       "owner_review_required": 0
     },
     "rows": [
+      {
+        "id": "0062",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner approved the rule after a trial on its own branch. Tests cover repeated reads, nested boxes, every refused move and overlapping change, and allocation counts. 1,991 random programs match a model in Python in every native engine, and 287 in WebAssembly."
+      },
       {
         "id": "0061",
         "risk": "medium",

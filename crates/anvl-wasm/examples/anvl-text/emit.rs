@@ -736,6 +736,12 @@ impl Frame<'_> {
                     arg(0).get(c);
                 }
             }
+            P::Contents => {
+                let address = arg(0).cells[0];
+                for i in 0..out.shape.words() {
+                    c.local_get(address).i32_wrap_i64().i64_load(word(i * 8));
+                }
+            }
             P::Unbox => {
                 let address = arg(0).cells[0];
                 for i in 0..out.shape.words() {

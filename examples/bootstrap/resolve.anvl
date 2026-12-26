@@ -33,13 +33,13 @@ fn main(facts: text) -> text !{alloc, panic} {
             package = word(facts, inout pos, ' ');
             path = word(facts, inout pos, '\n');
             let home = join(package, path);
-            match map_get(inout homes, home, map_text_order, map_copy_text) {
+            match map_get(homes, home, map_text_order, map_copy_text) {
                 Option::None => {},
                 Option::Some(_) => { return text::concat("duplicate ", home); },
             };
             map_put(inout homes, text::clone(home), text::clone(home), map_text_order);
             // A path alone selects its module only if one package has it.
-            let chosen = match map_get(inout homes, path, map_text_order, map_copy_text) {
+            let chosen = match map_get(homes, path, map_text_order, map_copy_text) {
                 Option::None => take home,
                 Option::Some(_) => "",
             };
@@ -64,7 +64,7 @@ fn main(facts: text) -> text !{alloc, panic} {
             let name = word(facts, inout pos, ' ');
             let place = span(facts, inout pos);
             if kept {
-                match map_get(inout variants, name, map_text_order, copy_unit) {
+                match map_get(variants, name, map_text_order, copy_unit) {
                     Option::None => { map_put(inout variants, take name, (), map_text_order); },
                     Option::Some(_) => { report(inout reports, "N2002", package, path, place); },
                 };
@@ -76,7 +76,7 @@ fn main(facts: text) -> text !{alloc, panic} {
             let place = span(facts, inout pos);
             variants = map_new();
             // The first declaration keeps the name. Variants of a dropped enum are not checked.
-            match map_get(inout names, key, map_text_order, copy_name) {
+            match map_get(names, key, map_text_order, copy_name) {
                 Option::None => {
                     let name = Name { target: text::clone(key), own: true, public: public, open: public, place: place };
                     map_put(inout names, take key, take name, map_text_order);
@@ -200,7 +200,7 @@ fn unique(
                     };
                 } else {
                     count = 1_usize;
-                    match map_get(inout names, key, map_text_order, copy_name) {
+                    match map_get(names, key, map_text_order, copy_name) {
                         Option::Some(name) => {
                             queued = false;
                             report(inout reports, "N2002", one.package, one.path, name.place);
@@ -225,9 +225,9 @@ fn unique(
 // The importing package's own module comes first. Another package's module
 // is used only when no other package has one with that path.
 fn module_of(inout homes: Map<text, text>, package: text, path: text) -> text !{alloc, panic} {
-    match map_get(inout homes, join(package, path), map_text_order, map_copy_text) {
+    match map_get(homes, join(package, path), map_text_order, map_copy_text) {
         Option::Some(home) => take home,
-        Option::None => match map_get(inout homes, path, map_text_order, map_copy_text) {
+        Option::None => match map_get(homes, path, map_text_order, map_copy_text) {
             Option::Some(home) => take home,
             Option::None => "",
         },
@@ -246,7 +246,7 @@ fn settle(
     loop {
         match vec_pop(inout ready) {
             Option::Some(one) => {
-                match map_get(inout names, one.target, map_text_order, copy_name) {
+                match map_get(names, one.target, map_text_order, copy_name) {
                     Option::None => {
                         let target = text::clone(one.target);
                         var queue = match map_remove(inout blocked, target, map_text_order) {

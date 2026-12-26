@@ -44,7 +44,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 26 | Fixed | "Actual type does not equal expected type" covered a misspelt field, a missing field, a wrong number of arguments and a wrong type. Errors now name what is at fault, suggest the nearest name and say what to write instead. A program that cannot be built yet is stopped at its line, no longer at 1:1. | `error_messages.rs` |
 | 27 | Fixed | A mistake with `take` inside a loop could be reported as T3007 at the function's name, or at a correct line above it. The check went over the loop until its budget ran out. It now stops at the first mistake. | `affine_flow.rs` |
 | 28 | Fixed | Whatever stood in front of a name was ignored: `zebra::count` meant `count`, and `lib::f()` called the `f` of the file itself without a warning. Now only the path of the file, or the one in its `use`, leads to the name. None of 884 programs used another one. | `error_messages.rs` |
-| 29 | Fixed | A list soon hit the interpreter's default limits: growing one with `vec_push` stopped between 4,000 and 5,000 items, and a list of 1,000 items could not be read 4,000 times. A list now costs what is built, no longer all it holds, and a run may allocate a million times instead of 65,536. That is enough for 70,000 items or 60,000 reads. A read still takes about 0.07 milliseconds, because `vec_get` takes the tree apart and builds it again: a program cannot read what a box holds [in place](reports/box_read.anvl). | [list_growth](reports/list_growth.anvl), [list_reads](reports/list_reads.anvl) |
+| 29 | Fixed | A list soon hit the interpreter's default limits: growing one with `vec_push` stopped between 4,000 and 5,000 items, and a list of 1,000 items could not be read 4,000 times. A list now costs what is built, no longer all it holds, and a run may allocate a million times instead of 65,536. That is enough for 70,000 items or 60,000 reads. `vec_get` used to take the list apart and build it again for each read. Since [Decision 0062](../../../spec/decisions/0062-read-what-a-box-holds.md) it only looks. | [list_growth](reports/list_growth.anvl), [list_reads](reports/list_reads.anvl) |
 | 30 | New | A pattern cannot compare texts: `match s { "a" => 1, _ => 2, }` passes the checks and cannot be built. A guard works: `x if x == "a" => 1`. | [text_pattern](reports/text_pattern.anvl) |
 | 31 | Fixed | On Linux, a compiled run could fail at random with "Resource temporarily unavailable" when several started at once. The check that a finished worker printed nothing took a pipe that another process still held open for a failure. In a 40-second test with twelve programs side by side it happened 193 times, and no longer. | `process.rs` |
 | 32 | Fixed | A name in a pattern could be that of a type parameter or a built-in function, such as `box`. Everywhere else that is N2002, and now here too. | `type_checking.rs` |
@@ -263,22 +263,21 @@ decision: whether a program made with `anvl build` may count its own allocations
 
 ### Language changes to consider, in order
 
-Each needs the owner's decision. Four from this list were added on December 25, 2026:
+Each needs the owner's decision. Five from this list were added on December 25 and 26, 2026:
 a function can [take an `inout` value and give it back](../../../spec/decisions/0057-give-an-inout-value-back.md),
 [`for` counts over a range](../../../spec/decisions/0058-count-with-for.md),
-[plain numbers take the type of the value beside them](../../../spec/decisions/0060-plain-numbers-beside-a-value.md)
-and [`text::slice` copies part of a text](../../../spec/decisions/0061-copy-part-of-a-text.md).
+[plain numbers take the type of the value beside them](../../../spec/decisions/0060-plain-numbers-beside-a-value.md),
+[`text::slice` copies part of a text](../../../spec/decisions/0061-copy-part-of-a-text.md)
+and [`unbox(b)` reads what a box holds](../../../spec/decisions/0062-read-what-a-box-holds.md).
 
-1. **Read and change what a list or tree holds, in place** ([case](reports/box_read.anvl)).
-   `unbox` takes its value, so a function that may only read a list, map or JSON value
-   kept in a `Box` cannot search, compare or print it. That is why `vec_get` and
-   `map_get` ask for `inout`, the right to change a value, just to look at it. The way
-   around it today is a fixed array with index links, which needs a maximum size and
-   holds only copied values. There are two candidates. Try both on the same program
-   before choosing: print a JSON value that was only lent, then add 10,000 numbers to a
-   list and read each one.
-   - *Reach inside a `Box`.* This is a new kind of place, so
-     [Decision 0025](../../../spec/decisions/0025-bounded-second-class-access.md) has to be reopened.
+1. **Change what a list or tree holds, in place.** Reading works: a function can
+   [walk through a tree](reports/box_read.anvl) or print a JSON value that it was only lent.
+   Changing still means taking the content out and putting it back in a new box, so
+   `vec_push` and `map_put` build the path to their item again each time. There are two
+   candidates. Try both on the same program before choosing: add 10,000 numbers to a list,
+   then change each one.
+   - *Pass what a box holds as `inout`.* `inout unbox(b)` would be the other half of
+     Decision 0062, with the same rules about overlapping access.
    - *A growable array built into the compiler.* `items[i]` is already a place, and a
      tree or JSON value could keep its children in one. It needs a new type in every
      engine, and arrays cannot hold owned values yet.

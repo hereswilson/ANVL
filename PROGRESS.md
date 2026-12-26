@@ -317,7 +317,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_scalar.rs CADA302241FD36322A1EA8FDDE2710D700274D75F613EE8927824C76BC5A129D -->
 <!-- test crates/anvl-native/tests/shared_function.rs 95FBA5F970587B6862F72F21BE3AAAD92496C026984F4F48C7A6B83BB5F3C3A6 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/cli.rs B791E6CC8C0FD98B99D53D5499A90C5C63029EAE61BFE00F9B5A84955DC1B1C3 -->
+<!-- test crates/anvl-elaborate/tests/cli.rs 883F961D51D24E3B92BCCBC648EF8578C564AA6FC39A9B82FCBD848EE56518C0 -->
 <!-- test crates/anvl-native/tests/native_scalar.rs 9F9513CA3380901B64DCE9D8DAA480A4471973A8BB9FBDEC4857BDDE2B10BC7F -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 06969330E93D393325E2BF594357184B2C8B60B94E1F8A9612CB0A461408AAA8 -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
@@ -916,7 +916,7 @@ Each question counts once. Questions without an individual claim count as `unsel
 | [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
 
 </details>
-<!-- anvl-details.json 956CCEBD968A8872C8DBEAE9BED10DBDA901270B715D6F03196CFD4C5D4ADBC0 -->
+<!-- anvl-details.json BC2719F70FD20131D95555BB0F22A812F3D3132CFE653F032388875F4BC18AB2 -->
 <!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
 
 [All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)

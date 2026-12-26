@@ -107,11 +107,17 @@ fn only_fixed_stream_lowering_accepts_current_controllers() {
     for (source, sites) in [
         (
             csv::controller_source().unwrap(),
-            vec![(3, 31, 3), (9, 9, 2), (10, 4, 2), (13, 15, 1), (13, 234, 3)],
+            vec![
+                (3, 4, 2),
+                (11, 31, 3),
+                (14, 15, 1),
+                (14, 234, 3),
+                (15, 9, 2),
+            ],
         ),
         (
             log::application_source().unwrap(),
-            vec![(11, 9, 2), (30, 4, 1), (30, 175, 3), (46, 45, 3)],
+            vec![(13, 4, 1), (13, 175, 3), (34, 45, 3), (45, 9, 2)],
         ),
     ] {
         let p = admitted(&source);

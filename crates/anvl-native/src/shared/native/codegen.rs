@@ -1672,6 +1672,13 @@ impl Builder<'_, '_> {
                 let heap = self.int(1);
                 self.put(*result, [pointer, len, heap]);
             }
+            Op::Contents { result, boxed } => {
+                let pointer = self.one(*boxed)?;
+                let code = self.int(layout::type_id(self.repr(*boxed)?));
+                let pointer = self.owned(OwnedPrimitive::BoxAddress, &[pointer, code]);
+                let values = self.load(self.repr(*result)?, pointer)?;
+                self.put(*result, values);
+            }
             Op::Unbox { result, boxed } => {
                 let pointer = self.one(*boxed)?;
                 let code = self.int(layout::type_id(self.repr(*boxed)?));

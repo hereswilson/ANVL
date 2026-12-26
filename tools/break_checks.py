@@ -29,6 +29,8 @@ TESTS = {
     "loops": "-p anvl-elaborate --test source_records_text",
     "text": "-p anvl-runtime --lib text",
     "slices": "-p anvl-native --features native-dev --lib native_slices",
+    "boxes": "-p anvl-elaborate --test source_boxes",
+    "counted": "-p anvl-native --features native-dev --lib ordinary",
     "random": "tools/random_arrays.py --first 70000 --count 400",
 }
 
@@ -36,7 +38,9 @@ TYPE = "crates/anvl-type/src/lib.rs"
 MATCH = "crates/anvl-type/src/pattern.rs"
 OWNER = "crates/anvl-type/src/ownership.rs"
 TEXT = "crates/anvl-runtime/src/text.rs"
+SSA = "crates/anvl-ssa/src/lib.rs"
 HELPER = "crates/anvl-native/src/shared/native_owned_runtime.h"
+WORKER = "crates/anvl-native/src/shared/native/process.rs"
 CODE = "crates/anvl-native/src/shared/native/codegen.rs"
 PROOF = "crates/anvl-native/src/shared/native/codegen/inout.rs"
 LENT = "crates/anvl-native/src/shared/native/codegen/arrays.rs"
@@ -72,6 +76,22 @@ MISTAKES = [
      "&& syntax_kind(node) == Some(SyntaxKind::Comparison)"),
     ("owner: an `inout` value need not come back", "owners", OWNER,
      "let empty = flow.reachable\n", "let empty = !flow.reachable\n"),
+    ("box: what it holds leaves without `take`", "boxes", OWNER,
+     "&& (!context.owns()\n", "&& (true || !context.owns()\n"),
+    ("box: it may change while something reads what it holds", "boxes", OWNER,
+     "        place.segments.push(PlaceSegment::Contents);\n        let held",
+     "        place.root = format!(\"in {}\", place.root).into();\n        let held"),
+    ("box: what it holds may be passed as `inout`", "boxes", OWNER,
+     "&& normalized.segments.contains(&PlaceSegment::Contents)\n", "&& normalized.segments.is_empty()\n"),
+    ("box: a match gives away what it only reads", "boxes", SSA,
+     "        // Reading a field gives a view of a value that its record still owns.\n        let field = matches!(\n            self.graph.nodes()[scrutinee.get() as usize].operation(),\n            SemanticOp::ProjectField { .. } | SemanticOp::Contents { .. }\n",
+     "        let field = matches!(\n            self.graph.nodes()[scrutinee.get() as usize].operation(),\n            SemanticOp::ProjectField { .. }\n"),
+    ("counted: a run gets one allocation too many", "counted", HELPER,
+     "if (allocation_ordinal>=local_receipts) {", "if (allocation_ordinal>local_receipts) {"),
+    ("counted: a run that may fail keeps no record", "counted", WORKER,
+     "if operation.is_fallible() {\n                    return false;\n                }\n", ""),
+    ("counted: a planned failure is ignored", "counted", WORKER,
+     "            && input.allocator().is_empty()\n", ""),
     ("slice: the end may lie past the text", "text", TEXT,
      "let last = self.offset(end)?;", "let last = self.offset(end).unwrap_or(self.as_str().len());"),
     ("slice: compiled code accepts an end past the text", "slices", CODE,

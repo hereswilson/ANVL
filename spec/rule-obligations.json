@@ -43,6 +43,13 @@
       "rule_id": "ACC-005"
     },
     {
+      "expectation": "What a box holds. `unbox(b)` without `take`, where `b` names a place, designates the content of the box as one more step of that place, like a field or an element. It is read where it is, the box keeps it and nothing is allocated. A Copy value may be copied out of it. Giving away an affine value needs `unbox(take b)`, which takes the content and uses up the box; without `take` it is O4002, or O4005 when `b` is only lent. ACC-002 applies to the content as to any other projection, so assigning `b`, taking it or passing it as `inout` while the content is read is O4004. The content MUST NOT be passed as `inout`, which is O4007. An operand that names no place, such as `unbox(box(x))`, is taken. Decision 0062.",
+      "id": "OBL-ACC-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "ACC-006"
+    },
+    {
       "expectation": "The default startup workflow MUST minimize time from installation to running, testing, and deploying a useful application while retaining explicit escape hatches.",
       "id": "OBL-ADOPT-001",
       "kind": "policy",

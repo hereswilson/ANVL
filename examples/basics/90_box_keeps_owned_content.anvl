@@ -1,0 +1,9 @@
+module main;
+
+fn keep(take name: text) -> usize !{} { text::byte_len(name) }
+
+fn main() -> usize !{alloc} {
+    let name = box("ada");
+    // The text belongs to the box. `unbox(take name)` would take it out.
+    keep(unbox(name))
+}

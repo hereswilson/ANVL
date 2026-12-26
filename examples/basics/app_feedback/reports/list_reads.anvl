@@ -10,7 +10,7 @@ fn main(n: usize) -> usize !{alloc, panic} {
     for i in 0..1000_usize { vec_push(inout list, i); };
     var sum = 0_usize;
     for i in 0..n {
-        match vec_get(inout list, i % 1000, same) {
+        match vec_get(list, i % 1000, same) {
             Option::Some(x) => { sum = sum + x; },
             Option::None => { },
         };

@@ -192,6 +192,13 @@ impl Emitter<'_> {
                     self.owned(OwnedPrimitive::NewText, &[&bytes, &len, "0", "0", &receipt]);
                 self.store_text(result, &bytes, &len, true);
             }
+            Op::Contents { result, boxed } => {
+                let code = layout::type_id(self.repr(boxed)).to_string();
+                let pointer = self.load("i64", &reg(boxed));
+                let address = self.owned(OwnedPrimitive::BoxAddress, &[&pointer, &code]);
+                let source = self.inst(format!("inttoptr i64 {address} to ptr"));
+                self.copy(&reg(result), &source, self.repr(result));
+            }
             Op::Unbox { result, boxed } => {
                 let code = layout::type_id(self.repr(boxed)).to_string();
                 let pointer = self.load("i64", &reg(boxed));

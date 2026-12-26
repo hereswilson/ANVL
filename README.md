@@ -188,6 +188,23 @@ If any way out leaves the variable empty, the error says so at that place. See
 [one that is refused](examples/basics/81_inout_value_not_given_back.anvl) and
 [Decision 0057](spec/decisions/0057-give-an-inout-value-back.md).
 
+### Read what a box holds
+
+```text
+fn sum(tree: Tree) -> i64 !{panic} {
+    match tree {
+        Tree::Leaf => 0,
+        Tree::Node(rest, n) => n + sum(unbox(rest)),
+    }
+}
+```
+
+`unbox(rest)` reads what the box holds and leaves it there, so `sum` can add up a tree
+that it was only lent. `unbox(take rest)` takes it out and uses up the box. What a box
+holds cannot be changed in place yet. See [an example](examples/basics/89_read_what_a_box_holds.anvl),
+[a program that prints a JSON value it was only lent](examples/basics/programs/12_json_value.anvl)
+and [Decision 0062](spec/decisions/0062-read-what-a-box-holds.md).
+
 ### See which callers might change
 
 Try a stricter lower bound on a temporary copy of the telemetry validator.
@@ -581,8 +598,8 @@ module's scope. Compiled executables already include the library.
   `builder_finish(take out)`. The provisional
   `text::from_char` operation allocates one to four UTF-8 bytes.
 
-These implementations prioritize correct ownership. Lookups rebuild a tree
-path and can allocate. The [vector](library/tests/vec.anvl),
+These implementations prioritize correct ownership. A lookup only reads the
+collection. A change builds the path to its item again, which allocates. The [vector](library/tests/vec.anvl),
 [map](library/tests/map.anvl) and [builder](library/tests/builder.anvl)
 tests show the calls and edge cases.
 

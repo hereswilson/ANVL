@@ -638,6 +638,8 @@ pub enum PureOperation {
         signature: CanonicalType,
     },
     Unbox,
+    /// A view of what a box holds, as `ProjectField` is one of a record's field.
+    Contents,
     Binary(BinaryOperator),
     Unary(UnaryOperator),
     /// The integer after this one. It wraps, but a `for` loop only asks for the
@@ -2333,7 +2335,7 @@ impl VerifiedFunction {
                     continue;
                 };
                 match operation {
-                    PureOperation::Unbox => {
+                    PureOperation::Unbox | PureOperation::Contents => {
                         let [base] = arguments.as_ref() else {
                             return Err(AdmissionError::TypeMismatch);
                         };
@@ -3657,7 +3659,7 @@ impl<'graph> Lowerer<'graph> {
         // read still points into its own, so the expression around it does that.
         let field = matches!(
             self.graph.nodes()[node.get() as usize].operation(),
-            SemanticOp::ProjectField { .. }
+            SemanticOp::ProjectField { .. } | SemanticOp::Contents { .. }
         );
         if self.cleanup_scopes.len() > held && !(used && field) {
             if let CompileFlow::Open(block, _) = flow {
@@ -3738,6 +3740,7 @@ impl<'graph> Lowerer<'graph> {
                     SemanticOp::LocalRead { .. }
                         | SemanticOp::Index { .. }
                         | SemanticOp::ProjectField { .. }
+                        | SemanticOp::Contents { .. }
                 );
                 let source = *value;
                 let (current, mut value) = open_flow!(self.compile(source, block, environment)?);
@@ -4212,22 +4215,23 @@ impl<'graph> Lowerer<'graph> {
                 )?;
                 Ok(CompileFlow::Open(current, result))
             }
-            SemanticOp::ProjectField {
-                base,
-                field_ordinal,
-            } => {
+            SemanticOp::ProjectField { base, .. } | SemanticOp::Contents { operand: base } => {
+                let view = match executable.operation() {
+                    SemanticOp::ProjectField { field_ordinal, .. } => PureOperation::ProjectField {
+                        field_ordinal: *field_ordinal,
+                    },
+                    _ => PureOperation::Contents,
+                };
                 let nested = matches!(
                     self.graph.nodes()[base.get() as usize].operation(),
-                    SemanticOp::ProjectField { .. }
+                    SemanticOp::ProjectField { .. } | SemanticOp::Contents { .. }
                 );
                 let (current, base) = open_flow!(self.compile(*base, block, environment)?);
                 let result = self.emit(
                     current,
                     node,
                     Operation::Pure {
-                        operation: PureOperation::ProjectField {
-                            field_ordinal: *field_ordinal,
-                        },
+                        operation: view,
                         arguments: Box::new([base]),
                         result_type: ty.clone(),
                     },
@@ -4722,6 +4726,7 @@ impl<'graph> Lowerer<'graph> {
                         SemanticOp::LocalRead { .. }
                             | SemanticOp::Index { .. }
                             | SemanticOp::ProjectField { .. }
+                            | SemanticOp::Contents { .. }
                     );
                     let source = *initializer;
                     let CompileFlow::Open(next, mut initializer) =
@@ -5132,7 +5137,7 @@ impl<'graph> Lowerer<'graph> {
         // Reading a field gives a view of a value that its record still owns.
         let field = matches!(
             self.graph.nodes()[scrutinee.get() as usize].operation(),
-            SemanticOp::ProjectField { .. }
+            SemanticOp::ProjectField { .. } | SemanticOp::Contents { .. }
         );
         let (mut cursor, scrutinee) = open_flow!(self.compile(scrutinee, block, environment)?);
         let cleanup_depth = self.cleanup_scopes.len();
@@ -5835,7 +5840,9 @@ impl<'graph> Lowerer<'graph> {
                 } => pending.extend(fields_in_evaluation_order.iter().map(|(_, value)| *value)),
                 SemanticOp::ProjectField { base, .. } => pending.push(*base),
                 SemanticOp::ConstructVariant { payload, .. } => pending.extend(*payload),
-                SemanticOp::Unbox { operand } => pending.push(*operand),
+                SemanticOp::Unbox { operand } | SemanticOp::Contents { operand } => {
+                    pending.push(*operand);
+                }
                 SemanticOp::TextQuery { text, index, .. } => {
                     pending.push(*text);
                     pending.extend(*index);
@@ -9600,7 +9607,7 @@ fn valid_pure_operation(
             types.len() == 1
                 && result_type == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool))
         }
-        PureOperation::Unbox => {
+        PureOperation::Unbox | PureOperation::Contents => {
             types.len() == 1
                 && matches!(types[0], SsaType::Language(CanonicalType::Nominal { arguments, .. }) if arguments.len() == 1 && result_type == &SsaType::Language(arguments[0].clone()))
         }
@@ -10086,6 +10093,7 @@ fn pattern_borrow_origins(
             if let Operation::Pure {
                 operation:
                     PureOperation::ProjectField { .. }
+                    | PureOperation::Contents
                     | PureOperation::PatternProject { .. }
                     | PureOperation::FunctionView { .. },
                 arguments,
@@ -10160,7 +10168,7 @@ fn view_owners(
         for instruction in &block.instructions {
             budget.charge()?;
             if let Operation::Pure {
-                operation: PureOperation::ProjectField { .. },
+                operation: PureOperation::ProjectField { .. } | PureOperation::Contents,
                 arguments,
                 ..
             } = instruction.operation()

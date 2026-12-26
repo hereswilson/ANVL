@@ -708,6 +708,10 @@ pub enum SemanticOp {
     Unbox {
         operand: NodeIndex,
     },
+    /// Read what a box holds. The box keeps it.
+    Contents {
+        operand: NodeIndex,
+    },
     Move {
         binder: BinderId,
     },
@@ -757,6 +761,7 @@ impl SemanticOp {
             | Self::ArrayRepeat { seed: value, .. }
             | Self::Copy { operand: value }
             | Self::Unbox { operand: value }
+            | Self::Contents { operand: value }
             | Self::ReplaceDrop { value, .. }
             | Self::Loop { body: value }
             | Self::Propagate { operand: value, .. }
@@ -3463,10 +3468,9 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*operand),
                 ),
-            SemanticOp::Unbox { operand } => self.push(Continuation::Unbox).map_or_else(
-                |limit| Step::Signal(Signal::Limit(limit)),
-                |_| Step::Control(*operand),
-            ),
+            SemanticOp::Unbox { operand } | SemanticOp::Contents { operand } => {
+                self.wait(Continuation::Unbox, *operand)
+            }
             SemanticOp::ContractCheck {
                 phase,
                 ordinal,

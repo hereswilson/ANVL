@@ -2864,7 +2864,7 @@ fn pure_operation(
                 target,
             }
         }
-        PureOperation::Unbox => {
+        PureOperation::Unbox | PureOperation::Contents => {
             let RuntimeValue::LogicalBox { value, .. } = arguments.into_vec().remove(0) else {
                 unreachable!("verified unbox")
             };
