@@ -1,0 +1,836 @@
+use check::is_step;
+use contents::{Use, allows};
+use lexer::Kind;
+use members::{argument_list, argument_value, called_name};
+use owners::{
+    ANY_ELEMENT, begin_use, CHANGES, COPIED, declare, ELEMENT, find_contents, find_place, Flow,
+    is_empty, is_in_box, is_told, is_used, kept, known_number, leave, LENT, Mark, mark, meet, OWNED,
+    Owning, PART, READ_ONLY, read_place, RESULT_PLACE, set_empty, set_full, stops, VARIABLE,
+    variable_of,
+};
+use parser::Syntax;
+use tables::{
+    Mistake, NEVER, NONE, Pieces, State, Types, UNKNOWN, Words, find_member, find_part, last_part, replaced, report,
+};
+
+// What happens to the value of an expression. `Unused` only reads it, for a statement. A
+// `Branch` gives its value up to something that only reads it.
+enum Need { Read, Unused, Branch, Own, Take, }
+
+pub fn check_ownership(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
+) !{panic} {
+    var marks = [Mark { kind: 0, from: 0, value: 0 }; 8192];
+    var flow = Flow { empty: [0; 4], told: [0; 4], runs: true };
+    let none = Flow { empty: [0; 4], told: [0; 4], runs: false };
+    var o = Owning {
+        function: node, variables: 0, marks: 0, active: NONE, outside: 0, breaks: none, continues: none
+    };
+    words[usize(RESULT_PLACE)].bits = VARIABLE | READ_ONLY;
+    words[usize(RESULT_PLACE)].value = u64(RESULT_PLACE);
+    words[usize(RESULT_PLACE)].owner = NONE;
+    let list = find_part(pieces, node, Syntax::ParameterList);
+    var parameter = if list == NONE { NONE } else { pieces[usize(list)].part };
+    while parameter != NONE {
+        let piece = pieces[usize(parameter)];
+        let name = usize(pieces[usize(find_part(pieces, usize(parameter), Syntax::Identifier))].first);
+        let mode = match words[usize(piece.first)].kind {
+            Kind::KwInout => LENT | CHANGES, Kind::KwTake => OWNED, _ => READ_ONLY,
+        };
+        let copied = if allows(pieces, words, inout types, inout s, words[name].ty, Use::Copy) { COPIED } else { 0 };
+        declare(inout words, inout o, inout flow, name, mode | copied, u32(name));
+        parameter = piece.after;
+    };
+    let block = usize(find_part(pieces, node, Syntax::Block));
+    if walk_block(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, block, Need::Own) {
+        let value = last_part(pieces, block);
+        let ends = value != NONE && pieces[usize(value)].kind == Syntax::Expression;
+        gives_back(inout pieces, words, o, flow, if ends { usize(value) } else { block });
+    };
+    walk_ensures(inout pieces, inout words, inout types, inout s, inout marks, inout o, flow);
+}
+
+// ---- Variables ----
+
+fn owns(need: Need) -> bool !{} { need == Need::Branch || need == Need::Own || need == Need::Take }
+
+fn of_branch(need: Need) -> Need !{} { if need == Need::Read { Need::Branch } else { need } }
+
+// Use a variable. The result is whether that is right.
+fn use_variable(
+    inout pieces: Pieces, words: Words, marks: [Mark; 8192], o: Owning, inout flow: Flow,
+    node: usize, name: usize, need: Need
+) -> bool !{panic} {
+    let variable = variable_of(words, name);
+    if variable == NONE { return true; };
+    let word = words[usize(variable)];
+    let copied = word.bits & COPIED != 0;
+    if is_told(flow, word.owner) { return false; };
+    if is_empty(flow, word.owner) {
+        set_empty(inout flow, word.owner, true);
+        return wrong(inout pieces, node, Mistake::Empty);
+    };
+    if copied { return true; };
+    // An `inout` parameter can be taken if it gets a new value before the function returns.
+    if owns(need) && word.bits & (OWNED | LENT) == 0 { return wrong(inout pieces, node, Mistake::OnlyLent); };
+    if need == Need::Own || need == Need::Branch { return wrong(inout pieces, node, Mistake::NeedsTake); };
+    if need == Need::Take {
+        if is_used(marks, o, u32(word.value), true) { return wrong(inout pieces, node, Mistake::InUse); };
+        set_empty(inout flow, word.owner, false);
+    };
+    true
+}
+
+fn wrong(inout pieces: Pieces, node: usize, mistake: Mistake) -> bool !{panic} {
+    report(inout pieces, node, mistake, NONE, NONE);
+    false
+}
+
+// The caller owns every `inout` value again when the function returns, so none is empty.
+fn gives_back(inout pieces: Pieces, words: Words, o: Owning, flow: Flow, exit: usize) -> bool !{panic} {
+    if !flow.runs { return true; };
+    let list = find_part(pieces, o.function, Syntax::ParameterList);
+    var parameter = if list == NONE { NONE } else { pieces[usize(list)].part };
+    while parameter != NONE {
+        let piece = pieces[usize(parameter)];
+        // `inout name`
+        if words[usize(piece.first)].kind == Kind::KwInout {
+            let slot = words[usize(piece.first) + 1].owner;
+            if is_empty(flow, slot) && !is_told(flow, slot) { return wrong(inout pieces, exit, Mistake::Empty); };
+        };
+        parameter = piece.after;
+    };
+    true
+}
+
+// Each `ensures` reads what is left when the function returns.
+fn walk_ensures(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, flow: Flow
+) -> bool !{panic} {
+    if !flow.runs { return true; };
+    var after = flow;
+    var valid = true;
+    var part = pieces[o.function].part;
+    while part != NONE {
+        let piece = pieces[usize(part)];
+        if piece.kind == Syntax::ContractClause && words[usize(piece.first)].kind == Kind::KwEnsures {
+            let right = walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout after,
+                usize(piece.part), Need::Read
+            );
+            valid = valid && right;
+        };
+        part = piece.after;
+    };
+    valid
+}
+
+// ---- Statements ----
+
+fn walk_block(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, need: Need
+) -> bool !{panic} {
+    let count = o.variables;
+    var valid = true;
+    var part = pieces[node].part;
+    while part != NONE && flow.runs {
+        let piece = pieces[usize(part)];
+        let before = o.marks;
+        let right = if piece.kind == Syntax::Statement {
+            walk_statement(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(piece.part)
+            )
+        } else {
+            walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(part), need)
+        };
+        valid = valid && right;
+        // A value that is only read stays in its variable. That must not be gone by then.
+        if piece.kind == Syntax::Expression && valid && flow.runs && need == Need::Read {
+            let found = read_place(pieces, words, inout types, inout s, inout marks, inout o, usize(part));
+            if found.place != NONE && found.variable > pieces[node].first && found.variable < pieces[node].end {
+                valid = wrong(inout pieces, usize(part), Mistake::OnlyLent);
+            };
+        };
+        o.marks = before;
+        part = piece.after;
+    };
+    leave(inout o, inout flow, count);
+    valid
+}
+
+fn walk_statement(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    let piece = pieces[node];
+    match piece.kind {
+        Syntax::LetStatement => walk_binding(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::VarStatement => walk_binding(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::AssignmentStatement => walk_assignment(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::ExpressionStatement => walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(piece.part),
+            Need::Unused
+        ),
+        _ => {
+            // `return`, `break` and `continue`.
+            var valid = piece.part == NONE || walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(piece.part),
+                Need::Own
+            );
+            if piece.kind == Syntax::ReturnStatement {
+                valid = valid && gives_back(inout pieces, words, o, flow, node);
+                let kept_word = walk_ensures(
+                    inout pieces, inout words, inout types, inout s, inout marks, inout o, flow
+                );
+                valid = valid && kept_word;
+            };
+            if !valid { return false; };
+            let left = kept(flow, o.outside);
+            if piece.kind == Syntax::BreakStatement { o.breaks = meet(o.breaks, left); };
+            if piece.kind == Syntax::ContinueStatement { o.continues = meet(o.continues, left); };
+            flow.runs = false;
+            true
+        },
+    }
+}
+
+fn walk_binding(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    let pattern = usize(pieces[node].part);
+    let value = usize(last_part(pieces, node));
+    if !walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, Need::Own) {
+        return false;
+    };
+    // `_` has no parts.
+    if pieces[pattern].part == NONE { return true; };
+    let name = usize(pieces[pattern].first);
+    let changes = if pieces[node].kind == Syntax::VarStatement { CHANGES } else { 0 };
+    let copied = if allows(pieces, words, inout types, inout s, pieces[value].ty, Use::Copy) { COPIED } else { 0 };
+    declare(inout words, inout o, inout flow, name, OWNED | changes | copied, u32(name));
+    true
+}
+
+fn walk_assignment(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    let place = usize(pieces[node].part);
+    let value = usize(pieces[place].after);
+    if !walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, Need::Own) {
+        return false;
+    };
+    let root = usize(pieces[place].part);
+    let variable = variable_of(words, usize(pieces[root].first));
+    if variable == NONE { return wrong(inout pieces, place, Mistake::NotChangeable); };
+    let word = words[usize(variable)];
+    if word.bits & READ_ONLY != 0 { return wrong(inout pieces, place, Mistake::OnlyRead); };
+    if word.bits & CHANGES == 0 { return wrong(inout pieces, place, Mistake::NotChangeable); };
+    let projects = pieces[root].after != NONE;
+    if projects && is_empty(flow, word.owner) {
+        if is_told(flow, word.owner) { return false; };
+        set_empty(inout flow, word.owner, true);
+        return wrong(inout pieces, place, Mistake::Empty);
+    };
+    var changed = u32(word.value);
+    var part = pieces[root].after;
+    while part != NONE {
+        let step = usize(part);
+        if pieces[step].kind == Syntax::Identifier {
+            changed = mark(inout marks, inout o, PART, changed, u64(words[usize(pieces[step].first)].spelling));
+        } else {
+            walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, step, Need::Read);
+            let index = known_number(pieces, words, step);
+            changed = match index {
+                Option::Some(number) => mark(inout marks, inout o, ELEMENT, changed, number),
+                Option::None => mark(inout marks, inout o, ANY_ELEMENT, changed, 0),
+            };
+        };
+        part = pieces[step].after;
+    };
+    // An argument before this one or a pattern may still be reading it.
+    if is_used(marks, o, changed, true) { return wrong(inout pieces, place, Mistake::InUse); };
+    set_full(inout flow, word.owner);
+    true
+}
+
+// ---- Expressions ----
+
+// Follow an expression and what it does to the variables. The result is whether all of
+// it is right.
+fn walk(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, expression: usize, need: Need
+) -> bool !{panic} {
+    if !flow.runs { return true; };
+    var node = expression;
+    while is_step(pieces, node) { node = usize(pieces[node].part); };
+    let ty = pieces[expression].ty;
+    let piece = pieces[node];
+    if piece.part == NONE { return true; };
+    let part = usize(piece.part);
+    match piece.kind {
+        // `panic` and `assert`.
+        Syntax::Primary => {
+            let valid = walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, part, Need::Read
+            );
+            if valid && words[usize(piece.first)].kind == Kind::KwPanic { flow.runs = false; };
+            valid
+        },
+        Syntax::PathPrimary => walk_path(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node, need
+        ),
+        Syntax::Postfix => {
+            let valid = walk_postfix(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node, ty, need
+            );
+            if !valid || !has_suffix(pieces, node, Syntax::TrySuffix) { return valid; };
+            // `?` can return.
+            gives_back(inout pieces, words, o, flow, node) && walk_ensures(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, flow
+            )
+        },
+        Syntax::Unary => {
+            var inner = need;
+            for i in piece.first..pieces[part].first {
+                if words[usize(i)].kind == Kind::KwTake { inner = Need::Take; }
+                else if inner != Need::Take { inner = Need::Read; };
+            };
+            walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, part, inner)
+        },
+        Syntax::TupleOrGroup => {
+            if pieces[part].after == NONE && words[usize(pieces[part].end)].kind != Kind::Comma {
+                return walk(
+                    inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, part, need
+                );
+            };
+            walk_parts(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node)
+        },
+        Syntax::ArrayExpression => walk_parts(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::ArrayRepeatExpression => walk_parts(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::Block => walk_block(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node, need
+        ),
+        Syntax::IfExpression => walk_if(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node, need
+        ),
+        Syntax::MatchExpression => walk_match(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node, need
+        ),
+        Syntax::LoopExpression => walk_loop(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::WhileExpression => walk_loop(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::ForExpression => walk_loop(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        ),
+        Syntax::Literal => true,
+        _ => walk_binary(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node),
+    }
+}
+
+// The parts of a tuple or an array, which keeps each of them.
+fn walk_parts(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    var part = pieces[node].part;
+    while part != NONE {
+        let value = usize(part);
+        part = pieces[value].after;
+        let right = pieces[value].kind != Syntax::Expression || walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, Need::Own
+        );
+        if !right { return false; };
+    };
+    true
+}
+
+fn walk_path(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, need: Need
+) -> bool !{panic} {
+    let path = usize(pieces[node].part);
+    let record = pieces[path].after;
+    if record == NONE {
+        return use_variable(inout pieces, words, marks, o, inout flow, node, usize(pieces[path].end) - 1, need);
+    };
+    var part = pieces[usize(record)].part;
+    while part != NONE {
+        let field = usize(part);
+        let value = pieces[usize(pieces[field].part)].after;
+        // Without a value, the field takes the variable with its name.
+        let right = if value == NONE {
+            let name = usize(pieces[field].first);
+            use_variable(inout pieces, words, marks, o, inout flow, field, name, Need::Own)
+        } else {
+            walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(value),
+                Need::Own
+            )
+        };
+        if !right { return false; };
+        part = pieces[field].after;
+    };
+    true
+}
+
+fn has_suffix(pieces: Pieces, node: usize, kind: Syntax) -> bool !{panic} { find_part(pieces, node, kind) != NONE }
+
+fn walk_postfix(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, ty: u32, need: Need
+) -> bool !{panic} {
+    let first = usize(pieces[node].part);
+    // `?` takes its value apart, so it needs all of it.
+    let inner = if has_suffix(pieces, node, Syntax::TrySuffix) { Need::Own } else { need };
+    let contents = find_contents(pieces, words, inout types, inout s, inout marks, inout o, node);
+    if contents.place != NONE && (!owns(need) || allows(pieces, words, inout types, inout s, ty, Use::Copy)) {
+        let call = usize(pieces[first].after);
+        let value = argument_value(pieces, argument_list(pieces, call));
+        let right = walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, Need::Read
+        );
+        let indexed = walk_indices(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node
+        );
+        return right && indexed;
+    };
+    if has_suffix(pieces, node, Syntax::CallSuffix) {
+        var valid = walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, first, Need::Read
+        );
+        // Whether a field follows the last call.
+        var projects = false;
+        var link = pieces[first].after;
+        while link != NONE {
+            let suffix = usize(link);
+            let kind = pieces[suffix].kind;
+            if kind == Syntax::FieldSuffix { projects = true; };
+            if kind == Syntax::CallSuffix {
+                projects = false;
+                let right = walk_call(
+                    inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node, suffix
+                );
+                valid = valid && right;
+                if right && ty == NEVER { flow.runs = false; };
+            };
+            if kind == Syntax::IndexSuffix {
+                let index = usize(pieces[suffix].part);
+                let right = walk(
+                    inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, index, Need::Read
+                );
+                valid = valid && right;
+            };
+            link = pieces[suffix].after;
+        };
+        let kept_whole = projects && owns(inner) && !allows(pieces, words, inout types, inout s, ty, Use::Copy);
+        if valid && kept_whole { return wrong(inout pieces, node, Mistake::OnlyPart); };
+        return valid;
+    };
+    let projects = has_suffix(pieces, node, Syntax::FieldSuffix) || has_suffix(pieces, node, Syntax::IndexSuffix);
+    if !projects {
+        return walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, first, inner);
+    };
+    let name = called_name(pieces, first);
+    let variable = if name == NONE { NONE } else { variable_of(words, usize(name)) };
+    let whole = if variable != NONE {
+        use_variable(inout pieces, words, marks, o, inout flow, node, usize(name), Need::Read)
+    } else {
+        walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, first, Need::Read)
+    };
+    let indexed = walk_indices(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, node);
+    if !whole || !indexed { return false; };
+    if !owns(inner) { return true; };
+    let part = projected_type(pieces, words, inout types, inout s, node);
+    if allows(pieces, words, inout types, inout s, part, Use::Copy) { return true; };
+    let lent = variable != NONE && words[usize(variable)].bits & READ_ONLY != 0;
+    wrong(inout pieces, node, if lent { Mistake::OnlyLent }
+        else if variable == NONE || inner == Need::Take { Mistake::OnlyPart } else { Mistake::NeedsTake })
+}
+
+fn walk_indices(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    var valid = true;
+    var link = pieces[node].part;
+    while link != NONE {
+        let suffix = pieces[usize(link)];
+        if suffix.kind == Syntax::IndexSuffix {
+            let right = walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(suffix.part),
+                Need::Read
+            );
+            valid = valid && right;
+        };
+        link = suffix.after;
+    };
+    valid
+}
+
+// The type of the field or element before a `?`.
+fn projected_type(pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize) -> u32 !{panic} {
+    var link = pieces[node].part;
+    var ty = pieces[usize(link)].ty;
+    link = pieces[usize(link)].after;
+    while link != NONE {
+        let suffix = pieces[usize(link)];
+        let whole = types[usize(ty)];
+        if suffix.kind == Syntax::IndexSuffix { ty = whole.of; };
+        if suffix.kind == Syntax::FieldSuffix {
+            let name = usize(pieces[usize(suffix.part)].first);
+            let field = find_member(words, whole.of, name);
+            if field == NONE { return UNKNOWN; };
+            ty = replaced(inout types, inout s, words[usize(field)].ty, whole.parts);
+        };
+        link = suffix.after;
+    };
+    ty
+}
+
+// A call uses what it reads or changes until it returns.
+fn walk_call(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, call: usize
+) -> bool !{panic} {
+    let before = o.active;
+    var valid = true;
+    // A case or a conversion has no type. It keeps its arguments.
+    let function = pieces[call].wanted;
+    let direct = pieces[call].found != NONE;
+    if function != NONE && !direct && find_part(pieces, node, Syntax::CallSuffix) == u32(call) {
+        let callee = find_place(pieces, words, inout types, inout s, inout marks, inout o, node, u32(call));
+        if callee.place != NONE {
+            if is_used(marks, o, callee.place, false) { valid = wrong(inout pieces, call, Mistake::InUse); }
+            else { begin_use(inout marks, inout o, callee.place, false); };
+        };
+    };
+    var parameter = if function == NONE { 0 } else { types[usize(function)].parts };
+    var told = false;
+    var part = argument_list(pieces, call);
+    while part != NONE && flow.runs {
+        let argument = usize(part);
+        let value = argument_value(pieces, part);
+        let mode = if parameter == 0 { 2 } else { types[usize(parameter)].size };
+        if parameter != 0 { parameter = types[usize(parameter)].parts; };
+        part = pieces[argument].after;
+        let need = if mode == 2 { Need::Own } else { Need::Read };
+        let right = walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, need
+        );
+        valid = valid && right;
+        if mode == 2 || !right { continue; };
+        let changes = mode == 1;
+        var found = find_place(pieces, words, inout types, inout s, inout marks, inout o, value, NONE);
+        if found.panics { flow.runs = false; continue; };
+        if changes {
+            let bits = if found.place == NONE { 0 } else { words[usize(found.variable)].bits };
+            let mistake = if bits & READ_ONLY != 0 { Mistake::OnlyRead } else { Mistake::NotChangeable };
+            // What a box holds can only be read in place so far.
+            if bits & CHANGES == 0 || is_in_box(marks, found.place) {
+                valid = wrong(inout pieces, argument, mistake);
+                continue;
+            };
+        } else if found.place == NONE {
+            // A block can end by reading a variable. The call reads that one.
+            found = read_place(pieces, words, inout types, inout s, inout marks, inout o, value);
+        };
+        if found.place == NONE { continue; };
+        if is_used(marks, o, found.place, changes) {
+            if !told { wrong(inout pieces, argument, Mistake::InUse); };
+            told = true;
+            valid = false;
+        } else { begin_use(inout marks, inout o, found.place, changes); };
+    };
+    o.active = before;
+    valid
+}
+
+fn walk_binary(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    let kind = pieces[node].kind;
+    let first = usize(pieces[node].part);
+    let before = o.active;
+    var valid = walk(
+        inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, first, Need::Read
+    );
+    // `==` reads its left side where it is stored. So the right side cannot change it.
+    if valid && kind == Syntax::Equality {
+        let kept_place = read_place(pieces, words, inout types, inout s, inout marks, inout o, first);
+        if kept_place.place != NONE { begin_use(inout marks, inout o, kept_place.place, false); };
+    };
+    var part = pieces[first].after;
+    while part != NONE {
+        let entry = flow;
+        let right = walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(part), Need::Read
+        );
+        valid = valid && right;
+        // The right side of `&&` and `||` may not run.
+        if kind == Syntax::LogicalAnd || kind == Syntax::LogicalOr { flow = meet(entry, flow); };
+        o.active = before;
+        part = pieces[usize(part)].after;
+    };
+    valid
+}
+
+fn walk_if(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, need: Need
+) -> bool !{panic} {
+    let condition = usize(pieces[node].part);
+    let one = usize(pieces[condition].after);
+    let other = pieces[one].after;
+    let given = of_branch(need);
+    let asked = walk(
+        inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, condition, Need::Read
+    );
+    let entry = flow;
+    let right = walk_block(
+        inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, one, given
+    );
+    let after = flow;
+    flow = entry;
+    var valid = asked && right;
+    if other != NONE {
+        let last = if pieces[usize(other)].kind == Syntax::Block {
+            walk_block(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(other), given
+            )
+        } else {
+            walk_if(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(other), given
+            )
+        };
+        valid = valid && last;
+    };
+    flow = meet(after, flow);
+    valid
+}
+
+fn walk_match(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, need: Need
+) -> bool !{panic} {
+    let subject = usize(pieces[node].part);
+    let source = find_place(pieces, words, inout types, inout s, inout marks, inout o, subject, NONE);
+    // A new value is taken apart if a name in a pattern gets something to own.
+    var takes = false;
+    if source.place == NONE {
+        var arm = pieces[subject].after;
+        while arm != NONE {
+            let pattern = usize(pieces[usize(arm)].part);
+            takes = takes || owns_part(pieces, words, inout types, inout s, pattern);
+            arm = pieces[usize(arm)].after;
+        };
+    };
+    var valid = walk(
+        inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, subject,
+        if takes { Need::Own } else { Need::Read }
+    );
+    var rest = flow;
+    var after = stops(flow);
+    var arm = pieces[subject].after;
+    while arm != NONE {
+        let count = o.variables;
+        let active = o.active;
+        let marked = o.marks;
+        let pattern = usize(pieces[usize(arm)].part);
+        flow = rest;
+        bind(
+            pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, pattern, source.place,
+            if takes { OWNED } else { 0 }
+        );
+        var value = usize(pieces[pattern].after);
+        if words[usize(pieces[pattern].end)].kind == Kind::KwIf {
+            // Until the condition is true, the names only borrow.
+            if takes { lend(pieces, inout words, pattern, true); };
+            let right = walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, Need::Read
+            );
+            valid = valid && right;
+            rest = meet(rest, kept(flow, count));
+            if takes { lend(pieces, inout words, pattern, false); };
+            value = usize(pieces[value].after);
+        };
+        let right = walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, of_branch(need)
+        );
+        valid = valid && right;
+        leave(inout o, inout flow, count);
+        o.active = active;
+        o.marks = marked;
+        after = meet(after, flow);
+        arm = pieces[usize(arm)].after;
+    };
+    flow = after;
+    valid
+}
+
+// Whether a name in the pattern stands for something that is owned.
+fn owns_part(pieces: Pieces, words: Words, inout types: Types, inout s: State, pattern: usize) -> bool !{panic} {
+    for i in pattern + 1 - usize(pieces[pattern].size)..pattern + 1 {
+        let name = bound_name(pieces, i);
+        if name != NONE && !allows(pieces, words, inout types, inout s, words[usize(name)].ty, Use::Copy) {
+            return true;
+        };
+    };
+    false
+}
+
+// The name that a piece of a pattern declares, if it is one that does.
+fn bound_name(pieces: Pieces, node: usize) -> u32 !{panic} {
+    let piece = pieces[node];
+    let part = if piece.part == NONE { return NONE; } else { pieces[usize(piece.part)] };
+    let plain = piece.kind == Syntax::Pattern && part.kind == Syntax::Identifier;
+    let short = piece.kind == Syntax::FieldPattern && part.after == NONE;
+    if plain || short { piece.first } else { NONE }
+}
+
+fn lend(pieces: Pieces, inout words: Words, pattern: usize, lent: bool) !{panic} {
+    for i in pattern + 1 - usize(pieces[pattern].size)..pattern + 1 {
+        let name = bound_name(pieces, i);
+        if name != NONE {
+            let bits = words[usize(name)].bits;
+            words[usize(name)].bits = if lent { bits & ~OWNED } else { bits | OWNED };
+        };
+    };
+}
+
+// Declare the names of a pattern. Each stands for a part of `place`, if there is one, and
+// that is being read as long as the name is there.
+fn bind(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize, place: u32, owned: u32
+) !{panic} {
+    let name = bound_name(pieces, node);
+    if name != NONE {
+        let ty = words[usize(name)].ty;
+        let copied = if allows(pieces, words, inout types, inout s, ty, Use::Copy) { COPIED } else { 0 };
+        let lent = if place == NONE { 0 } else { READ_ONLY };
+        declare(
+            inout words, inout o, inout flow, usize(name), owned | copied | lent,
+            if place == NONE { name } else { place }
+        );
+        if place != NONE { begin_use(inout marks, inout o, place, false); };
+        return;
+    };
+    let piece = pieces[node];
+    var part = piece.part;
+    var count = 0_u64;
+    while part != NONE {
+        let inner = pieces[usize(part)];
+        let field = inner.kind == Syntax::FieldPattern;
+        if inner.kind == Syntax::Pattern || field {
+            let numbered = piece.kind == Syntax::TuplePattern || piece.kind == Syntax::VariantPattern;
+            let step = if field { u64(words[usize(inner.first)].spelling) } else { count + 4294967296 };
+            let within = place != NONE && (field || numbered);
+            let here = if within { mark(inout marks, inout o, PART, place, step) } else { place };
+            bind(pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(part), here, owned);
+            count = count + 1;
+        } else if inner.kind != Syntax::Path {
+            bind(
+                pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, usize(part), place, owned
+            );
+        };
+        part = inner.after;
+    };
+}
+
+// A loop goes over its body until nothing new is empty at its start. A mistake ends that,
+// because another pass would find mistakes that are not there.
+fn walk_loop(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, inout flow: Flow, node: usize
+) -> bool !{panic} {
+    let kind = pieces[node].kind;
+    let block = usize(last_part(pieces, node));
+    var valid = true;
+    // Both ends of a range are read once.
+    if kind == Syntax::ForExpression {
+        var part = pieces[node].part;
+        while part != NONE {
+            let end = usize(part);
+            part = pieces[end].after;
+            if pieces[end].kind == Syntax::Expression {
+                valid = walk(
+                    inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, end, Need::Read
+                );
+                if !valid { return false; };
+            };
+        };
+        if !flow.runs { return true; };
+    };
+    let entry = flow;
+    let none = stops(kept(flow, 0));
+    var start = flow;
+    var ends = none;
+    loop {
+        flow = start;
+        if kind == Syntax::WhileExpression {
+            let condition = usize(pieces[node].part);
+            let right = walk(
+                inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, condition,
+                Need::Read
+            );
+            valid = valid && right;
+        };
+        let around = o;
+        o.outside = o.variables;
+        o.breaks = none;
+        o.continues = none;
+        // Each pass has a new counter.
+        if kind == Syntax::ForExpression { count_up(pieces, inout words, inout o, inout flow, node); };
+        let right = walk_block(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, block, Need::Unused
+        );
+        valid = valid && right;
+        ends = meet(ends, o.breaks);
+        let back = meet(o.continues, flow);
+        o = around;
+        // A `loop` only starts again if something leads back to it.
+        if kind == Syntax::LoopExpression && !back.runs { break; };
+        let next = meet(entry, back);
+        let same = next == start;
+        start = next;
+        if same || !valid { break; };
+    };
+    flow = start;
+    if kind == Syntax::LoopExpression { flow = ends; return valid; };
+    if kind == Syntax::WhileExpression {
+        let condition = usize(pieces[node].part);
+        let right = walk(
+            inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, condition, Need::Read
+        );
+        valid = valid && right;
+    };
+    flow = meet(ends, flow);
+    valid
+}
+
+fn count_up(pieces: Pieces, inout words: Words, inout o: Owning, inout flow: Flow, node: usize) !{panic} {
+    // `for i in`, or `_` in its place.
+    let name = usize(pieces[node].first) + 1;
+    if words[name].kind == Kind::Identifier {
+        declare(inout words, inout o, inout flow, name, OWNED | COPIED, u32(name));
+    };
+}

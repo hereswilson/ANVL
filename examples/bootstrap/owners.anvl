@@ -1,0 +1,396 @@
+use contents::{Use, allows};
+use lexer::Kind;
+use members::{argument_list, argument_value, called_name};
+use names::Meaning;
+use parser::Syntax;
+use tables::{
+    BOX, Form, NONE, Pieces, State, Types, UNKNOWN, Words, find_member, find_part, last_part, replaced,
+};
+
+// Who owns each value. A text, a box and whatever holds one belong to one variable at a
+// time. `take` gives such a value away, and then the variable is empty until it gets a new
+// one. What is only lent cannot be given away, and what is being read cannot change.
+//
+// This follows a function in the order in which it runs. Where several ways meet, a
+// variable is empty if it is empty on any of them.
+
+// What is true at one point of the function: which variables are empty, and which of these
+// have been reported. There is one bit for each variable that can be empty. `runs` is
+// whether the function can get here.
+pub struct Flow { pub empty: [u128; 4], pub told: [u128; 4], pub runs: bool, }
+
+const MOST: u32 = 512;
+
+// How many variables have a bit, and how many marks there are. `active` is the newest
+// access that is still going on. What leaves the innermost loop meets in `breaks` and
+// `continues`, where the first `outside` variables still exist.
+pub struct Owning {
+    pub function: usize, pub variables: u32, pub marks: u32, pub active: u32,
+    pub outside: u32, pub breaks: Flow, pub continues: Flow,
+}
+
+// A place is a variable, known by its token, or a mark that is a part of the place `from`.
+// An access to a place is a mark too, and `from` is the one before it.
+pub struct Mark { pub kind: u32, pub from: u32, pub value: u64, }
+
+const MARKS: u32 = 65537;
+
+// A part has the spelling of its field, or its number in a tuple or a case.
+pub const PART: u32 = 1;
+pub const ELEMENT: u32 = 2;
+pub const ANY_ELEMENT: u32 = 3;
+const CONTENTS: u32 = 4;
+const READING: u32 = 5;
+const CHANGING: u32 = 6;
+
+// What `bits` says about a variable. One that is lent has READ_ONLY or LENT.
+pub const VARIABLE: u32 = 1;
+pub const COPIED: u32 = 2;
+pub const OWNED: u32 = 4;
+pub const CHANGES: u32 = 8;
+pub const READ_ONLY: u32 = 16;
+pub const LENT: u32 = 32;
+
+// In an `ensures`, `result` has no token that declares it.
+pub const RESULT_PLACE: u32 = 65536;
+
+// What an expression names: a place, and the variable that it starts with. `panics` is an
+// element that the array does not have.
+pub struct Named { pub place: u32, pub variable: u32, pub ty: u32, pub panics: bool, }
+
+const NOTHING: Named = Named { place: NONE, variable: NONE, ty: UNKNOWN, panics: false };
+
+pub fn declare(inout words: Words, inout o: Owning, inout flow: Flow, name: usize, bits: u32, place: u32) !{panic} {
+    words[name].bits = bits | VARIABLE;
+    words[name].value = u64(place);
+    words[name].owner = NONE;
+    if bits & COPIED != 0 { return; };
+    if o.variables == MOST { panic("too many variables own a value here"); };
+    words[name].owner = o.variables;
+    o.variables = o.variables + 1;
+}
+
+// The first `count` variables stay. The others are gone.
+pub fn leave(inout o: Owning, inout flow: Flow, count: u32) !{panic} {
+    o.variables = count;
+    flow = kept(flow, count);
+}
+
+pub fn kept(flow: Flow, count: u32) -> Flow !{panic} {
+    var less = flow;
+    for i in 0..4_u32 {
+        let here = if count <= i * 128 { 0 } else { count - i * 128 };
+        if here < 128 {
+            let mask = (1_u128 << here) - 1;
+            less.empty[usize(i)] = flow.empty[usize(i)] & mask;
+            less.told[usize(i)] = flow.told[usize(i)] & mask;
+        };
+    };
+    less
+}
+
+pub fn is_empty(flow: Flow, variable: u32) -> bool !{panic} {
+    variable != NONE && flow.empty[usize(variable / 128)] >> (variable % 128) & 1 == 1
+}
+
+pub fn is_told(flow: Flow, variable: u32) -> bool !{panic} {
+    variable != NONE && flow.told[usize(variable / 128)] >> (variable % 128) & 1 == 1
+}
+
+// A variable that is empty, and maybe reported.
+pub fn set_empty(inout flow: Flow, variable: u32, told: bool) !{panic} {
+    let i = usize(variable / 128);
+    let bit = 1_u128 << (variable % 128);
+    flow.empty[i] = flow.empty[i] | bit;
+    if told { flow.told[i] = flow.told[i] | bit; };
+}
+
+pub fn set_full(inout flow: Flow, variable: u32) !{panic} {
+    if variable == NONE { return; };
+    let i = usize(variable / 128);
+    let others = ~(1_u128 << (variable % 128));
+    flow.empty[i] = flow.empty[i] & others;
+    flow.told[i] = flow.told[i] & others;
+}
+
+// Where two ways meet. One that is never taken does not count.
+pub fn meet(one: Flow, other: Flow) -> Flow !{panic} {
+    if !one.runs { return other; };
+    if !other.runs { return one; };
+    var both = one;
+    for i in 0..4_usize {
+        both.empty[i] = one.empty[i] | other.empty[i];
+        both.told[i] = one.told[i] | other.told[i];
+    };
+    both
+}
+
+pub fn stops(flow: Flow) -> Flow !{} {
+    var stopped = flow;
+    stopped.runs = false;
+    stopped
+}
+
+// The variable that a name stands for, or NONE for an item or something built in.
+pub fn variable_of(words: Words, name: usize) -> u32 !{panic} {
+    match words[name].meaning {
+        Meaning::Named(declared) => if words[usize(declared)].bits & VARIABLE != 0 { declared } else { NONE },
+        Meaning::Result => RESULT_PLACE,
+        _ => NONE,
+    }
+}
+
+pub fn mark(inout marks: [Mark; 8192], inout o: Owning, kind: u32, from: u32, value: u64) -> u32 !{panic} {
+    if o.marks == 8192 { panic("too many places are in use here"); };
+    marks[usize(o.marks)] = Mark { kind: kind, from: from, value: value };
+    o.marks = o.marks + 1;
+    MARKS + o.marks - 1
+}
+
+// `call` is a call that comes after the place, or NONE.
+pub fn find_place(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, expression: usize, call: u32
+) -> Named !{panic} {
+    var node = expression;
+    loop {
+        let piece = pieces[node];
+        if piece.part == NONE { return NOTHING; };
+        let part = pieces[usize(piece.part)];
+        if piece.kind == Syntax::PathPrimary || (piece.kind == Syntax::Postfix && part.after != NONE) { break; };
+        // `(a)` names what `a` names, but `(a,)` and `take a` make a new value.
+        let group = piece.kind == Syntax::TupleOrGroup && words[usize(part.end)].kind == Kind::RightParen;
+        let same = part.first == piece.first && part.end == piece.end;
+        if part.after != NONE || !(group || same) || piece.kind == Syntax::Block { return NOTHING; };
+        node = usize(piece.part);
+    };
+    if pieces[node].kind == Syntax::PathPrimary {
+        let variable = if pieces[usize(pieces[node].part)].after != NONE { NONE }
+            else { variable_of(words, usize(pieces[node].end) - 1) };
+        if variable == NONE { return NOTHING; };
+        let word = words[usize(variable)];
+        return Named { place: u32(word.value), variable: variable, ty: word.ty, panics: false };
+    };
+    let first = usize(pieces[node].part);
+    var link = pieces[first].after;
+    var found = find_contents(pieces, words, inout types, inout s, inout marks, inout o, node);
+    if found.place != NONE { link = pieces[usize(link)].after; }
+    else { found = find_place(pieces, words, inout types, inout s, inout marks, inout o, first, NONE); };
+    if found.place == NONE { return found; };
+    while link != NONE && link != call {
+        let suffix = pieces[usize(link)];
+        let whole = types[usize(found.ty)];
+        match suffix.kind {
+            Syntax::FieldSuffix => {
+                let name = usize(pieces[usize(suffix.part)].first);
+                let field = if whole.form == Form::Declared { find_member(words, whole.of, name) } else { NONE };
+                if field == NONE { return NOTHING; };
+                found.place = mark(inout marks, inout o, PART, found.place, u64(words[name].spelling));
+                found.ty = replaced(inout types, inout s, words[usize(field)].ty, whole.parts);
+            },
+            Syntax::IndexSuffix => {
+                if whole.form != Form::Array { return NOTHING; };
+                let index = known_number(pieces, words, usize(suffix.part));
+                match index {
+                    Option::Some(value) => {
+                        if value >= whole.size {
+                            return Named { place: NONE, variable: NONE, ty: UNKNOWN, panics: true };
+                        };
+                        found.place = mark(inout marks, inout o, ELEMENT, found.place, value);
+                    },
+                    Option::None => { found.place = mark(inout marks, inout o, ANY_ELEMENT, found.place, 0); },
+                };
+                found.ty = whole.of;
+            },
+            _ => { return NOTHING; },
+        };
+        link = suffix.after;
+    };
+    found
+}
+
+// `unbox(b)` without `take`, when only fields or elements of it follow. It names what the
+// box holds.
+pub fn find_contents(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, node: usize
+) -> Named !{panic} {
+    let first = usize(pieces[node].part);
+    let call = pieces[first].after;
+    if call == NONE || !is_unbox(pieces, words, first) || pieces[usize(call)].kind != Syntax::CallSuffix {
+        return NOTHING;
+    };
+    var link = pieces[usize(call)].after;
+    while link != NONE {
+        let kind = pieces[usize(link)].kind;
+        if kind != Syntax::FieldSuffix && kind != Syntax::IndexSuffix { return NOTHING; };
+        link = pieces[usize(link)].after;
+    };
+    let value = argument_value(pieces, argument_list(pieces, usize(call)));
+    var found = find_place(pieces, words, inout types, inout s, inout marks, inout o, value, NONE);
+    let whole = types[usize(found.ty)];
+    if found.place == NONE || whole.form != Form::Known || whole.of != BOX { return NOTHING; };
+    found.place = mark(inout marks, inout o, CONTENTS, found.place, 0);
+    found.ty = types[usize(whole.parts)].of;
+    found
+}
+
+fn is_unbox(pieces: Pieces, words: Words, primary: usize) -> bool !{panic} {
+    let name = called_name(pieces, primary);
+    name != NONE && words[usize(name)].meaning == Meaning::BuiltIn && words[usize(name)].known == 3
+}
+
+// The number that an index certainly has. A constant has the one of its value.
+pub fn known_number(pieces: Pieces, words: Words, expression: usize) -> Option<u64> !{panic} {
+    let piece = pieces[expression];
+    let word = words[usize(piece.first)];
+    if piece.kind == Syntax::IntegerLiteral { return Option::Some(word.value); };
+    if piece.kind == Syntax::PathPrimary {
+        return match words[usize(piece.end) - 1].meaning {
+            Meaning::Named(name) => {
+                let item = words[usize(name)].node;
+                let constant = item != NONE && pieces[usize(item)].kind == Syntax::ConstDecl;
+                if !constant { return Option::None; };
+                known_number(pieces, words, usize(find_part(pieces, usize(item), Syntax::Expression)))
+            },
+            _ => Option::None,
+        };
+    };
+    if piece.part == NONE { return Option::None; };
+    let part = pieces[usize(piece.part)];
+    if part.after == NONE {
+        if part.first != piece.first || part.end != piece.end { return Option::None; };
+        return known_number(pieces, words, usize(piece.part));
+    };
+    let combined = piece.kind == Syntax::Additive || piece.kind == Syntax::Multiplicative
+        || piece.kind == Syntax::Shift || piece.kind == Syntax::BitAnd || piece.kind == Syntax::BitOr
+        || piece.kind == Syntax::BitXor;
+    if !combined { return Option::None; };
+    var value = match known_number(pieces, words, usize(piece.part)) {
+        Option::Some(number) => number,
+        Option::None => { return Option::None; },
+    };
+    var before = part;
+    while before.after != NONE {
+        let right = match known_number(pieces, words, usize(before.after)) {
+            Option::Some(number) => number,
+            Option::None => { return Option::None; },
+        };
+        value = match combine(words[usize(before.end)].kind, value, right) {
+            Option::Some(number) => number,
+            Option::None => { return Option::None; },
+        };
+        before = pieces[usize(before.after)];
+    };
+    Option::Some(value)
+}
+
+fn combine(operator: Kind, left: u64, right: u64) -> Option<u64> !{panic} {
+    match operator {
+        Kind::Plus => u64::checked_from(u128(left) + u128(right)),
+        Kind::Minus => if left < right { Option::None } else { Option::Some(left - right) },
+        Kind::Star => u64::checked_from(u128(left) * u128(right)),
+        Kind::Slash => if right == 0 { Option::None } else { Option::Some(left / right) },
+        Kind::Percent => if right == 0 { Option::None } else { Option::Some(left % right) },
+        Kind::Ampersand => Option::Some(left & right),
+        Kind::Pipe => Option::Some(left | right),
+        Kind::Caret => Option::Some(left ^ right),
+        Kind::ShiftLeft => {
+            if right >= 64 { Option::None } else { Option::Some(u64::wrapping_from(u128(left) << right)) }
+        },
+        Kind::ShiftRight => if right >= 64 { Option::None } else { Option::Some(left >> right) },
+        _ => Option::None,
+    }
+}
+
+// Whether one of the two places can be a part of the other.
+fn overlaps(marks: [Mark; 8192], left: u32, right: u32) -> bool !{panic} {
+    var one = left;
+    var other = right;
+    let deep = depth(marks, one);
+    let deeper = depth(marks, other);
+    for _ in deeper..deep { one = marks[usize(one - MARKS)].from; };
+    for _ in deep..deeper { other = marks[usize(other - MARKS)].from; };
+    while one != other {
+        // Two variables.
+        if one < MARKS { return false; };
+        let first = marks[usize(one - MARKS)];
+        let second = marks[usize(other - MARKS)];
+        let known = first.kind == second.kind && (first.kind == PART || first.kind == ELEMENT);
+        if known && first.value != second.value { return false; };
+        one = first.from;
+        other = second.from;
+    };
+    true
+}
+
+fn depth(marks: [Mark; 8192], place: u32) -> u32 !{panic} {
+    var count = 0_u32;
+    var at = place;
+    while at >= MARKS {
+        count = count + 1;
+        at = marks[usize(at - MARKS)].from;
+    };
+    count
+}
+
+// Whether something is reading this place or changing it. Several may read it at once.
+pub fn is_used(marks: [Mark; 8192], o: Owning, place: u32, changes: bool) -> bool !{panic} {
+    var access = o.active;
+    while access != NONE {
+        let here = marks[usize(access - MARKS)];
+        if (changes || here.kind == CHANGING) && overlaps(marks, u32(here.value), place) { return true; };
+        access = here.from;
+    };
+    false
+}
+
+// Read or change a place until the end of a call or a comparison.
+pub fn begin_use(inout marks: [Mark; 8192], inout o: Owning, place: u32, changes: bool) !{panic} {
+    let before = o.active;
+    o.active = mark(inout marks, inout o, if changes { CHANGING } else { READING }, before, u64(place));
+}
+
+// The place of a value that is owned and only read, also when blocks stand around it.
+pub fn read_place(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout marks: [Mark; 8192], inout o: Owning, expression: usize
+) -> Named !{panic} {
+    var node = expression;
+    loop {
+        let found = find_place(pieces, words, inout types, inout s, inout marks, inout o, node, NONE);
+        if found.place != NONE {
+            let copied = allows(pieces, words, inout types, inout s, found.ty, Use::Copy);
+            return if copied { NOTHING } else { found };
+        };
+        let value = block_value(pieces, words, node);
+        if value == NONE { return NOTHING; };
+        node = usize(value);
+    }
+}
+
+// The last expression of a block, if this is one.
+fn block_value(pieces: Pieces, words: Words, expression: usize) -> u32 !{panic} {
+    var node = expression;
+    while pieces[node].kind != Syntax::Block {
+        let piece = pieces[node];
+        if piece.part == NONE || pieces[usize(piece.part)].after != NONE { return NONE; };
+        let part = pieces[usize(piece.part)];
+        // Only parentheses may stand around it.
+        for i in piece.first..part.first { if words[usize(i)].kind != Kind::LeftParen { return NONE; }; };
+        for i in part.end..piece.end { if words[usize(i)].kind != Kind::RightParen { return NONE; }; };
+        node = usize(piece.part);
+    };
+    let value = last_part(pieces, node);
+    if value == NONE || pieces[usize(value)].kind != Syntax::Expression { NONE } else { value }
+}
+
+pub fn is_in_box(marks: [Mark; 8192], place: u32) -> bool !{panic} {
+    var at = place;
+    while at >= MARKS {
+        let here = marks[usize(at - MARKS)];
+        if here.kind == CONTENTS { return true; };
+        at = here.from;
+    };
+    false
+}

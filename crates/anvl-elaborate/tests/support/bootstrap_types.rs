@@ -1,5 +1,6 @@
-//! The type of each expression: types.anvl against hand-worked answers, against the
-//! acceptance pairs, and against the Rust checker on the examples and on its own files.
+//! The type of each expression and the owner of each value: types.anvl against hand-worked
+//! answers, against the acceptance pairs, and against the Rust checker on the examples and
+//! on its own files.
 use super::bootstrap_names::checker::{self, Checked};
 use super::{
     BUILDER, LEXER, NAMES, NFC, PARSER, PLACES, RECOVER, TARGET, budget, measure, run,
@@ -27,8 +28,18 @@ const TYPES: &[u8] = include_bytes!("../../../../examples/bootstrap/types.anvl")
 const INTERFACE: &[u8] = include_bytes!("../../../../examples/bootstrap/interface.anvl");
 const MAP: &[u8] = include_bytes!("../../../../library/map.anvl");
 const VEC: &[u8] = include_bytes!("../../../../library/vec.anvl");
-const PARTS: [ModuleSource; 9] = modules!(
-    "tables", "written", "check", "members", "patterns", "contents", "coverage", "growth", "files"
+const PARTS: [ModuleSource; 11] = modules!(
+    "tables",
+    "written",
+    "check",
+    "members",
+    "patterns",
+    "contents",
+    "coverage",
+    "growth",
+    "files",
+    "ownership",
+    "owners"
 );
 
 fn modules() -> Vec<ModuleSource<'static>> {
@@ -54,6 +65,17 @@ fn compile(main: &[u8], modules: &[ModuleSource<'static>]) -> Compilation<()> {
         NonZeroUsize::MIN,
     )
     .unwrap()
+}
+
+/// Do this for each item, with a few threads. The results keep the order.
+fn each<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    std::thread::scope(|scope| {
+        let parts = items.chunks(items.len().div_ceil(8));
+        let runs = parts.map(|part| scope.spawn(|| part.iter().map(&work).collect::<Vec<_>>()));
+        let runs: Vec<_> = runs.collect();
+        let results = runs.into_iter().flat_map(|run| run.join().unwrap());
+        results.collect()
+    })
 }
 
 type Span = (usize, usize);
@@ -475,10 +497,273 @@ const WRONG: &[(&str, &str)] = &[
     ),
 ];
 
+/// The same for who owns a value.
+const WRONG_OWNERS: &[(&str, &str)] = &[
+    // One owner at a time.
+    (
+        "fn main() -> usize !{} { let a = \"x\"; let b = take a; text::byte_len(a) }",
+        "O4001 a",
+    ),
+    (
+        "fn main() -> usize !{} { let a = \"x\"; let b = a; text::byte_len(b) }",
+        "O4002 a",
+    ),
+    (
+        "fn f(a: text) -> text !{} { a } fn main() -> usize !{} { text::byte_len(f(\"a\")) }",
+        "O4005 a",
+    ),
+    (
+        "struct P { a: text, } fn main() -> usize !{} { let p = P { a: \"x\" }; let b = take p.a; 1 }",
+        "O4006 p.a",
+    ),
+    (
+        "fn f(take t: (text, text)) -> usize !{} { match t { (a, b) => text::byte_len(a), } } fn main() -> usize !{} { let a = \"x\"; f((take a, a)) }",
+        "O4001 a",
+    ),
+    (
+        "struct P { a: text, n: u32, } fn main() -> u32 !{} { let p = P { a: \"x\", n: 5 }; let q = p.n; let r = take p.n; let s = p.a; q }",
+        "O4002 p.a",
+    ),
+    (
+        "struct P { a: text, n: u32, } fn f() -> P !{} { P { a: \"x\", n: 5 } } fn main() -> u32 !{} { let q = f().n; let s = f().a; q }",
+        "O4006 f().a",
+    ),
+    (
+        "fn main() -> usize !{} { let a = \"x\"; let b = take a; let c = text::byte_len(a) + text::byte_len(a); text::byte_len(a) + c }",
+        "O4001 a",
+    ),
+    // What can change.
+    (
+        "fn f(a: u32) !{} { a = 5; } fn main() -> u32 !{} { f(1); 1 }",
+        "O4003 a",
+    ),
+    (
+        "fn main() -> u32 !{} { let a = 1_u32; a = 2; a }",
+        "O4007 a",
+    ),
+    (
+        "const A: u32 = 5; fn main() -> u32 !{} { A = 6; 1 }",
+        "O4007 A",
+    ),
+    (
+        "struct P { a: u32, t: text, } fn main() -> u32 !{} { var p = P { a: 1, t: \"x\" }; let q = take p; p.a = 5; 1 }",
+        "O4001 p.a",
+    ),
+    // What is being read stays as it is.
+    (
+        "fn f(inout a: u32, inout b: u32) !{} { a = b; } fn main() -> u32 !{} { var a = 1_u32; f(inout a, inout a); a }",
+        "O4004 inout a",
+    ),
+    (
+        "struct P { a: u32, b: u32, } fn f(inout a: u32, b: u32) !{} { a = b; } fn main() -> u32 !{} { var p = P { a: 1, b: 2 }; f(inout p.a, p.a); p.a }",
+        "O4004 p.a",
+    ),
+    (
+        "const A: usize = 1; const B: usize = A * 2 - 1; fn f(inout a: u32, b: u32) !{} { a = b; } fn main() -> u32 !{panic} { var p = [1_u32, 2]; f(inout p[A], p[B]); f(inout p[A - 1], p[B]); p[0] }",
+        "O4004 p[B]",
+    ),
+    (
+        "fn f(inout a: u32, b: u32) !{} { a = b; } fn main(i: usize) -> u32 !{panic} { var p = [1_u32, 2]; f(inout p[i], p[1]); p[0] }",
+        "O4004 p[1]",
+    ),
+    (
+        "fn f(a: text, b: u32) -> u32 !{} { b } fn main() -> u32 !{} { var e = \"x\"; f(e, { e = \"y\"; 5 }) }",
+        "O4004 e",
+    ),
+    (
+        "fn main() -> bool !{} { let a = \"x\"; a == { let b = take a; take b } }",
+        "O4004 a",
+    ),
+    (
+        "fn main() -> usize !{} { var e = Option::Some(\"x\"); match e { Option::Some(t) => { e = Option::None; text::byte_len(t) }, Option::None => 0, } }",
+        "O4004 e",
+    ),
+    (
+        "struct T { f: fn(inout T2, u32) -> u32 !{}, n: u32, } struct T2 { n: u32, } fn g(inout t: T2, n: u32) -> u32 !{} { n } fn main() -> u32 !{} { var t = T2 { n: 1 }; let f = g; f(inout t, t.n) }",
+        "O4004 t.n",
+    ),
+    (
+        "fn f(a: text, inout b: text) !{} { b = \"z\"; } fn main() -> usize !{} { var e = \"x\"; f({ e }, inout e); 1 }",
+        "O4004 inout e",
+    ),
+    // A variable is empty if it is on any way there.
+    (
+        "fn main(c: bool) -> usize !{} { let a = \"x\"; if c { let b = take a; }; text::byte_len(a) }",
+        "O4001 a",
+    ),
+    (
+        "fn g(take a: text) -> bool !{} { true } fn main(c: bool) -> usize !{} { let a = \"x\"; let d = c && g(take a); text::byte_len(a) }",
+        "O4001 a",
+    ),
+    (
+        "fn main() -> usize !{panic} { let a = \"x\"; for i in 0..3_u32 { let b = take a; }; 1 }",
+        "O4001 a",
+    ),
+    (
+        "fn main(n: u32) -> usize !{panic} { var a = \"x\"; for i in 0..n { for j in 0..n { let b = take a; if j == 1 { break; }; a = take b; }; }; 1 }",
+        "O4001 a",
+    ),
+    (
+        "fn main(n: u32) -> usize !{panic} { var a = \"x\"; for i in 0..n { let b = take a; if i == 1 { continue; }; a = take b; }; 1 }",
+        "O4001 a",
+    ),
+    (
+        "fn main(c: bool) -> usize !{} { let a = \"x\"; loop { if c { let b = take a; break; }; }; text::byte_len(a) }",
+        "O4001 a",
+    ),
+    (
+        "fn g(take a: text) -> bool !{} { false } fn main() -> usize !{} { let a = \"x\"; while g(take a) { }; 1 }",
+        "O4001 a",
+    ),
+    (
+        "enum E { A(text), B, } fn main() -> usize !{} { match E::A(\"x\") { E::A(t) if { let u = take t; true } => 1, _ => 2, } }",
+        "O4005 t",
+    ),
+    (
+        "fn main() -> usize !{} { text::byte_len({ let e = \"x\"; e }) }",
+        "O4005 e",
+    ),
+    // Boxes, contracts, and what the caller gets back.
+    (
+        "fn main() -> usize !{alloc} { let b = box(\"x\"); let c = unbox(b); 1 }",
+        "O4002 b",
+    ),
+    (
+        "fn f(b: Box<text>) -> text !{} { unbox(b) } fn main() -> usize !{alloc} { text::byte_len(f(box(\"x\"))) }",
+        "O4005 b",
+    ),
+    (
+        "fn f(inout a: u32) !{} { a = 1; } fn main() -> u32 !{alloc} { var b = box(5_u32); f(inout unbox(b)); 1 }",
+        "O4007 inout unbox(b)",
+    ),
+    (
+        "fn f(take a: text) -> usize !{panic} ensures a != \"\"; { let b = take a; 1 } fn main() -> usize !{panic} { f(\"a\") }",
+        "O4001 a",
+    ),
+    (
+        "fn f(take a: text, c: bool) -> usize !{panic} ensures a != \"\"; { if c { let b = take a; return 2; }; 1 } fn main() -> usize !{panic} { f(\"a\", true) }",
+        "O4001 a",
+    ),
+    (
+        "fn f(inout a: text) !{} { let b = take a; } fn main() -> u32 !{} { var a = \"x\"; f(inout a); 1 }",
+        "O4001 { let b = take a; }",
+    ),
+    (
+        "fn g() -> Result<u32, bool> !{} { Result::Ok(1) } fn f(inout a: text) -> Result<u32, bool> !{} { let b = take a; let n = g()?; a = \"y\"; Result::Ok(n) } fn main() -> u32 !{} { 1 }",
+        "O4001 g()?",
+    ),
+];
+
+const LOOPS: &str = "fn keep(take t: text) -> usize !{} { text::byte_len(t) }
+fn main(n: u32) -> usize !{alloc, panic} {
+    var word = \"a\";
+    var sum = 0_usize;
+    for i in 0..n {
+        let old = take word;
+        if i == 3 { word = \"b\"; continue; };
+        word = text::concat(old, \"x\");
+        if text::byte_len(word) > 5 { sum = sum + keep(take word); word = \"c\"; break; };
+    };
+    while text::byte_len(word) < 9 {
+        let more = text::concat(word, word);
+        word = take more;
+    };
+    let last = loop {
+        let next = text::clone(word);
+        if sum > 2 { break take next; };
+        sum = sum + 1;
+    };
+    sum + keep(take last) + text::byte_len(word)
+}
+";
+
+const GUARDS: &str = "enum Node { Leaf(text), Pair { left: text, right: text, }, Empty, }
+fn make(n: u32) -> Node !{} { if n == 0 { Node::Leaf(\"a\") } else if n == 1 { Node::Pair { left: \"b\", right: \"c\" } } else { Node::Empty } }
+fn pick(n: u32) -> text !{alloc} {
+    match make(n) {
+        Node::Leaf(word) if text::byte_len(word) > 3 => take word,
+        Node::Leaf(word) => text::concat(word, \"!\"),
+        Node::Pair { left, right } => { let both = text::concat(left, right); take both },
+        _ => \"none\",
+    }
+}
+fn look(node: Node) -> usize !{panic} {
+    match node { Node::Leaf(word) => text::byte_len(word), Node::Pair { left: l, right: _ } if text::byte_len(l) == 1 => 5, _ => 0, }
+}
+fn main() -> usize !{alloc, panic} {
+    let node = make(1);
+    let size = look(node);
+    let moved = take node;
+    size + look(moved) + text::byte_len(pick(0))
+}
+";
+
+const BOXES: &str = "enum List { End, More(u32, Box<List>), }
+struct Pair { one: Box<text>, two: u32, }
+fn sum(list: List) -> u32 !{panic} { match list { List::End => 0, List::More(n, rest) => n + sum(unbox(rest)), } }
+fn push(take list: List, n: u32) -> List !{alloc} { List::More(n, box(take list)) }
+fn main() -> u32 !{alloc, panic} {
+    var list = List::End;
+    list = push(take list, 4);
+    list = push(take list, 5);
+    let pair = Pair { one: box(\"ab\"), two: 7 };
+    let held = box(pair.two);
+    let size = text::byte_len(unbox(pair.one));
+    let word = box(\"xyz\");
+    let whole = unbox(take word);
+    sum(list) + unbox(held) + (if size == 2 && text::byte_len(whole) == 3 { 1 } else { 0 })
+}
+";
+
+const ENSURES: &str = "struct Pair { a: u32, t: text, }
+fn grow(inout word: text, take more: text, n: u32) -> u32 !{alloc, panic}
+    requires more != \"\";
+    ensures word != \"\" && result > n;
+{
+    let old = take word;
+    word = text::concat(old, more);
+    n + 1
+}
+fn give(take word: text, n: u32) -> text !{panic} ensures result != \"q\"; ensures n < 9; { if word == \"\" { return \"x\"; }; take word }
+fn first(inout word: text) -> Result<char, text> !{alloc, panic} ensures word != \"\";
+{
+    let old = take word;
+    word = text::clone(old);
+    let c = match text::scalar_at(old, 0) { Option::Some(c) => c, Option::None => { return Result::Err(take old); }, };
+    let sure: Result<char, text> = Result::Ok(c);
+    let sure2 = (take sure)?;
+    Result::Ok(sure2)
+}
+fn main() -> usize !{alloc, panic} {
+    var word = \"ab\";
+    let n = grow(inout word, \"cd\", 5);
+    let given = give(take word, n);
+    word = \"z\";
+    match first(inout word) { Result::Ok(_) => text::byte_len(word), Result::Err(e) => text::byte_len(e) + text::byte_len(given), }
+}
+";
+
+const STEPS: &str = "struct Item { key: u32, name: text, next: Option<Box<Item>>, }
+fn chain(n: u32) -> Option<Box<Item>> !{alloc, panic} { if n == 0 { Option::None } else { Option::Some(box(Item { key: n, name: \"i\", next: chain(n - 1) })) } }
+fn total(item: Option<Box<Item>>) -> u32 !{panic} { match item { Option::Some(inner) => unbox(inner).key + total(unbox(inner).next), Option::None => 0, } }
+fn drop_first(take item: Option<Box<Item>>) -> Option<Box<Item>> !{} { match take item { Option::Some(inner) => match unbox(take inner) { Item { next, .. } => take next, }, Option::None => Option::None, } }
+fn name(item: Option<Box<Item>>) -> text !{alloc} { match item { Option::Some(inner) => text::clone(unbox(inner).name), Option::None => \"\", } }
+fn main() -> u32 !{alloc, panic} {
+    var list = chain(4);
+    var sum = total(list);
+    let first = name(list);
+    while total(list) > 3 { list = drop_first(take list); sum = sum + 1; };
+    let rest = take list;
+    if first == \"i\" { sum = sum + total(rest); } else { list = take rest; };
+    sum
+}
+";
+
 #[test]
 fn mistakes_are_found_where_they_are() {
     let compiled = compiled();
-    for (source, expected) in WRONG {
+    let all: Vec<_> = WRONG.iter().chain(WRONG_OWNERS).collect();
+    each(&all, |(source, expected)| {
         let found = described(source, &run(&compiled, source, 0));
         let wrong = found
             .iter()
@@ -494,7 +779,7 @@ fn mistakes_are_found_where_they_are() {
         let Some((theirs, place)) = theirs.first() else {
             let known = expected.starts_with("CLI") || source.contains(": _");
             assert!(known, "{source}");
-            continue;
+            return;
         };
         let (code, _) = expected.split_once(' ').unwrap();
         assert_eq!(theirs, code, "{source}");
@@ -503,7 +788,7 @@ fn mistakes_are_found_where_they_are() {
             place.is_empty() || expected.ends_with(place),
             "{source}: {place}"
         );
-    }
+    });
 }
 
 macro_rules! pair {
@@ -530,7 +815,9 @@ fn the_first_self_host_checks_pass() {
     for ((right, wrong), expected) in [
         (pair!("01_field"), "T3001 .kind"),
         (pair!("02_payload"), "T3003 11_u16"),
+        (pair!("03_take"), "O4001 spelling"),
         (pair!("06_case"), "N2001 Delim::End"),
+        (pair!("07_branch"), "O4001 word"),
     ] {
         assert_eq!(differs(&[("main", right)], &run(&compiled, right, 0)), None);
         let found = described(wrong, &run(&compiled, wrong, 0));
@@ -540,9 +827,9 @@ fn the_first_self_host_checks_pass() {
     }
 }
 
-/// These need who owns a value, what a function does, or constant values.
+/// These need what a function does, or constant values.
 fn is_later(code: &str) -> bool {
-    matches!(code, "N2002" | "N2004" | "N2006" | "C6001") || code.starts_with(['O', 'E', 'K'])
+    matches!(code, "N2002" | "N2004" | "N2006" | "C6001") || code.starts_with(['E', 'K'])
 }
 
 /// What the ANVL and the Rust checker do not agree on in the first of these files.
@@ -636,13 +923,18 @@ fn an_import_has_the_types_of_its_file() {
             OFFSETS,
         ],
     ];
+    let mut orders = Vec::new();
     for files in programs {
         for first in 0..files.len() {
             let mut files = files.to_vec();
             files.swap(0, first);
-            assert_eq!(differs(&files, &run(&compiled, &joined(&files), 0)), None);
+            orders.push(files);
         }
     }
+    each(&orders, |files| {
+        let output = run(&compiled, &joined(files), 0);
+        assert_eq!(differs(files, &output), None);
+    });
     // A file can pass on what it imports, under another name too.
     let files = [
         (
@@ -790,20 +1082,13 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
         format!("{}\n{}", sources[first], rest.join("\n"))
     });
     let answers = compiled_answers(&inputs.collect::<Vec<_>>());
-    let wrong: Vec<_> = std::thread::scope(|scope| {
-        let compared = answers.iter().enumerate().map(|(first, answer)| {
-            let files: Vec<_> = used(first)
-                .into_iter()
-                .map(|file| (files[file].path, text(&files[file])))
-                .collect();
-            scope.spawn(move || Some(format!("{}: {}", files[0].0, differs(&files, answer)?)))
-        });
-        let compared: Vec<_> = compared.collect();
-        compared
-            .into_iter()
-            .filter_map(|run| run.join().unwrap())
-            .collect()
+    let numbered: Vec<_> = answers.iter().enumerate().collect();
+    let compared = each(&numbered, |&(first, answer)| {
+        let files = used(first).into_iter().map(|file| &files[file]);
+        let files: Vec<_> = files.map(|file| (file.path, text(file))).collect();
+        Some(format!("{}: {}", files[0].0, differs(&files, answer)?))
     });
+    let wrong: Vec<_> = compared.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     let lines: usize = answers.iter().map(|answer| answer.lines().count()).sum();
     assert!(lines > 20_000, "{lines}");
@@ -812,10 +1097,11 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
 #[test]
 fn types_cost_grows_with_the_file() {
     let compiled = compiled();
-    let costs = [20, 40, 80].map(|count| {
+    let costs = each(&[12, 24, 48], |&count| {
         let items = (0..count).map(|i| {
             format!(
                 "struct S{i} {{ a: u32, b: Option<(u32, bool)>, }} fn f{i}<T>(a: S{i}, take b: T) -> u32 !{{panic}} {{
+                    let d = text::clone(\"x\"); for i in 0..3_u32 {{ let e = text::clone(d); let f = take e; }};
                     let c = f{}(a, (a.a, true)); match a.b {{ Option::Some((s, _)) => s + c, Option::None => 1, }} }}\n",
                 i / 2
             )
@@ -972,21 +1258,23 @@ fn every_example_has_the_types_of_the_checker() {
     let sources: Vec<_> = files.iter().map(|(_, source)| source.clone()).collect();
     assert!(sources.len() > 600, "{}", sources.len());
     let answers = compiled_answers(&sources);
-    let compared = std::iter::zip(&files, &answers);
-    let compared = compared.filter_map(|((path, source), answer)| {
-        // The Rust checker does not know the names in the pattern of a `let`, and the
-        // ANVL parser stops at 24 levels.
+    let compared: Vec<_> = std::iter::zip(&files, &answers).collect();
+    let compared = each(&compared, |((path, source), answer)| {
+        // The Rust checker does not know the names in the pattern of a `let`, and refuses a
+        // shift by `unbox(b)` (items 18 and 45). The ANVL parser stops at 24 levels.
         let known = path.ends_with("app_feedback/reports/let_tuple.anvl")
+            || path.ends_with("app_feedback/reports/shift_by_unbox.anvl")
             || path.ends_with("log-analysis/kernel.anvl");
         let wrong = differs(&[("main", source)], answer).filter(|_| !known);
         wrong.map(|wrong| format!("{path}: {wrong}"))
     });
-    let wrong: Vec<_> = compared.collect();
+    let wrong: Vec<_> = compared.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Put something else in the place of each expression. Both checkers must find the same
-/// mistake first, or nothing if the program is still right.
+/// Put something else in the place of each expression, take away each `take` and `inout`,
+/// and put a `take` before each variable. Both checkers must find the same mistake first, or
+/// nothing if the program is still right.
 #[test]
 #[cfg_attr(
     not(anvl_native_sdk),
@@ -994,11 +1282,27 @@ fn every_example_has_the_types_of_the_checker() {
 )]
 fn every_wrong_value_is_found() {
     let mut changed = Vec::new();
+    let types = |source| match checker::types(&[("main", source)]) {
+        Some(Checked::Accepted((types, _))) => types.into_keys(),
+        _ => panic!("the program itself is right: {source}"),
+    };
+    for source in [LOOPS, GUARDS, BOXES, ENSURES, STEPS] {
+        for word in ["take ", "inout "] {
+            let found = source.match_indices(word);
+            changed.extend(found.map(|(at, _)| {
+                let rest = &source[at + word.len()..];
+                format!("{}{rest}", &source[..at])
+            }));
+        }
+        let is_name = |name: &str| name.chars().all(|c| c.is_alphanumeric() || c == '_');
+        let names = types(source).filter(|place| is_name(shown(source, *place)));
+        changed.extend(names.map(|(start, _)| {
+            let rest = source[start..].trim_start();
+            format!("{} take {rest}", &source[..start])
+        }));
+    }
     for source in [RECORDS, NUMBERS, GENERICS, CONTROL] {
-        let Some(Checked::Accepted((types, _))) = checker::types(&[("main", source)]) else {
-            panic!("the program itself is right");
-        };
-        for (start, end) in types.into_keys() {
+        for (start, end) in types(source) {
             for other in ["true", "5_u8", "\"x\"", "nobody", "Option::None"] {
                 changed.push(format!("{} {other}{}", &source[..start], &source[end..]));
             }
@@ -1006,14 +1310,11 @@ fn every_wrong_value_is_found() {
     }
     assert!(changed.len() > 500, "{}", changed.len());
     let answers = compiled_answers(&changed);
-    let compared = std::iter::zip(&changed, &answers);
-    let wrong: Vec<_> = compared
-        .filter_map(|(source, answer)| {
-            Some(format!(
-                "{}\n{source}",
-                differs(&[("main", source)], answer)?
-            ))
-        })
-        .collect();
+    let compared: Vec<_> = std::iter::zip(&changed, &answers).collect();
+    let compared = each(&compared, |(source, answer)| {
+        let wrong = differs(&[("main", source)], answer)?;
+        Some(format!("{wrong}\n{source}"))
+    });
+    let wrong: Vec<_> = compared.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

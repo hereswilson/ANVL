@@ -75,7 +75,7 @@ pub fn called_function(pieces: Pieces, words: Words, name: usize) -> u32 !{panic
 }
 
 // The last name of a path that is called, also in parentheses.
-fn called_name(pieces: Pieces, primary: usize) -> u32 !{panic} {
+pub fn called_name(pieces: Pieces, primary: usize) -> u32 !{panic} {
     var node = primary;
     loop {
         let piece = pieces[node];
@@ -103,6 +103,7 @@ fn call_name(
                 return convert(inout pieces, inout words, inout types, inout s, node, call, word.known - 3, 0);
             };
             let ty = known_function(inout types, inout s, word.known);
+            pieces[call].found = u32(name);
             check_call(inout pieces, inout words, inout types, inout s, node, call, ty, 1, wanted)
         },
         Meaning::Named(declared) => {
@@ -126,19 +127,20 @@ fn call_name(
             };
             let count = arity(pieces, usize(item));
             if count != 0 { pieces[node].calls = declared; };
+            pieces[call].found = u32(name);
             check_call(inout pieces, inout words, inout types, inout s, node, call, ty, count, wanted)
         },
         _ => UNKNOWN,
     }
 }
 
-fn argument_list(pieces: Pieces, call: usize) -> u32 !{panic} {
+pub fn argument_list(pieces: Pieces, call: usize) -> u32 !{panic} {
     let list = pieces[call].part;
     if list == NONE { NONE } else { pieces[usize(list)].part }
 }
 
 // The expression of an argument, which can have `inout` before it.
-fn argument_value(pieces: Pieces, argument: u32) -> usize !{panic} { usize(pieces[usize(argument)].part) }
+pub fn argument_value(pieces: Pieces, argument: u32) -> usize !{panic} { usize(pieces[usize(argument)].part) }
 
 fn check_arguments(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, list: u32, wanted: u32
@@ -167,6 +169,7 @@ fn check_call(
         check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
         return UNKNOWN;
     };
+    pieces[call].wanted = ty;
     var given = [UNKNOWN; 16];
     if wanted != NONE && !infer(types, function.of, wanted, inout given) {
         return report(inout pieces, node, Mistake::Mismatch, wanted, NONE);
@@ -195,7 +198,9 @@ fn check_call(
                 };
                 let got = check(inout pieces, inout words, inout types, inout s, value, hint);
                 if got == UNKNOWN { vague = true; };
-                if !infer(types, taken.of, got, inout given) {
+                // A loop without an end says nothing about a type parameter.
+                let nothing = marked && types[usize(taken.of)].open && pieces[value].ty == NEVER;
+                if nothing || !infer(types, taken.of, got, inout given) {
                     report(inout pieces, here, Mistake::Mismatch, NONE, got);
                 };
             };
@@ -216,6 +221,8 @@ fn check_call(
 fn is_generic_value(pieces: Pieces, words: Words, value: usize) -> bool !{panic} {
     let name = called_name(pieces, value);
     if name == NONE { return false; };
+    let word = words[usize(name)];
+    if word.meaning == Meaning::BuiltIn { return word.known <= 3; };
     let declared = called_function(pieces, words, usize(name));
     declared != NONE && arity(pieces, usize(words[usize(declared)].node)) != 0
 }
@@ -245,7 +252,6 @@ fn infer(types: Types, pattern: u32, ty: u32, inout given: [u32; 16]) -> bool !{
         if given[place] == UNKNOWN { given[place] = ty; };
         return given[place] == ty || ty == NEVER;
     };
-    if ty == NEVER { return true; };
     if whole.form != actual.form || (whole.parts == 0) != (actual.parts == 0) { return false; };
     let inner = whole.form == Form::Array || whole.form == Form::Function || whole.form == Form::Part;
     if inner && !infer(types, whole.of, actual.of, inout given) { return false; };
@@ -485,6 +491,7 @@ fn call_text(
     let place = if call == NONE { node } else { usize(pieces[node].part) };
     if ty == UNKNOWN { return report(inout pieces, place, Mistake::NoName, NONE, NONE); };
     if call == NONE { return fit(inout pieces, types, node, ty, wanted); };
+    pieces[usize(call)].found = known;
     check_call(inout pieces, inout words, inout types, inout s, node, usize(call), ty, 0, wanted)
 }
 
@@ -529,7 +536,11 @@ fn build_case(
         let expression = argument_value(pieces, argument);
         let ty = check(inout pieces, inout words, inout types, inout s, expression, hint);
         if ty == UNKNOWN { vague = true; };
-        if !infer(types, value.of, ty, inout given) { report(inout pieces, node, Mistake::Mismatch, NONE, ty); };
+        // A case keeps what it gets, so nothing is passed to it as `inout`.
+        let changes = words[usize(pieces[usize(argument)].first)].kind == Kind::KwInout;
+        if changes || !infer(types, value.of, ty, inout given) {
+            report(inout pieces, node, Mistake::Mismatch, NONE, ty);
+        };
         argument = pieces[usize(argument)].after;
         held = value.parts;
     };

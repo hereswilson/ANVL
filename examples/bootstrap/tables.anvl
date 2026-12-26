@@ -66,7 +66,8 @@ pub type Words = [Word; 65537];
 
 // A node of the tree, with its first part and the one that follows it in the same whole.
 // The use of a generic function has the name of that function in `calls`, and the list of
-// what its type parameters stand for in `given`.
+// what its type parameters stand for in `given`. The parentheses of a call keep the type of
+// the function in `wanted`, and in `found` its name if it is called by that.
 pub struct Piece {
     pub kind: Syntax, pub first: u32, pub end: u32, pub size: u32, pub part: u32, pub after: u32,
     pub ty: u32, pub mistake: Mistake, pub wanted: u32, pub found: u32, pub calls: u32, pub given: u32,
@@ -79,6 +80,7 @@ pub enum Mistake {
     Conversion, NoConversion, Range, Disagree, NotCallable, NotAnArray, NoReturn, NoOperator,
     NeedsType, Ignored, AliasCycle, NotATruth, NoResultYet, OutOfOrder, Endless, NotCopied,
     MissingCase, NeverReached, MoreEffects, Growing, OneName, Private,
+    Empty, NeedsTake, OnlyRead, InUse, OnlyLent, OnlyPart, NotChangeable,
 }
 
 // How many types there are, what the function returns, and what its innermost loop should

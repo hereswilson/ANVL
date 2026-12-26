@@ -222,7 +222,7 @@ pub fn check(
 }
 
 // The grammar has a node for every level of operators, even around a single operand.
-fn is_step(pieces: Pieces, node: usize) -> bool !{panic} {
+pub fn is_step(pieces: Pieces, node: usize) -> bool !{panic} {
     let piece = pieces[node];
     if piece.part == NONE || piece.kind == Syntax::PathPrimary { return false; };
     let part = pieces[usize(piece.part)];
@@ -579,7 +579,8 @@ fn check_binary(
         let right = usize(pieces[before].after);
         let sign = words[usize(pieces[before].end)].kind;
         let need = if logical { BOOL } else if shifts { count_type(pieces, words, right) } else { ty };
-        let other = if u32(right) == early { let known = pieces[right].ty; fit(inout pieces, types, right, known, need) }
+        let known = pieces[right].ty;
+        let other = if u32(right) == early { fit(inout pieces, types, right, known, need) }
             else { check(inout pieces, inout words, inout types, inout s, right, need) };
         let compared = level != Syntax::Equality || allows(pieces, words, inout types, inout s, ty, Use::Compare);
         let fits = (ty == UNKNOWN || takes(sign, ty)) && (!shifts || other == UNKNOWN || is_integer(other)) && compared;

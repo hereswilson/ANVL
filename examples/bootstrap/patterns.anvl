@@ -5,7 +5,7 @@ use members::known_values;
 use names::Meaning;
 use parser::Syntax;
 use tables::{
-    BOOL, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
+    BOOL, BOX, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
     count_parts, find_member, hides_fields, is_hidden, last_part, list_length, replaced, report,
 };
 
@@ -190,6 +190,38 @@ fn case_values(
     if values == 0 { 0 } else { replaced(inout types, inout s, values, whole.parts) }
 }
 
+// What is wrong with the name before the fields of a pattern, for a value of this type.
+fn record_mistake(pieces: Pieces, words: Words, types: Types, path: usize, ty: u32) -> Mistake !{panic} {
+    let name = usize(pieces[path].end) - 1;
+    let member = words[name].meaning == Meaning::Member;
+    let named = words[if member { name - 2 } else { name }];
+    let whole = types[usize(ty)];
+    var same = false;
+    var unknown = false;
+    match named.meaning {
+        Meaning::Named(token) => {
+            // An import that leads nowhere.
+            if words[usize(token)].node == NONE { return Mistake::Nothing; };
+            same = whole.form == Form::Declared && whole.of == token;
+        },
+        Meaning::BuiltIn => {
+            unknown = named.known < OPTION;
+            same = whole.form == Form::Known && whole.of == named.known;
+        },
+        // A function has a name too.
+        _ => { unknown = words[usize(named.spelling)].item == NONE; },
+    };
+    if ty == UNKNOWN { return if unknown { Mistake::NoName } else { Mistake::Nothing }; };
+    if whole.form != Form::Declared && (whole.form != Form::Known || whole.of == BOX) { return Mistake::Mismatch; };
+    let record = whole.form == Form::Declared
+        && pieces[usize(words[usize(whole.of)].node)].kind == Syntax::StructDecl;
+    let single = pieces[path].end == pieces[path].first + 1;
+    if !record && single { return Mistake::Mismatch; };
+    if unknown || (record && member) { return Mistake::NoName; };
+    if !same { return Mistake::Mismatch; };
+    if whole.form == Form::Known { Mistake::NoCase } else { Mistake::Nothing }
+}
+
 // The fields of a struct, or of a case with named fields.
 fn check_field_patterns(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, ty: u32
@@ -198,23 +230,15 @@ fn check_field_patterns(
     let name = usize(pieces[path].end) - 1;
     let member = words[name].meaning == Meaning::Member;
     let whole = types[usize(ty)];
-    let declared = match if member { words[name - 2].meaning } else { words[name].meaning } {
-        Meaning::Named(token) => token,
-        Meaning::BuiltIn => { report(
-            inout pieces, node, if member { Mistake::NoName } else { Mistake::Mismatch }, NONE, NONE
-        ); NONE },
-        _ => { report(inout pieces, node, Mistake::NoName, NONE, NONE); NONE },
-    };
-    let item = if declared == NONE { NONE } else { words[usize(declared)].node };
+    let mistake = record_mistake(pieces, words, types, path, ty);
     var owner = NONE;
-    if item != NONE && ty != UNKNOWN {
-        if pieces[usize(item)].kind == Syntax::TypeAlias { report(inout pieces, node, Mistake::Mismatch, ty, NONE); }
-        else if whole.form != Form::Declared || whole.of != declared {
-            report(inout pieces, node, Mistake::Mismatch, ty, NONE);
-        }
-        else {
-            owner = if member { find_member(words, declared, name) } else { declared };
-            if owner == NONE { report(inout pieces, node, Mistake::NoCase, NONE, ty); };
+    if mistake != Mistake::Nothing { report(inout pieces, node, mistake, ty, NONE); }
+    else if ty != UNKNOWN && whole.form == Form::Declared {
+        owner = if member { find_member(words, whole.of, name) } else { whole.of };
+        // Only a case that is declared with braces has fields.
+        if owner == NONE || (member && words[usize(owner) + 1].kind != Kind::LeftBrace) {
+            report(inout pieces, node, Mistake::NoCase, NONE, ty);
+            owner = NONE;
         };
     };
     var rest = false;

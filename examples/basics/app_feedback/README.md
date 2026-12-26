@@ -60,6 +60,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 42 | New | A type with `_` in it is not compared with the value at all, so `let count: Option<_> = 5_u32;` compiles and `count` is a `u32`. The grammar allows `_` here, and no rule says what it means. Either the rest of the type should count, or a variable should only have `_` on its own. The owner decides. | [blank_in_a_type](reports/blank_in_a_type.anvl) |
 | 43 | New | Two programs that should get an error with a line stop with a raw internal one: `_` as the type of a parameter, a result, a field or an alias, and `box` given to a function that takes a function. | [blank_parameter](reports/blank_parameter.anvl), [box_as_value](reports/box_as_value.anvl) |
 | 44 | New | Compiled code still stores some tables twice, although a function may use only 16 MB: one that a call returns, and each one inside a record when a function reads an element of it. So the type checker written in ANVL passes each of its tables as a parameter of its own. | [table_from_call](reports/table_from_call.anvl), [table_in_record](reports/table_in_record.anvl) |
+| 45 | New | A number cannot be shifted by the result of some generic calls: `8_u32 >> unbox(held)` is refused with "Expected `Box<usize>`, found `Box<u32>`", although the number of steps can have any integer type. With a `let` in between it works. | [shift_by_unbox](reports/shift_by_unbox.anvl) |
 | 9 | Fixed | `text` had no slice, so a program copied every field one character at a time, with two allocations for each. In two programs that agents wrote for a benchmark, 26% of the lines only turned a character into a text without allocating. [`text::slice`](../../../spec/decisions/0061-copy-part-of-a-text.md) copies a piece in one step. | [88](../88_copy_part_of_a_text.anvl) |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
@@ -70,7 +71,7 @@ Item 25 comes from the agent benchmark and was checked with a build of `66e32e3`
 Items 26, 27, 29 and 30 come from there too. Item 28 turned up while fixing 26. The
 last column of 21, 26 to 28, 31, 32, 34 and 35 names a test in `crates`. 31 and 32 turned
 up while testing the others, and 33 while trying to keep a syntax tree in arrays. Item 41
-turned up while writing random programs with boxes, and 42 to 44 while writing the type
+turned up while writing random programs with boxes, and 42 to 45 while writing the type
 checker in ANVL.
 
 ### What to try next, in order

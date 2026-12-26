@@ -1,0 +1,9 @@
+module main;
+
+// 8 / 2 / 2 / 2. This is refused with "Expected `Box<usize>`, found `Box<u32>`", although
+// the number of steps can have any integer type. `let steps = unbox(held); 8_u32 >> steps`
+// works.
+fn main() -> u32 !{alloc, panic} {
+    let held = box(3_u32);
+    8_u32 >> unbox(held)
+}

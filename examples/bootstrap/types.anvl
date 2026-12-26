@@ -5,6 +5,7 @@ use growth::check_growth;
 use lexer::Kind;
 use names::resolve_names;
 use nfc::nfc;
+use ownership::check_ownership;
 use parser::{Syntax, empty_tree, error_end, parse_file, parser, scan};
 use string_builder::{
     StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new,
@@ -84,9 +85,9 @@ fn check_files(
     let file = own - 1;
     check_items(inout pieces, inout words, inout types, inout s, file, 2);
     check_growth(inout pieces, inout words, types, file, false);
-    if is_wrong(pieces, file, true) { return; };
+    if is_wrong(pieces, 0, file, true) { return; };
     check_items(inout pieces, inout words, inout types, inout s, file, 3);
-    if !is_wrong(pieces, file, false) { check_growth(inout pieces, inout words, types, file, true); };
+    if !is_wrong(pieces, 0, file, false) { check_growth(inout pieces, inout words, types, file, true); };
 }
 
 fn check_items(
@@ -106,6 +107,10 @@ fn check_items(
             };
             if round == 3 && kind == Syntax::FunctionDecl {
                 check_function(inout pieces, inout words, inout types, inout s, node);
+                let first = node + 1 - usize(pieces[node].size);
+                if !is_wrong(pieces, first, node, false) {
+                    check_ownership(inout pieces, inout words, inout types, inout s, node);
+                };
             };
             if round == 3 && kind == Syntax::ConstDecl {
                 check_constant(inout pieces, inout words, inout types, inout s, node);
@@ -116,8 +121,8 @@ fn check_items(
 }
 
 // Whether there is a mistake, or one that leaves a type without an end.
-fn is_wrong(pieces: Pieces, file: usize, endless: bool) -> bool !{panic} {
-    for i in 0..file {
+fn is_wrong(pieces: Pieces, from: usize, to: usize, endless: bool) -> bool !{panic} {
+    for i in from..to {
         match pieces[i].mistake {
             Mistake::Nothing => {},
             Mistake::Endless => { return true; },
@@ -155,10 +160,14 @@ fn type_lines(src: text, pieces: Pieces, words: Words, types: Types, count: usiz
 
 fn code(mistake: Mistake) -> text {
     match mistake {
-        Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Private => "N2005 ", Mistake::Range => "T3002 ",
+        Mistake::NoName => "N2001 ", Mistake::NoCase => "N2001 ", Mistake::Private => "N2005 ",
+        Mistake::Range => "T3002 ",
         Mistake::Conversion => "T3003 ", Mistake::NeedsType => "T3004 ", Mistake::Ignored => "T3012 ",
         Mistake::Endless => "T3006 ", Mistake::Growing => "T3008 ",
         Mistake::MissingCase => "T3020 ", Mistake::NeverReached => "T3021 ",
+        Mistake::Empty => "O4001 ", Mistake::NeedsTake => "O4002 ", Mistake::OnlyRead => "O4003 ",
+        Mistake::InUse => "O4004 ", Mistake::OnlyLent => "O4005 ", Mistake::OnlyPart => "O4006 ",
+        Mistake::NotChangeable => "O4007 ",
         Mistake::NotATruth => "T3030 ", Mistake::NoOperator => "T3040 ", Mistake::MoreEffects => "E5001 ",
         Mistake::NoResultYet => "C6002 ", Mistake::OutOfOrder => "C6002 ", Mistake::OneName => "CLI0001 ",
         _ => "T3001 ",

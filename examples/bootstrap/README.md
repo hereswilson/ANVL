@@ -187,7 +187,7 @@ expression a type. It checks that these types fit the ones that the file writes 
 variables, parameters, results, fields and cases.
 
 ```sh
-for part in names tables written check members patterns contents coverage growth files; do
+for part in names tables written check members patterns contents coverage growth files ownership owners; do
   modules="$modules --module $part=examples/bootstrap/$part.anvl"
 done
 target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
@@ -210,8 +210,18 @@ also finds:
   would contain itself ([contents.anvl](contents.anvl));
 - a generic function or type that needs ever larger copies of itself ([growth.anvl](growth.anvl)).
 
-Who owns a value and what a function may do are questions for the next steps, and so is
-computing constants.
+Then [ownership.anvl](ownership.anvl) follows each function that has no mistake so far, in
+the order in which it runs. A text, a box or anything that holds one belongs to one variable
+at a time. `take` leaves the variable empty until it gets a new value. Where two ways meet,
+it is empty if it is empty on either, and a loop is followed until nothing changes at its
+start. In [03_take_reject.anvl](../basics/self_host_checks/03_take_reject.anvl) the variable
+is read after `take`, which gives `O4001`. The other codes are for a missing `take` (O4002),
+for changing what is only lent or being read (O4003, O4004), for giving away something lent
+(O4005) or a single part (O4006), and for changing what is no variable (O4007).
+[owners.anvl](owners.anvl) keeps the variables that are empty as bits, and names each place,
+such as `line.from` or `cells[1]`, so that two of them can be compared.
+
+What a function may do is a question for the next step, and so is computing constants.
 
 The files that it imports, and those that they import, come after the file in the same
 text, in any order. Each starts with its `module` line. Of such a file only the types, the
@@ -231,19 +241,21 @@ copies that goes through several files to the step that makes the copies, becaus
 interface does not say what a function calls.
 
 The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compare four
-programs and more than 40 mistakes with hand-worked answers. Then compiled code checks every
+programs and more than 80 mistakes with hand-worked answers. Then compiled code checks every
 example without imports. On December 26, 2026 there were 488 right ones, and all of their
 15,512 expressions have the type that the Rust checker recorded. The wrong ones have the
 same first mistake in the same place, unless it belongs to a later step. The same goes for
-the examples with several files, and for the 24 files of this compiler and its library:
-their 20,747 expressions, the type checker included, have the types that Rust gives them.
-Another test puts something else in the place of every
-expression of a program, and both must again say the same. `bootstrap types FILE` prints
+the examples with several files, and for the 26 files of this compiler and its library:
+their 24,805 expressions, the checker itself included, have the types that Rust gives them.
+Another test puts something else in the place of every expression of a program, and takes
+away or adds a `take` everywhere. Both must again say the same. `bootstrap types FILE` prints
 Rust's types for a file.
 
-They still differ in three ways. In a constant, Rust sometimes marks only a part of the
+They still differ in four ways. In a constant, Rust sometimes marks only a part of the
 value. It does not know the names in `let (a, b) = pair;`, while this program says that
-only `match` can take a value apart. And the parser here stops at 24 levels.
+only `match` can take a value apart. It refuses `8_u32 >> unbox(b)`, which is right
+([item 45](../basics/app_feedback/README.md#backlog)). And the parser here stops at 24
+levels.
 
 ## Verify correctness and measure performance
 
