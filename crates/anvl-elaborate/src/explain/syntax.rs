@@ -40,6 +40,8 @@ pub(crate) fn message(source: &str, lexed: &Lexed, issue: &ParseDiagnostic) -> S
     }
 }
 
+const CLOSURE: &str = "ANVL has no closures. Declare a function and use its name.";
+
 fn capital(text: &str) -> String {
     let mut letters = text.chars();
     let first = letters.next().map(|c| c.to_ascii_uppercase());
@@ -187,14 +189,40 @@ impl<'a> Stop<'a> {
                     let sign = self.token(-1)?.text;
                     format!("ANVL has no `{sign}=`. Name the variable twice, as in `n = n {sign} 1`.")
                 }
+                T::Identifier if self.kind(-2) == Some(T::KwConst) => {
+                    let name = self.token(-1)?.text;
+                    format!("A constant needs its type, as in `const {name}: i64 = 1;`.")
+                }
                 _ if self.in_condition() => {
                     "`=` gives a variable a new value. Compare with `==`.".into()
                 }
                 _ => return None,
             },
-            T::Pipe | T::LogicalOr if !after_value => {
-                "ANVL has no closures. Declare a function and use its name.".into()
+            T::Pipe | T::LogicalOr if !after_value => CLOSURE.into(),
+            T::KwFn if !after_value && self.kind(1) == Some(T::LeftParen) => CLOSURE.into(),
+            T::Less if previous == Some(T::PathSeparator) => {
+                "The types of a call follow from its values. Leave out `::<...>`.".into()
             }
+            T::Colon if self.is_type_parameter() => {
+                "A type parameter is only a name. ANVL has no bounds for it.".into()
+            }
+            T::Identifier
+                if previous == Some(T::Semicolon)
+                    && open.last().is_some_and(|open| open.kind == T::LeftBracket) =>
+            {
+                "The length of an array is a number, not a name.".into()
+            }
+            T::Identifier if open.is_empty() => match found.text {
+                "impl" | "trait" | "class" | "interface" => format!(
+                    "ANVL has no `{}`. Declare a `struct` and functions that take it.",
+                    found.text
+                ),
+                "func" | "function" | "def" | "fun" => "A function starts with `fn`.".into(),
+                "import" | "from" | "include" => {
+                    "An import starts with `use`, as in `use lib::name;`.".into()
+                }
+                _ => return None,
+            },
             T::Identifier
                 if self.token(-1).is_some_and(|token| token.text == "mut")
                     && self.kind(-2) == Some(T::KwLet) =>
@@ -237,6 +265,16 @@ impl<'a> Stop<'a> {
             }
             _ => return self.keyword(),
         })
+    }
+
+    /// The name before this token comes first in the `<...>` of a declaration.
+    fn is_type_parameter(&self) -> bool {
+        let before = [self.kind(-1), self.kind(-2), self.kind(-3)];
+        before == [Some(T::Identifier), Some(T::Less), Some(T::Identifier)]
+            && matches!(
+                self.kind(-4),
+                Some(T::KwFn | T::KwStruct | T::KwEnum | T::KwType)
+            )
     }
 
     /// Between an `if` or `while` and the block after it.

@@ -923,6 +923,35 @@ fn a_program_that_does_not_parse_says_what_to_write() {
             "P1102: ANVL has no closures. Declare a function and use its name.",
         ),
         (
+            "fn f() { let g = apply(1, ^fn(x) { x }); }",
+            "P1102: ANVL has no closures. Declare a function and use its name.",
+        ),
+        (
+            "const N ^= 5;",
+            "P1102: A constant needs its type, as in `const N: i64 = 1;`.",
+        ),
+        (
+            "fn f(a: [i64; ^N]) {}",
+            "P1102: The length of an array is a number, not a name.",
+        ),
+        (
+            "fn f() -> i64 { id::^<i64>(1) }",
+            "P1102: The types of a call follow from its values. Leave out `::<...>`.",
+        ),
+        (
+            "fn largest<T^: Ord>(a: T) {}",
+            "P1102: A type parameter is only a name. ANVL has no bounds for it.",
+        ),
+        (
+            "^impl Shape for P {}",
+            "P1102: ANVL has no `impl`. Declare a `struct` and functions that take it.",
+        ),
+        ("^function f() {}", "P1102: A function starts with `fn`."),
+        (
+            "^import lib;",
+            "P1102: An import starts with `use`, as in `use lib::name;`.",
+        ),
+        (
             "fn f(a: (i64, i64)) -> i64 { a.^0 }",
             "P1102: The parts of a tuple have no numbers. Take it apart with `match`, as in `match pair { (a, b) => a, }`.",
         ),
