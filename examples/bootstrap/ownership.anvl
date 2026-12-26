@@ -2,9 +2,10 @@ use check::is_step;
 use contents::{Use, allows};
 use lexer::Kind;
 use members::{argument_list, argument_value, called_name};
+use numbers::known;
 use owners::{
     ANY_ELEMENT, begin_use, CHANGES, COPIED, declare, ELEMENT, find_contents, find_place, Flow,
-    is_empty, is_in_box, is_told, is_used, kept, known_number, leave, LENT, Mark, mark, meet, OWNED,
+    is_empty, is_in_box, is_told, is_used, kept, leave, LENT, Mark, mark, meet, OWNED,
     Owning, PART, READ_ONLY, read_place, RESULT_PLACE, set_empty, set_full, stops, VARIABLE,
     variable_of,
 };
@@ -249,9 +250,8 @@ fn walk_assignment(
             changed = mark(inout marks, inout o, PART, changed, u64(words[usize(pieces[step].first)].spelling));
         } else {
             walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, step, Need::Read);
-            let index = known_number(pieces, words, step);
-            changed = match index {
-                Option::Some(number) => mark(inout marks, inout o, ELEMENT, changed, number),
+            changed = match known(pieces, words, step) {
+                Option::Some(number) => mark(inout marks, inout o, ELEMENT, changed, u64::wrapping_from(number.size)),
                 Option::None => mark(inout marks, inout o, ANY_ELEMENT, changed, 0),
             };
         };

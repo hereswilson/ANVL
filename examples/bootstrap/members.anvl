@@ -394,7 +394,10 @@ pub fn element_type(
         if pieces[i].mistake == Mistake::Conversion { pieces[i].mistake = Mistake::Mismatch; };
     };
     let whole = types[usize(base)];
-    if whole.form == Form::Array { return whole.of; };
+    if whole.form == Form::Array {
+        pieces[index].given = u32::saturating_from(whole.size);
+        return whole.of;
+    };
     if base != UNKNOWN { report(inout pieces, node, Mistake::NotAnArray, NONE, base); };
     UNKNOWN
 }
@@ -520,7 +523,7 @@ fn build_case(
         return report(inout pieces, node, Mistake::Count, size, passed);
     };
     var given = [UNKNOWN; 16];
-    if wanted != NONE && wanted != UNKNOWN && wanted != NEVER {
+    if wanted != NONE && wanted != UNKNOWN {
         let asked = types[usize(wanted)];
         if asked.form != form || asked.of != of { return report(inout pieces, node, Mistake::Mismatch, wanted, NONE); };
         var part = asked.parts;

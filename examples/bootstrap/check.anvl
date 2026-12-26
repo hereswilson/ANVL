@@ -5,6 +5,7 @@ use members::{
     known_function,
 };
 use names::Meaning;
+use numbers::{can_fail, can_miss};
 use parser::Syntax;
 use patterns::{check_match, check_pattern};
 use tables::{
@@ -49,11 +50,32 @@ fn check_contract(
             };
         };
     };
+    if does_more(pieces, words, node) { report(inout pieces, node, Mistake::NotPure, NONE, NONE); return; };
     let value = usize(piece.part);
     check(inout pieces, inout words, inout types, inout s, value, BOOL);
     for i in value + 1 - usize(pieces[value].size)..value + 1 {
         if is_mismatch(pieces[i].mistake) { pieces[i].mistake = Mistake::NotATruth; };
+        let index = pieces[i].kind == Syntax::IndexSuffix && can_miss(pieces, words, usize(pieces[i].part));
+        if index || can_fail(pieces, words, i) { report(inout pieces, i, Mistake::NotPure, NONE, NONE); };
     };
+}
+
+// Whether a contract does something else than compute a value from what it sees.
+fn does_more(pieces: Pieces, words: Words, node: usize) -> bool !{panic} {
+    for i in node + 1 - usize(pieces[node].size)..node {
+        let more = match pieces[i].kind {
+            Syntax::LoopExpression => true, Syntax::WhileExpression => true, Syntax::ForExpression => true,
+            Syntax::AssignmentStatement => true, Syntax::CallSuffix => true, Syntax::TrySuffix => true, _ => false,
+        };
+        if more { return true; };
+    };
+    for i in usize(pieces[node].first)..usize(pieces[node].end) {
+        let more = match words[i].kind {
+            Kind::KwTake => true, Kind::KwInout => true, Kind::KwAssert => true, Kind::KwPanic => true, _ => false,
+        };
+        if more { return true; };
+    };
+    false
 }
 
 // Whether the mistake is that something has another type than it should.
@@ -102,6 +124,7 @@ fn check_unreachable(
     for i in from + 1 - usize(pieces[from].size)..node {
         pieces[i].ty = UNKNOWN;
         pieces[i].mistake = Mistake::Nothing;
+        pieces[i].wanted = NONE;
     };
 }
 
@@ -263,6 +286,8 @@ pub fn check_core(
             };
             let ty = value_type(inout pieces, words, s, node, name);
             let declared = called_function(pieces, words, name);
+            // What this function does is a part of its type now.
+            if declared != NONE { words[usize(declared)].seen = 0; };
             let count = if declared == NONE { 0 } else { arity(pieces, usize(words[usize(declared)].node)) };
             if count != 0 {
                 pieces[node].calls = declared;

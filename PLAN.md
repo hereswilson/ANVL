@@ -21,8 +21,9 @@ finds the declaration of every name inside one file, in one pass over the table 
 nodes. It agrees with the Rust checker on every file of the bootstrap. A
 [fourth](examples/bootstrap/README.md#give-each-expression-its-type) gives each expression
 of a file its type and finds the mistakes. It agrees with Rust on every example and on
-every file of this compiler, itself included. It also follows who owns each value, with the
-same result. Next check what each function may do, which needs exact arithmetic on constants.
+every file of this compiler, itself included. It also follows who owns each value and what
+each function may do, with the same result. Next compute constants and find their mistakes,
+then check and lower a whole program.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

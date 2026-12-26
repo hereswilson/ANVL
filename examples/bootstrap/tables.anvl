@@ -53,7 +53,8 @@ pub type Types = [Type; 8192];
 //
 // A field or case also has its `owner`, a type or a case, and leads to the `next` one
 // with the same spelling. The first token of that spelling starts this list in `members`
-// and knows the `item` with that name. A number has its suffix as its type.
+// and knows the `item` with that name. A number has its suffix as its type, and its value
+// in `value`, `seen` and `asked`, from the lowest bits on.
 pub struct Word {
     pub kind: Kind, pub from: u32, pub to: u32, pub start: u32, pub end: u32,
     pub spelling: u32, pub known: u32, pub meaning: Meaning,
@@ -67,7 +68,8 @@ pub type Words = [Word; 65537];
 // A node of the tree, with its first part and the one that follows it in the same whole.
 // The use of a generic function has the name of that function in `calls`, and the list of
 // what its type parameters stand for in `given`. The parentheses of a call keep the type of
-// the function in `wanted`, and in `found` its name if it is called by that.
+// the function in `wanted`, and in `found` its name if it is called by that. An index has the
+// length of its array in `given`.
 pub struct Piece {
     pub kind: Syntax, pub first: u32, pub end: u32, pub size: u32, pub part: u32, pub after: u32,
     pub ty: u32, pub mistake: Mistake, pub wanted: u32, pub found: u32, pub calls: u32, pub given: u32,
@@ -81,6 +83,7 @@ pub enum Mistake {
     NeedsType, Ignored, AliasCycle, NotATruth, NoResultYet, OutOfOrder, Endless, NotCopied,
     MissingCase, NeverReached, MoreEffects, Growing, OneName, Private,
     Empty, NeedsTake, OnlyRead, InUse, OnlyLent, OnlyPart, NotChangeable,
+    NeedsPanic, NotPure, WrongClause,
 }
 
 // How many types there are, what the function returns, and what its innermost loop should
@@ -199,7 +202,9 @@ fn read_number(src: text, inout word: Word) !{panic} {
         if value > (u128::MAX - digit) / u128(radix) { return; };
         value = value * u128(radix) + digit;
     };
-    word.value = u64::saturating_from(value);
+    word.value = u64::wrapping_from(value);
+    word.seen = u32::wrapping_from(value >> 64);
+    word.asked = u32(value >> 96);
     word.bits = 0;
     while value != 0 {
         value = value / 2;

@@ -187,7 +187,7 @@ expression a type. It checks that these types fit the ones that the file writes 
 variables, parameters, results, fields and cases.
 
 ```sh
-for part in names tables written check members patterns contents coverage growth files ownership owners; do
+for part in names tables written check members patterns contents coverage growth files ownership owners effects numbers; do
   modules="$modules --module $part=examples/bootstrap/$part.anvl"
 done
 target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
@@ -221,7 +221,16 @@ for changing what is only lent or being read (O4003, O4004), for giving away som
 [owners.anvl](owners.anvl) keeps the variables that are empty as bits, and names each place,
 such as `line.from` or `cells[1]`, so that two of them can be compared.
 
-What a function may do is a question for the next step, and so is computing constants.
+At the end, [effects.anvl](effects.anvl) compares what each function does with its `!{...}`.
+A function without that clause does what it does, including what it calls, and has that in
+its type. The error `E5001` is at the first place that needs more, as in
+[08_transitive_reject.anvl](../basics/self_host_checks/08_transitive_reject.anvl), where a
+sum two calls away can overflow. An operation that certainly works needs no `panic`:
+`200 + 50` fits a `u8`, and `cells[LAST]` is inside its array.
+[numbers.anvl](numbers.anvl) works out such integers exactly, up to 128 bits, also through
+constants. A contract may only compute a value, and that must never fail (E5002).
+
+The other mistakes in constants are a question for the next step.
 
 The files that it imports, and those that they import, come after the file in the same
 text, in any order. Each starts with its `module` line. Of such a file only the types, the
@@ -241,21 +250,21 @@ copies that goes through several files to the step that makes the copies, becaus
 interface does not say what a function calls.
 
 The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compare four
-programs and more than 80 mistakes with hand-worked answers. Then compiled code checks every
+programs and more than 120 mistakes with hand-worked answers. Then compiled code checks every
 example without imports. On December 26, 2026 there were 488 right ones, and all of their
 15,512 expressions have the type that the Rust checker recorded. The wrong ones have the
 same first mistake in the same place, unless it belongs to a later step. The same goes for
-the examples with several files, and for the 26 files of this compiler and its library:
-their 24,805 expressions, the checker itself included, have the types that Rust gives them.
-Another test puts something else in the place of every expression of a program, and takes
-away or adds a `take` everywhere. Both must again say the same. `bootstrap types FILE` prints
+the examples with several files, and for the 28 files of this compiler and its library:
+their 26,666 expressions, the checker itself included, have the types that Rust gives them.
+Another test puts something else in the place of every expression and every list of effects,
+and takes away or adds a `take` everywhere. Both must again say the same. `bootstrap types FILE` prints
 Rust's types for a file.
 
 They still differ in four ways. In a constant, Rust sometimes marks only a part of the
 value. It does not know the names in `let (a, b) = pair;`, while this program says that
-only `match` can take a value apart. It refuses `8_u32 >> unbox(b)`, which is right
-([item 45](../basics/app_feedback/README.md#backlog)). And the parser here stops at 24
-levels.
+only `match` can take a value apart. It knows that `u8::trunc_from(2.5)` works, and this
+program asks for `panic`, because it does not follow fractions. And the parser here stops at
+24 levels.
 
 ## Verify correctness and measure performance
 

@@ -2,7 +2,7 @@ use lexer::Kind;
 use names::Meaning;
 use parser::Syntax;
 use tables::{
-    BOOL, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words, entry,
+    BOOL, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Word, Words, entry,
     find_member, member_name, replaced, report,
 };
 
@@ -22,7 +22,7 @@ struct Used { rows: u32, cells: u32, steps: u32, }
 
 // One way to build a value: a case, a struct, a tuple or a literal. `values` is the list
 // of what it holds.
-struct Way { kind: u32, name: u32, value: u64, values: u32, }
+struct Way { kind: u32, name: u32, value: u128, values: u32, }
 
 // The kinds of ways. A case has the token or the known name of the case as its name.
 const WHOLE: u32 = 1;
@@ -179,9 +179,7 @@ fn way_of(pieces: Pieces, words: Words, inout types: Types, inout s: State, patt
     let piece = pieces[pattern];
     let whole = types[usize(ty)];
     if piece.kind == Syntax::Literal {
-        let word = words[usize(piece.first)];
-        let value = match word.kind { Kind::KwTrue => 1, Kind::KwFalse => 0, _ => word.value, };
-        return Way { kind: LITERAL, name: 0, value: value, values: 0 };
+        return Way { kind: LITERAL, name: 0, value: literal_value(words[usize(piece.first)]), values: 0 };
     };
     if piece.kind == Syntax::TuplePattern { return Way { kind: WHOLE, name: 0, value: 0, values: whole.parts }; };
     let name = usize(pieces[usize(piece.part)].end) - 1;
@@ -192,14 +190,21 @@ fn way_of(pieces: Pieces, words: Words, inout types: Types, inout s: State, patt
     case_way(pieces, words, inout types, inout s, find_member(words, whole.of, name), whole.parts)
 }
 
+// Two literals with the same value have the same number here.
+fn literal_value(word: Word) -> u128 !{panic} {
+    match word.kind {
+        Kind::KwTrue => 1,
+        Kind::KwFalse => 0,
+        _ => u128(word.asked) << 96 | u128(word.seen) << 64 | u128(word.value),
+    }
+}
+
 // Whether a pattern describes this way.
 fn is_way(pieces: Pieces, words: Words, pattern: usize, way: Way) -> bool !{panic} {
     if way.kind == WHOLE { return true; };
     let piece = pieces[pattern];
     if way.kind == LITERAL {
-        let word = words[usize(piece.first)];
-        let value = match word.kind { Kind::KwTrue => 1, Kind::KwFalse => 0, _ => word.value, };
-        return way.value == value;
+        return way.value == literal_value(words[usize(piece.first)]);
     };
     let name = words[usize(pieces[usize(piece.part)].end) - 1];
     if way.kind == KNOWN_CASE { return name.known == way.name; };
@@ -229,7 +234,7 @@ fn count_ways(pieces: Pieces, words: Words, types: Types, ty: u32) -> u32 !{pani
 
 fn nth_way(pieces: Pieces, words: Words, inout types: Types, inout s: State, ty: u32, index: u32) -> Way !{panic} {
     let whole = types[usize(ty)];
-    if ty == BOOL { return Way { kind: LITERAL, name: 0, value: u64(index), values: 0 }; };
+    if ty == BOOL { return Way { kind: LITERAL, name: 0, value: u128(index), values: 0 }; };
     if whole.form == Form::Known {
         let name = (if whole.of == OPTION { 26 } else if whole.of == RESULT { 28 } else { 30 }) + index;
         return known_way(inout types, inout s, name, whole.parts);

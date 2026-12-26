@@ -2,9 +2,10 @@ use lexer::Kind;
 use parser::{Syntax, Token, Tokens, Tree, empty_tree, error_end, parse_file, parser, scan};
 use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
 
-// What other files need of one file, as ANVL code: its name, its imports, its types, and
-// its public constants and functions. A function loses its contracts and what it does. A
-// private function or constant is left out, because no other file can name it.
+// What other files need of one file, as ANVL code: its name, its imports, its types, its
+// constants and its public functions. A function loses its contracts and what it does. A
+// private function is left out, because no other file can name it. A private constant can
+// be a part of a public one.
 //
 // types.anvl takes this in the place of the file. If the parser refuses the file, the
 // result is only "error END".
@@ -38,7 +39,7 @@ fn copy_item(src: text, tokens: Tokens, tree: Tree, item: usize, inout out: Stri
     let end = usize(tree[item].end);
     let public = tokens[first].kind == Kind::KwPub;
     if kind != Syntax::FunctionDecl {
-        if public || kind != Syntax::ConstDecl { copy(src, tokens, first, end, "\n", inout out); };
+        copy(src, tokens, first, end, "\n", inout out);
         return;
     };
     if !public { return; };

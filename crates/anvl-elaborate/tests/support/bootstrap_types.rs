@@ -28,7 +28,7 @@ const TYPES: &[u8] = include_bytes!("../../../../examples/bootstrap/types.anvl")
 const INTERFACE: &[u8] = include_bytes!("../../../../examples/bootstrap/interface.anvl");
 const MAP: &[u8] = include_bytes!("../../../../library/map.anvl");
 const VEC: &[u8] = include_bytes!("../../../../library/vec.anvl");
-const PARTS: [ModuleSource; 11] = modules!(
+const PARTS: [ModuleSource; 13] = modules!(
     "tables",
     "written",
     "check",
@@ -39,7 +39,9 @@ const PARTS: [ModuleSource; 11] = modules!(
     "growth",
     "files",
     "ownership",
-    "owners"
+    "owners",
+    "effects",
+    "numbers"
 );
 
 fn modules() -> Vec<ModuleSource<'static>> {
@@ -654,6 +656,231 @@ const WRONG_OWNERS: &[(&str, &str)] = &[
     ),
 ];
 
+/// The same for what a function may do.
+const WRONG_EFFECTS: &[(&str, &str)] = &[
+    // An operation that can fail may panic.
+    (
+        "fn main(a: u32) -> u32 !{} { let b = a & 3; a + 1 }",
+        "E5001 a + 1",
+    ),
+    ("fn main() -> u8 !{} { 200 + 100 }", "E5001 200 + 100"),
+    ("fn main() -> u8 !{} { 200 / 0 }", "E5001 200 / 0"),
+    (
+        "fn f(a: i32) -> i32 !{} { -a } fn main() -> i32 !{} { -5 }",
+        "E5001 -a",
+    ),
+    ("fn main(a: u32) -> u32 !{} { a << 3 }", "E5001 a << 3"),
+    (
+        "fn main(i: usize) -> u32 !{} { var a = [1_u32, 2]; a[1] = 5; a[i] = 6; 1 }",
+        "E5001 a[i]",
+    ),
+    (
+        "const A: u8 = 200; const B: u8 = A + 50; fn main() -> u8 !{} { B + 6 }",
+        "E5001 B + 6",
+    ),
+    (
+        "fn main(n: u32) -> u32 !{} { if false { n + 1 } else { 2 } }",
+        "E5001 n + 1",
+    ),
+    (
+        "fn main(n: u32) -> u32 !{} { assert(n == 1); 1 }",
+        "E5001 assert(n == 1)",
+    ),
+    // A call does what the function does, also through others and through a value.
+    (
+        "fn a() -> u32 !{panic} { panic(\"x\") } fn b() -> u32 { a() } fn c() -> u32 { b() } fn main() -> u32 !{} { c() + 0 }",
+        "E5001 c()",
+    ),
+    (
+        "fn z() -> u32 !{panic} { panic(\"x\") } fn a() -> u32 !{panic} { 1 } fn main() -> u32 !{} { let x = z(); let y = a(); let w = z(); let v = a(); 1 }",
+        "E5001 z()",
+    ),
+    (
+        "fn z() -> u32 !{panic} { panic(\"x\") } fn main(n: u32) -> u32 !{} { let x = z(); let y = n + 1; 1 }",
+        "E5001 z()",
+    ),
+    (
+        "fn a(n: u32) -> u32 { if n == 0 { 0 } else { b(n) } } fn b(n: u32) -> u32 { a(n - 1) } fn main() -> u32 !{} { a(5) }",
+        "E5001 a(5)",
+    ),
+    (
+        "fn a<T>(take n: T) -> Box<T> { box(take n) } fn main() -> u32 !{} { let b = a(5_u32); 1 }",
+        "E5001 a(5_u32)",
+    ),
+    (
+        "fn a(n: u32) -> u32 { n + 1 } fn main() -> u32 !{panic} { let f: fn(u32) -> u32 !{} = a; f(1) }",
+        "E5001 a",
+    ),
+    (
+        "fn a(n: u32) -> u32 { n + 1 } fn g(f: fn(u32) -> u32) -> u32 !{} { f(1) } fn main() -> u32 !{panic} { g(a) }",
+        "E5001 a",
+    ),
+    (
+        "fn g(f: fn(u32) -> u32 !{panic}) -> u32 !{} { f(1) } fn main() -> u32 !{} { 1 }",
+        "E5001 f(1)",
+    ),
+    (
+        "fn a(n: u32) -> u32 { n + 1 } fn main() -> u32 !{} { let f = a; f(1) }",
+        "E5001 f(1)",
+    ),
+    (
+        "fn a(n: u32) -> u32 requires n > 1; { n } fn main() -> u32 !{} { a(5) }",
+        "E5001 a(5)",
+    ),
+    // Built-in functions.
+    (
+        "fn main() -> usize !{} { let b = box(5_u32); text::byte_len(text::clone(\"a\")) }",
+        "E5001 box(5_u32)",
+    ),
+    (
+        "fn main(n: u32) -> u32 !{} { let m = n + 1; let b = box(5_u32); m }",
+        "E5001 box(5_u32)",
+    ),
+    (
+        "fn main(n: u32) -> u32 !{alloc} { let b = box(5_u32); n + 1 }",
+        "E5001 n + 1",
+    ),
+    (
+        "fn main() -> usize !{} { let a = text::slice(\"abc\", 0, 1); text::scalar_count(\"x\") }",
+        "E5001 text::slice(\"abc\", 0, 1)",
+    ),
+    (
+        "fn main() -> u32 !{} { let a = try_box(5_u32); 1 }",
+        "E5001 try_box(5_u32)",
+    ),
+    // The clause itself.
+    (
+        "pub fn a(n: u32) -> u32 { n } fn main() -> u32 !{} { 1 }",
+        "E5003 fn a(n: u32) -> u32 { n }",
+    ),
+    (
+        "fn a(n: u32) -> u32 !{net} { n } fn main() -> u32 !{} { 1 }",
+        "E5003 net",
+    ),
+    (
+        "fn a(n: u32) -> u32 !{panic, panic} { n } fn main() -> u32 !{} { 1 }",
+        "E5003 panic",
+    ),
+    // A contract only computes a value, and that never fails.
+    (
+        "fn a(n: u32) -> u32 !{} requires n > 1; { n } fn main() -> u32 !{} { 1 }",
+        "C6001 requires n > 1;",
+    ),
+    (
+        "fn a(n: u32) -> u32 !{} requires n > 1; { n + 1 } fn main() -> u32 !{} { 1 }",
+        "C6001 requires n > 1;",
+    ),
+    (
+        "fn a(n: u32) -> u32 !{panic} requires n > 1; { let b = box(n); n } fn main() -> u32 !{} { 1 }",
+        "E5001 box(n)",
+    ),
+    (
+        "fn c(n: u32) -> bool !{} { true } fn a(n: u32) -> u32 !{panic} requires c(n); { n } fn main() -> u32 !{} { 1 }",
+        "E5002 requires c(n);",
+    ),
+    (
+        "fn a(n: u8) -> u32 !{panic} requires u32(n) > 5; { 1 } fn main() -> u32 !{} { 1 }",
+        "E5002 requires u32(n) > 5;",
+    ),
+    (
+        "fn a(n: u32) -> u32 !{panic} requires n + 1 > 5; { 1 } fn main() -> u32 !{} { 1 }",
+        "E5002 n + 1",
+    ),
+    (
+        "fn a(n: [u32; 3], i: usize) -> u32 !{panic} requires n[1] > 5; requires n[i] > 5; { 1 } fn main() -> u32 !{} { 1 }",
+        "E5002 [i]",
+    ),
+    (
+        "fn a(n: u32) -> u32 !{panic} requires { while true { }; true }; { 1 } fn main() -> u32 !{} { 1 }",
+        "E5002 requires { while true { }; true };",
+    ),
+    (
+        "fn a(take n: text) -> u32 !{panic} requires take n == \"a\"; { 1 } fn main() -> u32 !{} { 1 }",
+        "E5002 requires take n == \"a\";",
+    ),
+    (
+        "fn f(a: [u32; 3], i: usize) -> u32 !{} { a[i] } fn main() -> u32 !{} { 1 }",
+        "E5001 [i]",
+    ),
+    (
+        "const N: usize = 2; fn f(a: [u32; 3]) -> u32 !{} { a[N + 1] } fn main() -> u32 !{} { 1 }",
+        "E5001 [N + 1]",
+    ),
+    (
+        "fn main() -> u32 !{} { let f: fn(u32) -> u32 !{net} = g; 1 } fn g(n: u32) -> u32 !{} { n }",
+        "E5003 net",
+    ),
+];
+
+/// None of these does more than it says.
+const RIGHT_EFFECTS: &[&str] = &[
+    "fn f(a: f64, b: f64) -> f64 !{} { -a + b * a / b - 1.5 } fn main() -> u32 !{} { 1 }",
+    "fn main() -> u32 !{} { 2 + 3 * 4 - (10 / 5) + (1 << 4) + 100 % 7 }",
+    "fn main(n: u32) -> u32 !{} { return 1; n + 1 }",
+    "fn a(n: u32) -> u32 { n + 1 } fn main() -> u32 !{panic} { let f: fn(u32) -> u32 !{panic} = a; f(1) }",
+    "fn a(n: u32) -> u32 { n } fn main() -> u32 !{} { let f = a; f(1) }",
+    "const K: u32 = 5; fn a(n: u32) -> u32 !{panic} requires n > K + 1; requires -5 < -3 + 1; { 1 } fn main() -> u32 !{} { 1 }",
+    "fn a(n: u32) -> u32 !{panic} requires { let b = n; b > 1 }; { 1 } fn main() -> u32 !{} { 1 }",
+    "fn a(n: u32) -> never !{} { loop {} } fn main() -> u32 !{} { 1 }",
+    "fn main(n: u32) -> u32 !{} { for i in 0..n { }; 1 }",
+    "fn main() -> u32 !{} { u32::MAX - 1 }",
+    "const A: u8 = 200; const B: u8 = A + 50; fn main() -> u8 !{} { B + 5 }",
+    "const N: usize = 2; fn f(a: [u32; 3]) -> u32 !{} { a[N] | a[N - 1] } fn main() -> u32 !{} { 1 }",
+    // What `a` does is in the type of each value that comes from it.
+    "fn a(n: u32) -> u32 { n + 1 } fn c(f: fn(u32) -> u32 !{panic}) -> u32 { f(1) }
+     fn d() -> u32 { let g = c; g(a) } fn main() -> u32 !{panic} { let h = d; h() }",
+];
+
+/// Whether an expression is certain not to fail. The values are worked out by hand.
+const EXACT: &[(&str, &str, bool)] = &[
+    ("i8", "-127 - 1", true),
+    ("i8", "-127 - 2", false),
+    ("i8", "127 + 1", false),
+    ("i8", "(-127 - 1) / -1", false),
+    ("i8", "(-127 - 1) % -1", false),
+    ("i8", "(-127 - 1) / 1", true),
+    ("i8", "-(-127 - 1)", false),
+    // -7 / 2 is -3, and -7 % 2 is -1.
+    ("i8", "-7 / 2 * 2 + -7 % 2 - 120", true),
+    ("i8", "-7 / 2 * 2 + -7 % 2 - 122", false),
+    // -7 >> 1 is -4, and 1 << 7 is -128.
+    ("i8", "(-7 >> 1) - 124", true),
+    ("i8", "(-7 >> 1) - 125", false),
+    ("i8", "(1 << 7) + 1", true),
+    ("i8", "(1 << 7) - 1", false),
+    ("i8", "1 << 8", false),
+    ("i8", "~0 + 1", true),
+    ("i8", "(-5 & 12) + 119", true),
+    ("i8", "(-5 & 12) + 120", false),
+    ("i8", "(-5 ^ 3) - 120", true),
+    ("i8", "(-5 ^ 3) - 121", false),
+    ("u8", "~0 + 1", false),
+    ("u8", "3 - 4", false),
+    ("u8", "15 * 17", true),
+    ("u8", "16 * 16", false),
+    ("u8", "7 / 0", false),
+    ("u8", "(1 << 7) + 127", true),
+    ("u8", "(1 << 7) + 128", false),
+    ("u8", "u8(255_u32)", true),
+    ("u8", "u8(256_u32)", false),
+    ("u8", "u8::wrapping_from(-1_i32) + 0", true),
+    ("u8", "u8::wrapping_from(-1_i32) + 1", false),
+    ("i8", "i8::wrapping_from(255_u8) - 127", true),
+    ("i8", "i8::saturating_from(-300_i32) - 1", false),
+    ("i8", "i8::saturating_from(-300_i32) + 1", true),
+    ("u64", "u64::MAX - 1", true),
+    ("u64", "u64::MAX + 1", false),
+    ("i64", "i64::MIN + 1", true),
+    ("i64", "i64::MIN - 1", false),
+    ("u128", "340282366920938463463374607431768211455 - 1", true),
+    ("u128", "340282366920938463463374607431768211455 + 1", false),
+    ("u128", "18446744073709551616 * 18446744073709551615", true),
+    ("u128", "18446744073709551616 * 18446744073709551616", false),
+    ("i128", "i128::MIN + 1", true),
+    ("i128", "i128::MIN - 1", false),
+    ("i128", "-(i128::MIN + 1)", true),
+];
+
 const LOOPS: &str = "fn keep(take t: text) -> usize !{} { text::byte_len(t) }
 fn main(n: u32) -> usize !{alloc, panic} {
     var word = \"a\";
@@ -762,7 +989,8 @@ fn main() -> u32 !{alloc, panic} {
 #[test]
 fn mistakes_are_found_where_they_are() {
     let compiled = compiled();
-    let all: Vec<_> = WRONG.iter().chain(WRONG_OWNERS).collect();
+    let all = WRONG.iter().chain(WRONG_OWNERS).chain(WRONG_EFFECTS);
+    let all: Vec<_> = all.collect();
     each(&all, |(source, expected)| {
         let found = described(source, &run(&compiled, source, 0));
         let wrong = found
@@ -771,14 +999,13 @@ fn mistakes_are_found_where_they_are() {
         let wrong: Vec<_> = wrong.collect();
         assert_eq!(wrong, [expected], "{source}: {found:?}");
         // The Rust compiler says the same, but it names a whole item instead of its place.
-        // It has no place for `_` yet, and refuses `let (a, b)` in a later step.
+        // It refuses `let (a, b)` in a later step.
         let theirs = match checker::types(&[("main", source)]) {
             Some(Checked::Refused(theirs)) => theirs,
             _ => Vec::new(),
         };
         let Some((theirs, place)) = theirs.first() else {
-            let known = expected.starts_with("CLI") || source.contains(": _");
-            assert!(known, "{source}");
+            assert!(expected.starts_with("CLI"), "{source}");
             return;
         };
         let (code, _) = expected.split_once(' ').unwrap();
@@ -816,8 +1043,10 @@ fn the_first_self_host_checks_pass() {
         (pair!("01_field"), "T3001 .kind"),
         (pair!("02_payload"), "T3003 11_u16"),
         (pair!("03_take"), "O4001 spelling"),
+        (pair!("04_effect"), "E5001 marker('λ')"),
         (pair!("06_case"), "N2001 Delim::End"),
         (pair!("07_branch"), "O4001 word"),
+        (pair!("08_transitive"), "E5001 advance(254_u8)"),
     ] {
         assert_eq!(differs(&[("main", right)], &run(&compiled, right, 0)), None);
         let found = described(wrong, &run(&compiled, wrong, 0));
@@ -827,9 +1056,9 @@ fn the_first_self_host_checks_pass() {
     }
 }
 
-/// These need what a function does, or constant values.
+/// These need the names of a whole program, or the values of constants.
 fn is_later(code: &str) -> bool {
-    matches!(code, "N2002" | "N2004" | "N2006" | "C6001") || code.starts_with(['E', 'K'])
+    matches!(code, "N2002" | "N2004" | "N2006") || code.starts_with('K')
 }
 
 /// What the ANVL and the Rust checker do not agree on in the first of these files.
@@ -1016,6 +1245,7 @@ struct Hidden { value: u32, }
 enum Kind { Small, Large(u8), }
 type Pair = (Size, Size);
 pub const MOST: u32 = 5;
+const LEAST: u32 = 1;
 pub fn area(take size: Size, inout count: u32) -> u32 !{alloc, panic} { }
 pub fn plain<T>(x: T) -> (T, u32) { }
 ";
@@ -1095,6 +1325,31 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
 }
 
 #[test]
+fn what_cannot_fail_needs_no_effect() {
+    let compiled = compiled();
+    each(RIGHT_EFFECTS, |source| {
+        let output = run(&compiled, source, 0);
+        assert_eq!(differs(&[("main", source)], &output), None, "{source}");
+        let found = described(source, &output);
+        assert!(found.iter().all(|line| line.contains(": ")), "{found:?}");
+    });
+    each(EXACT, |(ty, value, certain)| {
+        // The outcome is the same through a constant.
+        let direct = format!("fn main() -> {ty} !{{}} {{ {value} }}");
+        let output = run(&compiled, &direct, 0);
+        let found = described(&direct, &output);
+        let fails = found.iter().any(|line| line.starts_with("E5001 "));
+        assert_eq!(fails, !certain, "{direct}: {found:?}");
+        assert_eq!(differs(&[("main", &direct)], &output), None);
+        if *certain {
+            let named = format!("const A: {ty} = {value}; fn main() -> {ty} !{{}} {{ A / 1 }}");
+            let output = run(&compiled, &named, 0);
+            assert_eq!(differs(&[("main", &named)], &output), None);
+        }
+    });
+}
+
+#[test]
 fn types_cost_grows_with_the_file() {
     let compiled = compiled();
     let costs = each(&[12, 24, 48], |&count| {
@@ -1102,8 +1357,10 @@ fn types_cost_grows_with_the_file() {
             format!(
                 "struct S{i} {{ a: u32, b: Option<(u32, bool)>, }} fn f{i}<T>(a: S{i}, take b: T) -> u32 !{{panic}} {{
                     let d = text::clone(\"x\"); for i in 0..3_u32 {{ let e = text::clone(d); let f = take e; }};
-                    let c = f{}(a, (a.a, true)); match a.b {{ Option::Some((s, _)) => s + c, Option::None => 1, }} }}\n",
-                i / 2
+                    let c = f{}(a, (a.a, true)); match a.b {{ Option::Some((s, _)) => s + c, Option::None => 1, }} }}
+                fn g{i}(n: u32) -> u32 {{ g{}(n) }}\n",
+                i / 2,
+                (i + 1).min(count - 1)
             )
         });
         let source: String = items.collect();
@@ -1260,10 +1517,9 @@ fn every_example_has_the_types_of_the_checker() {
     let answers = compiled_answers(&sources);
     let compared: Vec<_> = std::iter::zip(&files, &answers).collect();
     let compared = each(&compared, |((path, source), answer)| {
-        // The Rust checker does not know the names in the pattern of a `let`, and refuses a
-        // shift by `unbox(b)` (items 18 and 45). The ANVL parser stops at 24 levels.
+        // The Rust checker does not know the names in the pattern of a `let` (item 18). The
+        // ANVL parser stops at 24 levels.
         let known = path.ends_with("app_feedback/reports/let_tuple.anvl")
-            || path.ends_with("app_feedback/reports/shift_by_unbox.anvl")
             || path.ends_with("log-analysis/kernel.anvl");
         let wrong = differs(&[("main", source)], answer).filter(|_| !known);
         wrong.map(|wrong| format!("{path}: {wrong}"))
@@ -1272,8 +1528,8 @@ fn every_example_has_the_types_of_the_checker() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Put something else in the place of each expression, take away each `take` and `inout`,
-/// and put a `take` before each variable. Both checkers must find the same mistake first, or
+/// Put something else in the place of each expression and of each list of effects, take
+/// away each `take` and `inout`, and put a `take` before each variable. Both checkers must find the same mistake first, or
 /// nothing if the program is still right.
 #[test]
 #[cfg_attr(
@@ -1293,6 +1549,13 @@ fn every_wrong_value_is_found() {
                 let rest = &source[at + word.len()..];
                 format!("{}{rest}", &source[..at])
             }));
+        }
+        // Every other clause in the place of each one.
+        for (at, _) in source.match_indices("!{") {
+            let rest = &source[at + source[at..].find('}').unwrap() + 1..];
+            for clause in ["", "!{}", "!{alloc}", "!{panic}", "!{alloc, panic}"] {
+                changed.push(format!("{}{clause}{rest}", &source[..at]));
+            }
         }
         let is_name = |name: &str| name.chars().all(|c| c.is_alphanumeric() || c == '_');
         let names = types(source).filter(|place| is_name(shown(source, *place)));

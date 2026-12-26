@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1243,
+    "code_files": 1245,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1036,
+    "declared_scope_only": 1038,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 448,
-  "linked_files": 1482,
+  "linked_files": 1485,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -12374,6 +12374,14 @@
       ]
     },
     {
+      "path": "examples/bootstrap/effects.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/files.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -12431,6 +12439,14 @@
     },
     {
       "path": "examples/bootstrap/nfc.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/numbers.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -13770,6 +13786,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/shift_policy.rs",
+          "expected": "355e9c8ab42df909515d6e1e952f5c812af6ab1ff69b18386bdf5ba410f8965c",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/trusted_log_stream.rs",
           "expected": "a25801863871aca5b35f0ea32c989e91edcea7ebb81cc0864ec84c3f88d1925c",
           "missing": false
@@ -14491,6 +14512,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/shift_policy.rs",
+          "expected": "355e9c8ab42df909515d6e1e952f5c812af6ab1ff69b18386bdf5ba410f8965c",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/trusted_log_stream.rs",
           "expected": "a25801863871aca5b35f0ea32c989e91edcea7ebb81cc0864ec84c3f88d1925c",
           "missing": false
@@ -15172,6 +15198,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/shift_policy.rs",
+          "expected": "355e9c8ab42df909515d6e1e952f5c812af6ab1ff69b18386bdf5ba410f8965c",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/type_checking.rs",
           "expected": "61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4",
           "missing": false
@@ -15850,6 +15881,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/shift_policy.rs",
+          "expected": "355e9c8ab42df909515d6e1e952f5c812af6ab1ff69b18386bdf5ba410f8965c",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/type_checking.rs",
           "expected": "61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4",
           "missing": false
@@ -16358,6 +16394,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-type/tests/shift_policy.rs",
+          "expected": "355e9c8ab42df909515d6e1e952f5c812af6ab1ff69b18386bdf5ba410f8965c",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/tests/type_checking.rs",
           "expected": "61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4",
           "missing": false
@@ -16793,6 +16834,11 @@
         {
           "path": "crates/anvl-type/tests/pattern_usefulness.rs",
           "expected": "89458fc4e2f51a0d3c456b2539f6aece598f91e0f73bdc9914f655800057a866",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/tests/shift_policy.rs",
+          "expected": "355e9c8ab42df909515d6e1e952f5c812af6ab1ff69b18386bdf5ba410f8965c",
           "missing": false
         },
         {

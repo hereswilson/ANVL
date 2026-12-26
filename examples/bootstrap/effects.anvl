@@ -1,0 +1,187 @@
+use lexer::Kind;
+use members::{argument_list, argument_value, called_function, called_name};
+use names::Meaning;
+use numbers::{can_fail, can_fail_to_convert, can_miss};
+use parser::Syntax;
+use tables::{Form, Mistake, NEVER, NONE, OPTION, Pieces, State, Types, UNKNOWN, Words, entry, find_part, report};
+
+// What a function does besides giving a value, one bit for each: ask for memory, use the
+// world outside, or panic. The clause of a function says what it may do at most. Without
+// a clause, a function may do what it does.
+const PANIC: u64 = 4;
+
+// What `bits` says about the name of a function without a clause. What it does follows.
+const OPEN: u32 = 1024;
+const DOES: u32 = 65536;
+
+// Compare what each function does with its clause. The result is whether a function
+// without a clause does more than its type says so far. Then the values that have this
+// type must be looked at again.
+pub fn check_effects(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize
+) -> bool !{panic} {
+    var item = pieces[file].part;
+    while item != NONE {
+        let node = function_of(pieces, item);
+        if node != NONE && find_part(pieces, usize(node), Syntax::EffectClause) == NONE {
+            let name = usize(pieces[usize(node)].first) + 1;
+            words[name].bits = OPEN;
+            words[name].asked = NONE;
+        };
+        item = pieces[usize(item)].after;
+    };
+    // Functions that call each other in a circle need another round.
+    var round = 0_u32;
+    loop {
+        var again = false;
+        item = pieces[file].part;
+        while item != NONE {
+            let node = function_of(pieces, item);
+            if node != NONE { again = settle(pieces, inout words, types, usize(node), round) || again; };
+            item = pieces[usize(item)].after;
+        };
+        if !again { break; };
+        round = round + 1;
+    };
+    var changed = false;
+    item = pieces[file].part;
+    while item != NONE {
+        let node = function_of(pieces, item);
+        if node != NONE {
+            let name = usize(pieces[usize(node)].first) + 1;
+            let ty = types[usize(words[name].ty)];
+            let does = u64(words[name].bits / DOES);
+            if words[name].bits & OPEN == 0 { check_clause(inout pieces, words, types, usize(node), ty.size); }
+            else if ty.size != does {
+                words[name].ty = entry(inout types, inout s, Form::Function, ty.of, ty.parts, does);
+                // Only a value has this type. A call looks at the function itself.
+                changed = changed || words[name].seen != NONE;
+            };
+        };
+        item = pieces[usize(item)].after;
+    };
+    changed
+}
+
+// The function that a part of a file declares.
+fn function_of(pieces: Pieces, item: u32) -> u32 !{panic} {
+    let piece = pieces[usize(item)];
+    let function = piece.kind == Syntax::Item && pieces[usize(piece.part)].kind == Syntax::FunctionDecl;
+    if function { piece.part } else { NONE }
+}
+
+// A function without a clause also does what those do that it calls, so look at them
+// first. The result is whether anything is new. Each function is looked at once a round.
+fn settle(pieces: Pieces, inout words: Words, types: Types, node: usize, round: u32) -> bool !{panic} {
+    let name = usize(pieces[node].first) + 1;
+    if words[name].bits & OPEN == 0 || words[name].asked == round { return false; };
+    words[name].asked = round;
+    var again = false;
+    let block = usize(find_part(pieces, node, Syntax::Block));
+    for i in block + 1 - usize(pieces[block].size)..block + 1 {
+        if pieces[i].kind == Syntax::Postfix {
+            let called = called_name(pieces, usize(pieces[i].part));
+            let function = if called == NONE { NONE } else { called_function(pieces, words, usize(called)) };
+            let other = if function == NONE { NONE } else { words[usize(function)].node };
+            if other != NONE { again = settle(pieces, inout words, types, usize(other), round) || again; };
+        };
+    };
+    let does = u32(all_effects(pieces, words, types, node));
+    if words[name].bits / DOES == does { return again; };
+    words[name].bits = OPEN + does * DOES;
+    true
+}
+
+// What everything in the block does. A contract can panic.
+fn all_effects(pieces: Pieces, words: Words, types: Types, node: usize) -> u64 !{panic} {
+    var all = if find_part(pieces, node, Syntax::ContractClause) == NONE { 0 } else { PANIC };
+    let block = usize(find_part(pieces, node, Syntax::Block));
+    for i in block + 1 - usize(pieces[block].size)..block + 1 { all = all | effects_of(pieces, words, types, i); };
+    all
+}
+
+fn check_clause(inout pieces: Pieces, words: Words, types: Types, node: usize, allowed: u64) !{panic} {
+    for i in node + 1 - usize(pieces[node].size)..node + 1 { if pieces[i].mistake != Mistake::Nothing { return; }; };
+    let contract = find_part(pieces, node, Syntax::ContractClause);
+    if contract != NONE && allowed & PANIC == 0 {
+        report(inout pieces, usize(contract), Mistake::NeedsPanic, NONE, NONE);
+        return;
+    };
+    let more = all_effects(pieces, words, types, node) & ~allowed;
+    if more == 0 { return; };
+    // Name the first one, at the first place that needs it.
+    let effect: u64 = if more & 1 != 0 { 1 } else if more & 2 != 0 { 2 } else { PANIC };
+    let block = usize(find_part(pieces, node, Syntax::Block));
+    var place = NONE;
+    for i in block + 1 - usize(pieces[block].size)..block + 1 {
+        if effects_of(pieces, words, types, i) & effect != 0 {
+            let first = place == NONE || pieces[i].first < pieces[usize(place)].first;
+            if first { place = u32(i); };
+        };
+    };
+    report(inout pieces, usize(place), Mistake::MoreEffects, NONE, NONE);
+}
+
+// What this piece itself does, and not what stands inside it.
+fn effects_of(pieces: Pieces, words: Words, types: Types, node: usize) -> u64 !{panic} {
+    let piece = pieces[node];
+    let fails = match piece.kind {
+        // What is never reached has no types.
+        Syntax::Primary => {
+            let kind = words[usize(piece.first)].kind;
+            (kind == Kind::KwPanic || kind == Kind::KwAssert) && pieces[usize(piece.part)].ty != UNKNOWN
+        },
+        Syntax::IndexSuffix => can_miss(pieces, words, usize(piece.part)),
+        Syntax::Place => {
+            var part = piece.part;
+            var misses = false;
+            while part != NONE {
+                misses = misses || can_miss(pieces, words, usize(part));
+                part = pieces[usize(part)].after;
+            };
+            misses
+        },
+        Syntax::Postfix => { return call_effects(pieces, words, types, node); },
+        _ => can_fail(pieces, words, node),
+    };
+    if fails { PANIC } else { 0 }
+}
+
+fn call_effects(pieces: Pieces, words: Words, types: Types, node: usize) -> u64 !{panic} {
+    let first = usize(pieces[node].part);
+    let name = called_name(pieces, first);
+    var all = 0_u64;
+    var link = pieces[first].after;
+    while link != NONE {
+        let suffix = pieces[usize(link)];
+        if suffix.kind == Syntax::CallSuffix {
+            if suffix.wanted != NONE {
+                let called = if suffix.found == NONE || name == NONE { NONE }
+                    else { called_function(pieces, words, usize(name)) };
+                let bits = if called == NONE { 0 } else { words[usize(called)].bits };
+                all = all | (if bits & OPEN != 0 { u64(bits / DOES) } else { types[usize(suffix.wanted)].size });
+            } else if name != NONE && converts_badly(pieces, words, usize(name), usize(link)) { all = all | PANIC; };
+        };
+        link = suffix.after;
+    };
+    all
+}
+
+// Whether this is a conversion that can fail.
+fn converts_badly(pieces: Pieces, words: Words, name: usize, call: usize) -> bool !{panic} {
+    let member = words[name].meaning == Meaning::Member;
+    let owner = words[if member { name - 2 } else { name }];
+    let target = match owner.meaning {
+        Meaning::BuiltIn => if owner.known > 3 && owner.known < OPTION { owner.known - 3 } else { UNKNOWN },
+        Meaning::Named(alias) => {
+            let item = words[usize(alias)].node;
+            if item != NONE && pieces[usize(item)].kind == Syntax::TypeAlias { words[usize(alias)].ty } else { UNKNOWN }
+        },
+        _ => UNKNOWN,
+    };
+    let argument = argument_list(pieces, call);
+    if target == UNKNOWN || argument == NONE { return false; };
+    let value = argument_value(pieces, argument);
+    if pieces[value].ty == UNKNOWN || pieces[value].ty == NEVER { return false; };
+    can_fail_to_convert(pieces, words, value, target, if member { words[name].known } else { 0 })
+}

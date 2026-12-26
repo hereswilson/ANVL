@@ -2,6 +2,7 @@ use contents::{Use, allows};
 use lexer::Kind;
 use members::{argument_list, argument_value, called_name};
 use names::Meaning;
+use numbers::known;
 use parser::Syntax;
 use tables::{
     BOX, Form, NONE, Pieces, State, Types, UNKNOWN, Words, find_member, find_part, last_part, replaced,
@@ -190,13 +191,12 @@ pub fn find_place(
             },
             Syntax::IndexSuffix => {
                 if whole.form != Form::Array { return NOTHING; };
-                let index = known_number(pieces, words, usize(suffix.part));
-                match index {
-                    Option::Some(value) => {
-                        if value >= whole.size {
+                match known(pieces, words, usize(suffix.part)) {
+                    Option::Some(number) => {
+                        if number.size >= u128(whole.size) {
                             return Named { place: NONE, variable: NONE, ty: UNKNOWN, panics: true };
                         };
-                        found.place = mark(inout marks, inout o, ELEMENT, found.place, value);
+                        found.place = mark(inout marks, inout o, ELEMENT, found.place, u64::wrapping_from(number.size));
                     },
                     Option::None => { found.place = mark(inout marks, inout o, ANY_ELEMENT, found.place, 0); },
                 };
@@ -240,69 +240,6 @@ fn is_unbox(pieces: Pieces, words: Words, primary: usize) -> bool !{panic} {
     name != NONE && words[usize(name)].meaning == Meaning::BuiltIn && words[usize(name)].known == 3
 }
 
-// The number that an index certainly has. A constant has the one of its value.
-pub fn known_number(pieces: Pieces, words: Words, expression: usize) -> Option<u64> !{panic} {
-    let piece = pieces[expression];
-    let word = words[usize(piece.first)];
-    if piece.kind == Syntax::IntegerLiteral { return Option::Some(word.value); };
-    if piece.kind == Syntax::PathPrimary {
-        return match words[usize(piece.end) - 1].meaning {
-            Meaning::Named(name) => {
-                let item = words[usize(name)].node;
-                let constant = item != NONE && pieces[usize(item)].kind == Syntax::ConstDecl;
-                if !constant { return Option::None; };
-                known_number(pieces, words, usize(find_part(pieces, usize(item), Syntax::Expression)))
-            },
-            _ => Option::None,
-        };
-    };
-    if piece.part == NONE { return Option::None; };
-    let part = pieces[usize(piece.part)];
-    if part.after == NONE {
-        if part.first != piece.first || part.end != piece.end { return Option::None; };
-        return known_number(pieces, words, usize(piece.part));
-    };
-    let combined = piece.kind == Syntax::Additive || piece.kind == Syntax::Multiplicative
-        || piece.kind == Syntax::Shift || piece.kind == Syntax::BitAnd || piece.kind == Syntax::BitOr
-        || piece.kind == Syntax::BitXor;
-    if !combined { return Option::None; };
-    var value = match known_number(pieces, words, usize(piece.part)) {
-        Option::Some(number) => number,
-        Option::None => { return Option::None; },
-    };
-    var before = part;
-    while before.after != NONE {
-        let right = match known_number(pieces, words, usize(before.after)) {
-            Option::Some(number) => number,
-            Option::None => { return Option::None; },
-        };
-        value = match combine(words[usize(before.end)].kind, value, right) {
-            Option::Some(number) => number,
-            Option::None => { return Option::None; },
-        };
-        before = pieces[usize(before.after)];
-    };
-    Option::Some(value)
-}
-
-fn combine(operator: Kind, left: u64, right: u64) -> Option<u64> !{panic} {
-    match operator {
-        Kind::Plus => u64::checked_from(u128(left) + u128(right)),
-        Kind::Minus => if left < right { Option::None } else { Option::Some(left - right) },
-        Kind::Star => u64::checked_from(u128(left) * u128(right)),
-        Kind::Slash => if right == 0 { Option::None } else { Option::Some(left / right) },
-        Kind::Percent => if right == 0 { Option::None } else { Option::Some(left % right) },
-        Kind::Ampersand => Option::Some(left & right),
-        Kind::Pipe => Option::Some(left | right),
-        Kind::Caret => Option::Some(left ^ right),
-        Kind::ShiftLeft => {
-            if right >= 64 { Option::None } else { Option::Some(u64::wrapping_from(u128(left) << right)) }
-        },
-        Kind::ShiftRight => if right >= 64 { Option::None } else { Option::Some(left >> right) },
-        _ => Option::None,
-    }
-}
-
 // Whether one of the two places can be a part of the other.
 fn overlaps(marks: [Mark; 8192], left: u32, right: u32) -> bool !{panic} {
     var one = left;
@@ -316,8 +253,8 @@ fn overlaps(marks: [Mark; 8192], left: u32, right: u32) -> bool !{panic} {
         if one < MARKS { return false; };
         let first = marks[usize(one - MARKS)];
         let second = marks[usize(other - MARKS)];
-        let known = first.kind == second.kind && (first.kind == PART || first.kind == ELEMENT);
-        if known && first.value != second.value { return false; };
+        let certain = first.kind == second.kind && (first.kind == PART || first.kind == ELEMENT);
+        if certain && first.value != second.value { return false; };
         one = first.from;
         other = second.from;
     };

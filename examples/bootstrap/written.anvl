@@ -68,6 +68,7 @@ pub fn read_item(inout pieces: Pieces, inout words: Words, inout types: Types, i
             read_parameters(inout pieces, inout words, inout types, inout s, first)
         };
         let effects = read_effects(pieces, words, node);
+        if u32(name) < s.own { check_effect_clauses(inout pieces, words, node); };
         words[name].ty = entry(inout types, inout s, Form::Function, result, parameters, effects);
     };
     if kind == Syntax::EnumDecl {
@@ -118,6 +119,32 @@ fn read_parameters(
 }
 
 // One bit for each effect that the clause of a function names.
+// A public function says what it does.
+fn check_effect_clauses(inout pieces: Pieces, words: Words, node: usize) !{panic} {
+    let first = usize(pieces[node].first);
+    let public = first != 0 && words[first - 1].kind == Kind::KwPub;
+    if public && find_part(pieces, node, Syntax::EffectClause) == NONE {
+        report(inout pieces, node, Mistake::WrongClause, NONE, NONE);
+    };
+    // The types inside the function can have clauses too.
+    for i in node + 1 - usize(pieces[node].size)..node {
+        if pieces[i].kind == Syntax::EffectClause { check_effect_clause(inout pieces, words, i); };
+    };
+}
+
+// Each effect has a name, and is named once.
+fn check_effect_clause(inout pieces: Pieces, words: Words, clause: usize) !{panic} {
+    var seen = 0_u32;
+    var part = pieces[clause].part;
+    while part != NONE {
+        let word = words[usize(pieces[usize(part)].first)];
+        let effect = match word.known { 48 => 1, 49 => 2, _ => if word.kind == Kind::KwPanic { 4 } else { 0_u32 }, };
+        if effect == 0 || seen & effect != 0 { report(inout pieces, usize(part), Mistake::WrongClause, NONE, NONE); };
+        seen = seen | effect;
+        part = pieces[usize(part)].after;
+    };
+}
+
 fn read_effects(pieces: Pieces, words: Words, node: usize) -> u64 !{panic} {
     let clause = find_part(pieces, node, Syntax::EffectClause);
     if clause == NONE { return 0; };

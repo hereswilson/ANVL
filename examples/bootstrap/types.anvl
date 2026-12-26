@@ -1,10 +1,12 @@
 use check::{check_constant, check_function};
 use contents::check_storage;
+use effects::check_effects;
 use files::{enter_names, link_imports};
 use growth::check_growth;
 use lexer::Kind;
 use names::resolve_names;
 use nfc::nfc;
+use numbers::value_constants;
 use ownership::check_ownership;
 use parser::{Syntax, empty_tree, error_end, parse_file, parser, scan};
 use string_builder::{
@@ -86,7 +88,20 @@ fn check_files(
     check_items(inout pieces, inout words, inout types, inout s, file, 2);
     check_growth(inout pieces, inout words, types, file, false);
     if is_wrong(pieces, 0, file, true) { return; };
-    check_items(inout pieces, inout words, inout types, inout s, file, 3);
+    // Constants can be used everywhere, also those of other files.
+    for round in 0..2_u32 {
+        var rest = count;
+        while rest != 0 {
+            if round == 0 { check_items(inout pieces, inout words, inout types, inout s, rest - 1, 3); }
+            else { value_constants(pieces, inout words, rest - 1); };
+            rest = rest - usize(pieces[rest - 1].size);
+        };
+    };
+    loop {
+        check_items(inout pieces, inout words, inout types, inout s, file, 4);
+        if !check_effects(inout pieces, inout words, inout types, inout s, file) { break; };
+        forget_blocks(inout pieces, file);
+    };
     if !is_wrong(pieces, 0, file, false) { check_growth(inout pieces, inout words, types, file, true); };
 }
 
@@ -105,7 +120,7 @@ fn check_items(
             if round == 2 && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
                 check_storage(inout pieces, inout words, types, node);
             };
-            if round == 3 && kind == Syntax::FunctionDecl {
+            if round == 4 && kind == Syntax::FunctionDecl {
                 check_function(inout pieces, inout words, inout types, inout s, node);
                 let first = node + 1 - usize(pieces[node].size);
                 if !is_wrong(pieces, first, node, false) {
@@ -117,6 +132,23 @@ fn check_items(
             };
         };
         item = piece.after;
+    };
+}
+
+// Look at each function again from the start. What its first line says stays.
+fn forget_blocks(inout pieces: Pieces, file: usize) !{panic} {
+    for node in 0..file {
+        let kind = pieces[node].kind;
+        if kind == Syntax::Block || kind == Syntax::ContractClause {
+            for i in node + 1 - usize(pieces[node].size)..node + 1 {
+                pieces[i].ty = UNKNOWN;
+                pieces[i].mistake = Mistake::Nothing;
+                pieces[i].wanted = NONE;
+                pieces[i].found = NONE;
+                pieces[i].calls = NONE;
+                pieces[i].given = 0;
+            };
+        };
     };
 }
 
@@ -168,6 +200,7 @@ fn code(mistake: Mistake) -> text {
         Mistake::Empty => "O4001 ", Mistake::NeedsTake => "O4002 ", Mistake::OnlyRead => "O4003 ",
         Mistake::InUse => "O4004 ", Mistake::OnlyLent => "O4005 ", Mistake::OnlyPart => "O4006 ",
         Mistake::NotChangeable => "O4007 ",
+        Mistake::NeedsPanic => "C6001 ", Mistake::NotPure => "E5002 ", Mistake::WrongClause => "E5003 ",
         Mistake::NotATruth => "T3030 ", Mistake::NoOperator => "T3040 ", Mistake::MoreEffects => "E5001 ",
         Mistake::NoResultYet => "C6002 ", Mistake::OutOfOrder => "C6002 ", Mistake::OneName => "CLI0001 ",
         _ => "T3001 ",
