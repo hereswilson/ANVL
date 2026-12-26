@@ -7,8 +7,9 @@ prototypes. Parsing their assembled source tests the grammar and node order;
 it does not make them the compiler front end. The edit pilot now matches fresh
 Rust parses for one missing binding pattern or a final `const` semicolon
 at EOF, including UTF-8 spans and the caller after repair. Strict execution
-still rejects both omissions. Broader recovery, lossless locations and
-incremental edits remain open before adopting the ANVL front end.
+still rejects both omissions. The parser now keeps its tree in two tables, and
+every node covers the same bytes as in Rust. Broader recovery and incremental
+edits remain open before adopting the ANVL front end.
 
 The scanner, parser and library are now [modules](README.md#split-a-program-across-files).
 The 65,536-byte input limit applies to each file, so the parser has room to
@@ -16,8 +17,13 @@ grow. [Two more programs](examples/bootstrap/README.md#resolve-imports-across-fi
 connect imports across files with `Map` and `Vec`. Their bindings and errors
 match the Rust resolver on generated graphs and on the bootstrap's own files,
 except for the look-alike name warning. Next resolve the names used inside types
-and function bodies. Compare unresolved names and shadowing with the Rust
-checker on the same files.
+and function bodies, in one pass over the table of nodes. Compare unresolved
+names and shadowing with the Rust checker on the same files.
+
+The parser no longer compiles to native code. Compiled code still copies an array
+that a function receives with `inout`, and keeps each copy on the stack
+([item 36](examples/basics/app_feedback/README.md)). The rule says it must write to
+the caller's array. Fix this before compiling the front end.
 
 Writing the resolver showed two gaps. `text` has no slice operation, so each word
 is copied one character at a time. The owner still decides on that one. The other

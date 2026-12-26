@@ -1,6 +1,6 @@
-use lexer::{Cursor, advance, at, next_token_span};
+use lexer::Kind;
 use nfc::nfc;
-use parser::{consume, expect, parse_item, parse_path_prefix, parse_use, parser};
+use parser::{Node, Syntax, Tokens, Tree, empty_tree, error_end, node_end, node_start, parse_file, parser, scan};
 use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
 
 // List what one file declares and imports, one fact per line in source order.
@@ -12,163 +12,104 @@ use string_builder::{StringBuilder, builder_append, builder_append_owned, builde
 //   fn|struct|enum|const|type NAME pub|priv GENERICS START END
 //   variant NAME START END                       (follows its enum)
 //
-// The parser checks each construct and finds its end. A second walk over the
-// same tokens reads the names. If the parser refuses the file, as it does for
-// a typed hole, the result is only "error END".
+// If the parser refuses the file, as it does for a typed hole, the result is only
+// "error END".
 fn main(src: text) -> text !{alloc, panic} {
-    var p = parser(src, false, false);
+    let tokens = scan(src);
+    var tree = empty_tree();
+    var p = parser(tokens, false, false);
+    parse_file(tokens, inout p, inout tree);
+    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
     var out = builder_new();
-    let start = p.before;
-    if consume(src, inout p, "token kw_module") {
-        var tree = builder_new();
-        parse_path_prefix(src, inout p, inout tree, false);
-        expect(src, inout p, "token semicolon");
-        if p.kind != "token error" {
-            var w = walk(src, start);
-            step(src, inout w);
-            let path = read_path(src, inout w);
-            fact(inout out, "module ", path, "", start.offset, p.before.offset);
+    for i in 0..p.nodes {
+        match tree[i].kind {
+            Syntax::ModuleDecl => {
+                let path = path_text(src, tokens, tree, first_part(tree, i), i - 1);
+                fact(inout out, "module ", path, "", tokens, tree[i]);
+            },
+            Syntax::UseDecl => { use_facts(src, tokens, tree, i, inout out); },
+            Syntax::Item => { item_facts(src, tokens, tree, i, inout out); },
+            _ => {},
         };
-    };
-    var imports = true;
-    while p.kind != "token eof" && p.kind != "token error" {
-        let from = p.before;
-        var tree = builder_new();
-        let public = consume(src, inout p, "token kw_pub");
-        if imports && consume(src, inout p, "token kw_use") {
-            parse_use(src, inout p, inout tree);
-            if p.kind != "token error" { use_facts(src, from, p.before.offset, inout out); };
-        } else {
-            imports = false;
-            parse_item(src, inout p, inout tree);
-            if p.kind != "token error" { item_facts(src, from, public, inout out); };
-        };
-    };
-    if p.kind == "token error" {
-        return text::concat("error ", builder_decimal(u64(p.cur.offset)));
     };
     builder_finish(take out)
 }
 
-struct Walk { before: Cursor, cur: Cursor, kind: text, start: usize, }
+// The parts of a node are those from here up to the node itself. Each of the
+// declarations below starts with a name, which has no parts of its own.
+fn first_part(tree: Tree, at: usize) -> usize !{panic} { at + 1 - usize(tree[at].size) }
 
-fn walk(src: text, from: Cursor) -> Walk !{alloc, panic} {
-    var cur = from;
-    var start = from.offset;
-    let kind = next_token_span(src, inout cur, inout start);
-    Walk { before: from, cur: cur, kind: take kind, start: start }
+fn spelled(src: text, tokens: Tokens, node: Node) -> text !{alloc, panic} {
+    let name = tokens[usize(node.first)];
+    nfc(src, usize(name.from), usize(name.to))
 }
 
-fn step(src: text, inout w: Walk) !{alloc, panic} { w = walk(src, w.cur); }
-
-// The identifier under the walk, without the trivia before it.
-fn spelled(src: text, w: Walk) -> text !{alloc, panic} {
-    var cur = w.before;
-    while cur.offset < w.start { advance(at(src, cur.pos), inout cur); };
-    nfc(src, cur.pos, w.cur.pos)
-}
-
-fn read_path(src: text, inout w: Walk) -> text !{alloc, panic} {
-    var path = spelled(src, w);
-    step(src, inout w);
-    while w.kind == "token path_separator" {
-        step(src, inout w);
-        path = text::concat(text::concat(path, "::"), spelled(src, w));
-        step(src, inout w);
+// The names from `from` up to `to`, as one path.
+fn path_text(src: text, tokens: Tokens, tree: Tree, from: usize, to: usize) -> text !{alloc, panic} {
+    if from == to { return "-"; };
+    var path = spelled(src, tokens, tree[from]);
+    for i in from + 1..to {
+        path = text::concat(text::concat(path, "::"), spelled(src, tokens, tree[i]));
     };
     take path
 }
 
-fn fact(inout out: StringBuilder, label: text, name: text, detail: text, start: usize, end: usize) !{alloc, panic} {
-    let range = text::concat(text::concat(" ", builder_decimal(u64(start))), text::concat(" ", builder_decimal(u64(end))));
+fn fact(inout out: StringBuilder, label: text, name: text, detail: text, tokens: Tokens, node: Node) !{alloc, panic} {
+    let start = builder_decimal(u64(node_start(tokens, node)));
+    let end = builder_decimal(u64(node_end(tokens, node)));
     builder_append_owned(inout out, text::concat(label, name));
     builder_append(inout out, detail);
-    builder_append_owned(inout out, take range);
+    builder_append_owned(inout out, text::concat(text::concat(" ", start), text::concat(" ", end)));
     builder_append_owned(inout out, "\n");
 }
 
-fn use_fact(inout out: StringBuilder, origin: text, name: text, local: text, access: text, start: usize, end: usize) !{alloc, panic} {
-    let source = if origin == "" { "-" } else { text::clone(origin) };
-    let names = text::concat(text::concat(" ", name), text::concat(" ", local));
-    fact(inout out, "use ", source, text::concat(names, access), start, end);
+// `name` is a node, and so is `local` unless the import keeps its name.
+fn use_fact(
+    src: text, tokens: Tokens, tree: Tree, origin: text, name: usize, local: usize,
+    access: text, node: Node, inout out: StringBuilder
+) !{alloc, panic} {
+    let names = text::concat(spelled(src, tokens, tree[name]), text::concat(" ", spelled(src, tokens, tree[local])));
+    fact(inout out, "use ", origin, text::concat(text::concat(" ", names), access), tokens, node);
 }
 
-fn use_facts(src: text, from: Cursor, end: usize, inout out: StringBuilder) !{alloc, panic} {
-    var w = walk(src, from);
-    let access = if w.kind == "token kw_pub" { " pub" } else { " priv" };
-    if w.kind == "token kw_pub" { step(src, inout w); };
-    step(src, inout w);
-    var origin = "";
-    var name = spelled(src, w);
-    step(src, inout w);
-    while w.kind == "token path_separator" {
-        origin = if origin == "" { text::clone(name) } else { text::concat(text::concat(origin, "::"), name) };
-        step(src, inout w);
-        if w.kind == "token left_brace" {
-            step(src, inout w);
-            while w.kind != "token right_brace" {
-                let start = w.before.offset;
-                let target = spelled(src, w);
-                step(src, inout w);
-                let local = local_name(src, inout w, target);
-                use_fact(inout out, origin, target, local, access, start, w.before.offset);
-                if w.kind == "token comma" { step(src, inout w); };
-            };
-            return;
-        };
-        name = spelled(src, w);
-        step(src, inout w);
+fn use_facts(src: text, tokens: Tokens, tree: Tree, at: usize, inout out: StringBuilder) !{alloc, panic} {
+    let access = if tokens[usize(tree[at].first)].kind == Kind::KwPub { " pub" } else { " priv" };
+    let first = first_part(tree, at);
+    var path = first;
+    while tree[path].kind != Syntax::Path { path = path + 1; };
+    if tree[at - 1].kind != Syntax::UseItem {
+        // The last name of the path is the import. Its new name follows the path.
+        let origin = path_text(src, tokens, tree, first, path - 1);
+        let local = if path + 1 == at { path - 1 } else { path + 1 };
+        use_fact(src, tokens, tree, origin, path - 1, local, access, tree[at], inout out);
+        return;
     };
-    let local = local_name(src, inout w, name);
-    use_fact(inout out, origin, name, local, access, from.offset, end);
+    let origin = path_text(src, tokens, tree, first, path);
+    for i in path + 1..at {
+        if tree[i].kind == Syntax::UseItem {
+            use_fact(src, tokens, tree, origin, first_part(tree, i), i - 1, access, tree[i], inout out);
+        };
+    };
 }
 
-fn local_name(src: text, inout w: Walk, name: text) -> text !{alloc, panic} {
-    if w.kind != "token kw_as" { return text::clone(name); };
-    step(src, inout w);
-    let local = spelled(src, w);
-    step(src, inout w);
-    take local
-}
-
-fn item_facts(src: text, from: Cursor, public: bool, inout out: StringBuilder) !{alloc, panic} {
-    var w = walk(src, from);
-    if public { step(src, inout w); };
-    let label = if w.kind == "token kw_fn" { "fn " }
-        else if w.kind == "token kw_struct" { "struct " }
-        else if w.kind == "token kw_enum" { "enum " }
-        else if w.kind == "token kw_const" { "const " }
-        else { "type " };
-    step(src, inout w);
-    let name = spelled(src, w);
-    let start = w.before.offset;
-    let end = w.cur.offset;
-    step(src, inout w);
+fn item_facts(src: text, tokens: Tokens, tree: Tree, at: usize, inout out: StringBuilder) !{alloc, panic} {
+    let kind = tree[at - 1].kind;
+    let label = match kind {
+        Syntax::FunctionDecl => "fn ", Syntax::StructDecl => "struct ", Syntax::EnumDecl => "enum ",
+        Syntax::ConstDecl => "const ", _ => "type ",
+    };
+    let name = first_part(tree, at);
     var generics = 0_usize;
-    if w.kind == "token less" {
-        while w.kind != "token greater" {
-            if w.kind == "token identifier" { generics = generics + 1_usize; };
-            step(src, inout w);
+    while tree[name + 1 + generics].kind == Syntax::Identifier { generics = generics + 1; };
+    if tree[name + 1 + generics].kind != Syntax::GenericParams { generics = 0; };
+    let access = if tokens[usize(tree[at].first)].kind == Kind::KwPub { " pub " } else { " priv " };
+    let detail = text::concat(access, builder_decimal(u64(generics)));
+    fact(inout out, label, spelled(src, tokens, tree[name]), detail, tokens, tree[name]);
+    if kind != Syntax::EnumDecl { return; };
+    for i in name..at {
+        if tree[i].kind == Syntax::VariantDecl {
+            let variant = tree[first_part(tree, i)];
+            fact(inout out, "variant ", spelled(src, tokens, variant), "", tokens, variant);
         };
-        step(src, inout w);
-    };
-    let access = if public { " pub " } else { " priv " };
-    fact(inout out, label, name, text::concat(access, builder_decimal(u64(generics))), start, end);
-    if label == "enum " { variant_facts(src, inout w, inout out); };
-}
-
-// Starts at the brace that opens an enum. Payloads are balanced.
-fn variant_facts(src: text, inout w: Walk, inout out: StringBuilder) !{alloc, panic} {
-    step(src, inout w);
-    while w.kind != "token right_brace" {
-        fact(inout out, "variant ", spelled(src, w), "", w.before.offset, w.cur.offset);
-        step(src, inout w);
-        var depth = 0_usize;
-        while depth > 0_usize || w.kind != "token comma" && w.kind != "token right_brace" {
-            if w.kind == "token left_paren" || w.kind == "token left_brace" { depth = depth + 1_usize; };
-            if w.kind == "token right_paren" || w.kind == "token right_brace" { depth = depth - 1_usize; };
-            step(src, inout w);
-        };
-        if w.kind == "token comma" { step(src, inout w); };
     };
 }

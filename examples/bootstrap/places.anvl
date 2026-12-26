@@ -1,0 +1,3 @@
+use parser::parse_places;
+
+fn main(src: text) -> text !{alloc, panic} { parse_places(src) }

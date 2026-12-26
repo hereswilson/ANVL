@@ -1,679 +1,895 @@
-use lexer::{Cursor, diagnostic_text, next_token, next_token_span};
-use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
+use lexer::{Cursor, Kind, diagnostic_text, is_trivia, read_item};
+use string_builder::{builder_byte_len, builder_decimal, builder_new};
 
+// Print the names of the nodes in postorder, or `error END` for the end of the
+// first token that does not fit. EOF ends at the input length.
 fn main(src: text) -> text !{alloc, panic} { parse(src) }
 
-// Streaming recursive-descent parser. Each line is a completed syntax node
-// in postorder. On first failure, discard the partial tree and return the
-// exclusive byte end of the offending token. EOF is at the input length.
-// Both insertions follow a keyword, so zero means no repair.
-// `before` ends the previous token and `cur` ends the current one. `holes`
-// accepts typed holes such as ?todo, which a build refuses.
+// The scanner fills a table of tokens and the parser a table of nodes. The parts of
+// a node come before it, so the tree is in postorder and its last node is the whole
+// file. A later step can go through the table once, without recursion.
+
+// `start` and `end` count bytes, as diagnostics do. `from` and `to` count
+// characters, as text::scalar_at does. `>>` also closes two lists of types, so it
+// has an entry for each half, and the first one is still a shift_right.
+pub struct Token { pub kind: Kind, pub start: u32, pub end: u32, pub from: u32, pub to: u32, }
+
+// A node covers the tokens from `first` up to `end`, but not `end` itself. `size`
+// counts the node and all its parts. So the last part is the node before it, and
+// the part before that ends where the last one begins.
+pub struct Node { pub kind: Syntax, pub first: u32, pub end: u32, pub size: u32, }
+
+// One entry for each byte of the largest input, and one for EOF.
+pub type Tokens = [Token; 65537];
+pub type Tree = [Node; 131072];
+
+// The names are those of the specification.
+pub enum Syntax {
+    AccessMode, Additive, Argument, ArgumentList, ArrayExpression, ArrayRepeatExpression,
+    ArrayType, AssignmentStatement, BitAnd, BitOr, BitXor, Block, BreakStatement, CallSuffix,
+    CharLiteral, Comparison, ConstDecl, ContinueStatement, ContractClause, ContractExpression,
+    EffectClause, EffectName, EnumDecl, Equality, Expression, ExpressionStatement, FieldDecl,
+    FieldInit, FieldPattern, FieldSuffix, FloatLiteral, ForExpression, FunctionDecl,
+    FunctionType, GenericParams, Identifier, IfExpression, IndexSuffix, IntegerLiteral, Item,
+    LetStatement, Literal, LogicalAnd, LogicalOr, LoopExpression, MatchArm, MatchExpression,
+    ModuleDecl, Multiplicative, Parameter, ParameterList, ParameterType, ParameterTypeList,
+    Path, PathPrimary, Pattern, Place, Postfix, Primary, PrimaryType, QualifiedPath,
+    RecordInitializer, RecordPattern, RecordPatternElements, RecordRestPattern,
+    ReturnStatement, Shift, SourceFile, Statement, StructDecl, TextLiteral, TrySuffix,
+    TupleOrGroup, TuplePattern, TupleType, Type, TypeAlias, TypeArguments, TypeList, TypedHole,
+    Unary, UseDecl, UseItem, VarStatement, VariantDecl, VariantPattern, WhileExpression, Bool,
+    EqualityComparable, Float, Integer, Numeric, OrderedScalar, SignedInteger, SignedNumeric,
+}
+
+// The name of a node on a line of its own.
+fn syntax_line(kind: Syntax) -> text {
+    match kind {
+        Syntax::AccessMode => "access_mode\n", Syntax::Additive => "additive\n",
+        Syntax::Argument => "argument\n", Syntax::ArgumentList => "argument_list\n",
+        Syntax::ArrayExpression => "array_expression\n",
+        Syntax::ArrayRepeatExpression => "array_repeat_expression\n",
+        Syntax::ArrayType => "array_type\n",
+        Syntax::AssignmentStatement => "assignment_statement\n", Syntax::BitAnd => "bit_and\n",
+        Syntax::BitOr => "bit_or\n", Syntax::BitXor => "bit_xor\n", Syntax::Block => "block\n",
+        Syntax::BreakStatement => "break_statement\n", Syntax::CallSuffix => "call_suffix\n",
+        Syntax::CharLiteral => "char_literal\n", Syntax::Comparison => "comparison\n",
+        Syntax::ConstDecl => "const_decl\n",
+        Syntax::ContinueStatement => "continue_statement\n",
+        Syntax::ContractClause => "contract_clause\n",
+        Syntax::ContractExpression => "contract_expression\n",
+        Syntax::EffectClause => "effect_clause\n", Syntax::EffectName => "effect_name\n",
+        Syntax::EnumDecl => "enum_decl\n", Syntax::Equality => "equality\n",
+        Syntax::Expression => "expression\n",
+        Syntax::ExpressionStatement => "expression_statement\n",
+        Syntax::FieldDecl => "field_decl\n", Syntax::FieldInit => "field_init\n",
+        Syntax::FieldPattern => "field_pattern\n", Syntax::FieldSuffix => "field_suffix\n",
+        Syntax::FloatLiteral => "float_literal\n", Syntax::ForExpression => "for_expression\n",
+        Syntax::FunctionDecl => "function_decl\n", Syntax::FunctionType => "function_type\n",
+        Syntax::GenericParams => "generic_params\n", Syntax::Identifier => "identifier\n",
+        Syntax::IfExpression => "if_expression\n", Syntax::IndexSuffix => "index_suffix\n",
+        Syntax::IntegerLiteral => "integer_literal\n", Syntax::Item => "item\n",
+        Syntax::LetStatement => "let_statement\n", Syntax::Literal => "literal\n",
+        Syntax::LogicalAnd => "logical_and\n", Syntax::LogicalOr => "logical_or\n",
+        Syntax::LoopExpression => "loop_expression\n", Syntax::MatchArm => "match_arm\n",
+        Syntax::MatchExpression => "match_expression\n", Syntax::ModuleDecl => "module_decl\n",
+        Syntax::Multiplicative => "multiplicative\n", Syntax::Parameter => "parameter\n",
+        Syntax::ParameterList => "parameter_list\n",
+        Syntax::ParameterType => "parameter_type\n",
+        Syntax::ParameterTypeList => "parameter_type_list\n", Syntax::Path => "path\n",
+        Syntax::PathPrimary => "path_primary\n", Syntax::Pattern => "pattern\n",
+        Syntax::Place => "place\n", Syntax::Postfix => "postfix\n",
+        Syntax::Primary => "primary\n", Syntax::PrimaryType => "primary_type\n",
+        Syntax::QualifiedPath => "qualified_path\n",
+        Syntax::RecordInitializer => "record_initializer\n",
+        Syntax::RecordPattern => "record_pattern\n",
+        Syntax::RecordPatternElements => "record_pattern_elements\n",
+        Syntax::RecordRestPattern => "record_rest_pattern\n",
+        Syntax::ReturnStatement => "return_statement\n", Syntax::Shift => "shift\n",
+        Syntax::SourceFile => "source_file\n", Syntax::Statement => "statement\n",
+        Syntax::StructDecl => "struct_decl\n", Syntax::TextLiteral => "text_literal\n",
+        Syntax::TrySuffix => "try_suffix\n", Syntax::TupleOrGroup => "tuple_or_group\n",
+        Syntax::TuplePattern => "tuple_pattern\n", Syntax::TupleType => "tuple_type\n",
+        Syntax::Type => "type\n", Syntax::TypeAlias => "type_alias\n",
+        Syntax::TypeArguments => "type_arguments\n", Syntax::TypeList => "type_list\n",
+        Syntax::TypedHole => "typed_hole\n", Syntax::Unary => "unary\n",
+        Syntax::UseDecl => "use_decl\n", Syntax::UseItem => "use_item\n",
+        Syntax::VarStatement => "var_statement\n", Syntax::VariantDecl => "variant_decl\n",
+        Syntax::VariantPattern => "variant_pattern\n",
+        Syntax::WhileExpression => "while_expression\n", Syntax::Bool => "bool\n",
+        Syntax::EqualityComparable => "equality_comparable\n", Syntax::Float => "float\n",
+        Syntax::Integer => "integer\n", Syntax::Numeric => "numeric\n",
+        Syntax::OrderedScalar => "ordered_scalar\n",
+        Syntax::SignedInteger => "signed_integer\n",
+        Syntax::SignedNumeric => "signed_numeric\n",
+    }
+}
+
+// `insertion` is where a missing token was put in. Both that can be follow a
+// keyword, so zero means none. `holes` accepts typed holes such as ?todo, which a
+// build refuses.
 pub struct Parser {
-    pub before: Cursor, pub cur: Cursor, pub kind: text,
-    start: usize, recoverable: bool, holes: bool, insertion: usize,
+    pub at: usize, pub kind: Kind, pub nodes: usize,
+    recoverable: bool, holes: bool, insertion: u32,
 }
 
-pub fn recover(src: text) -> text !{alloc, panic} {
-    parse_source(src, true)
-}
+pub fn recover(src: text) -> text !{alloc, panic} { print_tree(src, true, false) }
 
-fn parse(src: text) -> text !{alloc, panic} {
-    parse_source(src, false)
-}
+fn parse(src: text) -> text !{alloc, panic} { print_tree(src, false, false) }
 
-fn parse_source(src: text, recoverable: bool) -> text !{alloc, panic} {
-    if text::byte_len(src) > 65536_usize {
-        return text::concat("error ", builder_decimal(u64(text::byte_len(src))));
+// As parse, with the bytes that each node covers before its name. A blank or a
+// comment belongs to the node that follows it.
+pub fn parse_places(src: text) -> text !{alloc, panic} { print_tree(src, false, true) }
+
+fn print_tree(src: text, recoverable: bool, places: bool) -> text !{alloc, panic} {
+    let tokens = scan(src);
+    var tree = empty_tree();
+    var p = parser(tokens, recoverable, true);
+    parse_file(tokens, inout p, inout tree);
+    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
+    let last = p.nodes - 1;
+    // Only the last line has no line break.
+    let file = if places { text::concat(place(tokens, tree[last]), "source_file") } else { "source_file" };
+    let lines = if last == 0 { take file } else {
+        text::concat(print_lines(tokens, tree, 0, last, places), file)
     };
-    var p = parser(src, recoverable, true);
-    var out = builder_new();
-    if consume(src, inout p, "token kw_module") {
-        parse_path_prefix(src, inout p, inout out, false);
-        expect(src, inout p, "token semicolon");
-        builder_append_owned(inout out, "identifier\npath\nmodule_decl\n");
-    };
-    var imports = true;
-    while p.kind != "token eof" && p.kind != "token error" {
-        consume(src, inout p, "token kw_pub");
-        if imports && consume(src, inout p, "token kw_use") {
-            parse_use(src, inout p, inout out);
-        } else {
-            imports = false;
-            parse_item(src, inout p, inout out);
-            builder_append_owned(inout out, "item\n");
-        };
-    };
-    if p.kind == "token error" {
-        return text::concat("error ", builder_decimal(u64(p.cur.offset)));
-    };
-    builder_append_owned(inout out, "source_file");
-    let tree = builder_finish(take out);
-    if p.insertion == 0_usize { return take tree; };
-    let insertion = diagnostic_text("P1101", p.insertion, p.insertion);
-    // Only a final const can insert at EOF. A binding precedes a real '='.
-    let found = if p.insertion == p.cur.offset {
-        diagnostic_text(" expected semicolon found eof", p.insertion, p.insertion)
+    if p.insertion == 0 { return take lines; };
+    let gap = usize(p.insertion);
+    // Only a final const can lack its semicolon at EOF. A binding has a '=' there.
+    let found = if gap == text::byte_len(src) {
+        diagnostic_text(" expected semicolon found eof", gap, gap)
     } else {
-        diagnostic_text(" expected underscore found assign", p.insertion, p.insertion + 1_usize)
+        diagnostic_text(" expected underscore found assign", gap, gap + 1)
     };
-    text::concat(text::concat(insertion, text::concat(found, "\n")), tree)
+    let header = text::concat(diagnostic_text("P1101", gap, gap), text::concat(found, "\n"));
+    text::concat(header, lines)
+}
+
+// Join halves, so that no line is copied more than 17 times.
+fn print_lines(tokens: Tokens, tree: Tree, from: usize, to: usize, places: bool) -> text !{alloc, panic} {
+    if to - from == 1 {
+        let name = syntax_line(tree[from].kind);
+        return if places { text::concat(place(tokens, tree[from]), name) } else { take name };
+    };
+    let middle = from + (to - from) / 2;
+    text::concat(print_lines(tokens, tree, from, middle, places), print_lines(tokens, tree, middle, to, places))
+}
+
+fn place(tokens: Tokens, node: Node) -> text !{alloc, panic} {
+    let start = builder_decimal(u64(node_start(tokens, node)));
+    let end = builder_decimal(u64(node_end(tokens, node)));
+    text::concat(text::concat(start, " "), text::concat(end, " "))
+}
+
+// Where the token before the node ended.
+pub fn node_start(tokens: Tokens, node: Node) -> u32 !{panic} {
+    if node.first == 0 { 0_u32 } else { tokens[usize(node.first) - 1].end }
+}
+
+pub fn node_end(tokens: Tokens, node: Node) -> u32 !{panic} {
+    if node.end == 0 { 0_u32 } else { tokens[usize(node.end) - 1].end }
+}
+
+// Where the token that does not fit ends.
+pub fn error_end(tokens: Tokens, p: Parser) -> u32 !{panic} {
+    let half = if tokens[p.at].kind == Kind::ShiftRight { 1_u32 } else { 0_u32 };
+    tokens[p.at].end + half
+}
+
+// Fill the table up to EOF. A token that cannot be read ends it, also in a comment.
+// An input that is too large is one such token.
+pub fn scan(src: text) -> Tokens !{alloc, panic} {
+    var tokens = [Token { kind: Kind::Eof, start: 0, end: 0, from: 0, to: 0 }; 65537];
+    if text::byte_len(src) > 65536 {
+        tokens[0].kind = Kind::Error;
+        tokens[0].end = u32(text::byte_len(src));
+        return tokens;
+    };
+    var cur = Cursor { pos: 0, offset: 0 };
+    var count = 0_usize;
+    var errors = builder_new();
+    while cur.offset < text::byte_len(src) {
+        let before = cur;
+        let item = read_item(src, inout cur, inout errors);
+        if cur.offset <= before.offset { panic("lexer made no progress"); };
+        let kind = if builder_byte_len(errors) == 0 { item } else { Kind::Error };
+        if is_trivia(kind) { continue; };
+        let token = Token {
+            kind: kind, start: u32(before.offset), end: u32(cur.offset),
+            from: u32(before.pos), to: u32(cur.pos),
+        };
+        tokens[count] = token;
+        if kind == Kind::Error { return tokens; };
+        if kind == Kind::ShiftRight {
+            tokens[count].end = token.end - 1;
+            tokens[count].to = token.to - 1;
+            count = count + 1;
+            tokens[count] = Token {
+                kind: Kind::Greater, start: token.start + 1, end: token.end,
+                from: token.from + 1, to: token.to,
+            };
+        };
+        count = count + 1;
+    };
+    let end = u32(cur.offset);
+    tokens[count] = Token { kind: Kind::Eof, start: end, end: end, from: u32(cur.pos), to: u32(cur.pos) };
+    tokens
+}
+
+pub fn empty_tree() -> Tree !{} {
+    [Node { kind: Syntax::SourceFile, first: 0, end: 0, size: 0 }; 131072]
 }
 
 // Start at the first token.
-pub fn parser(src: text, recoverable: bool, holes: bool) -> Parser !{alloc, panic} {
-    let before = Cursor { pos: 0_usize, offset: 0_usize };
-    var cur = before;
-    var start = 0_usize;
-    let first = next_token_span(src, inout cur, inout start);
-    Parser { before: before, cur: cur, kind: take first, start: start,
-             recoverable: recoverable, holes: holes, insertion: 0_usize }
+pub fn parser(tokens: Tokens, recoverable: bool, holes: bool) -> Parser !{} {
+    Parser { at: 0, kind: tokens[0].kind, nodes: 0, recoverable: recoverable, holes: holes, insertion: 0 }
 }
 
-fn reject(inout p: Parser) {
-    p = Parser { before: p.before, cur: p.cur, kind: "token error", start: p.start,
-                 recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
+fn reject(inout p: Parser) { p.kind = Kind::Error; }
+
+fn bump(tokens: Tokens, inout p: Parser) !{panic} {
+    p.at = p.at + 1;
+    p.kind = tokens[p.at].kind;
 }
 
-fn bump(src: text, inout p: Parser) !{alloc, panic} {
-    var cur = p.cur;
-    var start = cur.offset;
-    let next = next_token_span(src, inout cur, inout start);
-    p = Parser { before: p.cur, cur: cur, kind: take next, start: start,
-                 recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
-}
-
-pub fn consume(src: text, inout p: Parser, kind: text) -> bool !{alloc, panic} {
+fn consume(tokens: Tokens, inout p: Parser, kind: Kind) -> bool !{panic} {
     if p.kind != kind { return false; };
-    bump(src, inout p);
+    bump(tokens, inout p);
     true
 }
 
-pub fn expect(src: text, inout p: Parser, kind: text) !{alloc, panic} {
-    if !consume(src, inout p, kind) { reject(inout p); };
+fn expect(tokens: Tokens, inout p: Parser, kind: Kind) !{panic} {
+    if !consume(tokens, inout p, kind) { reject(inout p); };
 }
 
-fn parse_name(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
-    expect(src, inout p, "token identifier");
-    builder_append_owned(inout out, "identifier\n");
+// Where a node starts: its first token, and the first of its parts in the tree.
+struct Mark { token: usize, node: usize, }
+
+fn mark(p: Parser) -> Mark { Mark { token: p.at, node: p.nodes } }
+
+// Complete a node. Everything since `from` is part of it.
+fn close(inout tree: Tree, inout p: Parser, from: Mark, kind: Syntax) !{panic} {
+    if p.nodes == 131072 { reject(inout p); return; };
+    let size = p.nodes - from.node + 1;
+    tree[p.nodes] = Node { kind: kind, first: u32(from.token), end: u32(p.at), size: u32(size) };
+    p.nodes = p.nodes + 1;
 }
 
-// Consume a whole path. The caller emits its final identifier and path
-// together with the enclosing node when there are no more children.
-pub fn parse_path_prefix(src: text, inout p: Parser, inout out: StringBuilder, group: bool) !{alloc, panic} {
-    expect(src, inout p, "token identifier");
-    while p.kind == "token path_separator" {
-        if group {
-            var cur = p.cur;
-            if next_token(src, inout cur) == "token left_brace" { break; };
-        };
-        bump(src, inout p);
-        builder_append_owned(inout out, "identifier\n");
-        expect(src, inout p, "token identifier");
+pub fn parse_file(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    let from = mark(p);
+    if consume(tokens, inout p, Kind::KwModule) {
+        parse_path(tokens, inout p, inout tree, false);
+        expect(tokens, inout p, Kind::Semicolon);
+        close(inout tree, inout p, from, Syntax::ModuleDecl);
     };
+    var imports = true;
+    while p.kind != Kind::Eof && p.kind != Kind::Error {
+        let start = mark(p);
+        consume(tokens, inout p, Kind::KwPub);
+        if imports && consume(tokens, inout p, Kind::KwUse) {
+            parse_use(tokens, inout p, inout tree);
+            close(inout tree, inout p, start, Syntax::UseDecl);
+        } else {
+            imports = false;
+            parse_item(tokens, inout p, inout tree);
+            close(inout tree, inout p, start, Syntax::Item);
+        };
+    };
+    if p.kind == Kind::Error { return; };
+    // EOF and what stands before it belong to the file.
+    p.at = p.at + 1;
+    close(inout tree, inout p, from, Syntax::SourceFile);
 }
 
-pub fn parse_use(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
-    parse_path_prefix(src, inout p, inout out, true);
-    builder_append_owned(inout out, "identifier\npath\n");
-    if consume(src, inout p, "token kw_as") {
-        parse_name(src, inout p, inout out);
-    } else if consume(src, inout p, "token path_separator") {
-        expect(src, inout p, "token left_brace");
+fn parse_name(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    let from = mark(p);
+    expect(tokens, inout p, Kind::Identifier);
+    close(inout tree, inout p, from, Syntax::Identifier);
+}
+
+// In a `use`, a path ends before the braces of a group.
+fn parse_path(tokens: Tokens, inout p: Parser, inout tree: Tree, group: bool) !{panic} {
+    let from = mark(p);
+    parse_name(tokens, inout p, inout tree);
+    while p.kind == Kind::PathSeparator {
+        if group && tokens[p.at + 1].kind == Kind::LeftBrace { break; };
+        bump(tokens, inout p);
+        parse_name(tokens, inout p, inout tree);
+    };
+    close(inout tree, inout p, from, Syntax::Path);
+}
+
+fn parse_use(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    parse_path(tokens, inout p, inout tree, true);
+    if consume(tokens, inout p, Kind::KwAs) {
+        parse_name(tokens, inout p, inout tree);
+    } else if consume(tokens, inout p, Kind::PathSeparator) {
+        expect(tokens, inout p, Kind::LeftBrace);
         loop {
-            parse_name(src, inout p, inout out);
-            if consume(src, inout p, "token kw_as") {
-                parse_name(src, inout p, inout out);
-            };
-            builder_append_owned(inout out, "use_item\n");
-            if !consume(src, inout p, "token comma") { break; };
-            if p.kind == "token right_brace" { break; };
+            let from = mark(p);
+            parse_name(tokens, inout p, inout tree);
+            if consume(tokens, inout p, Kind::KwAs) { parse_name(tokens, inout p, inout tree); };
+            close(inout tree, inout p, from, Syntax::UseItem);
+            if !consume(tokens, inout p, Kind::Comma) || p.kind == Kind::RightBrace { break; };
         };
-        expect(src, inout p, "token right_brace");
+        expect(tokens, inout p, Kind::RightBrace);
     };
-    expect(src, inout p, "token semicolon");
-    builder_append_owned(inout out, "use_decl\n");
+    expect(tokens, inout p, Kind::Semicolon);
 }
 
-// A lexical >> closes two nested type applications. Keep a virtual > in
-// lookahead after the first close. Elsewhere >> remains one shift token.
-fn parse_angles(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, names: bool) !{alloc, panic} {
-    if !consume(src, inout p, "token less") { return; };
+fn parse_generics(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    let from = mark(p);
+    if !consume(tokens, inout p, Kind::Less) { return; };
     loop {
-        if names { parse_name(src, inout p, inout out); }
-        else { parse_type(src, inout p, inout out, depth); };
-        if !consume(src, inout p, "token comma") { break; };
-        if p.kind == "token greater" || p.kind == "token shift_right" { break; };
+        parse_name(tokens, inout p, inout tree);
+        if !consume(tokens, inout p, Kind::Comma) || p.kind == Kind::Greater { break; };
     };
-    if p.kind == "token shift_right" {
-        p = Parser { before: p.before, cur: p.cur, kind: "token greater", start: p.start + 1_usize,
-                     recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
-    } else { expect(src, inout p, "token greater"); };
-    builder_append_owned(inout out, if names { "generic_params\n" } else { "type_arguments\n" });
+    expect(tokens, inout p, Kind::Greater);
+    close(inout tree, inout p, from, Syntax::GenericParams);
 }
 
-fn parse_parameters(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, named: bool) !{alloc, panic} {
-    expect(src, inout p, "token left_paren");
-    if p.kind != "token right_paren" {
+// The first half of `>>` closes the inner list, and the second half is a `>`.
+fn parse_type_arguments(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    let from = mark(p);
+    if !consume(tokens, inout p, Kind::Less) { return; };
+    loop {
+        parse_type(tokens, inout p, inout tree, depth);
+        if !consume(tokens, inout p, Kind::Comma) { break; };
+        if p.kind == Kind::Greater || p.kind == Kind::ShiftRight { break; };
+    };
+    if !consume(tokens, inout p, Kind::ShiftRight) { expect(tokens, inout p, Kind::Greater); };
+    close(inout tree, inout p, from, Syntax::TypeArguments);
+}
+
+// The parameters of a function or, without names, those of a function type.
+fn parse_parameters(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, named: bool) !{panic} {
+    expect(tokens, inout p, Kind::LeftParen);
+    if p.kind != Kind::RightParen {
+        let list = mark(p);
         loop {
-            if p.kind == "token kw_inout" || p.kind == "token kw_take" || p.kind == "token kw_read" {
-                bump(src, inout p);
-                builder_append_owned(inout out, "access_mode\n");
+            let from = mark(p);
+            if p.kind == Kind::KwInout || p.kind == Kind::KwTake || p.kind == Kind::KwRead {
+                bump(tokens, inout p);
+                close(inout tree, inout p, from, Syntax::AccessMode);
             };
             if named {
-                parse_name(src, inout p, inout out);
-                expect(src, inout p, "token colon");
+                parse_name(tokens, inout p, inout tree);
+                expect(tokens, inout p, Kind::Colon);
             };
-            parse_type(src, inout p, inout out, depth);
-            builder_append_owned(inout out, if named { "parameter\n" } else { "parameter_type\n" });
-            if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
+            parse_type(tokens, inout p, inout tree, depth);
+            close(inout tree, inout p, from, if named { Syntax::Parameter } else { Syntax::ParameterType });
+            if !consume(tokens, inout p, Kind::Comma) || p.kind == Kind::RightParen { break; };
         };
-        builder_append_owned(inout out, if named { "parameter_list\n" } else { "parameter_type_list\n" });
+        close(inout tree, inout p, list, if named { Syntax::ParameterList } else { Syntax::ParameterTypeList });
     };
-    expect(src, inout p, "token right_paren");
+    expect(tokens, inout p, Kind::RightParen);
     if named {
-        if consume(src, inout p, "token thin_arrow") {
-            parse_type(src, inout p, inout out, depth);
-        };
+        if consume(tokens, inout p, Kind::ThinArrow) { parse_type(tokens, inout p, inout tree, depth); };
     } else {
-        expect(src, inout p, "token thin_arrow");
-        parse_type(src, inout p, inout out, depth);
+        expect(tokens, inout p, Kind::ThinArrow);
+        parse_type(tokens, inout p, inout tree, depth);
     };
-    if consume(src, inout p, "token bang") {
-        expect(src, inout p, "token left_brace");
-        while p.kind != "token right_brace" {
-            if !consume(src, inout p, "token kw_panic") { expect(src, inout p, "token identifier"); };
-            builder_append_owned(inout out, "effect_name\n");
-            if !consume(src, inout p, "token comma") { break; };
+    let clause = mark(p);
+    if consume(tokens, inout p, Kind::Bang) {
+        expect(tokens, inout p, Kind::LeftBrace);
+        while p.kind != Kind::RightBrace {
+            let from = mark(p);
+            if !consume(tokens, inout p, Kind::KwPanic) { expect(tokens, inout p, Kind::Identifier); };
+            close(inout tree, inout p, from, Syntax::EffectName);
+            if !consume(tokens, inout p, Kind::Comma) { break; };
         };
-        expect(src, inout p, "token right_brace");
-        builder_append_owned(inout out, "effect_clause\n");
+        expect(tokens, inout p, Kind::RightBrace);
+        close(inout tree, inout p, clause, Syntax::EffectClause);
     };
 }
 
-// The parser stops before an unbounded recursive descent. Sequential
-// parameters, statements, list elements and left-associative operators
-// all share the caller's budget instead of consuming one level per element.
+// Refuse a nesting that is deeper than the budget. Parameters, statements, elements
+// and operators in a row share one level.
 fn too_deep(inout p: Parser, depth: usize) -> bool {
-    if depth >= 24_usize { reject(inout p); };
-    p.kind == "token error"
+    if depth >= 24 { reject(inout p); };
+    p.kind == Kind::Error
 }
 
-fn parse_type(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+fn parse_type(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
     if too_deep(inout p, depth) { return; };
-    let next = depth + 1_usize;
-    if consume(src, inout p, "token kw_fn") {
-        parse_parameters(src, inout p, inout out, next, false);
-        builder_append_owned(inout out, "function_type\ntype\n"); return;
-    };
-    if p.kind == "token identifier" {
-        parse_path_prefix(src, inout p, inout out, false);
-        if p.kind != "token less" {
-            builder_append_owned(inout out, "identifier\npath\nprimary_type\ntype\n"); return;
-        };
-        builder_append_owned(inout out, "identifier\npath\n");
-        parse_angles(src, inout p, inout out, next, false);
-    } else if consume(src, inout p, "token left_paren") {
-        if p.kind != "token right_paren" {
-            parse_type(src, inout p, inout out, next);
-            expect(src, inout p, "token comma");
-            while p.kind != "token right_paren" {
-                parse_type(src, inout p, inout out, next);
-                if !consume(src, inout p, "token comma") { break; };
-            };
-        };
-        expect(src, inout p, "token right_paren");
-        builder_append_owned(inout out, "tuple_type\n");
-    } else if consume(src, inout p, "token left_bracket") {
-        parse_type(src, inout p, inout out, next);
-        expect(src, inout p, "token semicolon");
-        expect(src, inout p, "token integer_literal");
-        expect(src, inout p, "token right_bracket");
-        builder_append_owned(inout out, "integer_literal\narray_type\n");
-    } else { expect(src, inout p, "token underscore"); };
-    builder_append_owned(inout out, "primary_type\ntype\n");
-}
-
-fn parse_fields(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
-    expect(src, inout p, "token left_brace");
-    while p.kind != "token right_brace" && p.kind != "token error" {
-        consume(src, inout p, "token kw_pub");
-        parse_name(src, inout p, inout out);
-        expect(src, inout p, "token colon");
-        parse_type(src, inout p, inout out, 0_usize);
-        expect(src, inout p, "token comma");
-        builder_append_owned(inout out, "field_decl\n");
-    };
-    expect(src, inout p, "token right_brace");
-}
-
-fn parse_variants(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
-    expect(src, inout p, "token left_brace");
-    while p.kind != "token right_brace" && p.kind != "token error" {
-        parse_name(src, inout p, inout out);
-        if consume(src, inout p, "token left_paren") {
-            if p.kind != "token right_paren" {
-                loop {
-                    parse_type(src, inout p, inout out, 0_usize);
-                    if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
-                };
-                builder_append_owned(inout out, "type_list\n");
-            };
-            expect(src, inout p, "token right_paren");
-        } else if p.kind == "token left_brace" {
-            parse_fields(src, inout p, inout out);
-        };
-        expect(src, inout p, "token comma");
-        builder_append_owned(inout out, "variant_decl\n");
-    };
-    expect(src, inout p, "token right_brace");
-    builder_append_owned(inout out, "enum_decl\n");
-}
-
-pub fn parse_item(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
-    let constant = p.kind == "token kw_const";
-    let structure = p.kind == "token kw_struct";
-    let variants = p.kind == "token kw_enum";
-    let alias = p.kind == "token kw_type";
-    if !constant && !structure && !variants && !alias && p.kind != "token kw_fn" {
-        reject(inout p);
+    let from = mark(p);
+    let next = depth + 1;
+    if consume(tokens, inout p, Kind::KwFn) {
+        parse_parameters(tokens, inout p, inout tree, next, false);
+        close(inout tree, inout p, from, Syntax::FunctionType);
+        close(inout tree, inout p, from, Syntax::Type);
         return;
     };
-    bump(src, inout p);
-    parse_name(src, inout p, inout out);
-    if constant {
-        expect(src, inout p, "token colon");
-        parse_type(src, inout p, inout out, 0_usize);
-        expect(src, inout p, "token assign");
-        parse_expression(src, inout p, inout out, 0_usize, true);
-        if p.recoverable && p.kind == "token eof" {
-            p = Parser { before: p.before, cur: p.cur, kind: "token eof", start: p.start,
-                         recoverable: false, holes: p.holes, insertion: p.start };
+    if p.kind == Kind::Identifier {
+        parse_path(tokens, inout p, inout tree, false);
+        parse_type_arguments(tokens, inout p, inout tree, next);
+    } else if consume(tokens, inout p, Kind::LeftParen) {
+        if p.kind != Kind::RightParen {
+            parse_type(tokens, inout p, inout tree, next);
+            expect(tokens, inout p, Kind::Comma);
+            while p.kind != Kind::RightParen {
+                parse_type(tokens, inout p, inout tree, next);
+                if !consume(tokens, inout p, Kind::Comma) { break; };
+            };
+        };
+        expect(tokens, inout p, Kind::RightParen);
+        close(inout tree, inout p, from, Syntax::TupleType);
+    } else if consume(tokens, inout p, Kind::LeftBracket) {
+        parse_type(tokens, inout p, inout tree, next);
+        expect(tokens, inout p, Kind::Semicolon);
+        parse_length(tokens, inout p, inout tree);
+        expect(tokens, inout p, Kind::RightBracket);
+        close(inout tree, inout p, from, Syntax::ArrayType);
+    } else { expect(tokens, inout p, Kind::Underscore); };
+    close(inout tree, inout p, from, Syntax::PrimaryType);
+    close(inout tree, inout p, from, Syntax::Type);
+}
+
+fn parse_length(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    let from = mark(p);
+    expect(tokens, inout p, Kind::IntegerLiteral);
+    close(inout tree, inout p, from, Syntax::IntegerLiteral);
+}
+
+fn parse_fields(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    expect(tokens, inout p, Kind::LeftBrace);
+    while p.kind != Kind::RightBrace && p.kind != Kind::Error {
+        let from = mark(p);
+        consume(tokens, inout p, Kind::KwPub);
+        parse_name(tokens, inout p, inout tree);
+        expect(tokens, inout p, Kind::Colon);
+        parse_type(tokens, inout p, inout tree, 0);
+        expect(tokens, inout p, Kind::Comma);
+        close(inout tree, inout p, from, Syntax::FieldDecl);
+    };
+    expect(tokens, inout p, Kind::RightBrace);
+}
+
+fn parse_variants(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    expect(tokens, inout p, Kind::LeftBrace);
+    while p.kind != Kind::RightBrace && p.kind != Kind::Error {
+        let from = mark(p);
+        parse_name(tokens, inout p, inout tree);
+        if consume(tokens, inout p, Kind::LeftParen) {
+            if p.kind != Kind::RightParen {
+                let list = mark(p);
+                parse_type(tokens, inout p, inout tree, 0);
+                while p.kind == Kind::Comma && tokens[p.at + 1].kind != Kind::RightParen {
+                    bump(tokens, inout p);
+                    parse_type(tokens, inout p, inout tree, 0);
+                };
+                // A comma at the end stands outside the list.
+                close(inout tree, inout p, list, Syntax::TypeList);
+                consume(tokens, inout p, Kind::Comma);
+            };
+            expect(tokens, inout p, Kind::RightParen);
+        } else if p.kind == Kind::LeftBrace {
+            parse_fields(tokens, inout p, inout tree);
+        };
+        expect(tokens, inout p, Kind::Comma);
+        close(inout tree, inout p, from, Syntax::VariantDecl);
+    };
+    expect(tokens, inout p, Kind::RightBrace);
+}
+
+fn parse_item(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    let from = mark(p);
+    let kind = match p.kind {
+        Kind::KwFn => Syntax::FunctionDecl, Kind::KwStruct => Syntax::StructDecl,
+        Kind::KwEnum => Syntax::EnumDecl, Kind::KwConst => Syntax::ConstDecl,
+        Kind::KwType => Syntax::TypeAlias, _ => { reject(inout p); return; },
+    };
+    bump(tokens, inout p);
+    parse_name(tokens, inout p, inout tree);
+    if kind == Syntax::ConstDecl {
+        expect(tokens, inout p, Kind::Colon);
+        parse_type(tokens, inout p, inout tree, 0);
+        expect(tokens, inout p, Kind::Assign);
+        parse_expression(tokens, inout p, inout tree, 0, true);
+        if p.recoverable && p.kind == Kind::Eof { insert(tokens, inout p); }
+        else { expect(tokens, inout p, Kind::Semicolon); };
+    } else {
+        parse_generics(tokens, inout p, inout tree);
+        if kind == Syntax::StructDecl { parse_fields(tokens, inout p, inout tree); }
+        else if kind == Syntax::EnumDecl { parse_variants(tokens, inout p, inout tree); }
+        else if kind == Syntax::TypeAlias {
+            expect(tokens, inout p, Kind::Assign);
+            parse_type(tokens, inout p, inout tree, 0);
+            expect(tokens, inout p, Kind::Semicolon);
         } else {
-            expect(src, inout p, "token semicolon");
-        };
-        builder_append_owned(inout out, "const_decl\n"); return;
-    };
-    parse_angles(src, inout p, inout out, 0_usize, true);
-    if structure {
-        parse_fields(src, inout p, inout out);
-        builder_append_owned(inout out, "struct_decl\n"); return;
-    };
-    if variants { parse_variants(src, inout p, inout out); return; };
-    if alias {
-        expect(src, inout p, "token assign");
-        parse_type(src, inout p, inout out, 0_usize);
-        expect(src, inout p, "token semicolon");
-        builder_append_owned(inout out, "type_alias\n"); return;
-    };
-    parse_parameters(src, inout p, inout out, 0_usize, true);
-    while p.kind == "token kw_requires" || p.kind == "token kw_ensures" {
-        bump(src, inout p);
-        parse_binary(src, inout p, inout out, 0_usize, true, 1_u8);
-        builder_append_owned(inout out, "contract_expression\ncontract_clause\n");
-        expect(src, inout p, "token semicolon");
-    };
-    parse_block(src, inout p, inout out, 0_usize);
-    builder_append_owned(inout out, "function_decl\n");
-}
-
-fn literal_kind(kind: text) -> bool {
-    kind == "token kw_true" || kind == "token kw_false" ||
-        kind == "token integer_literal" || kind == "token float_literal" ||
-        kind == "token character_literal" || kind == "token text_literal"
-}
-
-fn parse_literal(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
-    let kinds = if p.kind == "token integer_literal" { "integer_literal\nliteral\n" }
-        else if p.kind == "token float_literal" { "float_literal\nliteral\n" }
-        else if p.kind == "token character_literal" { "char_literal\nliteral\n" }
-        else if p.kind == "token text_literal" { "text_literal\nliteral\n" }
-        else { "literal\n" };
-    bump(src, inout p);
-    builder_append_owned(inout out, take kinds);
-}
-
-fn parse_patterns(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, tuple: bool) !{alloc, panic} {
-    if p.kind != "token right_paren" {
-        parse_pattern(src, inout p, inout out, depth);
-        if tuple && p.kind != "token comma" { reject(inout p); };
-        while consume(src, inout p, "token comma") && p.kind != "token right_paren" {
-            parse_pattern(src, inout p, inout out, depth);
+            parse_parameters(tokens, inout p, inout tree, 0, true);
+            parse_contracts(tokens, inout p, inout tree);
+            parse_block(tokens, inout p, inout tree, 0);
         };
     };
-    expect(src, inout p, "token right_paren");
+    close(inout tree, inout p, from, kind);
 }
 
-fn parse_pattern(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
-    if too_deep(inout p, depth) { return; };
-    let next = depth + 1_usize;
-    if literal_kind(p.kind) {
-        parse_literal(src, inout p, inout out);
-    } else if consume(src, inout p, "token left_paren") {
-        parse_patterns(src, inout p, inout out, next, true);
-        builder_append_owned(inout out, "tuple_pattern\n");
-    } else if p.kind == "token identifier" {
-        parse_name(src, inout p, inout out);
-        let qualified = p.kind == "token path_separator";
-        while consume(src, inout p, "token path_separator") {
-            parse_name(src, inout p, inout out);
-        };
-        if consume(src, inout p, "token left_brace") {
-            builder_append_owned(inout out, "path\n");
-            while p.kind != "token right_brace" {
-                if consume(src, inout p, "token dot_dot") {
-                    consume(src, inout p, "token comma");
-                    builder_append_owned(inout out, "record_rest_pattern\n");
-                    break;
-                };
-                parse_name(src, inout p, inout out);
-                if consume(src, inout p, "token colon") {
-                    parse_pattern(src, inout p, inout out, next);
-                };
-                builder_append_owned(inout out, "field_pattern\n");
-                if !consume(src, inout p, "token comma") { break; };
-            };
-            expect(src, inout p, "token right_brace");
-            builder_append_owned(inout out, "record_pattern\n");
-        } else if qualified {
-            builder_append_owned(inout out, "qualified_path\n");
-            if consume(src, inout p, "token left_paren") {
-                parse_patterns(src, inout p, inout out, next, false);
-            };
-            builder_append_owned(inout out, "variant_pattern\n");
-        };
-    } else { expect(src, inout p, "token underscore"); };
-    builder_append_owned(inout out, "pattern\n");
+fn parse_contracts(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
+    while p.kind == Kind::KwRequires || p.kind == Kind::KwEnsures {
+        let clause = mark(p);
+        bump(tokens, inout p);
+        let from = mark(p);
+        parse_binary(tokens, inout p, inout tree, 0, true, 1);
+        close(inout tree, inout p, from, Syntax::ContractExpression);
+        expect(tokens, inout p, Kind::Semicolon);
+        close(inout tree, inout p, clause, Syntax::ContractClause);
+    };
 }
 
-// Only a place can begin an assignment. Inspect brackets using the lexer
-// so comments, quoted delimiters and nested indexing cannot fool lookahead.
-// Commit to the grammar only after finding '=', then parse every index.
-fn starts_assignment(src: text, p: Parser) -> bool !{alloc, panic} {
-    if p.kind != "token identifier" { return false; };
-    var cur = p.cur;
-    loop {
-        let kind = next_token(src, inout cur);
-        if kind == "token dot" {
-            if next_token(src, inout cur) != "token identifier" { return false; };
-        } else if kind == "token left_bracket" {
-            var level = 1_usize;
-            while level > 0_usize {
-                let token = next_token(src, inout cur);
-                if token == "token eof" || token == "token error" { return false; };
-                if token == "token left_bracket" { level = level + 1_usize; };
-                if token == "token right_bracket" { level = level - 1_usize; };
-            };
-        } else { return kind == "token assign"; };
+// Go on as if the missing token stood before this one. Once is enough.
+fn insert(tokens: Tokens, inout p: Parser) !{panic} {
+    p.insertion = tokens[p.at].start;
+    p.recoverable = false;
+}
+
+fn literal_kind(kind: Kind) -> Option<Syntax> {
+    match kind {
+        Kind::KwTrue => Option::Some(Syntax::Literal),
+        Kind::KwFalse => Option::Some(Syntax::Literal),
+        Kind::IntegerLiteral => Option::Some(Syntax::IntegerLiteral),
+        Kind::FloatLiteral => Option::Some(Syntax::FloatLiteral),
+        Kind::CharacterLiteral => Option::Some(Syntax::CharLiteral),
+        Kind::TextLiteral => Option::Some(Syntax::TextLiteral),
+        _ => Option::None,
     }
 }
 
-fn parse_place(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
-    parse_name(src, inout p, inout out);
-    loop {
-        if consume(src, inout p, "token dot") {
-            parse_name(src, inout p, inout out);
-        } else if consume(src, inout p, "token left_bracket") {
-            parse_expression(src, inout p, inout out, depth, true);
-            expect(src, inout p, "token right_bracket");
-        } else { break; };
+fn parse_literal(tokens: Tokens, inout p: Parser, inout tree: Tree) -> bool !{panic} {
+    let from = mark(p);
+    match literal_kind(p.kind) {
+        Option::None => { return false; },
+        Option::Some(kind) => {
+            bump(tokens, inout p);
+            if kind != Syntax::Literal { close(inout tree, inout p, from, kind); };
+            close(inout tree, inout p, from, Syntax::Literal);
+        },
     };
-    builder_append_owned(inout out, "place\n");
+    true
 }
 
-fn parse_block(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+// The patterns of a tuple or a case. A tuple of one needs its comma.
+fn parse_patterns(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, tuple: bool) !{panic} {
+    if p.kind != Kind::RightParen {
+        parse_pattern(tokens, inout p, inout tree, depth);
+        if tuple && p.kind != Kind::Comma { reject(inout p); };
+        while consume(tokens, inout p, Kind::Comma) && p.kind != Kind::RightParen {
+            parse_pattern(tokens, inout p, inout tree, depth);
+        };
+    };
+    expect(tokens, inout p, Kind::RightParen);
+}
+
+fn parse_pattern(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
     if too_deep(inout p, depth) { return; };
-    expect(src, inout p, "token left_brace");
-    let next = depth + 1_usize;
-    while p.kind != "token right_brace" && p.kind != "token error" {
-        if p.kind == "token kw_let" || p.kind == "token kw_var" {
-            let mutable = p.kind == "token kw_var";
-            bump(src, inout p);
-            // Insert one missing underscore. Leave '=' for the binding below.
-            if p.recoverable && p.kind == "token assign" && !too_deep(inout p, next) {
-                p = Parser { before: p.before, cur: p.cur, kind: "token assign", start: p.start,
-                             recoverable: false, holes: p.holes, insertion: p.start };
-                builder_append_owned(inout out, "pattern\n");
-            } else {
-                parse_pattern(src, inout p, inout out, next);
+    let from = mark(p);
+    let next = depth + 1;
+    if parse_literal(tokens, inout p, inout tree) {
+    } else if consume(tokens, inout p, Kind::LeftParen) {
+        parse_patterns(tokens, inout p, inout tree, next, true);
+        close(inout tree, inout p, from, Syntax::TuplePattern);
+    } else if p.kind == Kind::Identifier {
+        parse_name(tokens, inout p, inout tree);
+        let qualified = p.kind == Kind::PathSeparator;
+        while consume(tokens, inout p, Kind::PathSeparator) { parse_name(tokens, inout p, inout tree); };
+        if p.kind == Kind::LeftBrace {
+            close(inout tree, inout p, from, Syntax::Path);
+            bump(tokens, inout p);
+            parse_field_patterns(tokens, inout p, inout tree, next);
+            expect(tokens, inout p, Kind::RightBrace);
+            close(inout tree, inout p, from, Syntax::RecordPattern);
+        } else if qualified {
+            close(inout tree, inout p, from, Syntax::QualifiedPath);
+            if consume(tokens, inout p, Kind::LeftParen) {
+                parse_patterns(tokens, inout p, inout tree, next, false);
             };
-            if consume(src, inout p, "token colon") {
-                parse_type(src, inout p, inout out, next);
+            close(inout tree, inout p, from, Syntax::VariantPattern);
+        };
+    } else { expect(tokens, inout p, Kind::Underscore); };
+    close(inout tree, inout p, from, Syntax::Pattern);
+}
+
+fn parse_field_patterns(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    while p.kind != Kind::RightBrace {
+        let from = mark(p);
+        if consume(tokens, inout p, Kind::DotDot) {
+            close(inout tree, inout p, from, Syntax::RecordRestPattern);
+            consume(tokens, inout p, Kind::Comma);
+            return;
+        };
+        parse_name(tokens, inout p, inout tree);
+        if consume(tokens, inout p, Kind::Colon) { parse_pattern(tokens, inout p, inout tree, depth); };
+        close(inout tree, inout p, from, Syntax::FieldPattern);
+        if !consume(tokens, inout p, Kind::Comma) { return; };
+    };
+}
+
+// Only a place can begin an assignment. Find what follows it by looking ahead, with
+// the brackets of its indexes in balance.
+fn starts_assignment(tokens: Tokens, p: Parser) -> bool !{panic} {
+    if p.kind != Kind::Identifier { return false; };
+    var next = p.at + 1;
+    loop {
+        if tokens[next].kind == Kind::Dot {
+            if tokens[next + 1].kind != Kind::Identifier { return false; };
+            next = next + 2;
+        } else if tokens[next].kind == Kind::LeftBracket {
+            var level = 1_usize;
+            while level > 0 {
+                next = next + 1;
+                let kind = tokens[next].kind;
+                if kind == Kind::Eof || kind == Kind::Error { return false; };
+                if kind == Kind::LeftBracket { level = level + 1; };
+                if kind == Kind::RightBracket { level = level - 1; };
             };
-            expect(src, inout p, "token assign");
-            parse_expression(src, inout p, inout out, next, true);
-            builder_append_owned(inout out, if mutable { "var_statement\nstatement\n" } else { "let_statement\nstatement\n" });
-        } else if p.kind == "token kw_return" || p.kind == "token kw_break" {
-            let returns = p.kind == "token kw_return";
-            bump(src, inout p);
-            if p.kind != "token semicolon" {
-                parse_expression(src, inout p, inout out, next, true);
-            };
-            builder_append_owned(inout out, if returns { "return_statement\nstatement\n" } else { "break_statement\nstatement\n" });
-        } else if consume(src, inout p, "token kw_continue") {
-            builder_append_owned(inout out, "continue_statement\nstatement\n");
-        } else if starts_assignment(src, p) {
-            parse_place(src, inout p, inout out, next);
-            expect(src, inout p, "token assign");
-            parse_expression(src, inout p, inout out, next, true);
-            builder_append_owned(inout out, "assignment_statement\nstatement\n");
+            next = next + 1;
+        } else { return tokens[next].kind == Kind::Assign; };
+    }
+}
+
+fn parse_place(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    let from = mark(p);
+    parse_name(tokens, inout p, inout tree);
+    loop {
+        if consume(tokens, inout p, Kind::Dot) {
+            parse_name(tokens, inout p, inout tree);
+        } else if consume(tokens, inout p, Kind::LeftBracket) {
+            parse_expression(tokens, inout p, inout tree, depth, true);
+            expect(tokens, inout p, Kind::RightBracket);
+        } else { break; };
+    };
+    close(inout tree, inout p, from, Syntax::Place);
+}
+
+fn parse_block(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    if too_deep(inout p, depth) { return; };
+    let from = mark(p);
+    expect(tokens, inout p, Kind::LeftBrace);
+    let next = depth + 1;
+    while p.kind != Kind::RightBrace && p.kind != Kind::Error {
+        let start = mark(p);
+        var kind = Syntax::ExpressionStatement;
+        if p.kind == Kind::KwLet || p.kind == Kind::KwVar {
+            kind = if p.kind == Kind::KwVar { Syntax::VarStatement } else { Syntax::LetStatement };
+            bump(tokens, inout p);
+            if p.recoverable && p.kind == Kind::Assign && !too_deep(inout p, next) {
+                insert(tokens, inout p);
+                let here = mark(p);
+                close(inout tree, inout p, here, Syntax::Pattern);
+            } else { parse_pattern(tokens, inout p, inout tree, next); };
+            if consume(tokens, inout p, Kind::Colon) { parse_type(tokens, inout p, inout tree, next); };
+            expect(tokens, inout p, Kind::Assign);
+            parse_expression(tokens, inout p, inout tree, next, true);
+        } else if p.kind == Kind::KwReturn || p.kind == Kind::KwBreak {
+            kind = if p.kind == Kind::KwReturn { Syntax::ReturnStatement } else { Syntax::BreakStatement };
+            bump(tokens, inout p);
+            if p.kind != Kind::Semicolon { parse_expression(tokens, inout p, inout tree, next, true); };
+        } else if consume(tokens, inout p, Kind::KwContinue) {
+            kind = Syntax::ContinueStatement;
+        } else if starts_assignment(tokens, p) {
+            kind = Syntax::AssignmentStatement;
+            parse_place(tokens, inout p, inout tree, next);
+            expect(tokens, inout p, Kind::Assign);
+            parse_expression(tokens, inout p, inout tree, next, true);
         } else {
-            parse_expression(src, inout p, inout out, next, true);
-            if p.kind == "token right_brace" { break; };
-            builder_append_owned(inout out, "expression_statement\nstatement\n");
+            parse_expression(tokens, inout p, inout tree, next, true);
+            if p.kind == Kind::RightBrace { break; };
         };
-        expect(src, inout p, "token semicolon");
+        expect(tokens, inout p, Kind::Semicolon);
+        close(inout tree, inout p, start, kind);
+        close(inout tree, inout p, start, Syntax::Statement);
     };
-    expect(src, inout p, "token right_brace");
-    builder_append_owned(inout out, "block\n");
+    expect(tokens, inout p, Kind::RightBrace);
+    close(inout tree, inout p, from, Syntax::Block);
 }
 
-fn parse_primary(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool) !{alloc, panic} {
-    if literal_kind(p.kind) {
-        parse_literal(src, inout p, inout out);
-    } else if p.kind == "token identifier" {
-        parse_path_prefix(src, inout p, inout out, false);
-        if record && consume(src, inout p, "token left_brace") {
-            builder_append_owned(inout out, "identifier\npath\n");
-            while p.kind != "token right_brace" {
-                parse_name(src, inout p, inout out);
-                if consume(src, inout p, "token colon") {
-                    parse_expression(src, inout p, inout out, depth, true);
-                };
-                builder_append_owned(inout out, "field_init\n");
-                if !consume(src, inout p, "token comma") { break; };
-            };
-            expect(src, inout p, "token right_brace");
-            builder_append_owned(inout out, "record_initializer\npath_primary\nprimary\n"); return;
+// `record` allows a record after a path. The condition of an `if` ends at a brace.
+fn parse_primary(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, record: bool) !{panic} {
+    let from = mark(p);
+    if parse_literal(tokens, inout p, inout tree) {
+    } else if p.kind == Kind::Identifier {
+        parse_path(tokens, inout p, inout tree, false);
+        if record && p.kind == Kind::LeftBrace { parse_record(tokens, inout p, inout tree, depth); };
+        close(inout tree, inout p, from, Syntax::PathPrimary);
+    } else if consume(tokens, inout p, Kind::LeftParen) {
+        while p.kind != Kind::RightParen {
+            parse_expression(tokens, inout p, inout tree, depth, true);
+            if !consume(tokens, inout p, Kind::Comma) { break; };
         };
-        builder_append_owned(inout out, "identifier\npath\npath_primary\nprimary\n"); return;
-    } else if consume(src, inout p, "token left_paren") {
-        while p.kind != "token right_paren" {
-            parse_expression(src, inout p, inout out, depth, true);
-            if !consume(src, inout p, "token comma") { break; };
-        };
-        expect(src, inout p, "token right_paren");
-        builder_append_owned(inout out, "tuple_or_group\n");
-    } else if consume(src, inout p, "token left_bracket") {
-        var repeated = false;
-        if p.kind != "token right_bracket" {
-            parse_expression(src, inout p, inout out, depth, true);
-            if consume(src, inout p, "token semicolon") {
-                repeated = true;
-                expect(src, inout p, "token integer_literal");
+        expect(tokens, inout p, Kind::RightParen);
+        close(inout tree, inout p, from, Syntax::TupleOrGroup);
+    } else if consume(tokens, inout p, Kind::LeftBracket) {
+        var kind = Syntax::ArrayExpression;
+        if p.kind != Kind::RightBracket {
+            parse_expression(tokens, inout p, inout tree, depth, true);
+            if consume(tokens, inout p, Kind::Semicolon) {
+                kind = Syntax::ArrayRepeatExpression;
+                parse_length(tokens, inout p, inout tree);
             } else {
-                while consume(src, inout p, "token comma") && p.kind != "token right_bracket" {
-                    parse_expression(src, inout p, inout out, depth, true);
+                while consume(tokens, inout p, Kind::Comma) && p.kind != Kind::RightBracket {
+                    parse_expression(tokens, inout p, inout tree, depth, true);
                 };
             };
         };
-        expect(src, inout p, "token right_bracket");
-        builder_append_owned(inout out, if repeated { "integer_literal\narray_repeat_expression\n" } else { "array_expression\n" });
-    } else if p.kind == "token left_brace" {
-        parse_block(src, inout p, inout out, depth);
-    } else if p.holes && consume(src, inout p, "token question") {
-        if p.kind == "token identifier" { parse_name(src, inout p, inout out); };
-        builder_append_owned(inout out, "typed_hole\n");
-    } else if p.kind == "token kw_assert" || p.kind == "token kw_panic" {
-        bump(src, inout p);
-        expect(src, inout p, "token left_paren");
-        parse_expression(src, inout p, inout out, depth, true);
-        expect(src, inout p, "token right_paren");
+        expect(tokens, inout p, Kind::RightBracket);
+        close(inout tree, inout p, from, kind);
+    } else if p.kind == Kind::LeftBrace {
+        parse_block(tokens, inout p, inout tree, depth);
+    } else if p.holes && consume(tokens, inout p, Kind::Question) {
+        if p.kind == Kind::Identifier { parse_name(tokens, inout p, inout tree); };
+        close(inout tree, inout p, from, Syntax::TypedHole);
+    } else if p.kind == Kind::KwAssert || p.kind == Kind::KwPanic {
+        bump(tokens, inout p);
+        expect(tokens, inout p, Kind::LeftParen);
+        parse_expression(tokens, inout p, inout tree, depth, true);
+        expect(tokens, inout p, Kind::RightParen);
     } else { reject(inout p); };
-    builder_append_owned(inout out, "primary\n");
+    close(inout tree, inout p, from, Syntax::Primary);
 }
 
-fn parse_operand(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool) !{alloc, panic} {
-    while p.kind == "token kw_take" || p.kind == "token bang" || p.kind == "token minus" || p.kind == "token tilde" {
-        bump(src, inout p);
+fn parse_record(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    let from = mark(p);
+    bump(tokens, inout p);
+    while p.kind != Kind::RightBrace {
+        let field = mark(p);
+        parse_name(tokens, inout p, inout tree);
+        if consume(tokens, inout p, Kind::Colon) { parse_expression(tokens, inout p, inout tree, depth, true); };
+        close(inout tree, inout p, field, Syntax::FieldInit);
+        if !consume(tokens, inout p, Kind::Comma) { break; };
     };
-    parse_primary(src, inout p, inout out, depth, record);
+    expect(tokens, inout p, Kind::RightBrace);
+    close(inout tree, inout p, from, Syntax::RecordInitializer);
+}
+
+fn parse_operand(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, record: bool) !{panic} {
+    let from = mark(p);
+    while p.kind == Kind::KwTake || p.kind == Kind::Bang || p.kind == Kind::Minus || p.kind == Kind::Tilde {
+        bump(tokens, inout p);
+    };
+    let start = mark(p);
+    parse_primary(tokens, inout p, inout tree, depth, record);
     loop {
-        if consume(src, inout p, "token left_paren") {
-            let arguments = p.kind != "token right_paren";
-            if arguments {
-                loop {
-                    consume(src, inout p, "token kw_inout");
-                    parse_expression(src, inout p, inout out, depth, true);
-                    builder_append_owned(inout out, "argument\n");
-                    if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
-                };
-            };
-            expect(src, inout p, "token right_paren");
-            builder_append_owned(inout out, if arguments { "argument_list\ncall_suffix\n" } else { "call_suffix\n" });
-        } else if consume(src, inout p, "token dot") {
-            expect(src, inout p, "token identifier");
-            builder_append_owned(inout out, "identifier\nfield_suffix\n");
-        } else if consume(src, inout p, "token left_bracket") {
-            parse_expression(src, inout p, inout out, depth, true);
-            expect(src, inout p, "token right_bracket");
-            builder_append_owned(inout out, "index_suffix\n");
-        } else if consume(src, inout p, "token question") {
-            builder_append_owned(inout out, "try_suffix\n");
+        let suffix = mark(p);
+        if consume(tokens, inout p, Kind::LeftParen) {
+            if p.kind != Kind::RightParen { parse_arguments(tokens, inout p, inout tree, depth); };
+            expect(tokens, inout p, Kind::RightParen);
+            close(inout tree, inout p, suffix, Syntax::CallSuffix);
+        } else if consume(tokens, inout p, Kind::Dot) {
+            parse_name(tokens, inout p, inout tree);
+            close(inout tree, inout p, suffix, Syntax::FieldSuffix);
+        } else if consume(tokens, inout p, Kind::LeftBracket) {
+            parse_expression(tokens, inout p, inout tree, depth, true);
+            expect(tokens, inout p, Kind::RightBracket);
+            close(inout tree, inout p, suffix, Syntax::IndexSuffix);
+        } else if consume(tokens, inout p, Kind::Question) {
+            close(inout tree, inout p, suffix, Syntax::TrySuffix);
         } else { break; };
     };
-    builder_append_owned(inout out, "postfix\nunary\n");
+    close(inout tree, inout p, start, Syntax::Postfix);
+    close(inout tree, inout p, from, Syntax::Unary);
 }
 
-fn precedence(kind: text) -> u8 {
-    if kind == "token logical_or" { return 1_u8; };
-    if kind == "token logical_and" { return 2_u8; };
-    if kind == "token equal_equal" || kind == "token bang_equal" { return 3_u8; };
-    if kind == "token less" || kind == "token greater" ||
-        kind == "token less_equal" || kind == "token greater_equal" { return 4_u8; };
-    if kind == "token pipe" { return 5_u8; };
-    if kind == "token caret" { return 6_u8; };
-    if kind == "token ampersand" { return 7_u8; };
-    if kind == "token shift_left" || kind == "token shift_right" { return 8_u8; };
-    if kind == "token plus" || kind == "token minus" { return 9_u8; };
-    if kind == "token star" || kind == "token slash" || kind == "token percent" { return 10_u8; };
-    0_u8
+fn parse_arguments(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    let list = mark(p);
+    loop {
+        let from = mark(p);
+        consume(tokens, inout p, Kind::KwInout);
+        parse_expression(tokens, inout p, inout tree, depth, true);
+        close(inout tree, inout p, from, Syntax::Argument);
+        if !consume(tokens, inout p, Kind::Comma) || p.kind == Kind::RightParen { break; };
+    };
+    close(inout tree, inout p, list, Syntax::ArgumentList);
 }
 
-// The concrete grammar wraps even a single operand at each precedence
-// level. Close the common full chain in one fragment to avoid ten appends.
-fn close_levels(inout out: StringBuilder, high: u8, low: u8) !{alloc, panic} {
-    if high == 10_u8 && low == 0_u8 {
-        builder_append_owned(inout out, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\ncomparison\nequality\nlogical_and\nlogical_or\n"); return;
-    };
-    var i = high;
-    // A comparison or logical operator closes the arithmetic and bitwise
-    // levels together. A complete arithmetic expression ends in the same run.
-    if i == 10_u8 && low <= 4_u8 {
-        builder_append_owned(inout out, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\n");
-        i = 4_u8;
-    } else if i == 9_u8 && low <= 4_u8 {
-        builder_append_owned(inout out, "additive\nshift\nbit_and\nbit_xor\nbit_or\n");
-        i = 4_u8;
-    };
-    while i > low {
-        if i == 4_u8 && low == 0_u8 {
-            builder_append_owned(inout out, "comparison\nequality\nlogical_and\nlogical_or\n"); return;
-        };
-        let label = match i {
-            10_u8 => "multiplicative\n", 9_u8 => "additive\n", 8_u8 => "shift\n",
-            7_u8 => "bit_and\n", 6_u8 => "bit_xor\n", 5_u8 => "bit_or\n",
-            4_u8 => "comparison\n", 3_u8 => "equality\n", 2_u8 => "logical_and\n",
-            _ => "logical_or\n",
-        };
-        builder_append_owned(inout out, take label);
-        i = i - 1_u8;
+// How tightly an operator binds. Zero means that the token is none.
+fn precedence(kind: Kind) -> u8 {
+    match kind {
+        Kind::LogicalOr => 1, Kind::LogicalAnd => 2,
+        Kind::EqualEqual => 3, Kind::BangEqual => 3,
+        Kind::Less => 4, Kind::LessEqual => 4, Kind::Greater => 4, Kind::GreaterEqual => 4,
+        Kind::Pipe => 5, Kind::Caret => 6, Kind::Ampersand => 7,
+        Kind::ShiftLeft => 8, Kind::ShiftRight => 8, Kind::Plus => 9, Kind::Minus => 9,
+        Kind::Star => 10, Kind::Slash => 10, Kind::Percent => 10,
+        _ => 0,
+    }
+}
+
+fn level_kind(level: u8) -> Syntax {
+    match level {
+        1 => Syntax::LogicalOr, 2 => Syntax::LogicalAnd, 3 => Syntax::Equality,
+        4 => Syntax::Comparison, 5 => Syntax::BitOr, 6 => Syntax::BitXor,
+        7 => Syntax::BitAnd, 8 => Syntax::Shift, 9 => Syntax::Additive,
+        _ => Syntax::Multiplicative,
+    }
+}
+
+// The grammar has a node for every level, even around a single operand. Complete
+// those above `low`.
+fn close_levels(inout tree: Tree, inout p: Parser, from: Mark, high: u8, low: u8) !{panic} {
+    var level = high;
+    while level > low {
+        close(inout tree, inout p, from, level_kind(level));
+        level = level - 1;
     };
 }
 
-// Only operators binding tighter than the current one enter the right
-// operand. Equal precedence stays in this loop as a single flat node.
-fn parse_binary(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool, minimum: u8) !{alloc, panic} {
+// Only operators that bind tighter go into the right operand. Those of one level
+// stay in this loop and share a node.
+fn parse_binary(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, record: bool, minimum: u8) !{panic} {
     if too_deep(inout p, depth) { return; };
-    let next = depth + 1_usize;
-    parse_operand(src, inout p, inout out, next, record);
+    let from = mark(p);
+    let next = depth + 1;
+    parse_operand(tokens, inout p, inout tree, next, record);
     var level = 10_u8;
     loop {
-        let op = precedence(p.kind);
-        if op < minimum {
-            let stop = minimum - 1_u8;
-            close_levels(inout out, level, stop); return;
-        };
-        close_levels(inout out, level, op);
-        level = op;
-        bump(src, inout p);
-        let tighter = op + 1_u8;
-        parse_binary(src, inout p, inout out, next, record, tighter);
+        let operator = precedence(p.kind);
+        if operator < minimum { close_levels(inout tree, inout p, from, level, minimum - 1); return; };
+        close_levels(inout tree, inout p, from, level, operator);
+        level = operator;
+        if p.kind == Kind::ShiftRight { bump(tokens, inout p); };
+        bump(tokens, inout p);
+        parse_binary(tokens, inout p, inout tree, next, record, operator + 1);
     }
 }
 
-fn parse_if(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+fn parse_if(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
     if too_deep(inout p, depth) { return; };
-    let next = depth + 1_usize;
-    parse_expression(src, inout p, inout out, next, false);
-    parse_block(src, inout p, inout out, next);
-    if consume(src, inout p, "token kw_else") {
-        if consume(src, inout p, "token kw_if") {
-            parse_if(src, inout p, inout out, next);
-        } else {
-            parse_block(src, inout p, inout out, next);
-        };
+    let from = mark(p);
+    let next = depth + 1;
+    bump(tokens, inout p);
+    parse_expression(tokens, inout p, inout tree, next, false);
+    parse_block(tokens, inout p, inout tree, next);
+    if consume(tokens, inout p, Kind::KwElse) {
+        if p.kind == Kind::KwIf { parse_if(tokens, inout p, inout tree, next); }
+        else { parse_block(tokens, inout p, inout tree, next); };
     };
-    builder_append_owned(inout out, "if_expression\n");
+    close(inout tree, inout p, from, Syntax::IfExpression);
 }
 
-fn parse_expression(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool) !{alloc, panic} {
-    if too_deep(inout p, depth) { return; };
-    let next = depth + 1_usize;
-    if consume(src, inout p, "token kw_if") {
-        parse_if(src, inout p, inout out, depth);
-    } else if consume(src, inout p, "token kw_match") {
-        parse_expression(src, inout p, inout out, next, false);
-        expect(src, inout p, "token left_brace");
-        while p.kind != "token right_brace" && p.kind != "token error" {
-            parse_pattern(src, inout p, inout out, next);
-            if consume(src, inout p, "token kw_if") {
-                parse_expression(src, inout p, inout out, next, true);
-            };
-            expect(src, inout p, "token fat_arrow");
-            parse_expression(src, inout p, inout out, next, true);
-            expect(src, inout p, "token comma");
-            builder_append_owned(inout out, "match_arm\n");
-        };
-        expect(src, inout p, "token right_brace");
-        builder_append_owned(inout out, "match_expression\n");
-    } else if consume(src, inout p, "token kw_loop") {
-        parse_block(src, inout p, inout out, next);
-        builder_append_owned(inout out, "loop_expression\n");
-    } else if consume(src, inout p, "token kw_while") {
-        parse_expression(src, inout p, inout out, next, false);
-        parse_block(src, inout p, inout out, next);
-        builder_append_owned(inout out, "while_expression\n");
-    } else if consume(src, inout p, "token kw_for") {
-        if !consume(src, inout p, "token underscore") { parse_name(src, inout p, inout out); };
-        expect(src, inout p, "token kw_in");
-        parse_expression(src, inout p, inout out, next, false);
-        expect(src, inout p, "token dot_dot");
-        parse_expression(src, inout p, inout out, next, false);
-        parse_block(src, inout p, inout out, next);
-        builder_append_owned(inout out, "for_expression\n");
-    } else {
-        parse_binary(src, inout p, inout out, depth, record, 1_u8);
+fn parse_match(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    parse_expression(tokens, inout p, inout tree, depth, false);
+    expect(tokens, inout p, Kind::LeftBrace);
+    while p.kind != Kind::RightBrace && p.kind != Kind::Error {
+        let arm = mark(p);
+        parse_pattern(tokens, inout p, inout tree, depth);
+        if consume(tokens, inout p, Kind::KwIf) { parse_expression(tokens, inout p, inout tree, depth, true); };
+        expect(tokens, inout p, Kind::FatArrow);
+        parse_expression(tokens, inout p, inout tree, depth, true);
+        expect(tokens, inout p, Kind::Comma);
+        close(inout tree, inout p, arm, Syntax::MatchArm);
     };
-    builder_append_owned(inout out, "expression\n");
+    expect(tokens, inout p, Kind::RightBrace);
+}
+
+fn parse_for(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
+    if !consume(tokens, inout p, Kind::Underscore) { parse_name(tokens, inout p, inout tree); };
+    expect(tokens, inout p, Kind::KwIn);
+    parse_expression(tokens, inout p, inout tree, depth, false);
+    expect(tokens, inout p, Kind::DotDot);
+    parse_expression(tokens, inout p, inout tree, depth, false);
+    parse_block(tokens, inout p, inout tree, depth);
+}
+
+fn parse_expression(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, record: bool) !{panic} {
+    if too_deep(inout p, depth) { return; };
+    let from = mark(p);
+    let next = depth + 1;
+    if p.kind == Kind::KwIf {
+        parse_if(tokens, inout p, inout tree, depth);
+    } else if consume(tokens, inout p, Kind::KwMatch) {
+        parse_match(tokens, inout p, inout tree, next);
+        close(inout tree, inout p, from, Syntax::MatchExpression);
+    } else if consume(tokens, inout p, Kind::KwLoop) {
+        parse_block(tokens, inout p, inout tree, next);
+        close(inout tree, inout p, from, Syntax::LoopExpression);
+    } else if consume(tokens, inout p, Kind::KwWhile) {
+        parse_expression(tokens, inout p, inout tree, next, false);
+        parse_block(tokens, inout p, inout tree, next);
+        close(inout tree, inout p, from, Syntax::WhileExpression);
+    } else if consume(tokens, inout p, Kind::KwFor) {
+        parse_for(tokens, inout p, inout tree, next);
+        close(inout tree, inout p, from, Syntax::ForExpression);
+    } else {
+        parse_binary(tokens, inout p, inout tree, depth, record, 1);
+    };
+    close(inout tree, inout p, from, Syntax::Expression);
 }

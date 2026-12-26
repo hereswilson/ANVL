@@ -3,7 +3,7 @@
 //! hand-worked files, the frozen resolver cases, and generated files whose
 //! facts are known as they are written. The Rust resolver must agree as well.
 use super::{
-    BUILDER, LEXER, LITERALS, NFC, PARSER, RECOVER, TARGET, VALUES, budget, measure, run,
+    BUILDER, LEXER, LITERALS, NFC, PARSER, PLACES, RECOVER, TARGET, VALUES, budget, measure, run,
     run_with_limits, whole_source_limits,
 };
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
@@ -903,6 +903,7 @@ fn resolver_connects_every_file_of_its_own_program() {
         VEC,
         module("values", VALUES),
         module("main", RECOVER),
+        module("places", PLACES),
         module("declare", DECLARE),
         module("resolve", RESOLVE),
     ];
@@ -926,9 +927,9 @@ fn resolver_connects_every_file_of_its_own_program() {
     let (diagnostics, names) = split(&output);
     assert!(diagnostics.is_empty(), "{diagnostics:?}");
     for name in [
-        "name anvl parser parse_item pub anvl parser parse_item",
-        "name anvl declare parse_item priv anvl parser parse_item",
-        "name anvl declare Walk priv anvl declare Walk",
+        "name anvl parser parse_file pub anvl parser parse_file",
+        "name anvl declare parse_file priv anvl parser parse_file",
+        "name anvl resolve Waiting priv anvl resolve Waiting",
         "name anvl resolve Map priv anvl map Map",
     ] {
         assert!(names.contains(name), "{name}");

@@ -25,12 +25,12 @@ def postorder(body, effects=""):
     return b"\n".join(words.encode("ascii").split())
 
 
-def invoke(command, code=0, diagnostic=b"", lowered=False):
+def invoke(command, code=0, diagnostic=b"", compared=None):
     result = subprocess.run(command, capture_output=True, timeout=120)
     stderr = result.stderr
-    if lowered:
+    if compared:
         stderr = re.sub(rb"\A(?:generic copies: [a-z_]+: [0-9]+\n)+", b"", stderr)
-        diagnostic = b"lowered: matched\n"
+        diagnostic = f"{compared}: matched\n".encode()
     if result.returncode != code or stderr != diagnostic or (code and result.stdout):
         raise RuntimeError(f"{command}: exit {result.returncode}, "
                            f"stdout={result.stdout[:120]!r}, stderr={result.stderr[-500:]!r}")
@@ -70,12 +70,12 @@ def exercise(cli, rust, folder):
             raw = invoke(rust_parse)
             compare(stage + " Rust postorder", raw, nodes)
             expected = raw + b"\n"
-        parsed = invoke([cli, "run", parser, "--std", "--compare-lowered", "--input", src],
-                        lowered=True)
+        parsed = invoke([cli, "run", parser, "--std", "--compare-ssa", "--input", src],
+                        compared="ssa")
         compare(stage + " ANVL parse", parsed, expected)
         run = [cli, "run", src, "--compare-lowered"]
         if answer is not None:
-            compare(stage + " caller", invoke(run, lowered=True), answer)
+            compare(stage + " caller", invoke(run, compared="lowered"), answer)
         else:
             reason = ("4:9: P1101: Expected underscore." if stage == "invalid" else
                       "6:4: CLI0001: signature is not yet supported by source execution.")
@@ -87,7 +87,7 @@ def exercise(cli, rust, folder):
 def recovery(cli, rust, src, prefix, caller):
     parser = src.with_name("recover.anvl")
     parser.write_bytes(invoke([rust, "recover"]))
-    parse = [cli, "run", parser, "--std", "--compare-lowered", "--input", src]
+    parse = [cli, "run", parser, "--std", "--compare-ssa", "--input", src]
     reference = [rust, "recover", src]
     raw = prefix + b"let = 0_u8;" + caller
     for stage, data, keyword, start in (
@@ -101,26 +101,26 @@ def recovery(cli, rust, src, prefix, caller):
         header = f"P1101 {start} {start} expected underscore found assign {start} {start+1}\n"
         expected = header.encode() + postorder(f"pattern {NUMBER} {keyword}_statement statement")
         compare(stage + " Rust recovery", invoke(reference), expected)
-        compare(stage + " ANVL recovery", invoke(parse, lowered=True), expected + b"\n")
+        compare(stage + " ANVL recovery", invoke(parse, compared="ssa"), expected + b"\n")
         print(stage, header.strip(), "and full postorder matched")
 
     for stage, data in (("eof", prefix + b"let ="), ("bad suffix", raw + b"fn")):
         src.write_bytes(data)
         invoke(reference, 1, f"no accepted Rust projection for {src}\n".encode())
-        compare(stage, invoke(parse, lowered=True), f"error {len(data)}\n".encode())
+        compare(stage, invoke(parse, compared="ssa"), f"error {len(data)}\n".encode())
         print(stage, "rejected")
 
     src.write_bytes(prefix + b"((43_u8))".ljust(11) + caller)
     expected = postorder(f"{NUMBER} {GROUP} {GROUP}")
     compare("Rust repair", invoke(reference), expected)
-    compare("ANVL repair", invoke(parse, lowered=True), expected + b"\n")
-    compare("repaired caller", invoke([cli, "run", src, "--compare-lowered"], lowered=True), b"43\n")
+    compare("ANVL repair", invoke(parse, compared="ssa"), expected + b"\n")
+    compare("repaired caller", invoke([cli, "run", src, "--compare-lowered"], compared="lowered"), b"43\n")
     print("repair: clean tree and caller 43 matched")
     const_edit(cli, rust, src, parse, reference)
 
 
 def const_edit(cli, rust, src, recover, reference):
-    strict = [cli, "run", src.with_name("parser.anvl"), "--std", "--compare-lowered", "--input", src]
+    strict = [cli, "run", src.with_name("parser.anvl"), "--std", "--compare-ssa", "--input", src]
     run = [cli, "run", src, "--compare-lowered"]
     # The earlier caller reads the final declaration. Repair only its terminator.
     body = b"module main;\nfn main() -> u8 { x001 }\nconst x001: u8 = 43_u8"
@@ -132,15 +132,15 @@ def const_edit(cli, rust, src, recover, reference):
         compare("const EOF", src.stat().st_size, at)
         diagnostic = f"P1101 {at} {at} expected semicolon found eof {at} {at}\n".encode()
         invoke([rust, "parse", src], 1, f"no accepted Rust projection for {src}\n".encode())
-        compare("strict omission", invoke(strict, lowered=True), f"error {at}\n".encode())
+        compare("strict omission", invoke(strict, compared="ssa"), f"error {at}\n".encode())
         compare("Rust insertion", invoke(reference), diagnostic + tree)
-        compare("ANVL insertion", invoke(recover, lowered=True), diagnostic + tree + b"\n")
+        compare("ANVL insertion", invoke(recover, compared="ssa"), diagnostic + tree + b"\n")
         invoke(run, 1, f"anvl: source admission failed: {src}:{location}: P1101: Expected semicolon.\n".encode())
         src.write_bytes(body + b";" + suffix)
         for mode, command in (("parse", strict), ("recover", recover)):
             compare(mode + " Rust repair", invoke([rust, mode, src]), tree)
-            compare(mode + " ANVL repair", invoke(command, lowered=True), tree + b"\n")
-        compare("repaired const caller", invoke(run, lowered=True), b"43\n")
+            compare(mode + " ANVL repair", invoke(command, compared="ssa"), tree + b"\n")
+        compare("repaired const caller", invoke(run, compared="lowered"), b"43\n")
         print("const", diagnostic.decode().strip(), "rejected; repaired caller 43 matched")
 
 

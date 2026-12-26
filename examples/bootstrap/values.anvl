@@ -1,4 +1,4 @@
-use lexer::{Cursor, at, read_item};
+use lexer::{Cursor, Kind, at, read_item};
 use literals::literal_value;
 use nfc::nfc;
 use string_builder::{StringBuilder, builder_append_owned, builder_byte_len, builder_decimal, builder_finish, builder_new};
@@ -56,23 +56,23 @@ fn values(src: text) -> text !{alloc, panic} {
         let begin = cur.pos;
         let start = cur.offset;
         var errors = builder_new();
-        let label = read_item(src, inout cur, inout errors);
+        let kind = read_item(src, inout cur, inout errors);
         if cur.offset <= start { panic("lexer made no progress"); };
         if builder_byte_len(errors) == 0_usize {
             let width = cur.offset - start;
-            if label == "token identifier" {
+            if kind == Kind::Identifier {
                 if width == cur.pos - begin {
                     source_record(inout out, start, width);
                 } else {
                     let name = nfc(src, begin, cur.pos);
                     value_record(inout out, start, name);
                 };
-            } else if label == "token text_literal" && width > 2_usize && plain_text(src, begin, cur.pos) {
+            } else if kind == Kind::TextLiteral && width > 2_usize && plain_text(src, begin, cur.pos) {
                 let content = width - 2_usize;
                 source_record(inout out, start, content);
-            } else if label == "token integer_literal" || label == "token float_literal" ||
-                      label == "token character_literal" || label == "token text_literal" {
-                let value = literal_value(src, begin, cur.pos, label);
+            } else if kind == Kind::IntegerLiteral || kind == Kind::FloatLiteral ||
+                      kind == Kind::CharacterLiteral || kind == Kind::TextLiteral {
+                let value = literal_value(src, begin, cur.pos, kind);
                 value_record(inout out, start, value);
             };
         };

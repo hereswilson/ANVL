@@ -51,6 +51,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 33 | New | Changing one field of a record copies the whole record in the interpreter. With an array of 16,384 numbers beside the field, 1,000 changes took 0.7 seconds. Changing an element of that array 1,000 times took 0.03. So a counter should stay outside a record that holds a large array. | [field_beside_array](reports/field_beside_array.anvl) |
 | 34 | Fixed | `let n = 0;` makes an `i32`. When `n` later met an `i64`, the error stood there and suggested a conversion, although the fix belongs to the `let`. The error now names `n` and says what to write: `let n: i64 = ...`. It does the same for branches with only plain numbers, `for` ranges and arrays. For the result of a generic function such as `vec_len`, it also gave the two types the wrong way round. Reported after moving a site of about 1,500 lines to `for` and the new library. | `error_messages.rs` |
 | 35 | Fixed | A run could take up the whole memory of a computer. The limits count work, so endless recursion with an array in each call used more than 6 GB within two seconds and could go on to 30. `check`, `run` and `serve` now stop before they take more than 4 GiB. `--memory GIB` allows more. | `cli.rs` |
+| 36 | New | Compiled code copies an array for each call that takes it with `inout`, and keeps every copy on the stack. A function that makes seven such calls with a table of 2 MB is refused with "native stack storage budget". `--compare-lowered` copies it too, at 0.1 seconds a call. The other two interpreters write to the caller's array, as [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md) says compiled code must. This keeps the parser written in ANVL from being compiled. | [lent_array](reports/lent_array.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. Each copy also uses up allocations (item 20). In two programs that agents wrote for a benchmark on December 25, 2026, 26% of the lines only turn a character into a text without allocating. | See `PLAN.md` |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
@@ -152,9 +153,10 @@ item 20.
 
 ### Fix first
 
-Items 17, 20, 22 and 23 need no new rule. Until 22 is fixed, `inout` cannot reach a list
-inside a record. For programs that are built and shared,
-item 23 still needs the owner's decision.
+Items 17, 20, 22, 23 and 36 need no new rule. Until 36 is fixed, the front end written in
+ANVL runs only in the interpreters. Until 22 is fixed, `inout` cannot reach a list inside
+a record. For programs that are built and shared, item 23 still needs the owner's
+decision.
 
 ### Language changes to consider, in order
 

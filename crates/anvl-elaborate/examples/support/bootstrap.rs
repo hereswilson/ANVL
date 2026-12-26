@@ -21,8 +21,8 @@ pub fn program(mode: &str) -> String {
     let fragments: &[&str] = match mode {
         "scan" => return scanner,
         "values" => &["nfc.anvl", "literals.anvl", "values.anvl"],
-        "parse" | "recover" => &["parser.anvl"],
-        _ => panic!("expected scan, values, parse or recover"),
+        "parse" | "recover" | "parse_places" => &["parser.anvl"],
+        _ => panic!("expected scan, values, parse, parse_places or recover"),
     };
     let mut source = scanner.replacen("fn main(", "fn scanner_main(", 1);
     for part in fragments {
@@ -37,15 +37,19 @@ pub fn program(mode: &str) -> String {
     source
 }
 
-fn postorder(node: &SyntaxNode, out: &mut String) {
+fn postorder(node: &SyntaxNode, places: bool, out: &mut String) {
     for child in node.children() {
-        postorder(&child, out);
+        postorder(&child, places, out);
     }
     let NodeKind::Syntax(kind) = node.kind() else {
         panic!("unexpected error node in accepted parse");
     };
     if !out.is_empty() {
         out.push('\n');
+    }
+    if places {
+        let range = node.text_range();
+        write!(out, "{} {} ", range.start, range.end).unwrap();
     }
     out.push_str(kind.as_str());
 }
@@ -98,7 +102,7 @@ pub fn reference(mode: &str, input: &str) -> Option<String> {
     let lexed = lex(&source, LexLimits::new(65536)).ok()?;
     let mut out = String::new();
     match mode {
-        "parse" | "recover" => {
+        "parse" | "recover" | "parse_places" => {
             let limits = ParseLimits::new(
                 2_000_000,
                 500_000,
@@ -117,7 +121,7 @@ pub fn reference(mode: &str, input: &str) -> Option<String> {
                 }
                 out = insertion_diagnostic(&parsed, &lexed)?;
             }
-            postorder(&parsed.root(), &mut out);
+            postorder(&parsed.root(), mode == "parse_places", &mut out);
         }
         "values" => {
             for item in lexed.items() {
@@ -164,7 +168,7 @@ pub fn reference(mode: &str, input: &str) -> Option<String> {
                 write!(out, "{kind} {name} {}", item.span.end - item.span.start).unwrap();
             }
         }
-        _ => panic!("expected scan, values, parse or recover"),
+        _ => panic!("expected scan, values, parse, parse_places or recover"),
     }
     Some(out)
 }

@@ -1,0 +1,28 @@
+module main;
+
+// Builds a table of n groups. Each function writes to the table that it was lent, so
+// one table of 2 MB is enough. Compiled code makes a copy for every call instead, and
+// refuses this program: the copies in `group` need more stack than a function may use.
+struct Node { kind: u32, first: u32, last: u32, size: u32, }
+
+fn add(inout nodes: [Node; 131072], at: u32, size: u32) -> u32 !{panic} {
+    nodes[usize(at)] = Node { kind: size % 3, first: at + 1 - size, last: at, size: size };
+    at + 1
+}
+
+fn group(inout nodes: [Node; 131072], at: u32) -> u32 !{panic} {
+    let a = add(inout nodes, at, 1);
+    let b = add(inout nodes, a, 1);
+    let c = add(inout nodes, b, 3);
+    let d = add(inout nodes, c, 1);
+    let e = add(inout nodes, d, 1);
+    let f = add(inout nodes, e, 3);
+    add(inout nodes, f, 7)
+}
+
+fn main(n: u32) -> u32 !{panic} {
+    var nodes = [Node { kind: 0, first: 0, last: 0, size: 0 }; 131072];
+    var at = 0_u32;
+    for _ in 0..n { at = group(inout nodes, at); };
+    nodes[usize(at - 1)].first
+}

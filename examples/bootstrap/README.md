@@ -11,15 +11,16 @@ its tests.
 
 ## Run a program
 
-From the repository root, build the CLI and the comparison tool. The four
-commands scan, decode values, parse and recover.
+From the repository root, build the CLI and the comparison tool. The five
+commands scan, decode values, parse, parse with places and recover.
 
 ```sh
 cargo build --release --locked -p anvl-elaborate --features cli --bin anvl --example bootstrap
 target/release/anvl run examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
 target/release/anvl run examples/bootstrap/values.anvl --module lexer=examples/bootstrap/lexer.anvl --module literals=examples/bootstrap/literals.anvl --module nfc=examples/bootstrap/nfc.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
-target/release/anvl run examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
-target/release/anvl run examples/bootstrap/recover.anvl --module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-ssa --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/places.anvl --module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-ssa --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/recover.anvl --module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-ssa --input examples/quickstart.anvl
 ```
 
 With a second argument, `bootstrap parse examples/quickstart.anvl` prints
@@ -54,12 +55,17 @@ when printing an ANVL text result. The Rust helper writes the raw result.
   identifiers undergo NFC normalization. Integer payloads contain radix,
   digits and suffix separated by spaces. Floats contain spelling and suffix.
   A dash denotes an absent suffix. Use scan mode for lexical diagnostics.
-- **Parse** runs [parser.anvl](parser.anvl) directly over scanner tokens.
-  Each line names a syntax node in postorder, ending with `source_file`.
-  On the first error it returns `error N` for the exclusive byte end of
-  the current token. This projection checks grammar and node order.
-  Rust still builds the lossless tree, recovers from errors and supports
-  incremental edits. Parsing does not require materializing literal values.
+- **Parse** runs [parser.anvl](parser.anvl). It fills a table of tokens and then a
+  table of nodes, and allocates nothing for either. The parts of a node come
+  before it, so the table is the tree in postorder. Each line of the output names
+  one node, ending with `source_file`. On the first error it is `error N`, where
+  the token that does not fit ends. Rust still recovers from errors in general
+  and supports incremental edits.
+- **Places** runs [places.anvl](places.anvl) on the same parser. The two numbers
+  before each name are the bytes that the node covers. A blank or a comment
+  belongs to the node that follows it, and is found between the tokens. For
+  `module a;` the lines are `6 8 identifier`, `6 8 path`, `0 9 module_decl` and
+  `0 9 source_file`.
 - **Recover** is opt-in. Run [recover.anvl](recover.anvl), which imports the
   parser.
   Clean input gives the same nodes as Parse. For one missing pattern between
@@ -73,17 +79,20 @@ when printing an ANVL text result. The Rust helper writes the raw result.
   a different semicolon context qualifies. Only one insertion is allowed;
   another fault discards the tree. Recovery never admits a program for execution.
 
-The host validates UTF-8. The programs accept up to 65,536 input bytes.
-Recursive descent has a depth budget of 24. Allocation and execution limits
-can stop processing earlier. Whole-source tests increase the interpreters'
-cumulative budgets locally.
+The host validates UTF-8. The programs accept up to 65,536 input bytes. The tree
+holds up to 131,072 nodes, about one for each byte of ordinary code. Denser input
+stops with an error where the table is full. Recursive descent has a depth budget
+of 24. The parser reads its own 42 KB at the default limits of `anvl run`.
 
 The [self-parsing test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs)
 compiles the parser from its separate files, then parses each one, the string
-builder included. Both interpreters must agree with Rust's complete postorder
-node sequence. The byte limit applies to each file, so the program can grow
-past it. As one joined source the parser had reached 64,368 bytes, 1,168 under
-the limit. This is self-parsing, not a self-hosted compiler.
+builder included. In two interpreters, every node must have the name and cover
+the bytes that Rust says. This is self-parsing, not a self-hosted compiler.
+
+The parser does not compile to native code yet. Compiled code still
+[copies an array](../basics/app_feedback/reports/lent_array.anvl) for each call that
+takes it with `inout`, and keeps every copy on the stack. `--compare-lowered` makes
+the same copies, so use `--compare-ssa` here.
 
 ## Resolve imports across files
 
@@ -128,9 +137,8 @@ with these limits:
 Results must equal hand-worked answers, five frozen resolver cases such as
 [imports.json](../../conformance/cases/resolver/imports.json), and the Rust
 resolver on generated graphs with conflicts, private names, cycles and chains
-of re-exports. The programs also resolve all eleven files of the bootstrap itself.
-Larger files need higher interpreter limits, which
-[the tests](../../crates/anvl-elaborate/tests/support/bootstrap_resolve.rs) set.
+of re-exports. The programs also resolve all twelve files of the bootstrap itself,
+at the default limits of `anvl run`.
 
 ## Verify correctness and measure performance
 
@@ -159,22 +167,21 @@ both repairs return `43` through a caller declared before the constant.
 Each comparison parses fresh. Rust remains the compiler front end and
 recovery path throughout the [self-hosting work](../../PLAN.md#complete-self-hosting-first).
 
-On Linux with the native SDK, compile once and time fresh processes.
-Substitute `values` or `scan` and its corresponding source for the other modes.
+On Linux with the native SDK, compile once and time fresh processes. Substitute
+`values` for the other mode that compiles.
 
 ```sh
-target/release/examples/bootstrap parse > target/parse.anvl
-target/release/anvl build target/parse.anvl --std --native -o target/native-parser
-python3 examples/bootstrap/bench.py parse examples/quickstart.anvl examples/calculator.anvl --rust target/release/examples/bootstrap --native target/native-parser
+target/release/examples/bootstrap scan > target/scan.anvl
+target/release/anvl build target/scan.anvl --std --native -o target/native-scanner
+python3 examples/bootstrap/bench.py scan examples/quickstart.anvl examples/calculator.anvl --rust target/release/examples/bootstrap --native target/native-scanner
 ```
 
 The benchmark checks every output against Rust and rotates launch order.
 It reports median and 95th-percentile elapsed time. Three separate warmup
 launches under GNU time measure peak RSS. Timings include
 process startup, the native launcher, reading input and writing output.
-The Rust reference constructs its normal syntax tree. ANVL emits only the
-node sequence. These are end-to-end measurements, so they cannot isolate
-in-memory parsing cost. Use `--baseline` with a previous executable for
+These are end-to-end measurements, so they cannot isolate the cost of the work
+in memory. Use `--baseline` with a previous executable for
 the same mode and input. Keep the machine idle for performance comparisons.
 
 ## Parser cost pilot
@@ -187,46 +194,35 @@ cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_
 The [test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs) parses each
 complete function prefix once. Hand-derived nodes, fresh Rust and both ANVL
 interpreters must agree. Compare the last run with the sum of all runs up to
-that point, modeling a caller that unnecessarily reparses every prefix.
-At commit `1ec5481`, Windows and Ubuntu WSL gave identical reference-interpreter
-transitions:
+that point, modeling a caller that unnecessarily reparses every prefix. The
+reference interpreter needs these transitions, printing included:
 
 | Input and work | 8 functions | 16 | 32 |
 |---|---:|---:|---:|
-| Plain, once | 46,312 | 92,518 | 184,940 |
-| Plain, all prefixes | 208,788 | 787,164 | 3,052,950 |
-| With `// π` per function, once | 49,904 | 99,702 | 199,308 |
-| With comments, all prefixes | 224,952 | 848,228 | 3,290,022 |
+| Plain, once | 65,888 | 131,552 | 262,880 |
+| Plain, all prefixes | 297,280 | 1,119,872 | 4,340,992 |
+| With `// π` per function, once | 69,208 | 138,192 | 276,160 |
+| With comments, all prefixes | 312,220 | 1,176,312 | 4,560,112 |
 
 Only the redundant prefix runs exceeded 3× on both doublings. This is a
 fixture warning, not a proven bound, a production analyzer or a timing claim.
-
-For equal-width clean and missing patterns, recovery formerly joined the
-newline to the entire tree before adding the header. Joining it to the header
-first reduced missing-pattern logical text bytes from 17,723 to 15,749,
-37,028 to 33,270 and 79,158 to 71,832 respectively. A 23-function `var`
-holdout fell from 53,778 to 48,459. Both input families kept the same answers,
-transitions, request counts and boxes. At 32, clean still uses 64,206 bytes;
-the test allows one extra postorder plus 512 bytes for header construction.
-These are cumulative logical charges, not peak space or physical bytes copied.
+Before it built a tree, the parser printed names as it went and needed about 30%
+fewer transitions.
 
 The declaration pilot scans and parses `const x001: u8 = 1_u8;` through
 `x512`, omitting and restoring the last semicolon. A second family changes
 only the first scalar of each name to `π`. Hand-derived token widths,
 diagnostics and postorder must match Rust and both ANVL engines. With the
-semicolon missing, reference-interpreter transitions at commit `1ec5481` were:
+semicolon missing, the reference interpreter needs:
 
 | Name and operation | 128 declarations | 256 | 512 |
 |---|---:|---:|---:|
-| ASCII scan | 737,686 | 1,475,734 | 2,951,830 |
-| ASCII recovery | 650,806 | 1,301,612 | 2,603,298 |
-| Greek initial scan | 901,398 | 1,803,158 | 3,606,678 |
-| Greek initial recovery | 813,750 | 1,627,500 | 3,255,074 |
+| ASCII scan | 737,944 | 1,476,248 | 2,952,856 |
+| ASCII recovery | 936,363 | 1,872,555 | 3,745,003 |
 
-For both edits, each doubling must stay within 3× for transitions, requests,
-boxes and logical text bytes. At 512, recovery with the missing terminator
-used 5,787 requests and 1,509,933 logical text bytes versus 5,760 and
-1,400,032 after repair. These counts do not measure UTF-8 decoding work.
+For both edits, each doubling must stay within 3× for transitions, requests and
+logical text bytes. All requests come from printing: scanning and parsing on their
+own make none. These counts do not measure UTF-8 decoding work.
 
 A separate Windows test replayed `const ` 128/256/512 times on one fresh
 [`TextSnapshot`](../../crates/anvl-runtime/src/text.rs) per case. Reading

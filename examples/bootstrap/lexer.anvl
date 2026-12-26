@@ -7,6 +7,77 @@ fn main(src: text) -> text !{alloc, panic} {
     lex(src, 65536_usize)
 }
 
+// What an item is. The names are those of the specification.
+pub enum Kind {
+    HorizontalWhitespace, LineBreak, LineComment, DocumentationLineComment, BlockComment,
+    DocumentationBlockComment,
+    Identifier, IntegerLiteral, FloatLiteral, CharacterLiteral, TextLiteral, KwModule, KwUse,
+    KwAs, KwPub, KwStruct, KwEnum, KwType, KwConst, KwFn, KwLet, KwVar, KwRead, KwInout,
+    KwTake, KwIf, KwElse, KwMatch, KwLoop, KwWhile, KwFor, KwIn, KwBreak, KwContinue, KwReturn,
+    KwRequires, KwEnsures, KwAssert, KwPanic, KwTrue, KwFalse, Underscore, LeftParen,
+    RightParen, LeftBrace, RightBrace, LeftBracket, RightBracket, Comma, Semicolon, Colon,
+    PathSeparator, DotDot, Dot, ThinArrow, FatArrow, Assign, LogicalOr, LogicalAnd, EqualEqual,
+    BangEqual, Less, LessEqual, Greater, GreaterEqual, Pipe, Caret, Ampersand, ShiftLeft,
+    ShiftRight, Plus, Minus, Star, Slash, Percent, Bang, Tilde, Question, Error, Eof,
+}
+
+pub fn kind_name(kind: Kind) -> text !{} {
+    match kind {
+        Kind::HorizontalWhitespace => "trivia horizontal_whitespace",
+        Kind::LineBreak => "trivia line_break", Kind::LineComment => "trivia line_comment",
+        Kind::DocumentationLineComment => "trivia documentation_line_comment",
+        Kind::BlockComment => "trivia block_comment",
+        Kind::DocumentationBlockComment => "trivia documentation_block_comment",
+        Kind::Identifier => "token identifier",
+        Kind::IntegerLiteral => "token integer_literal",
+        Kind::FloatLiteral => "token float_literal",
+        Kind::CharacterLiteral => "token character_literal",
+        Kind::TextLiteral => "token text_literal", Kind::KwModule => "token kw_module",
+        Kind::KwUse => "token kw_use", Kind::KwAs => "token kw_as",
+        Kind::KwPub => "token kw_pub", Kind::KwStruct => "token kw_struct",
+        Kind::KwEnum => "token kw_enum", Kind::KwType => "token kw_type",
+        Kind::KwConst => "token kw_const", Kind::KwFn => "token kw_fn",
+        Kind::KwLet => "token kw_let", Kind::KwVar => "token kw_var",
+        Kind::KwRead => "token kw_read", Kind::KwInout => "token kw_inout",
+        Kind::KwTake => "token kw_take", Kind::KwIf => "token kw_if",
+        Kind::KwElse => "token kw_else", Kind::KwMatch => "token kw_match",
+        Kind::KwLoop => "token kw_loop", Kind::KwWhile => "token kw_while",
+        Kind::KwFor => "token kw_for", Kind::KwIn => "token kw_in",
+        Kind::KwBreak => "token kw_break", Kind::KwContinue => "token kw_continue",
+        Kind::KwReturn => "token kw_return", Kind::KwRequires => "token kw_requires",
+        Kind::KwEnsures => "token kw_ensures", Kind::KwAssert => "token kw_assert",
+        Kind::KwPanic => "token kw_panic", Kind::KwTrue => "token kw_true",
+        Kind::KwFalse => "token kw_false", Kind::Underscore => "token underscore",
+        Kind::LeftParen => "token left_paren", Kind::RightParen => "token right_paren",
+        Kind::LeftBrace => "token left_brace", Kind::RightBrace => "token right_brace",
+        Kind::LeftBracket => "token left_bracket", Kind::RightBracket => "token right_bracket",
+        Kind::Comma => "token comma", Kind::Semicolon => "token semicolon",
+        Kind::Colon => "token colon", Kind::PathSeparator => "token path_separator",
+        Kind::DotDot => "token dot_dot", Kind::Dot => "token dot",
+        Kind::ThinArrow => "token thin_arrow", Kind::FatArrow => "token fat_arrow",
+        Kind::Assign => "token assign", Kind::LogicalOr => "token logical_or",
+        Kind::LogicalAnd => "token logical_and", Kind::EqualEqual => "token equal_equal",
+        Kind::BangEqual => "token bang_equal", Kind::Less => "token less",
+        Kind::LessEqual => "token less_equal", Kind::Greater => "token greater",
+        Kind::GreaterEqual => "token greater_equal", Kind::Pipe => "token pipe",
+        Kind::Caret => "token caret", Kind::Ampersand => "token ampersand",
+        Kind::ShiftLeft => "token shift_left", Kind::ShiftRight => "token shift_right",
+        Kind::Plus => "token plus", Kind::Minus => "token minus", Kind::Star => "token star",
+        Kind::Slash => "token slash", Kind::Percent => "token percent",
+        Kind::Bang => "token bang", Kind::Tilde => "token tilde",
+        Kind::Question => "token question", Kind::Error => "token error",
+        Kind::Eof => "token eof",
+    }
+}
+
+pub fn is_trivia(kind: Kind) -> bool !{} {
+    match kind {
+        Kind::HorizontalWhitespace => true, Kind::LineBreak => true, Kind::LineComment => true,
+        Kind::DocumentationLineComment => true, Kind::BlockComment => true,
+        Kind::DocumentationBlockComment => true, _ => false,
+    }
+}
+
 pub struct Cursor { pub pos: usize, pub offset: usize, }
 
 // NUL is also a legal input scalar. Only use the sentinel in lookahead
@@ -105,7 +176,7 @@ fn ascii_word(src: text, begin: usize, end: usize, word: text) -> bool !{panic} 
     true
 }
 
-fn identifier(src: text, first: char, inout cur: Cursor) -> text !{panic} {
+fn identifier(src: text, first: char, inout cur: Cursor) -> Kind !{panic} {
     let begin = cur.pos;
     advance(first, inout cur);
     loop {
@@ -113,63 +184,63 @@ fn identifier(src: text, first: char, inout cur: Cursor) -> text !{panic} {
         if !identifier_char(c, false) { break; };
         advance(c, inout cur);
     };
-    if first == 'a' && ascii_word(src, begin, cur.pos, "as") { return "token kw_as"; };
-    if first == 'a' && ascii_word(src, begin, cur.pos, "assert") { return "token kw_assert"; };
-    if first == 'b' && ascii_word(src, begin, cur.pos, "break") { return "token kw_break"; };
-    if first == 'c' && ascii_word(src, begin, cur.pos, "const") { return "token kw_const"; };
-    if first == 'c' && ascii_word(src, begin, cur.pos, "continue") { return "token kw_continue"; };
-    if first == 'e' && ascii_word(src, begin, cur.pos, "else") { return "token kw_else"; };
-    if first == 'e' && ascii_word(src, begin, cur.pos, "ensures") { return "token kw_ensures"; };
-    if first == 'e' && ascii_word(src, begin, cur.pos, "enum") { return "token kw_enum"; };
-    if first == 'f' && ascii_word(src, begin, cur.pos, "false") { return "token kw_false"; };
-    if first == 'f' && ascii_word(src, begin, cur.pos, "fn") { return "token kw_fn"; };
-    if first == 'f' && ascii_word(src, begin, cur.pos, "for") { return "token kw_for"; };
-    if first == 'i' && ascii_word(src, begin, cur.pos, "if") { return "token kw_if"; };
-    if first == 'i' && ascii_word(src, begin, cur.pos, "in") { return "token kw_in"; };
-    if first == 'i' && ascii_word(src, begin, cur.pos, "inout") { return "token kw_inout"; };
-    if first == 'l' && ascii_word(src, begin, cur.pos, "let") { return "token kw_let"; };
-    if first == 'l' && ascii_word(src, begin, cur.pos, "loop") { return "token kw_loop"; };
-    if first == 'm' && ascii_word(src, begin, cur.pos, "match") { return "token kw_match"; };
-    if first == 'm' && ascii_word(src, begin, cur.pos, "module") { return "token kw_module"; };
-    if first == 'p' && ascii_word(src, begin, cur.pos, "panic") { return "token kw_panic"; };
-    if first == 'p' && ascii_word(src, begin, cur.pos, "pub") { return "token kw_pub"; };
-    if first == 'r' && ascii_word(src, begin, cur.pos, "read") { return "token kw_read"; };
-    if first == 'r' && ascii_word(src, begin, cur.pos, "requires") { return "token kw_requires"; };
-    if first == 'r' && ascii_word(src, begin, cur.pos, "return") { return "token kw_return"; };
-    if first == 's' && ascii_word(src, begin, cur.pos, "struct") { return "token kw_struct"; };
-    if first == 't' && ascii_word(src, begin, cur.pos, "take") { return "token kw_take"; };
-    if first == 't' && ascii_word(src, begin, cur.pos, "true") { return "token kw_true"; };
-    if first == 't' && ascii_word(src, begin, cur.pos, "type") { return "token kw_type"; };
-    if first == 'u' && ascii_word(src, begin, cur.pos, "use") { return "token kw_use"; };
-    if first == 'v' && ascii_word(src, begin, cur.pos, "var") { return "token kw_var"; };
-    if first == 'w' && ascii_word(src, begin, cur.pos, "while") { return "token kw_while"; };
-    "token identifier"
+    if first == 'a' && ascii_word(src, begin, cur.pos, "as") { return Kind::KwAs; };
+    if first == 'a' && ascii_word(src, begin, cur.pos, "assert") { return Kind::KwAssert; };
+    if first == 'b' && ascii_word(src, begin, cur.pos, "break") { return Kind::KwBreak; };
+    if first == 'c' && ascii_word(src, begin, cur.pos, "const") { return Kind::KwConst; };
+    if first == 'c' && ascii_word(src, begin, cur.pos, "continue") { return Kind::KwContinue; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "else") { return Kind::KwElse; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "ensures") { return Kind::KwEnsures; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "enum") { return Kind::KwEnum; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "false") { return Kind::KwFalse; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "fn") { return Kind::KwFn; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "for") { return Kind::KwFor; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "if") { return Kind::KwIf; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "in") { return Kind::KwIn; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "inout") { return Kind::KwInout; };
+    if first == 'l' && ascii_word(src, begin, cur.pos, "let") { return Kind::KwLet; };
+    if first == 'l' && ascii_word(src, begin, cur.pos, "loop") { return Kind::KwLoop; };
+    if first == 'm' && ascii_word(src, begin, cur.pos, "match") { return Kind::KwMatch; };
+    if first == 'm' && ascii_word(src, begin, cur.pos, "module") { return Kind::KwModule; };
+    if first == 'p' && ascii_word(src, begin, cur.pos, "panic") { return Kind::KwPanic; };
+    if first == 'p' && ascii_word(src, begin, cur.pos, "pub") { return Kind::KwPub; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "read") { return Kind::KwRead; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "requires") { return Kind::KwRequires; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "return") { return Kind::KwReturn; };
+    if first == 's' && ascii_word(src, begin, cur.pos, "struct") { return Kind::KwStruct; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "take") { return Kind::KwTake; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "true") { return Kind::KwTrue; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "type") { return Kind::KwType; };
+    if first == 'u' && ascii_word(src, begin, cur.pos, "use") { return Kind::KwUse; };
+    if first == 'v' && ascii_word(src, begin, cur.pos, "var") { return Kind::KwVar; };
+    if first == 'w' && ascii_word(src, begin, cur.pos, "while") { return Kind::KwWhile; };
+    Kind::Identifier
 }
 
-fn pair(c: char, next: char) -> text {
+fn pair(c: char, next: char) -> Option<Kind> {
     match (c, next) {
-        (':', ':') => "token path_separator", ('.', '.') => "token dot_dot",
-        ('-', '>') => "token thin_arrow", ('=', '>') => "token fat_arrow",
-        ('|', '|') => "token logical_or", ('&', '&') => "token logical_and",
-        ('=', '=') => "token equal_equal", ('!', '=') => "token bang_equal",
-        ('<', '=') => "token less_equal", ('>', '=') => "token greater_equal",
-        ('<', '<') => "token shift_left", ('>', '>') => "token shift_right",
-        _ => "",
+        (':', ':') => Option::Some(Kind::PathSeparator), ('.', '.') => Option::Some(Kind::DotDot),
+        ('-', '>') => Option::Some(Kind::ThinArrow), ('=', '>') => Option::Some(Kind::FatArrow),
+        ('|', '|') => Option::Some(Kind::LogicalOr), ('&', '&') => Option::Some(Kind::LogicalAnd),
+        ('=', '=') => Option::Some(Kind::EqualEqual), ('!', '=') => Option::Some(Kind::BangEqual),
+        ('<', '=') => Option::Some(Kind::LessEqual), ('>', '=') => Option::Some(Kind::GreaterEqual),
+        ('<', '<') => Option::Some(Kind::ShiftLeft), ('>', '>') => Option::Some(Kind::ShiftRight),
+        _ => Option::None,
     }
 }
 
-fn punctuation(c: char) -> text {
+fn punctuation(c: char) -> Kind {
     match c {
-        '_' => "token underscore",
-        '(' => "token left_paren", ')' => "token right_paren",
-        '{' => "token left_brace", '}' => "token right_brace",
-        '[' => "token left_bracket", ']' => "token right_bracket",
-        ',' => "token comma", ';' => "token semicolon", ':' => "token colon",
-        '.' => "token dot", '=' => "token assign", '<' => "token less", '>' => "token greater",
-        '|' => "token pipe", '^' => "token caret", '&' => "token ampersand",
-        '+' => "token plus", '-' => "token minus", '*' => "token star", '/' => "token slash",
-        '%' => "token percent", '!' => "token bang", '~' => "token tilde", '?' => "token question",
-        _ => "token error",
+        '_' => Kind::Underscore,
+        '(' => Kind::LeftParen, ')' => Kind::RightParen,
+        '{' => Kind::LeftBrace, '}' => Kind::RightBrace,
+        '[' => Kind::LeftBracket, ']' => Kind::RightBracket,
+        ',' => Kind::Comma, ';' => Kind::Semicolon, ':' => Kind::Colon,
+        '.' => Kind::Dot, '=' => Kind::Assign, '<' => Kind::Less, '>' => Kind::Greater,
+        '|' => Kind::Pipe, '^' => Kind::Caret, '&' => Kind::Ampersand,
+        '+' => Kind::Plus, '-' => Kind::Minus, '*' => Kind::Star, '/' => Kind::Slash,
+        '%' => Kind::Percent, '!' => Kind::Bang, '~' => Kind::Tilde, '?' => Kind::Question,
+        _ => Kind::Error,
     }
 }
 
@@ -328,7 +399,7 @@ pub fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
     Option::None
 }
 
-fn quoted(src: text, delim: char, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
+fn quoted(src: text, delim: char, inout cur: Cursor, inout out: StringBuilder) -> Kind !{alloc, panic} {
     let start = cur.offset;
     ascii_step(1_usize, inout cur);
     var chars = 0_usize;
@@ -363,11 +434,10 @@ fn quoted(src: text, delim: char, inout cur: Cursor, inout out: StringBuilder) -
     } else if valid && delim == '\'' && chars != 1_usize {
         diagnostic(inout out, "error L1011", start, cur.offset);
     };
-    let label = if delim == '"' { "token text_literal" } else { "token character_literal" };
-    take label
+    if delim == '"' { Kind::TextLiteral } else { Kind::CharacterLiteral }
 }
 
-fn comment(src: text, marker: char, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
+fn comment(src: text, marker: char, inout cur: Cursor, inout out: StringBuilder) -> Kind !{alloc, panic} {
     let start = cur.offset;
     ascii_step(2_usize, inout cur);
     let doc = at(src, cur.pos) == marker && at(src, cur.pos + 1_usize) != marker;
@@ -377,8 +447,7 @@ fn comment(src: text, marker: char, inout cur: Cursor, inout out: StringBuilder)
             if c == '\r' || c == '\n' { break; };
             advance(c, inout cur);
         };
-        let label = if doc { "trivia documentation_line_comment" } else { "trivia line_comment" };
-        return take label;
+        return if doc { Kind::DocumentationLineComment } else { Kind::LineComment };
     };
 
     var depth = 1_usize;
@@ -395,13 +464,12 @@ fn comment(src: text, marker: char, inout cur: Cursor, inout out: StringBuilder)
         };
     };
     if depth > 0_usize { diagnostic(inout out, "error L1006", start, cur.offset); };
-    let label = if doc { "trivia documentation_block_comment" } else { "trivia block_comment" };
-    take label
+    if doc { Kind::DocumentationBlockComment } else { Kind::BlockComment }
 }
 
 // Return one kind and carry the diagnostic stream separately. This lets
 // consumers use tokens directly without formatting or reparsing records.
-pub fn read_item(src: text, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
+pub fn read_item(src: text, inout cur: Cursor, inout out: StringBuilder) -> Kind !{alloc, panic} {
     let start = cur.offset;
     let c = at(src, cur.pos);
     if c == ' ' || c == '\t' {
@@ -410,12 +478,12 @@ pub fn read_item(src: text, inout cur: Cursor, inout out: StringBuilder) -> text
             let ch = at(src, cur.pos);
             if ch != ' ' && ch != '\t' { break; };
         };
-        return "trivia horizontal_whitespace";
+        return Kind::HorizontalWhitespace;
     };
     if c == '\r' || c == '\n' {
         let crlf = c == '\r' && at(src, cur.pos + 1_usize) == '\n';
         ascii_step(if crlf { 2_usize } else { 1_usize }, inout cur);
-        return "trivia line_break";
+        return Kind::LineBreak;
     };
     if c == '"' || c == '\'' {
         return quoted(src, c, inout cur, inout out);
@@ -428,37 +496,34 @@ pub fn read_item(src: text, inout cur: Cursor, inout out: StringBuilder) -> text
             let code = if num.error == 12_u8 { "error L1012" } else { "error L1007" };
             diagnostic(inout out, code, start, cur.offset);
         };
-        let label = if num.floating { "token float_literal" } else { "token integer_literal" };
-        return take label;
+        return if num.floating { Kind::FloatLiteral } else { Kind::IntegerLiteral };
     };
     if identifier_char(c, true) || (c == '_' && identifier_char(at(src, cur.pos + 1_usize), false)) {
-        let label = identifier(src, c, inout cur);
-        return take label;
+        return identifier(src, c, inout cur);
     };
     let next = at(src, cur.pos + 1_usize);
     if c == '/' && (next == '/' || next == '*') {
         return comment(src, next, inout cur, inout out);
     };
-    let two = pair(c, next);
-    if text::byte_len(two) > 0_usize {
-        ascii_step(2_usize, inout cur);
-        return take two;
+    match pair(c, next) {
+        Option::Some(kind) => { ascii_step(2_usize, inout cur); return kind; },
+        Option::None => {},
     };
     advance(c, inout cur);
-    let label = punctuation(c);
-    if label == "token error" {
+    let kind = punctuation(c);
+    if kind == Kind::Error {
         let code = if bidi(c) { "error L1002" } else { "error L1005" };
         diagnostic(inout out, code, start, cur.offset);
     };
-    take label
+    kind
 }
 
 fn scan_item(src: text, inout cur: Cursor) -> text !{alloc, panic} {
     let start = cur.offset;
     var errors = builder_new();
-    let label = read_item(src, inout cur, inout errors);
+    let kind = read_item(src, inout cur, inout errors);
     if cur.offset <= start { panic("lexer made no progress"); };
-    let record = item_record(label, cur.offset - start);
+    let record = item_record(kind_name(kind), cur.offset - start);
     if builder_byte_len(errors) == 0_usize { return take record; };
     builder_append_owned(inout errors, take record);
     builder_finish(take errors)
@@ -480,27 +545,6 @@ fn scan_records(src: text, inout cur: Cursor, bound: usize) -> (text, bool) !{al
             }
         },
     }
-}
-
-// Parse mode stops on the first lexical error, including errors in trivia.
-pub fn next_token(src: text, inout cur: Cursor) -> text !{alloc, panic} {
-    var start = cur.offset;
-    next_token_span(src, inout cur, inout start)
-}
-
-pub fn next_token_span(src: text, inout cur: Cursor, inout start: usize) -> text !{alloc, panic} {
-    while cur.offset < text::byte_len(src) {
-        start = cur.offset;
-        var errors = builder_new();
-        let label = read_item(src, inout cur, inout errors);
-        if cur.offset <= start { panic("lexer made no progress"); };
-        if builder_byte_len(errors) != 0_usize { return "token error"; };
-        // All labels start with "token " or "trivia ". One scalar
-        // distinguishes them without comparing six for every item.
-        if at(label, 1_usize) == 'o' { return take label; };
-    };
-    start = cur.offset;
-    "token eof"
 }
 
 // Source diagnostics apply even inside comments and over the lexical limit.

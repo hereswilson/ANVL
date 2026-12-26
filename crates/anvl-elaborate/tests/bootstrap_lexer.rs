@@ -13,7 +13,7 @@ use anvl_elaborate::{
 };
 use anvl_runtime::{
     AllocationOperation, IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome,
-    RuntimeValue, TargetPointerWidth, ValidatedValue,
+    ReferenceCostPolicy::LentOnceV3, RuntimeValue, TargetPointerWidth, ValidatedValue,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
@@ -76,6 +76,7 @@ const BUILDER: ModuleSource = ModuleSource {
     bytes: include_bytes!("../../../library/string_builder.anvl"),
 };
 const RECOVER: &[u8] = include_bytes!("../../../examples/bootstrap/recover.anvl");
+const PLACES: &[u8] = include_bytes!("../../../examples/bootstrap/places.anvl");
 const VALUES: &[u8] = include_bytes!("../../../examples/bootstrap/values.anvl");
 
 /// Compile from separate files, as `--module` supplies them to the CLI.
@@ -84,6 +85,7 @@ fn compile_files(mode: &str) -> Compilation<()> {
         "scan" => (LEXER.bytes, &[BUILDER]),
         "parse" => (PARSER.bytes, &[LEXER, BUILDER]),
         "recover" => (RECOVER, &[PARSER, LEXER, BUILDER]),
+        "parse_places" => (PLACES, &[PARSER, LEXER, BUILDER]),
         "values" => (VALUES, &[LEXER, LITERALS, NFC, BUILDER]),
         _ => panic!("unknown mode {mode}"),
     };
@@ -99,14 +101,15 @@ fn compile_files(mode: &str) -> Compilation<()> {
 }
 
 fn run<S>(compiled: &Compilation<S>, src: &str, limit: usize) -> String {
+    // SSA counts the two tables again in every function that they are lent to.
     run_with_limits(
         compiled,
         src,
         limit,
         MachineLimits::generous()
             .with_transitions(20_000_000)
-            .with_value_bytes(512_000_000)
-            .with_value_elements(20_000_000),
+            .with_value_bytes(2_000_000_000)
+            .with_value_elements(500_000_000),
     )
 }
 
@@ -156,13 +159,16 @@ fn measure<S>(
     let input = MachineInput::from_typed(args, [], [], limits, ctx, entry, TARGET, &mut budget)
         .unwrap()
         .with_sufficient_resources();
+    // The tables of tokens and nodes are lent to every function of the parser.
     let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
         .unwrap()
+        .with_cost_policy(LentOnceV3)
         .run();
     let transitions = direct.audit().transitions();
     let result = direct.into_semantic_observation();
     let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
         .unwrap()
+        .with_cost_policy(LentOnceV3)
         .run();
     assert_eq!(result, ssa, "{src:?}");
     assert!(result.complete(), "{src:?}: {result:?}");
@@ -246,12 +252,13 @@ fn short_token_records_avoid_intermediate_allocations() {
 #[test]
 #[ignore = "whole-source allocation profile in two interpreters, run in release mode"]
 fn frontend_allocation_budgets() {
-    // Leave room for small changes to these examples. Before batching,
-    // requests were 331/4366, 179/2921 and 237/3671 respectively.
+    // Leave room for small changes to these examples. Before batching, requests for
+    // scan and values were 331/4366 and 179/2921. Parsing allocates nothing. Its
+    // requests come from printing, one for each node but the last.
     for (mode, quickstart, calculator) in [
         ("scan", 220, 2900),
         ("values", 120, 1950),
-        ("parse", 160, 2450),
+        ("parse", 210, 3150),
     ] {
         let compiled = compile(&bootstrap::program(mode));
         for (name, src, ceiling) in [
@@ -538,6 +545,7 @@ fn separate_files_match_rust_and_the_joined_program() {
         ("scan", source),
         ("values", source),
         ("parse", source),
+        ("parse_places", source),
         ("recover", source),
         ("recover", missing),
     ] {
@@ -557,15 +565,16 @@ fn separate_files_match_rust_and_the_joined_program() {
 fn parser_reads_every_file_of_its_own_program() {
     // Each file has its own 65,536-byte input limit, so the program can grow
     // past what one joined source allows.
-    let compiled = compile_files("parse");
+    // The names come from the same tree as the places before them.
+    let compiled = compile_files("parse_places");
     for (name, bytes) in [PARSER, LEXER, BUILDER, LITERALS, NFC]
         .map(|module| (module.path, module.bytes))
         .into_iter()
         .chain([("recover", RECOVER), ("values", VALUES)])
     {
         let src = std::str::from_utf8(bytes).unwrap();
-        let expected =
-            bootstrap::reference("parse", src).expect("complete Rust parse without recovery");
+        let expected = bootstrap::reference("parse_places", src)
+            .expect("complete Rust parse without recovery");
         let (output, costs) = measure(&compiled, src, 65_536, whole_source_limits());
         assert_eq!(output, expected, "{name}");
         eprintln!(
@@ -917,6 +926,7 @@ fn recover_binding_only_before_assign_and_keep_the_caller() {
 #[test]
 fn parser_matches_completed_nodes_and_rejects_bad_input() {
     let compiled = compile(&bootstrap::program("parse"));
+    let places = compile(&bootstrap::program("parse_places"));
     let parse = |src| run(&compiled, src, 65536);
     assert_eq!(parse(""), "source_file");
     assert_eq!(
@@ -937,6 +947,11 @@ fn parser_matches_completed_nodes_and_rejects_bad_input() {
     ] {
         let expected = bootstrap::reference("parse", src).expect("Rust must accept fixture");
         assert_eq!(parse(src), expected, "{src}");
+        // A blank or a comment belongs to the node after it, and `>>` to two nodes.
+        for src in [src.to_owned(), src.replace(' ', "/* é */\n ")] {
+            let expected = bootstrap::reference("parse_places", &src).unwrap();
+            assert_eq!(run(&places, &src, 65536), expected, "{src}");
+        }
     }
     for src in [
         "module ;",
@@ -968,8 +983,52 @@ fn parser_matches_completed_nodes_and_rejects_bad_input() {
 }
 
 #[test]
+fn the_tables_hold_the_largest_input_and_say_where_a_tree_gets_too_large() {
+    let compiled = compile(&bootstrap::program("parse"));
+    let parse = |src: &str| run_with_limits(&compiled, src, 65536, whole_source_limits());
+    // As many tokens as bytes, the largest number there can be.
+    let dense = format!("fn f(){{{}}}", ";".repeat(65_536 - 8));
+    assert_eq!(dense.len(), 65_536);
+    assert_eq!(parse(&dense), "error 8");
+    let comment = format!("//{}", "x".repeat(65_534));
+    assert_eq!(parse(&comment), "source_file");
+    assert_eq!(parse(&format!("{comment}x")), "error 65537");
+    // 19 nodes for two bytes. The error stands where the table is full.
+    let names = format!("fn f(){{{}}}", "a;".repeat(32_000));
+    let error = parse(&names);
+    let end = error
+        .strip_prefix("error ")
+        .unwrap()
+        .parse::<usize>()
+        .unwrap();
+    assert!((13_000..15_000).contains(&end), "{error}");
+}
+
+/// The front end works in its two tables, so only printing needs memory.
+#[test]
+fn scanning_and_parsing_allocate_nothing() {
+    let source = bootstrap::program("parse");
+    let start = source.rfind("fn main(").unwrap();
+    let compiled = compile(&format!(
+        "{}fn main(src: text) -> text !{{alloc, panic}} {{
+            let tokens = scan(src);
+            var tree = empty_tree();
+            var p = parser(tokens, false, true);
+            parse_file(tokens, inout p, inout tree);
+            if tree[p.nodes - 1].kind == Syntax::SourceFile && p.nodes > 100 {{ \"parsed\" }} else {{ \"\" }}
+        }}",
+        &source[..start]
+    ));
+    let src = include_str!("../../../examples/calculator.anvl");
+    let (output, costs) = measure(&compiled, src, 65536, whole_source_limits());
+    assert_eq!(output, "parsed");
+    assert_eq!((costs.requests, costs.boxes, costs.text_bytes), (0, 0, 0));
+}
+
+#[test]
 fn parser_matches_frozen_grammar_cases() {
     let compiled = compile(&bootstrap::program("parse"));
+    let places = compile(&bootstrap::program("parse_places"));
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/parser");
     let mut checked = 0;
     for entry in fixtures.read_dir().unwrap() {
@@ -996,6 +1055,11 @@ fn parser_matches_frozen_grammar_cases() {
             assert_eq!(
                 result,
                 bootstrap::reference("parse", &src).unwrap(),
+                "{path:?}"
+            );
+            assert_eq!(
+                run_with_limits(&places, &src, 65536, whole_source_limits()),
+                bootstrap::reference("parse_places", &src).unwrap(),
                 "{path:?}"
             );
             for (field, required) in [("required_nodes", true), ("forbidden_nodes", false)] {
