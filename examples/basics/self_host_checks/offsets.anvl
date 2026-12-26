@@ -1,0 +1,4 @@
+module offsets;
+
+pub type Offset = u32;
+pub fn initial() -> u32 !{} { 37_u32 }

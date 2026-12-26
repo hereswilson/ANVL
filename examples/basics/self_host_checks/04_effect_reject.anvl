@@ -1,0 +1,8 @@
+module main;
+
+fn marker(c: char) -> text !{alloc} { text::from_char(c) }
+
+fn main() -> usize !{} {
+    let mark = marker('λ');
+    text::byte_len(mark)
+}

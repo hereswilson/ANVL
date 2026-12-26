@@ -1,0 +1,168 @@
+[
+  {
+    "file": "01_field.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "24"
+    },
+    "provisional": false,
+    "note": "The inner span ends at byte 24."
+  },
+  {
+    "file": "01_field_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "T3001"
+    },
+    "provisional": false,
+    "note": "Only the enclosing token declares kind."
+  },
+  {
+    "file": "02_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "11"
+    },
+    "provisional": false,
+    "note": "Byte carries the value 11."
+  },
+  {
+    "file": "02_payload_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "T3003"
+    },
+    "provisional": false,
+    "note": "Wide accepts u16, but Byte requires u8 even when 11 fits."
+  },
+  {
+    "file": "03_take.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "The new owner holds two UTF-8 bytes for π and one for x."
+  },
+  {
+    "file": "03_take_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "O4001"
+    },
+    "provisional": false,
+    "note": "Reading the old owner after take is invalid."
+  },
+  {
+    "file": "04_effect.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2"
+    },
+    "provisional": false,
+    "note": "The allocated marker λ occupies two UTF-8 bytes."
+  },
+  {
+    "file": "04_effect_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "E5001"
+    },
+    "provisional": false,
+    "note": "Calling marker requires alloc in the caller's effect set."
+  },
+  {
+    "file": "05_import.anvl",
+    "args": [],
+    "modules": {
+      "offsets": "offsets.anvl"
+    },
+    "expect": {
+      "kind": "value",
+      "value": "37"
+    },
+    "provisional": false,
+    "note": "The imported Offset names u32 and initial returns 37."
+  },
+  {
+    "file": "05_import_reject.anvl",
+    "args": [],
+    "modules": {
+      "offsets": "offsets.anvl"
+    },
+    "expect": {
+      "kind": "reject",
+      "value": "5:12: T3001"
+    },
+    "provisional": false,
+    "note": "The imported function initial cannot be used as a parameter type."
+  },
+  {
+    "file": "06_case.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "true"
+    },
+    "provisional": false,
+    "note": "Only Close takes the first arm."
+  },
+  {
+    "file": "06_case_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:9: N2001"
+    },
+    "provisional": false,
+    "note": "End belongs to Event, not Delim. The wildcard does not excuse an unknown case."
+  },
+  {
+    "file": "07_branch.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "true"
+    },
+    "provisional": false,
+    "note": "One path replaces the moved word with four bytes. The other keeps three."
+  },
+  {
+    "file": "07_branch_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:20: O4001"
+    },
+    "provisional": false,
+    "note": "The read after the branch requires word to be initialized on both paths."
+  },
+  {
+    "file": "08_transitive.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "255"
+    },
+    "provisional": false,
+    "note": "The largest safe increment gives 255."
+  },
+  {
+    "file": "08_transitive_reject.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:5: E5001"
+    },
+    "provisional": false,
+    "note": "Checked addition contributes panic through step and advance, even for this safe input."
+  }
+]

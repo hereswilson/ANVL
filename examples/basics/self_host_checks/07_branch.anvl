@@ -1,0 +1,11 @@
+module main;
+
+fn width(replace: bool) -> usize !{} {
+    var word = "old";
+    if replace { let _ = take word; word = "next"; };
+    text::byte_len(word)
+}
+
+fn main() -> bool !{} {
+    width(true) == 4_usize && width(false) == 3_usize
+}

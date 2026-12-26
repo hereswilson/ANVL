@@ -1,0 +1,9 @@
+module main;
+
+struct Span { start: u32, end: u32, }
+struct Token { kind: u32, span: Span, }
+
+fn main() -> u32 !{} {
+    let token = Token { kind: 9_u32, span: Span { start: 11_u32, end: 24_u32 } };
+    token.span.end
+}

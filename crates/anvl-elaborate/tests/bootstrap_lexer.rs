@@ -8,6 +8,8 @@ mod bootstrap;
 mod bootstrap_names;
 #[path = "support/bootstrap_resolve.rs"]
 mod bootstrap_resolve;
+#[path = "support/scan_cost.rs"]
+mod scan_cost;
 
 use anvl_elaborate::{
     Compilation, CompilationLimits, ModuleSource, compile_modules_for_process_exit_with_workers,

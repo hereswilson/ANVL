@@ -1,0 +1,15 @@
+module main;
+
+enum Delim { Open, Close, }
+enum Event { Start, End, }
+
+fn is_close(d: Delim) -> bool !{} {
+    match d {
+        Delim::End => true,
+        _ => false,
+    }
+}
+
+fn main() -> bool !{} {
+    is_close(Delim::Close) && !is_close(Delim::Open)
+}

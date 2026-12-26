@@ -37,7 +37,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 20 | New | A compiled run stops after 65,536 allocations in total, even if each is freed. The flags do not raise it. The interpreter allows a million by default and follows the flags. | [allocation_count](reports/allocation_count.anvl) |
 | 21 | Fixed | Using `Vec` without `--std` gave only "A name does not resolve in active scope". The error now says that `Vec` is in the library and needs `--std`. A name from another module comes with the `use` line to add. | `error_messages.rs` |
 | 22 | New | A record field cannot be lent with `inout`: `bump(inout state.count)` stops at that line with "Only a whole variable can be passed as `inout` for now". Decision 0025 allows it. An ignored test (LR12) already covers the same gap for array elements. | [inout_field](reports/inout_field.anvl) |
-| 23 | Known | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. The owner approved [a faster way for `anvl run --native`](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25) on October 25, 2026. It is not built yet. | [allocation_count](reports/allocation_count.anvl) |
+| 23 | Partly fixed | A compiled program asked its parent process for each allocation and waited for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. `anvl run --native` now counts them in the program itself, as [the owner approved](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25), and the same run takes 0.3 seconds, two milliseconds of them in the program. Programs made with `anvl build` still ask. | [allocation_count](reports/allocation_count.anvl) |
 | 24 | Fixed | A plain number did not take the type of the value beside it in a branch or an array, so `if c { 0 } else { n }` and `[0, n]` were refused when `n` is a `usize`. They work since [Decision 0060](../../../spec/decisions/0060-plain-numbers-beside-a-value.md), and a `break` value now takes the type that its loop is asked for. | [86](../86_plain_number_beside_a_value.anvl) |
 | 8 | Fixed | An `inout` value could be replaced, but its old value could not be moved out first, so `b = f(take b)` failed with O4005 when `b` is `inout`. The page passed its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. A function may now take the value if it puts one back before it returns, and the library changes its collections in place: `builder_append(inout out, "a")`. | [80](../80_inout_value_given_back.anvl), [inout_move_out](reports/inout_move_out.anvl) |
 | 25 | Fixed | `text::scalar_at` reads one character, but the interpreter counted the whole text against its limit on value bytes. So one pass over about 44 KB stopped with `ValueBytes`. A read of a text, a list or an array that is only lent now counts as one element. Work that grows with the value still counts its size: copying it, comparing it and counting its characters. | [count_lines](reports/count_lines.anvl), `lent_once.rs` |
@@ -68,6 +68,104 @@ Items 26, 27, 29 and 30 come from there too. Item 28 turned up while fixing 26. 
 last column of 21, 26 to 28, 31, 32, 34 and 35 names a test in `crates`. 31 and 32 turned
 up while testing the others, and 33 while trying to keep a syntax tree in arrays. Item 41
 turned up while writing random programs with boxes.
+
+### What to try next, in order
+
+1. **Self-host first.** Follow the [compiler plan](../../../PLAN.md#complete-self-hosting-first).
+   Check declared types, fields and enum cases against Rust and hand answers,
+   including unknown fields and wrong payloads. Then check ownership and effects,
+   lower and verify, and integrate native code. Keep Rust for recovery until
+   successive self-builds agree and independent diverse compilation confirms the result.
+   Compare consecutive compiler binaries byte for byte as in [FTLC's bootstrap](https://github.com/rysana-os/ftlc/blob/master/docs/build.md).
+   Investigate nondeterminism separately from incorrect behavior.
+2. **Validate in-place arrays (item 36) before extending them.** For
+   [nested loops](https://github.com/anomalyco/blood/pull/4872) over `0 ≤ i < j < n`,
+   advance `i` until it reaches `n`. Require exactly `[(0,1)]` at `n = 2`.
+   Raise `n` to 3. Expect `[]` if `i` carries over and `[(0,1),(0,2),(1,2)]`
+   if reset. Force a stale `i = 1` and require the check to reject the stray
+   `(1,2)`. Check old snapshots after mutation, aliases across calls
+   and `take` from enums against hand answers at both optimization levels.
+   Keep the copy fallback when unsure. Extend [random_arrays.py](../../../tools/random_arrays.py)
+   to replay seeds and shrink failures without changing the reason. Count
+   correct values separately from refusals, shared errors and timeouts.
+   Require parity on `--llvm` and `--compare-lowered`. Measure copies, stack
+   and time on the actual parser.
+3. **Reduce allocation waits (item 23).** Done for ordinary `anvl run --native`, which
+   is all that [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25)
+   approves. Test runs, differential runs and replays keep the full record. Decide
+   next whether programs made with `anvl build` may do the same. Separate IPC,
+   computation, printing, peak memory and end-to-end time.
+4. **Reuse builds and tests by dependency.** Key specializations deterministically.
+   Edit a callee, effect or import. Compare with fresh builds and test runs.
+   Invalidate affected tests and treat stale or uncertain entries as misses.
+   Give [parallel workspace slots](https://github.com/anomalyco/blood/pull/4083)
+   separate locks and versioned caches. Cross-worktree sharing is only a proposal.
+   At 1,000 functions, [target](../PERFORMANCE-GOALS.md#compiler-and-development-performance)
+   ≤300 ms to rebuild and ≤1 s from edit to correct result.
+   - **Measure ten consecutive edits.** Extend the [paired edit benchmark](../bench/README.md#paired-edit-benchmark)
+     with a fixed sequence on the [bootstrap scanner](../bench/README.md#compiler-workload),
+     then the self-hosted compiler as it becomes runnable. Include an unchanged
+     retry, a body edit, a public contract change, a type error and its repair.
+     Compare fresh and reused runs on Windows and Ubuntu. Count every attempt
+     through the correct result, including failed builds and focused tests.
+     Check hand answers and diagnostics. Never launch stale output after an error.
+   - **Avoid repeated linking in development first.** A build session no longer links
+     when nothing changed. An edit still links everything. Measure SDK verification,
+     linking, packaging and isolated startup separately from total time. On Windows,
+     starting a newly written program takes about 200 ms in nearly every build of the
+     compiler, so compare several builds before blaming a change for it.
+     Preserve SDK authentication, admission, limits, fresh isolation and cleanup.
+     Reject tampered artifacts and occupied outputs. Measure overlap only once.
+     [Tobi Lütke](https://x.com/tobi/status/2136152681865691298) and
+     [Ravi Daparthi](https://x.com/ravidaparthi/status/2136167409178607948)
+     describe the cost of repeated builds during agent repairs.
+   - **Try stable LLVM partitions for optimized builds.** Compare today's single
+     module with [stable groups of functions](https://x.com/corentinanjuna/status/2136598501865775428)
+     and [parallel code generation](https://x.com/steeve/status/2136104209736995281).
+     Count functions and objects rebuilt after one edit. Check inlining dependencies.
+     Compare cold and incremental builds, peak memory, binary size and runtime
+     on held-out programs. Keep development and release results separate.
+     The [large mixed-language results](https://x.com/corentinanjuna/status/2135855926619816388)
+     are external reports. No build-system or backend switch is implied.
+   - **Test verification reuse against a fresh check.** Try [Zerolang's separate
+     code and test identities](https://zerolang.ai/docs/catalog) on the
+     [byte search contract](../bench/README.md#optional-zerolang-byte-search).
+     Bind each result to the exact code, callee assumptions, target, toolchain
+     and policy. Change tests alone and rerun them without rebuilding unchanged
+     code. Change a callee's effects, layout or contract and invalidate dependent
+     results. Reject altered machine code and stale proofs. Count a skipped
+     check separately from a pass.
+   - **Explain retained work.** Try [FTLC's per-function reports](https://github.com/rysana-os/ftlc/blob/master/docs/command-line.md)
+     on demand. Show source locations, IR size before and after optimization,
+     emitted bytes and why calls, allocations, checks or scalar loops remain.
+     Compare optimized and unoptimized answers, errors, effects and limit
+     boundaries against hand answers and deliberately faulty cases.
+   - **Measure the remaining link work.** Account for precompiled runtime code,
+     object file I/O, process startup and final image assembly. If these costs
+     dominate, evaluate [in-process linking](https://rysana.com/ftlc) separately.
+     Require identical SDK checks, ABI, hardening and isolation.
+5. **Test services and edits safely.** Substitute a mock at compile time.
+   Compare its effects and failures with the real service under existing
+   grants and checks. Reject any extra access.
+   Use compiler explanations and impact to preview opt-in fixes and migrations.
+   Recheck and require a second pass to make no edits. Never infer `Copy` or authority.
+6. **Check trust boundaries.** Reject access to private names across modules.
+   Read one bounded snapshot and cap total work. Test corrupt caches and
+   dependencies, including Git replacement refs. Keep secrets out of errors.
+7. **Compare [Blood v0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23)
+   separately** from [v0.0.19](../bench/README.md#optional-blood-release-comparator).
+   On Windows and Linux compare ANVL and Blood with checked Rust and Go on
+   all six kernels, held-out inputs, LOG and CSV. Record modes, cold and warm
+   edit/check/build times, unavailable runs and mismatches.
+   Compare FTLC with GCC and Clang on shared C or C++ workloads, adding ANVL
+   where behavior matches. Run single-threaded and with equal job budgets.
+   Match target, flags, libraries and hardening. Record [differences](https://github.com/rysana-os/ftlc/blob/master/docs/differences.md)
+   and unsupported cases. Measure clean, warm, unchanged and edited builds
+   through correct output, peak memory, deployed bytes and execution time.
+8. **Finish the two-app Developer Alpha** through [LOG-005](../../../tasks/LOG-005.json)
+   and the [delivery plan](../../../experiments/log-cli-001/plan.md#current-execution).
+   Reproduce Linux exit 125. Require correct output, receipts and cleanup on
+   both hosts. Rerun current verification. Release qualification remains separate.
 
 ## Everyday work that is out of reach
 
@@ -159,9 +257,9 @@ item 20.
 
 ### Fix first
 
-Items 17, 20, 22, 23 and what remains of 36 need no new rule. Until 22 is fixed, `inout`
-cannot reach a list inside a record. For programs that are built and shared, item 23
-still needs the owner's decision.
+Items 17, 20, 22 and what remains of 36 need no new rule. Until 22 is fixed, `inout`
+cannot reach a list inside a record. What remains of item 23 needs the owner's
+decision: whether a program made with `anvl build` may count its own allocations too.
 
 ### Language changes to consider, in order
 

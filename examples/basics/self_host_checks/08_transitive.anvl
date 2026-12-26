@@ -1,0 +1,8 @@
+module main;
+
+fn step(n: u8) -> u8 { n + 1_u8 }
+fn advance(n: u8) -> u8 { step(n) }
+
+fn main() -> u8 !{panic} {
+    advance(254_u8)
+}

@@ -1,0 +1,7 @@
+module main;
+
+use offsets::{Offset, initial};
+
+fn keep(n: Offset) -> u32 !{} { n }
+
+fn main() -> u32 !{} { keep(initial()) }

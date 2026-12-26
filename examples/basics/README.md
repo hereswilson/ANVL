@@ -1,11 +1,14 @@
 # ANVL basics corpus
 
-Four groups live here:
+Five groups live here:
 
 - this folder: one small probe per feature (the scoreboard)
 - `programs/`: small real programs that combine features (`python run.py <path-to-anvl> --dir programs`)
 - `modules/`: programs split across files. Each case lists its files under
   `modules` in `expected.json` (`python run.py <path-to-anvl> --dir modules`)
+- `self_host_checks/`: eight pairs of small programs, one right and one wrong, that the
+  checks written in ANVL have to judge like the Rust compiler
+  (`python run.py <path-to-anvl> --dir self_host_checks`)
 - `bench/`: benchmarks in ANVL, C, Rust, Zig, Go and Python, plus a compile-time benchmark
 
 Targets and build modes are in [PERFORMANCE-GOALS.md](PERFORMANCE-GOALS.md).

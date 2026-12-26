@@ -91,8 +91,9 @@ the bytes that Rust says. This is self-parsing, not a self-hosted compiler.
 
 With `--native`, the same programs run as compiled code. Scanning, parsing and looking
 up names takes about 14 ms for these 42 KB on the development laptop, and over a
-second in the interpreter. Printing the result is slower than that, because a compiled
-program asks its parent for each piece of memory. `--llvm` and `--compare-lowered`
+second in the interpreter. Printing the 76 KB of results brings that to about 25 ms. It
+took 2.5 seconds while a compiled program asked its parent for each piece of memory,
+as programs made with `anvl build` still do. `--llvm` and `--compare-lowered`
 still [copy an array](../basics/app_feedback/reports/lent_array.anvl) for each call that
 takes it with `inout`, so use `--compare-ssa` here.
 

@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> usize !{} {
+    let spelling = "πx";
+    let saved = take spelling;
+    text::byte_len(saved)
+}

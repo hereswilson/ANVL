@@ -159,6 +159,58 @@ mod tests {
     use super::*;
 
     #[test]
+    fn decode_cost_locates_redundant_prefix_scans() {
+        // Replay identifier and punctuation reads, including one scalar of lookahead.
+        // This counts source decoding only, not the ANVL scanner or its XID table.
+        fn replay(initial: char, line_bytes: usize, n: usize, restart: bool) -> (usize, usize) {
+            let source: String = (1..=n).map(|i| format!("{initial}{i:03};\n")).collect();
+            let text = TextSnapshot::new(source.into());
+            let mut cursor = (0, 0);
+            let mut offsets = 0;
+            for row in 0..n {
+                let name = format!("{initial}{:03}", row + 1);
+                for (column, expected, lookahead) in [(0, name.as_str(), ';'), (4, ";", '\n')] {
+                    let start = row * 6 + column;
+                    // The fault recomputes each token's byte offset from the beginning
+                    // instead of decoding only the disjoint run since the last token.
+                    let before = text.decoded.get();
+                    let (from, mut byte) = if restart { (0, 0) } else { cursor };
+                    for i in from..start {
+                        byte += text.scalar_at(i).unwrap().len_utf8();
+                    }
+                    offsets += text.decoded.get() - before;
+                    cursor = (start, byte);
+
+                    let want = row * line_bytes + if column == 0 { 0 } else { line_bytes - 2 };
+                    assert_eq!(byte, want);
+                    for (i, c) in expected.chars().chain([lookahead]).enumerate() {
+                        assert_eq!(text.scalar_at(start + i), Some(c));
+                    }
+                }
+            }
+            assert_eq!(text.scalar_at(6 * n), None);
+            (offsets, text.decoded.get() - offsets)
+        }
+
+        for (initial, line_bytes) in [('x', 6), ('π', 7)] {
+            for restart in [false, true] {
+                let costs = [128, 256, 512].map(|n| replay(initial, line_bytes, n, restart));
+                for (site, [a, b, c], warn) in [
+                    ("byte_offset", costs.map(|v| v.0), restart),
+                    ("token_read", costs.map(|v| v.1), false),
+                ] {
+                    let over_3x = [b > 3 * a, c > 3 * b];
+                    eprintln!(
+                        "{initial} restart={restart} {site} decoded=[{a}, {b}, {c}] over_3x={over_3x:?}"
+                    );
+                    assert!(a > 0 && b > 0 && c > 0);
+                    assert_eq!(over_3x, [warn; 2], "{initial} {restart} {site}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn forward_queries_do_linear_work_including_a_final_miss() {
         let text = TextSnapshot::new("aé水🦀".repeat(128).into());
         let expected = ['a', 'é', '水', '🦀'];
