@@ -22,8 +22,7 @@ fn check_storage(source: &str, original: usize, optimized: usize) {
             f,
             &layouts,
             optimization,
-            &codegen::arrays::private_arrays(p, f, &layouts),
-            &codegen::arrays::borrowed(f, &layouts),
+            &codegen::arrays::Shared::of(p, f, &layouts),
             &mut bytes,
         )
         .unwrap();

@@ -103,10 +103,32 @@ fn plain_array(p: &LoweredProgram, layouts: &[layout::ValueLayout], repr: Repr) 
             })
 }
 
+/// Which arrays and enums need no copy for another name or a new version.
+#[derive(Default)]
+pub struct Shared {
+    /// All versions of one of these share a buffer, which updates change in place.
+    pub private: FxHashSet<Reg>,
+    /// These stand for an argument, which nothing changes.
+    pub borrowed: FxHashSet<Reg>,
+}
+
+impl Shared {
+    pub fn of(p: &LoweredProgram, f: &Function, layouts: &[layout::ValueLayout]) -> Self {
+        Self {
+            private: private_arrays(p, f, layouts),
+            borrowed: borrowed(f, layouts),
+        }
+    }
+
+    pub fn contains(&self, r: &Reg) -> bool {
+        self.private.contains(r) || self.borrowed.contains(r)
+    }
+}
+
 /// The names of arrays and enums that this function was lent to read, or given. Their
 /// storage does not change before it returns, so each name can stand for the original.
 /// Block parameters often pass such a value on unchanged, for example around a loop.
-pub fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg> {
+fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg> {
     #[derive(Clone, Copy, PartialEq)]
     enum Origin {
         Unseen,
@@ -169,7 +191,7 @@ pub fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg>
     names.map(|(r, _)| r as Reg).collect()
 }
 
-pub fn private_arrays(
+fn private_arrays(
     p: &LoweredProgram,
     f: &Function,
     layouts: &[layout::ValueLayout],
