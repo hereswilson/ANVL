@@ -193,17 +193,17 @@ done
 target/release/anvl run examples/bootstrap/types.anvl $modules --input examples/basics/self_host_checks/01_field.anvl
 ```
 
-`$modules` starts with those of the section above. That file reads `token.span.end`, and
-the program prints `197 207 Token` and `197 216 u32`: the bytes of each expression and its
-type. [01_field_reject.anvl](../basics/self_host_checks/01_field_reject.anvl) asks for a
-field that only the outer record has, and gets `T3001 212 217 Span`, with the code that the
-Rust compiler gives it. What is wrong has no type, and nothing that depends on it is
-reported again.
+`$modules` starts with those of the section above. That file reads `token.span.end`, and the
+program prints `197 207 Token` and `197 216 u32`: the bytes of each expression and its type.
+[01_field_reject.anvl](../basics/self_host_checks/01_field_reject.anvl) asks for a field
+that only the outer record has, and gets `T3001 212 217 Span`, with the code that the Rust
+compiler gives it. What is wrong has no type. Nothing that depends on it is reported again,
+and neither is the whole around it.
 
-Each type is in a table once, so two types are equal when their places are. An expression
-is checked with the type that is asked for, if there is one. A plain number takes that type,
-and a generic call learns its type parameters from it and from the arguments. The program
-also finds:
+Each type is in a table once, so two types are equal when their places are. An expression is
+checked with the type that is asked for, if there is one. Where that has `_`, nothing is
+asked for, and the value decides. A plain number takes the type, and a generic call learns
+its type parameters from it and from the arguments. The program also finds:
 
 - a `match` that misses a value, or an arm that nothing reaches ([coverage.anvl](coverage.anvl));
 - a value that is copied or compared although something in it cannot be, and a type that
@@ -262,12 +262,13 @@ The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_types.rs) compar
 programs, more than 160 mistakes and the values of 36 constants with hand-worked answers.
 Then compiled code checks every example without imports. On December 26, 2026 there were 488
 right ones, and all of their 15,512 expressions have the type that the Rust checker
-recorded. The wrong ones have the same first mistake in the same place, unless it belongs to
-a later step. The same goes for the examples with several files, and for the 31 files of
-this compiler and its library: their 29,267 expressions, the checker itself included, have
-the types that Rust gives them. Another test puts something else in the place of every
-expression and every list of effects, and takes away or adds a `take` everywhere. Both must
-again say the same. `bootstrap types FILE` prints Rust's types for a file.
+recorded. Of several mistakes, Rust shows a user the first one in the file. That one has to
+be the same here, with its place, unless it belongs to a later step. The same goes for the
+examples with several files, and for the 31 files of this compiler and its library: their
+29,267 expressions, the checker itself included, have the types that Rust gives them.
+Another test puts something else in the place of every expression and every list of effects,
+and takes away or adds a `take` everywhere. Both must again say the same.
+`bootstrap types FILE` prints Rust's types for a file.
 
 They still differ in three ways. In a constant, Rust sometimes marks another part of the
 same value, or says something else about a name that cannot be called there. It does not

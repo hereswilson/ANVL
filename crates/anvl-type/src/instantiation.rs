@@ -158,7 +158,7 @@ pub(super) fn collect_canonical_evidence(
                 .chain(std::iter::once((lr.as_ref(), rr.as_ref())))
                 .collect()
         }
-        _ if template == actual => return true,
+        _ if template == actual || template.answers(actual) => return true,
         _ => {
             checker.emit(
                 "T3001",
@@ -245,7 +245,7 @@ pub(super) fn function_value_arguments(
     if !valid {
         return None;
     }
-    if let Some(ordinal) = substitutions.iter().position(Option::is_none) {
+    if let Some(ordinal) = super::first_open(&substitutions) {
         checker.emit_for_parameter(ordinal as u32, "T3004", expression, expected.cloned(), None);
         return None;
     }
@@ -359,9 +359,10 @@ pub(super) fn validate_source_types(
 pub(super) fn rejected_graph(
     inputs: &[ModuleInput<'_>],
     resolved: &ResolvedGraph,
-    checker: TypeChecker,
+    mut checker: TypeChecker,
     pointer_width: u16,
 ) -> CheckedGraph {
+    super::sort_diagnostics(&mut checker.diagnostics);
     CheckedGraph {
         target_pointer_width: pointer_width,
         nominal_definitions: Vec::new().into(),

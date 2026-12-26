@@ -580,12 +580,11 @@ pub(super) fn check_typed_function_value(
             effects: ee,
         },
     ) = (actual, expected)
-        && ap == ep
-        && ar == er
+        && same_view((ap, ar), (ep, er))
     {
         let excess = EffectSet::from_effects(ae).difference(EffectSet::from_effects(ee));
         if excess.0 == 0 {
-            return checker.accept(expected.clone());
+            return checker.accept(viewed(actual, expected));
         }
         checker.emit_effect(
             expression,
@@ -620,7 +619,10 @@ pub(super) fn check_function_value(
     else {
         return checker.check_value(&function.canonical, expected, expression);
     };
-    if actual_parameters != expected_parameters || actual_result != expected_result {
+    if !same_view(
+        (actual_parameters, actual_result),
+        (expected_parameters, expected_result),
+    ) {
         checker.emit(
             "T3001",
             expression,
@@ -649,7 +651,36 @@ pub(super) fn check_function_value(
     } else {
         checker.defer_function_inclusion(function.generic.symbol(), expected_effects, expression);
     }
-    checker.accept(expected.clone())
+    checker.accept(viewed(&function.canonical, expected))
+}
+
+type FunctionParts<'a> = (&'a [FunctionParameter], &'a CanonicalType);
+
+/// Whether a function takes and gives what is asked for. Its effects are another question.
+fn same_view(own: FunctionParts, asked: FunctionParts) -> bool {
+    own.0.len() == asked.0.len()
+        && std::iter::zip(own.0, asked.0)
+            .all(|(own, asked)| own.mode == asked.mode && own.ty.answers(&asked.ty))
+        && own.1.answers(asked.1)
+}
+
+/// The type of a function where `expected` is asked for: with its effects, and with the
+/// function's own types where it leaves them open.
+fn viewed(own: &CanonicalType, expected: &CanonicalType) -> CanonicalType {
+    if !expected.is_open() {
+        return expected.clone();
+    }
+    let mut ty = own.clone();
+    if let (
+        CanonicalType::Function { effects, .. },
+        CanonicalType::Function {
+            effects: allowed, ..
+        },
+    ) = (&mut ty, expected)
+    {
+        *effects = allowed.clone();
+    }
+    ty
 }
 
 fn integer_primitive(ty: &CanonicalType) -> Option<PrimitiveType> {

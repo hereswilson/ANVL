@@ -7,7 +7,7 @@ use numbers::inside;
 use parser::Syntax;
 use tables::{
     BOOL, BOX, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
-    count_parts, find_member, hides_fields, is_hidden, last_part, list_length, replaced, report,
+    count_parts, find_member, has_wrong_part, hides_fields, is_hidden, last_part, list_length, narrowed, replaced, report,
 };
 
 pub fn check_match(
@@ -34,7 +34,7 @@ pub fn check_match(
         };
         let early = pieces[this].found == 0;
         let core = inside(pieces, words, value);
-        let ty = if early { let known = pieces[this].ty; fit(inout pieces, types, core, known, asked) }
+        let ty = if early { let known = pieces[this].ty; fit(inout pieces, inout types, inout s, core, known, asked) }
             else { check_arm(inout pieces, inout words, inout types, inout s, this, matched, asked) };
         if early {
             pieces[this].found = NONE;
@@ -42,16 +42,16 @@ pub fn check_match(
         };
         if wanted == NONE || wanted == UNKNOWN {
             result = if result == NONE { ty } else { join(inout pieces, this, result, ty) };
-        };
+        } else { result = narrowed(types, result, ty); };
         arm = pieces[this].after;
     };
-    if matched != UNKNOWN && are_sound(pieces, pieces[subject].after) {
+    if matched != UNKNOWN && are_sound(pieces, pieces[subject].after) && !has_wrong_part(pieces, node) {
         check_coverage(inout pieces, words, inout types, inout s, node, matched);
     };
-    fit(inout pieces, types, node, if result == NONE { NEVER } else { result }, wanted)
+    fit(inout pieces, inout types, inout s, node, if result == NONE || types[usize(result)].blank { NEVER } else { result }, wanted)
 }
 
-// Whether each pattern of a match has its type. What the arms do does not matter for that.
+// Whether each pattern of a match has its type.
 fn are_sound(pieces: Pieces, first: u32) -> bool !{panic} {
     var arm = first;
     while arm != NONE {

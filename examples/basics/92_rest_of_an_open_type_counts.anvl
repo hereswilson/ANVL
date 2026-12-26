@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> u32 !{} {
+    // `_` can stand for many types, but this is no `Option`.
+    let count: Option<_> = 5_u32;
+    1
+}

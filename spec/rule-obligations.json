@@ -2199,6 +2199,13 @@
       "rule_id": "TYP-009"
     },
     {
+      "expectation": "Open parts. The type written for a variable MAY contain `_` for a part that its value decides, or be `_`. The value is checked against the rest of the type as if that type were written in full. Where `_` stands, nothing is required of the value. When several values meet there, as in branches, arms, elements or `break` values, the first one with a type decides for the others, and the fields of a generic record decide for its type arguments. A part that nothing decides is T3004. `_` in any other written type is T3001. The type of the variable is complete, and no open part is representable in a checked type.",
+      "id": "OBL-TYP-010",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-010"
+    },
+    {
       "expectation": "Honest representation claims. Only transitions explicitly designated reversible may be called lossless. Other transitions are described by elaboration, refinement, equivalence, or provenance relations.",
       "id": "OBL-VIEW-001",
       "kind": "property",

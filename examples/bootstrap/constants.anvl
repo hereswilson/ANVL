@@ -8,7 +8,8 @@ use numbers::{
 };
 use parser::Syntax;
 use tables::{
-    BOOL, CHAR, CHECKED_FROM, F32, F64, Mistake, NONE, Pieces, UNKNOWN, Words, find_part, is_integer, report,
+    BOOL, CHAR, CHECKED_FROM, F32, F64, Mistake, NONE, Pieces, UNKNOWN, Words, find_part, forget_mistakes, is_integer,
+    report,
 };
 
 // A constant is computed before the program runs. Everything in it can be copied, and only
@@ -442,7 +443,7 @@ pub fn refuse_parts(inout pieces: Pieces, words: Words, value: usize) !{panic} {
         let place = refused(pieces, words, node);
         end = if place == NONE { node } else { end - usize(pieces[node].size) };
         if place != NONE {
-            for i in end..node + 1 { pieces[i].mistake = Mistake::Nothing; };
+            forget_mistakes(inout pieces, node);
             // A function is no value here, even if it has the right type.
             let function = pieces[usize(place)].kind == Syntax::PathPrimary;
             report(

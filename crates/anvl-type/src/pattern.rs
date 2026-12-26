@@ -373,6 +373,81 @@ pub(super) fn record_variant_fields(
     Some(Ok((ordinal as u32, fields.collect())))
 }
 
+/// A struct or case with fields whose type has open parts. The fields close them.
+pub(super) struct OpenRecord {
+    symbol: Box<str>,
+    arguments: Vec<Option<CanonicalType>>,
+    /// The types of the fields, with the type parameters of the declaration.
+    fields: RecordFields,
+}
+
+impl OpenRecord {
+    pub(super) fn new(
+        definitions: &[Definition],
+        ty: &CanonicalType,
+        case: Option<&str>,
+    ) -> Option<Self> {
+        let CanonicalType::Nominal { symbol, arguments } = ty else {
+            return None;
+        };
+        if !ty.is_open() {
+            return None;
+        }
+        let parameters = 0..arguments.len() as u32;
+        let general = CanonicalType::Nominal {
+            symbol: symbol.clone(),
+            arguments: parameters
+                .map(|ordinal| CanonicalType::Parameter { ordinal })
+                .collect(),
+        };
+        let fields = match case {
+            None => record_fields(definitions, &general)?,
+            Some(case) => record_variant_fields(definitions, &general, case)?.ok()?.1,
+        };
+        Some(Self {
+            symbol: symbol.clone(),
+            arguments: arguments.iter().cloned().map(Some).collect(),
+            fields,
+        })
+    }
+
+    /// The type of a field, as far as it is known by now.
+    pub(super) fn field(&self, ordinal: usize) -> Option<CanonicalType> {
+        super::instantiation::instantiate_canonical(&self.fields[ordinal].1, &self.arguments)
+    }
+
+    pub(super) fn learn(
+        &mut self,
+        ordinal: usize,
+        actual: &CanonicalType,
+        place: &SourceExpressionId,
+        checker: &mut TypeChecker,
+    ) -> Option<()> {
+        let count = self.arguments.len();
+        checker.begin_inference(count).then_some(())?;
+        let fits = super::instantiation::collect_canonical_evidence(
+            &self.fields[ordinal].1,
+            actual,
+            place,
+            &mut self.arguments,
+            checker,
+        );
+        checker.end_inference(count);
+        fits.then_some(())
+    }
+
+    /// The whole type, once nothing in it is open.
+    pub(super) fn closed(self) -> Option<CanonicalType> {
+        if super::first_open(&self.arguments).is_some() {
+            return None;
+        }
+        Some(CanonicalType::Nominal {
+            symbol: self.symbol,
+            arguments: self.arguments.into_iter().collect::<Option<_>>()?,
+        })
+    }
+}
+
 pub(super) struct VariantConstructor {
     pub(super) symbol: Box<str>,
     pub(super) ordinal: u32,
@@ -580,7 +655,7 @@ pub(super) fn check_variant_constructor(
                 return None;
             }
         }
-        if let Some(ordinal) = substitutions.iter().position(Option::is_none) {
+        if let Some(ordinal) = super::first_open(&substitutions) {
             checker.emit_for_parameter(
                 ordinal as u32,
                 "T3004",
@@ -680,6 +755,7 @@ pub(super) fn check_match(
     let mut typed_arms = Vec::new();
     let mut match_valid = true;
     let mut result_type = expected.cloned();
+    let open = expected.is_some_and(CanonicalType::is_open);
 
     let never = CanonicalType::Primitive(PrimitiveType::Never);
     let mut early = BTreeMap::new();
@@ -736,6 +812,10 @@ pub(super) fn check_match(
                 Some(previous) => checker.join(&previous, body_type, &expression_id(module, arm)),
                 None => Some(body_type.clone()),
             };
+        }
+        // The first arm with a value says what the others have where the type is left open.
+        if open && let Some(ty) = body_type.as_ref().filter(|ty| **ty != never) {
+            result_type = Some(ty.clone());
         }
         typed_arms.push((checked.pattern, has_guard(arm), checked.id));
         match_valid &= checked.guard_valid && body_type.is_some();
@@ -796,7 +876,12 @@ pub(super) fn check_match(
         checker.pattern_metrics = budget.metrics;
     }
 
-    let result = result_type.unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
+    let result = result_type.filter(|ty| !ty.is_open());
+    // Without a value from any arm, this never ends, unless a value was wrong.
+    if result.is_none() && !match_valid {
+        return None;
+    }
+    let result = result.unwrap_or(never);
     check_synthesized(result, expected, &expression_id(module, node), checker)
 }
 

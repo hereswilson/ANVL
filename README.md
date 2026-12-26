@@ -154,6 +154,17 @@ See [an example](examples/basics/86_plain_number_beside_a_value.anvl) and Decisi
 [0059](spec/decisions/0059-plain-numbers-take-the-other-type.md) and
 [0060](spec/decisions/0060-plain-numbers-beside-a-value.md).
 
+### Leave a part of a type open
+
+```text
+let size: Result<_, text> = Result::Ok(n);
+```
+
+`_` stands for the part that the value decides, here the type of `n`. The rest of the type
+still has to match, so `let size: Option<_> = 5;` is an error. Only the type of a variable
+can have it. See [an example](examples/basics/91_leave_a_part_of_a_type_open.anvl) and
+[Decision 0063](spec/decisions/0063-leave-a-part-of-a-type-open.md).
+
 ### Copy part of a text
 
 ```text

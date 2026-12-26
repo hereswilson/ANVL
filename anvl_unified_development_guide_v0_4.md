@@ -1030,6 +1030,10 @@ NAM-003 and NAM-008 clarification (owner approval, 2026-12-24): [Decision 0055](
 | --- | --- |
 
 
+| TYP-010 | Open parts. The type written for a variable MAY contain `_` for a part that its value decides, or be `_`. The value is checked against the rest of the type as if that type were written in full. Where `_` stands, nothing is required of the value. When several values meet there, as in branches, arms, elements or `break` values, the first one with a type decides for the others, and the fields of a generic record decide for its type arguments. A part that nothing decides is T3004. `_` in any other written type is T3001. The type of the variable is complete, and no open part is representable in a checked type. |
+| --- | --- |
+
+
 ### 6.2 Bidirectional type checking
 
 Core-0 uses two judgments: synthesis Γ ⊢ e ⇒ T, which computes a type from an expression, and checking Γ ⊢ e ⇐ T, which validates an expression against an expected type. The implementation may use a different internal algorithm only if acceptance, diagnostics, and inferred types conform.

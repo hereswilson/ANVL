@@ -1,6 +1,8 @@
 //! The type of each expression and the owner of each value: types.anvl against hand-worked
 //! answers, against the acceptance pairs, and against the Rust checker on the examples and
 //! on its own files.
+#[path = "open_types.rs"]
+mod open_types;
 use super::bootstrap_names::checker::{self, Checked};
 use super::{
     BUILDER, LEXER, NAMES, NFC, PARSER, PLACES, RECOVER, TARGET, budget, measure, run,
@@ -1268,8 +1270,20 @@ fn several_mistakes_are_all_found() {
             &["E5001 text::clone(\"x\")", "E5001 loud"],
         ),
         (
+            "fn main(k: K) -> u32 !{} { match k { K::Red => { eat(5); 1 }, } }",
+            &["T3002 5", "T3020 match k { K::Red => { eat(5); 1 }, }"],
+        ),
+        // Without the value of an arm, the match is no value whose cases could be missing.
+        (
             "fn main(k: K) -> u32 !{} { match k { K::Red => 1_u8, } }",
-            &["T3003 1_u8", "T3020 match k { K::Red => 1_u8, }"],
+            &["T3003 1_u8"],
+        ),
+        // What is wrong with a part says enough about the whole.
+        ("fn main() -> bool !{} { apply(5) == \"x\" }", &["T3002 5"]),
+        // The names of types come first, wherever they are.
+        (
+            "fn main() -> u32 !{} { let a: u8 = true; let b: Nobody = 1; 1 }",
+            &["N2001 Nobody"],
         ),
         (
             "fn main(k: K) -> u8 !{} { match k { K::Red => 1, K::Green => (2 == 2), } }",
@@ -1321,6 +1335,30 @@ fn a_type_stays_within_the_limits() {
     let list = vec!["A12"; 20].join(", ");
     let case = aliases(12, &twice) + &format!(" enum E {{ X({list}), }}");
     assert_eq!(differs(&[("main", &case)], &run(&compiled, &case, 0)), None);
+}
+
+/// The same programs as for the Rust checker, with the same answers.
+#[test]
+fn the_rest_of_an_open_type_counts() {
+    let compiled = compiled();
+    each(open_types::RIGHT, |(body, _)| {
+        let source = open_types::program(body);
+        let output = run(&compiled, &source, 0);
+        let found = described(&source, &output);
+        assert!(found.iter().all(|line| line.contains(": ")), "{found:?}");
+        assert_eq!(differs(&[("main", &source)], &output), None, "{body}");
+    });
+    each(open_types::WRONG, |(body, code, place)| {
+        let source = open_types::program(body);
+        let output = run(&compiled, &source, 0);
+        let found = described(&source, &output);
+        let expected = format!("{code} {place}");
+        assert!(
+            found.iter().any(|line| *line == expected),
+            "{body}: {found:?}"
+        );
+        assert_eq!(differs(&[("main", &source)], &output), None, "{body}");
+    });
 }
 
 fn with_main(constants: &str) -> String {
@@ -1391,7 +1429,8 @@ fn is_later(code: &str) -> bool {
     matches!(code, "N2002" | "N2004" | "N2006")
 }
 
-/// What the ANVL and the Rust checker do not agree on in the first of these files.
+/// What the ANVL and the Rust checker do not agree on in the first of these files. Of
+/// several mistakes, the first one has to be the same: that is what Rust shows a user.
 fn differs(files: &[(&str, &str)], output: &str) -> Option<String> {
     let source = files[0].1;
     let Some(theirs) = checker::types(files) else {
@@ -1409,13 +1448,17 @@ fn differs(files: &[(&str, &str)], output: &str) -> Option<String> {
             return (!found).then(|| "only Rust refuses it, without a place".into());
         }
         Checked::Refused(theirs) => {
-            let first = theirs.iter().filter(|(code, _)| !is_later(code));
-            let first = first.min_by_key(|(_, (start, end))| (*start, usize::MAX - end))?;
-            let same = |mine: &&&(&str, Span, &str)| {
-                mine.0 == first.0 && (first.1 == (0, 0) || mine.1 == first.1)
-            };
-            let found = mistakes.iter().any(|mine| same(&mine));
-            return (!found).then(|| format!("Rust says {first:?}, ANVL {mistakes:?}"));
+            // Rust sorts them by place and then by code. Of two that start together, the
+            // shorter one is first.
+            let first = theirs.iter().find(|(code, _)| !is_later(code))?;
+            let mine = mistakes
+                .iter()
+                .min_by_key(|(code, place, _)| (*place, *code));
+            // It names a whole item instead of a place.
+            let same = mine.is_some_and(|(code, place, _)| {
+                *code == first.0 && (first.1 == (0, 0) || *place == first.1)
+            });
+            return (!same).then(|| format!("Rust says {first:?} first, ANVL {mine:?}"));
         }
     };
     if !mistakes.is_empty() {

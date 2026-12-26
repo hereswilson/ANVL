@@ -1,8 +1,8 @@
 module main;
 
-// A type with `_` in it is not compared with the value. So this compiles, and `count` is
-// a `u32`.
+// This compiled, and `count` was a `u32`, because a type with `_` in it was not compared
+// with the value. Now it says: Expected `Option<_>`, found `u32`.
 fn main() -> u32 !{} {
     let count: Option<_> = 5_u32;
-    count
+    1
 }

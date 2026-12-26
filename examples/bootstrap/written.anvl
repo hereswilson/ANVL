@@ -2,7 +2,7 @@ use lexer::Kind;
 use names::Meaning;
 use parser::Syntax;
 use tables::{
-    BOX, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN, Words, arity,
+    BLANK, BOX, Form, Mistake, NONE, OPTION, Pieces, RESULT, State, Type, Types, UNIT, UNKNOWN, Words, arity,
     count_parts, enter_member, entry, find_part, made, member_name, refuse_large, replaced, report,
 };
 
@@ -182,7 +182,9 @@ fn read_core(
 ) -> u32 !{panic} {
     let piece = pieces[node];
     // `_` has no parts, and only a variable can leave its type open.
-    if piece.part == NONE { return report(inout pieces, node, Mistake::NotAType, NONE, NONE); };
+    if piece.part == NONE {
+        return if s.blanks { BLANK } else { report(inout pieces, node, Mistake::NotAType, NONE, NONE) };
+    };
     let part = usize(piece.part);
     match piece.kind {
         Syntax::FunctionType => {

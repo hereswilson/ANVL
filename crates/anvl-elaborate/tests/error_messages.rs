@@ -1151,6 +1151,17 @@ fn what_cannot_be_built_yet_has_a_place_and_advice() {
     }
 }
 
+/// Several names of types are unknown. The first one in the file is shown.
+#[test]
+fn the_first_unknown_type_is_shown() {
+    for name in ["a", "b", "c", "d", "e"] {
+        let program = format!(
+            "fn {name}(n: ^Nobody) -> i64 {{ 1 }} fn f(n: Someone) -> i64 {{ 1 }} struct Q2 {{ n: Other, }}"
+        );
+        check(&program, "N2001: Nothing here is named `Nobody`.");
+    }
+}
+
 /// Each alias holds the one before, once or twice.
 #[test]
 fn a_type_that_is_too_large_or_too_deep_has_a_place() {

@@ -996,5 +996,25 @@
     },
     "provisional": false,
     "note": "ACC-006: a text can leave the box only with `unbox(take name)`."
+  },
+  {
+    "file": "91_leave_a_part_of_a_type_open.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "20307"
+    },
+    "provisional": false,
+    "note": "TYP-010: half of 40 is 20, so 20000, then 300, then 7."
+  },
+  {
+    "file": "92_rest_of_an_open_type_counts.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:28: T3001"
+    },
+    "provisional": false,
+    "note": "TYP-010: the value is a `u32`, and the type asks for an `Option`."
   }
 ]

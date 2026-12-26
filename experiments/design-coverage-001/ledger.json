@@ -11,6 +11,30 @@
   "decision_root": "spec/decisions",
   "sources": [
     {
+      "id": "S136",
+      "kind": "official_documentation",
+      "title": "The Rust Reference: inferred type",
+      "url": "https://doc.rust-lang.org/reference/types/inferred.html",
+      "pin": "accessed 2026-12-26",
+      "accessed_on": "2026-12-26",
+      "supports": [
+        "0063"
+      ],
+      "caution": "Rust infers it from the whole function, also from later uses. ANVL looks only at the value."
+    },
+    {
+      "id": "S135",
+      "kind": "official_documentation",
+      "title": "GHC User's Guide: partial type signatures",
+      "url": "https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/partial_type_signatures.html",
+      "pin": "accessed 2026-12-26",
+      "accessed_on": "2026-12-26",
+      "supports": [
+        "0063"
+      ],
+      "caution": "Haskell allows it in signatures and reports each hole unless told otherwise."
+    },
+    {
       "id": "S134",
       "kind": "official_documentation",
       "title": "Swift Evolution SE-0432: borrowing and consuming pattern matching for noncopyable types",
@@ -1415,6 +1439,36 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0063",
+      "path": "spec/decisions/0063-leave-a-part-of-a-type-open.md",
+      "content_hash": "sha256:76650b73a05079cc7a660aad8e95006578e09a91445a8c919eab049ef7c3afc9",
+      "status": "accepted",
+      "risk": "medium",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S135",
+        "S136"
+      ],
+      "alternatives_reviewed": [
+        "Ignore a type with `_`, as before",
+        "Allow only `_` on its own",
+        "Allow `_` in signatures and constants too",
+        "Report each `_` with its type, as GHC does"
+      ],
+      "executable_evidence": [
+        "crates/anvl-elaborate/tests/open_types.rs",
+        "crates/anvl-elaborate/tests/support/bootstrap_types.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "A variable whose type has `_` and does not match its value is refused now. The error names both types. No other program changes. Taking the rule back would accept those programs again.",
+      "revisit_triggers": [
+        "Before `_` is allowed in a signature or a constant, decide what other files may rely on."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-26 for item 42 of the backlog. It adds rule TYP-010. The rule text and the rule-set hash changed, so every function identity did too."
+    },
     {
       "id": "0062",
       "path": "spec/decisions/0062-read-what-a-box-holds.md",

@@ -58,30 +58,30 @@ pub fn lower_and_verify(
 // Each site is (function, block, position, semantic ordinal, op, arguments, result).
 type SiteKey = (u32, u32, u32, u32, u32, &'static [Reg], Reg);
 const CSV: &[SiteKey] = &[
-    (3, 4, 0, 9, 2, &[12, 7, 21], 22),
-    (11, 31, 1, 33, 3, &[66], 67),
-    (14, 15, 1, 67, 1, &[110], 111),
-    (14, 234, 1, 619, 3, &[629], 630),
-    (15, 9, 0, 17, 2, &[11, 14, 16], 22),
+    (1, 15, 1, 67, 1, &[110], 111),
+    (1, 234, 1, 619, 3, &[629], 630),
+    (2, 9, 0, 17, 2, &[11, 14, 16], 22),
+    (8, 4, 0, 9, 2, &[12, 7, 21], 22),
+    (12, 31, 1, 33, 3, &[66], 67),
 ];
 const LOG: &[SiteKey] = &[
-    (13, 4, 1, 42, 1, &[98], 99),
-    (13, 175, 1, 470, 3, &[606], 607),
+    (2, 9, 0, 17, 2, &[11, 14, 16], 22),
     (34, 45, 1, 52, 3, &[101], 102),
-    (45, 9, 0, 17, 2, &[11, 14, 16], 22),
+    (36, 4, 1, 42, 1, &[98], 99),
+    (36, 175, 1, 470, 3, &[606], 607),
 ];
 
 fn profile(source: &VerifiedProgram) -> Result<&'static [SiteKey], Error> {
     let fs = source.functions();
     let (entry, pin, sites) = match fs.len() {
         16 => (
-            14,
-            "465dec738663862251bd5ea56dbc415b2b83875a6b711d89037866526429181a",
+            1,
+            "2973512706fb6ad793e40b2d1ad2fe77d68baba12bcb9a8e38bf53895f8776ec",
             CSV,
         ),
         47 => (
-            27,
-            "272da7424c10f848aedaacfeeb18bcec59fc217c773c0a81094c6a57cf1b01b4",
+            7,
+            "02a04cbf53a399b700c12a31140c4b4b06d231f6361bea86a01424bf9c55ac0f",
             LOG,
         ),
         _ => return Err(Error::Invalid("stream program")),
@@ -118,13 +118,13 @@ fn binding(op: u32) -> Result<Binding, Error> {
     let (name, definition, symbol, inputs) = match op {
         1 => (
             "read_chunk",
-            "a3ac5e54da67200595b049ba91bd9b7458dbf64e52dbef817afb8fe45a0a0d90",
+            "d1d682a26e23cf15459a27fcc62d7fd3f2f3cca75f232d4a17bacff34a30d947",
             "s:sha256:115f66f807963d2adce405020a9017cd0329b6ea588cd5931c2e76b2677fa70f",
             vec![n],
         ),
         2 => (
             "write_chunk",
-            "d6f35b8883d37409569fc4dab958bf147892d5b9a2c02e7d5d6c1d8f8dc289f6",
+            "461d12604ece1bf1c40c76c934f6e86552c8426106c1ccfe7749f9d3c77581f6",
             "s:sha256:a452805b95bc6ebbe4c27d5420d29defc0d57821ed31aef27ae5ea712ddd63ee",
             vec![
                 byte.clone(),
@@ -137,7 +137,7 @@ fn binding(op: u32) -> Result<Binding, Error> {
         ),
         3 => (
             "flush",
-            "112cc57fe61b07e5292795cc75cdb2f865f8a9e7fd7eaaf4d5a059cd9a15d91c",
+            "3dffb05066d5c8d898c0c42f78b7b59fb9512dfdaba28e04df0a4bec010a3d18",
             "s:sha256:ed7bd79fc16ae38b50b0d0cd051b1d009f05ac6797e8a850ac37509e820efeee",
             vec![byte],
         ),

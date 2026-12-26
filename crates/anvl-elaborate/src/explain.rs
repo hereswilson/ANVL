@@ -609,6 +609,7 @@ fn type_text(ty: &CanonicalType, named: &dyn Fn(&str) -> Option<String>) -> Opti
             let result = type_text(result, named)?;
             format!("fn({parameters}) -> {result} !{{{effects}}}")
         }
+        CanonicalType::Parameter { .. } if ty.is_open() => "_".into(),
         CanonicalType::Parameter { .. } => return None,
     })
 }

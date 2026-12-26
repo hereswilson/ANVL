@@ -426,7 +426,74 @@ impl ConstConfig {
 
 impl Error for TypeError {}
 
+/// `_` in the type of a variable: a part that the value decides. It is only in a type that an
+/// expression is asked for, never in the type that an expression has.
+const OPEN: CanonicalType = CanonicalType::Parameter {
+    ordinal: OPEN_ORDINAL,
+};
+const OPEN_ORDINAL: u32 = u32::MAX;
+
 impl CanonicalType {
+    /// Whether a part of this type is left open.
+    pub fn is_open(&self) -> bool {
+        match self {
+            Self::Parameter { .. } => *self == OPEN,
+            Self::Primitive(_) => false,
+            Self::Nominal { arguments, .. } | Self::Tuple(arguments) => {
+                arguments.iter().any(Self::is_open)
+            }
+            Self::Array { element, .. } => element.is_open(),
+            Self::Function {
+                parameters, result, ..
+            } => result.is_open() || parameters.iter().any(|own| own.ty.is_open()),
+        }
+    }
+
+    /// Whether this is the type that `expected` asks for, in every part that is not left open.
+    fn answers(&self, expected: &Self) -> bool {
+        let all = |ours: &[Self], theirs: &[Self]| {
+            ours.len() == theirs.len()
+                && std::iter::zip(ours, theirs).all(|(own, other)| own.answers(other))
+        };
+        match (self, expected) {
+            (_, other) if *other == OPEN => true,
+            (
+                Self::Nominal { symbol, arguments },
+                Self::Nominal {
+                    symbol: other,
+                    arguments: theirs,
+                },
+            ) => symbol == other && all(arguments, theirs),
+            (Self::Tuple(ours), Self::Tuple(theirs)) => all(ours, theirs),
+            (
+                Self::Array { element, length },
+                Self::Array {
+                    element: other,
+                    length: size,
+                },
+            ) => length == size && element.answers(other),
+            (
+                Self::Function {
+                    parameters,
+                    result,
+                    effects,
+                },
+                Self::Function {
+                    parameters: theirs,
+                    result: other,
+                    effects: allowed,
+                },
+            ) => {
+                effects == allowed
+                    && parameters.len() == theirs.len()
+                    && std::iter::zip(parameters, theirs)
+                        .all(|(own, other)| own.mode == other.mode && own.ty.answers(&other.ty))
+                    && result.answers(other)
+            }
+            _ => self == expected,
+        }
+    }
+
     pub fn canonical_bytes(&self, max_depth: usize) -> Result<Vec<u8>, TypeError> {
         if max_depth == 0 {
             return Err(TypeError::LimitExceeded(TypeLimit::TypeDepth));
@@ -1497,11 +1564,13 @@ impl TypeChecker {
             return None;
         }
         let never = actual == &CanonicalType::Primitive(PrimitiveType::Never);
-        if actual == expected || never {
+        if actual == expected || never || actual.answers(expected) {
             if never {
                 self.never_finished.extend(expression.source_id());
             }
-            return self.accept(expected.clone());
+            // What `_` left open is what the value has there.
+            let ty = if expected.is_open() { actual } else { expected };
+            return self.accept(ty.clone());
         }
         let numeric = matches!(actual, CanonicalType::Primitive(value) if value.is_numeric())
             && matches!(expected, CanonicalType::Primitive(value) if value.is_numeric());
@@ -1921,6 +1990,9 @@ impl TypeChecker {
         if !self.charge_operations(1) || !self.validate_depth(actual) {
             return false;
         }
+        if *actual == OPEN {
+            return true;
+        }
         match template {
             TypeTemplate::Parameter(ordinal) => {
                 if !self.charge_evidence(1) {
@@ -1937,7 +2009,9 @@ impl TypeChecker {
                     return false;
                 };
                 if let Some(existing) = slot {
-                    if existing != actual {
+                    if existing.is_open() && actual.answers(existing) {
+                        *slot = Some(actual.clone());
+                    } else if existing != actual {
                         let (expected, actual) =
                             stable_pair(existing, actual, self.limits.max_type_depth);
                         self.emit_for_parameter(
@@ -1964,7 +2038,7 @@ impl TypeChecker {
                 )
             }
             TypeTemplate::Canonical(expected) => {
-                if expected == actual {
+                if expected == actual || expected.answers(actual) {
                     true
                 } else {
                     self.emit(
@@ -2049,7 +2123,11 @@ impl TypeChecker {
         if self.exhausted {
             return None;
         }
-        if !ty.fits(&mut { MAX_TYPE_PARTS }, &|_, _| true) {
+        // TYP-006. A part that is left open never gets into a checked type.
+        debug_assert!(!ty.is_open());
+        if !ty.fits(&mut { MAX_TYPE_PARTS }, &|ordinal, _| {
+            ordinal != OPEN_ORDINAL
+        }) {
             self.exhaust(TypeLimit::TypeParts);
             return None;
         }
@@ -3882,12 +3960,26 @@ struct SourceEnvironment {
 struct LoopExit {
     expected: Option<CanonicalType>,
     result: std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>,
+    /// Whether the value of a `break` was wrong. Then the loop has no type.
+    wrong: std::rc::Rc<std::cell::Cell<bool>>,
 }
 
 impl LoopExit {
     fn new(expected: Option<CanonicalType>, result: Option<CanonicalType>) -> Self {
-        let result = std::rc::Rc::new(std::cell::RefCell::new(result));
-        Self { expected, result }
+        Self {
+            expected,
+            result: std::rc::Rc::new(std::cell::RefCell::new(result)),
+            wrong: std::rc::Rc::default(),
+        }
+    }
+
+    /// What the next `break` is asked for. An earlier one has decided what is left open.
+    fn wanted(&self) -> Option<CanonicalType> {
+        let expected = self.expected.as_ref()?;
+        let known = self.result.borrow().clone().filter(|ty| {
+            expected.is_open() && *ty != CanonicalType::Primitive(PrimitiveType::Never)
+        });
+        known.or_else(|| Some(expected.clone()))
     }
 
     /// The exit of a `while` or `for`, which gives no value.
@@ -4020,6 +4112,11 @@ fn parse_source_type(
             }
             if let Some(array) = child(node, SyntaxKind::ArrayType) {
                 return parse_source_type(&array, module, generics);
+            }
+            // Only a variable can leave a part of its type open. Others have been refused.
+            let blank = LeafKind::Token(TokenKind::Underscore);
+            if node.direct_tokens().any(|token| token.leaf_kind() == blank) {
+                return Ok(TypeTemplate::Canonical(OPEN));
             }
             let path = child(node, SyntaxKind::Path).ok_or(TypeError::InvalidCanonicalType)?;
             let name = path_name(&path);
@@ -4508,10 +4605,10 @@ fn check_source_statement(
     } else if let Some(break_statement) = child(node, SyntaxKind::BreakStatement) {
         let exit = environment.loop_results.last().cloned();
         let result = if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
-            let wanted = exit.as_ref().and_then(|exit| exit.expected.as_ref());
+            let wanted = exit.as_ref().and_then(LoopExit::wanted);
             let ty = check_source_expression(
                 &expression,
-                wanted,
+                wanted.as_ref(),
                 module,
                 generics,
                 environment,
@@ -4526,6 +4623,9 @@ fn check_source_statement(
         } else {
             Some(CanonicalType::Primitive(PrimitiveType::Unit))
         };
+        if let (Some(exit), None) = (&exit, &result) {
+            exit.wrong.set(true);
+        }
         if let (Some(exit), Some(result)) = (exit.map(|exit| exit.result), result) {
             let previous = exit.borrow().clone();
             let joined = previous.map_or_else(
@@ -5110,9 +5210,13 @@ fn check_source_record(
     };
     let initializers = children_vec(initializer, SyntaxKind::FieldInit);
     let ordinals = field_ordinals(&initializers, &fields, &ty, &id, module, checker)?;
+    // Where the type is left open, the fields decide what the type parameters stand for.
+    let mut open = pattern::OpenRecord::new(definitions, &ty, case);
     for (field, ordinal) in initializers.iter().zip(&ordinals) {
-        let expected = &fields[*ordinal as usize].1;
-        if let Some(value) = child(field, SyntaxKind::Expression) {
+        let ordinal = *ordinal as usize;
+        let known = open.as_ref().and_then(|open| open.field(ordinal));
+        let expected = known.as_ref().unwrap_or(&fields[ordinal].1);
+        let actual = if let Some(value) = child(field, SyntaxKind::Expression) {
             check_source_expression(
                 &value,
                 Some(expected),
@@ -5120,7 +5224,7 @@ fn check_source_record(
                 generics,
                 environment,
                 checker,
-            )?;
+            )?
         } else {
             let site = child(field, SyntaxKind::Identifier)?;
             let name = identifier(&site)?;
@@ -5130,7 +5234,7 @@ fn check_source_record(
                 return None;
             };
             let actual = check_synthesized(actual, Some(expected), &field_id, checker)?;
-            checker.source_types.insert(field_id, actual);
+            checker.source_types.insert(field_id, actual.clone());
             if let Some(binder) = environment.local_binders.get(name.as_ref()) {
                 checker.source_local_reads.insert(field_id, binder.clone());
             } else if let Some(symbol) = environment.constant_symbols.get(name.as_ref()) {
@@ -5138,8 +5242,23 @@ fn check_source_record(
                     .source_constant_reads
                     .insert(field_id, symbol.clone());
             }
+            actual
+        };
+        if let Some(open) = &mut open {
+            let place = expression_id(module, field);
+            open.learn(ordinal, &actual, &place, checker)?;
         }
     }
+    let ty = match open {
+        None => ty,
+        Some(open) => {
+            let Some(ty) = open.closed() else {
+                checker.emit("T3004", &id, expected.cloned(), None, true);
+                return None;
+            };
+            ty
+        }
+    };
     let result = check_synthesized(ty, expected, &id, checker)?;
     if let Some(ordinal) = variant {
         checker.source_variant_constructors.insert(
@@ -5165,6 +5284,8 @@ fn check_source_expression(
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
+    // Where a type is left open, nothing is asked for.
+    let expected = expected.filter(|ty| **ty != OPEN);
     // Walk transparent precedence wrappers once. They commonly share one span,
     // so recording the same type at every level only repeats allocation and lookup.
     let range_start = checker.expression_ranges.len();
@@ -5588,6 +5709,9 @@ fn check_source_expression_inner(
                 if let Some(value) = children_vec(&block, SyntaxKind::Expression).last() {
                     refuse_ignored_result(ty, value, module, checker);
                 }
+            }
+            if exit.wrong.get() {
+                return None;
             }
             let result = exit
                 .result
@@ -6495,6 +6619,12 @@ fn check_source_call(
     result
 }
 
+/// The first type parameter that still stands for nothing, or for a type with an open part.
+fn first_open(substitutions: &[Option<CanonicalType>]) -> Option<usize> {
+    let mut known = substitutions.iter();
+    known.position(|ty| ty.as_ref().is_none_or(CanonicalType::is_open))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn check_source_call_inner(
     function: &SourceFunction,
@@ -6531,7 +6661,7 @@ fn check_source_call_inner(
     }
     // shortcut: evidence needs a complete argument type; extend for mutually incomplete constructors.
     for (template, argument) in function.generic.parameters.iter().zip(arguments) {
-        if substitutions.iter().all(Option::is_some) {
+        if first_open(&substitutions).is_none() {
             break;
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
@@ -6601,7 +6731,7 @@ fn check_source_call_inner(
             })
         {
             // A polymorphic value supplies no standalone type to infer this call.
-            let ordinal = substitutions.iter().position(Option::is_none).unwrap_or(0) as u32;
+            let ordinal = first_open(&substitutions).unwrap_or(0) as u32;
             checker.emit_for_parameter(ordinal, "T3004", expression, expected.cloned(), None);
             return None;
         }
@@ -6622,8 +6752,8 @@ fn check_source_call_inner(
             return None;
         }
     }
-    if substitutions.iter().any(Option::is_none) {
-        let ordinal = substitutions.iter().position(Option::is_none).unwrap_or(0) as u32;
+    if let Some(ordinal) = first_open(&substitutions) {
+        let ordinal = ordinal as u32;
         checker.emit_for_parameter(ordinal, "T3004", expression, expected.cloned(), None);
         return None;
     }
@@ -6848,7 +6978,7 @@ fn check_source_array(
         }
         None => None,
     };
-    let mut element_type = contextual.cloned();
+    let mut element_type = contextual.filter(|ty| **ty != OPEN).cloned();
     // `[0, n]` holds what `n` is, so look at that element first.
     let mut early = BTreeMap::new();
     if element_type.is_none() && expressions.first().is_some_and(plain_number) {
@@ -6878,7 +7008,7 @@ fn check_source_array(
                 checker,
             )?,
         };
-        if let Some(current) = &element_type {
+        if let Some(current) = element_type.as_ref().filter(|ty| !ty.is_open()) {
             if current != &actual {
                 return None;
             }
@@ -6963,6 +7093,7 @@ fn check_source_if(
         let mut scope = environment.clone();
         check_source_expression(branch, wanted, module, generics, &mut scope, checker)
     };
+    let open = expected.is_some_and(CanonicalType::is_open);
     // `if c { 0 } else { n }` has the type of `n`, so look at that branch first.
     let plain = |branch: &SyntaxNode| expected.is_none() && plain_number(branch);
     let (then_type, else_type) = match &else_branch {
@@ -6974,7 +7105,11 @@ fn check_source_if(
         Some(other) => {
             let ty = check(then_block, expected)?;
             let decides = numeric_type(&ty) && !plain(then_block) && plain(other);
-            let other = check(other, expected.or(decides.then_some(&ty)))?;
+            // The first branch says what the other one has where the type is left open.
+            let never = ty == CanonicalType::Primitive(PrimitiveType::Never);
+            let decides = decides || (open && !never);
+            let wanted = if decides { Some(&ty) } else { expected };
+            let other = check(other, wanted)?;
             (ty, other)
         }
         None => {
@@ -6984,7 +7119,7 @@ fn check_source_if(
             (ty, check_synthesized(unit, expected, &id, checker)?)
         }
     };
-    if expected.is_some() {
+    if expected.is_some() && !open {
         expected.cloned()
     } else {
         checker.join(&then_type, &else_type, &expression_id(module, node))
@@ -7344,6 +7479,13 @@ pub fn check_modules_with_workers(
         workers,
         None,
     )
+}
+
+/// By place, so that the first one is the first in the file.
+fn sort_diagnostics(diagnostics: &mut [TypeDiagnostic]) {
+    diagnostics.sort_by(|left, right| {
+        (left.expression(), left.code()).cmp(&(right.expression(), right.code()))
+    });
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -7808,9 +7950,7 @@ fn check_modules_inner(
             .for_each(|declaration| declaration.ty = None);
     }
     let build_accepted = checker.is_build_accepted();
-    checker.diagnostics.sort_by(|left, right| {
-        (left.expression(), left.code()).cmp(&(right.expression(), right.code()))
-    });
+    sort_diagnostics(&mut checker.diagnostics);
     let mut expression_types = std::collections::HashMap::new();
     let expressions = checker
         .source_types

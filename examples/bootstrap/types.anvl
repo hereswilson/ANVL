@@ -14,9 +14,9 @@ use string_builder::{
 };
 use tables::{
     Form, Mistake, NONE, Pieces, State, Types, UNKNOWN, Words, basic_types, empty_pieces, empty_words,
-    enter_pieces, enter_words, refuse_large,
+    enter_pieces, enter_words, find_part, refuse_large,
 };
-use written::{enter_item, read_item};
+use written::{enter_item, read_item, read_type};
 
 // Give each expression of one file its type, and compare it with the types that the file
 // writes down: of variables, parameters, results, fields and cases. One line for each,
@@ -47,7 +47,9 @@ fn check_words(src: text, inout words: Words) -> text !{alloc, panic} {
     var own = count;
     while pieces[own - 1].first != 0 { own = own - usize(pieces[own - 1].size); };
     var types = basic_types();
-    var s = State { types: 19, result: NONE, wanted: NONE, given: NONE, own: pieces[own - 1].end, large: false };
+    var s = State {
+        types: 20, result: NONE, wanted: NONE, given: NONE, own: pieces[own - 1].end, large: false, blanks: false
+    };
     check_files(inout pieces, inout words, inout types, inout s, own, count);
     type_lines(src, pieces, words, types, own)
 }
@@ -85,6 +87,8 @@ fn check_files(
         if round == 0 { link_imports(pieces, inout words, count); };
     };
     let file = own - 1;
+    read_inner_types(inout pieces, inout words, inout types, inout s, file);
+    if is_wrong(pieces, 0, file, false) { return; };
     check_items(inout pieces, inout words, inout types, inout s, file, 2);
     check_growth(inout pieces, inout words, types, file, false);
     if is_wrong(pieces, 0, file, true) { return; };
@@ -104,6 +108,21 @@ fn check_files(
         forget_blocks(inout pieces, file);
     };
     if !is_wrong(pieces, 0, file, false) { check_growth(inout pieces, inout words, types, file, true); };
+}
+
+// Read the types that variables in functions have. A name in one of them that is no type is
+// said before anything else, as for the types outside.
+fn read_inner_types(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, file: usize
+) !{panic} {
+    for node in 0..file {
+        if pieces[node].kind == Syntax::LetStatement || pieces[node].kind == Syntax::VarStatement {
+            let written = find_part(pieces, node, Syntax::Type);
+            s.blanks = true;
+            if written != NONE { read_type(inout pieces, inout words, inout types, inout s, usize(written)); };
+            s.blanks = false;
+        };
+    };
 }
 
 fn check_items(
@@ -226,6 +245,7 @@ fn show_type(inout out: StringBuilder, src: text, words: Words, types: Types, ty
     let whole = types[usize(ty)];
     match whole.form {
         Form::Unknown => { builder_append(inout out, "?"); },
+        Form::Blank => { builder_append(inout out, "_"); },
         Form::Basic => { builder_append(inout out, basic_name(ty)); },
         Form::Known => {
             builder_append(

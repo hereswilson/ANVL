@@ -1,0 +1,17 @@
+module main;
+
+struct Pair<T> { left: T, right: Option<T>, }
+
+fn half(n: u32) -> Result<u32, text> !{panic} {
+    if n % 2 == 0 { Result::Ok(n / 2) } else { Result::Err("odd") }
+}
+
+fn main() -> u32 !{panic} {
+    // The value says what stands for `_`: `u32` each time.
+    let first: Result<_, text> = half(40);
+    let pair: Pair<_> = Pair { left: 7_u32, right: Option::None };
+    let last: Option<_> = if pair.left == 7 { Option::Some(300_u32) } else { Option::None };
+    let one = match first { Result::Ok(n) => n, Result::Err(_) => 0, };
+    let two = match last { Option::Some(n) => n, Option::None => 0, };
+    one * 1000 + two + pair.left
+}
