@@ -205,6 +205,7 @@ impl<'a> Names<'a> {
             words.push(match line[step] {
                 _ if at <= step || at >= end => Word::Same(word),
                 "number" | "fraction" | "text" => Word::Free(word),
+                _ if word.starts_with('"') => Word::Free(word),
                 // A pattern can end with a number.
                 "test" if at + 1 == end && place > 0 && is_number(word) => Word::Free(word),
                 "field" | "repeat" | "test" | "try_clause" if place > 0 => Word::Same(word),
@@ -221,10 +222,20 @@ fn is_number(word: &str) -> bool {
     !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-/// The words of a line, without the way on which a step fails.
+/// The words of a line, without the way on which a step fails. A text can have spaces in it.
 fn words_of(line: &str) -> Vec<&str> {
     let way = line.split_once(" / ").filter(|_| line.starts_with("try "));
-    way.map_or(line, |(way, _)| way).split(' ').collect()
+    let (mut quoted, mut escaped) = (false, false);
+    let ends = |c| {
+        let was = std::mem::take(&mut escaped);
+        match c {
+            '\\' if quoted => escaped = !was,
+            '"' if !was => quoted = !quoted,
+            _ => {}
+        }
+        c == ' ' && !quoted
+    };
+    way.map_or(line, |(way, _)| way).split(ends).collect()
 }
 
 /// The ways out of a block that ends with this line, each with its words from the block on.

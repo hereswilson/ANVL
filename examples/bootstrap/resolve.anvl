@@ -1,6 +1,7 @@
 use lexer::at;
+use lines::piece;
 use map::{Map, map_copy_text, map_first, map_get, map_new, map_put, map_remove, map_text_order, map_usize_order};
-use string_builder::{StringBuilder, builder_append_char, builder_append_owned, builder_decimal, builder_finish, builder_new};
+use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
 use vec::{Vec, vec_new, vec_pop, vec_push};
 
 // Connect the imports of several files to the declarations they name. For
@@ -15,9 +16,11 @@ use vec::{Vec, vec_new, vec_pop, vec_push};
 // PACKAGE PATH` if declare.anvl refused it, or `duplicate PACKAGE PATH` if its
 // module was already supplied. The caller checks package names, which cannot
 // contain spaces here, and module paths.
-fn main(facts: text) -> text !{alloc, panic} { resolved(facts) }
+fn main(facts: text) -> text !{alloc, panic} { resolved(facts, "") }
 
-pub fn resolved(facts: text) -> text !{alloc, panic} {
+// With a name as `PACKAGE PATH NAME`, the result has only the line for that one, if it is there. In a
+// large program, all of them take much memory.
+pub fn resolved(facts: text, only: text) -> text !{alloc, panic} {
     var homes: Map<text, text> = map_new();
     var names: Map<text, Name> = map_new();
     var imports: Map<Import, ()> = map_new();
@@ -93,7 +96,7 @@ pub fn resolved(facts: text) -> text !{alloc, panic} {
     };
     let waiting = unique(take imports, take homes, inout names, inout reports);
     settle(take waiting, inout names, inout reports);
-    print(take names, take reports)
+    print(take names, take reports, only)
 }
 
 struct Span { start: usize, end: usize, }
@@ -119,13 +122,12 @@ fn copy_name(n: Name) -> Name !{alloc, panic} {
 fn join(a: text, b: text) -> text !{alloc} { text::concat(text::concat(a, " "), b) }
 
 fn word(src: text, inout pos: usize, stop: char) -> text !{alloc, panic} {
-    var out = builder_new();
+    let start = pos;
     loop {
         let c = at(src, pos);
         pos = pos + 1_usize;
-        if c == stop { return builder_finish(take out); };
+        if c == stop { return piece(src, start, pos - 1); };
         if c == ' ' || c == '\n' || c == '\u{0}' { panic("malformed fact"); };
-        builder_append_char(inout out, c);
     }
 }
 
@@ -305,7 +307,7 @@ fn missing(take queue: Vec<Waiting>, inout reports: Map<Report, ()>) !{alloc, pa
     }
 }
 
-fn print(take settled: Map<text, Name>, take found: Map<Report, ()>) -> text !{alloc, panic} {
+fn print(take settled: Map<text, Name>, take found: Map<Report, ()>, only: text) -> text !{alloc, panic} {
     var names = take settled;
     var reports = take found;
     var out = builder_new();
@@ -318,15 +320,24 @@ fn print(take settled: Map<text, Name>, take found: Map<Report, ()>) -> text !{a
             },
         };
     };
+    if only != "" {
+        match map_get(names, only, map_text_order, copy_name) {
+            Option::None => {},
+            Option::Some(name) => { name_line(inout out, only, name); },
+        };
+        return builder_finish(take out);
+    };
     loop {
         match map_first(inout names) {
             Option::None => { return builder_finish(take out); },
-            Option::Some((key, name)) => {
-                let access = if name.public { "pub" } else { "priv" };
-                line(inout out, join("name", key), join(access, name.target));
-            },
+            Option::Some((key, name)) => { name_line(inout out, key, name); },
         };
     }
+}
+
+fn name_line(inout out: StringBuilder, key: text, name: Name) !{alloc, panic} {
+    let access = if name.public { "pub" } else { "priv" };
+    line(inout out, join("name", key), join(access, name.target));
 }
 
 fn line(inout out: StringBuilder, left: text, right: text) !{alloc, panic} {

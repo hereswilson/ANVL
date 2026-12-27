@@ -111,7 +111,7 @@ pub fn check_program(src: text) -> text !{alloc, panic} {
         else { builder_append_owned(inout others, take named); };
     };
     let own = builder_finish(take facts);
-    let known = resolved(text::concat(own, needed_facts(own, builder_finish(take others))));
+    let known = resolved(text::concat(own, needed_facts(own, builder_finish(take others))), "app main main");
     var out = builder_new();
     let named = known == "" || begins(known, 0, "name ");
     if named {
@@ -121,7 +121,8 @@ pub fn check_program(src: text) -> text !{alloc, panic} {
         let first = line_end(said, 0) + 1;
         builder_append_owned(inout out, piece(said, 0, first));
         with_modules(inout out, src, parts, program.count, piece(said, first, text::scalar_count(said)));
-        if starts_here(src, parts[0], known) { builder_append(inout out, "main\n"); };
+        // The main file has the function that runs first.
+        if known != "" && path_of(src, parts[0]) == "main" { builder_append(inout out, "main\n"); };
     } else {
         builder_append(inout out, "step 1 0 0\n");
         wrong_names(inout out, src, parts, files, known);
@@ -177,17 +178,6 @@ fn import_name(facts: text, from: usize) -> usize !{panic} { word_end(facts, wor
 fn copied(nothing: ()) -> () !{alloc, panic} { nothing }
 
 fn path_of(src: text, part: Part) -> text !{alloc, panic} { piece(src, part.name, part.end) }
-
-// Whether this file is the main one and has the function that runs first.
-fn starts_here(src: text, part: Part, known: text) -> bool !{alloc, panic} {
-    if path_of(src, part) != "main" { return false; };
-    var from = 0_usize;
-    while at(known, from) != '\u{0}' {
-        if begins(known, from, "name app main main ") { return true; };
-        from = line_end(known, from) + 1;
-    };
-    false
-}
 
 // The lines `CODE app MODULE START END` about the files to check, without `app`. They come
 // before those with names. What is wrong in another file is said when that one is checked.

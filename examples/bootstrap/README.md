@@ -115,7 +115,7 @@ every list and finds the declaration behind each imported name.
 run="target/release/anvl run"
 shared="--module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
 declare="$run examples/bootstrap/declare.anvl $shared --module parser=examples/bootstrap/parser.anvl --module nfc=examples/bootstrap/nfc.anvl --input"
-resolve="$run examples/bootstrap/resolve.anvl $shared --module map=library/map.anvl --module vec=library/vec.anvl --input"
+resolve="$run examples/bootstrap/resolve.anvl $shared --module lines=examples/bootstrap/lines.anvl --module map=library/map.anvl --module vec=library/vec.anvl --input"
 {
   echo "file app main"; $declare examples/basics/modules/01_shapes.anvl
   echo "file app shapes"; $declare examples/basics/modules/shapes.anvl
@@ -385,7 +385,7 @@ This checks a program, lowers it in ANVL and shows the steps. Behind them, a lin
 | [unready.anvl](unready.anvl) | Refuses what the later steps cannot build yet |
 | [copies.anvl](copies.anvl) | Reads what other files ask for |
 | [shapes.anvl](shapes.anvl) | Says what types hold |
-| [digits.anvl](digits.anvl) | Writes numbers |
+| [digits.anvl](digits.anvl) | Writes numbers, and says when a run has written enough |
 
 A text, a box or anything that holds one has an owner. On every way it is given away, handed
 on or dropped, once. If only one of two ways used it up, the other one drops it before they
@@ -401,8 +401,13 @@ types. So it does not matter that its file cannot see them. The `~` says that on
 What the Rust compiler cannot build yet is refused here too, with the same place: an array of
 texts, a text in a pattern, or `inout` for a field.
 
-The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 68
-programs and the exact steps of seven functions, worked out by hand. The verifier of the Rust
+The tables have room for programs that a person writes: 256 parameters, 64 type parameters,
+2,048 variables that own something, a table of 12,000 numbers, and a text or 1,000 functions
+as long as an input can be. If something does not fit, the compiler stops and says what.
+
+The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 57
+programs and the exact steps of seven functions, worked out by hand, and the results of six
+programs that use as much as there is room for. The verifier of the Rust
 compiler accepts every step, and it compares them with the types that the program declares.
 Every example gets the same result as from Rust in the interpreter for steps. Programs of
 several files give the same steps at once and one by one. If a line that hands on or drops a
@@ -490,19 +495,19 @@ cleans up after a failure is left out, and so are other names for the same value
 have about 4,000 plain statements, 1,000 `if`s, or 512 `if`s next to two texts. That is about ten
 times as much as with the steps as they are written, and the code is the same.
 
-The compiler has 56 files with 18,600 lines, which become 990 functions with 99,400 lines of
-code. Clang takes half a second for that, or five with optimization. A round starts 380
-processes, eight at a time. On the development laptop, it takes 14 seconds on Windows and 1.1 on
+The compiler has 56 files with 18,800 lines, which become 1,009 functions with 100,200 lines of
+code. Clang takes half a second for that, or five with optimization. A round starts 234
+processes, eight at a time. On the development laptop, it takes 12 seconds on Windows and 1.0 on
 Linux, because a process starts so slowly on Windows (item 56 of
 [these findings](../basics/app_feedback/README.md)). Without the start, the programs take this
-time to work on 12 files each on Windows:
+time to work on 12 inputs each on Windows:
 
 | Work | Native code from Rust | Code from ANVL | Optimized |
 |---|---:|---:|---:|
-| Imports and interfaces | 424 ms | 99 ms | 83 ms |
-| Checking | 1,276 ms | 363 ms | 287 ms |
-| Steps | 1,084 ms | 294 ms | 239 ms |
-| Code | 593 ms | 130 ms | 92 ms |
+| Imports and interfaces | 411 ms | 113 ms | 90 ms |
+| Checking | 1,124 ms | 356 ms | 293 ms |
+| Steps | 1,057 ms | 305 ms | 276 ms |
+| Code | 1,120 ms | 164 ms | 132 ms |
 
 These are sample times of one computer. The LLVM route in Rust cannot build this compiler yet,
 because it copies the tables that a function is lent (item 36).
@@ -526,7 +531,7 @@ A wrong place in memory gives a wrong answer without an error. While this was wr
 tests, 3,100 about arrays and 8,200 about parts of values. Only the last kind had found such a
 mistake before, in values that are built from their own parts.
 [random_parts.py](../../tools/random_parts.py) makes these programs, and
-[break_checks.py](../../tools/break_checks.py) puts 18 mistakes into the files above, one at a
+[break_checks.py](../../tools/break_checks.py) puts 20 mistakes into the files above, one at a
 time, which the tests have to notice.
 
 ## Verify correctness and measure performance

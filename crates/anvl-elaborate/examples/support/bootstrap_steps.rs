@@ -18,7 +18,7 @@ use anvl_ssa::{
     PatternValue, ProjectionKind, PureOperation, ResultDef, SsaLimits, SsaType, Terminator,
     ValueId, VerificationError, VerifiedProgram, link_foreign_program,
 };
-use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
+use anvl_syntax::{LexLimits, NormalizedValue, ParseLimits, SourceText, TreeLimits, lex, parse};
 use anvl_type::{
     CanonicalType, CheckedDeclarationPayload, CheckedDeclarationShape, ConversionPolicy, Effect,
     FunctionParameter, PrimitiveType,
@@ -471,11 +471,7 @@ impl Declared {
         let mut next = || words.next().ok_or("a pattern ends too soon");
         Ok(match next()? {
             "any" => PatternShape::Wildcard,
-            "text" => {
-                let count = number::<usize>(next()?)?;
-                let letters: Vec<_> = words.take(count).collect();
-                PatternShape::Literal(PatternValue::Text(message(&letters)?))
-            }
+            "text" => PatternShape::Literal(PatternValue::Text(message(next()?)?)),
             "is" => {
                 let (name, value) = (next()?, next()?);
                 PatternShape::Literal(match name {
@@ -564,10 +560,33 @@ fn number<T: std::str::FromStr>(word: &str) -> Result<T, Error> {
     word.parse().map_err(|_| format!("no such number: {word}"))
 }
 
-fn message(words: &[&str]) -> Result<Box<str>, Error> {
-    let letter = |word: &&str| word.parse().ok().and_then(char::from_u32);
-    let letters: Option<String> = words.iter().map(letter).collect();
-    Ok(letters.ok_or("a text has characters")?.into())
+/// A text as it is written in a program. The Rust lexer says what it means.
+fn message(literal: &str) -> Result<Box<str>, Error> {
+    let source = SourceText::new(literal.as_bytes());
+    let lexed = lex(&source, LexLimits::new(literal.len()));
+    let lexed = lexed.map_err(|error| format!("{error:?}: {literal}"))?;
+    let values = lexed.items().iter().filter_map(|item| item.value.as_ref());
+    match values.collect::<Vec<_>>()[..] {
+        [NormalizedValue::Text(text)] if lexed.is_complete() && literal.starts_with('"') => {
+            Ok(text.clone())
+        }
+        _ => Err(format!("no text: {literal}")),
+    }
+}
+
+/// The words of a line. A text can have spaces in it.
+fn words_of(line: &str) -> Vec<&str> {
+    let (mut quoted, mut escaped) = (false, false);
+    let ends = |c| {
+        let was = std::mem::take(&mut escaped);
+        match c {
+            '\\' if quoted => escaped = !was,
+            '"' if !was => quoted = !quoted,
+            _ => {}
+        }
+        c == ' ' && !quoted
+    };
+    line.split(ends).collect()
 }
 
 fn constant(word: &str, ty: &SsaType) -> Result<Constant, Error> {
@@ -688,14 +707,14 @@ fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error
     let mut types: HashMap<&str, SsaType> = HashMap::new();
     let value = |text: &'a str, types: &HashMap<&str, SsaType>, words: &mut Vec<&'a str>| {
         // `V copy|owned WORD... : TYPE`, or only the type for an input.
-        let (start, ty) = match text.split_once(" : ") {
+        let (start, ty) = match text.rsplit_once(" : ") {
             Some((start, ty)) => (start, ty),
             None => text
                 .match_indices(' ')
                 .nth(1)
                 .map_or(("", ""), |(end, _)| (&text[..end], &text[end + 1..])),
         };
-        let mut start = start.split(' ');
+        let mut start = words_of(start).into_iter();
         let (name, kind) = (start.next().unwrap_or(""), start.next().unwrap_or(""));
         words.extend(start);
         let owned = match kind {
@@ -1242,7 +1261,7 @@ impl Reader<'_> {
             ("fraction", words) => fixed(fraction(words, ty)?),
             ("truth", [word]) => fixed(Constant::Bool(*word == "1")),
             ("unit", []) => fixed(Constant::Unit),
-            ("text", letters) => fixed(Constant::Text(message(letters)?)),
+            ("text", [literal]) => fixed(Constant::Text(message(literal)?)),
             ("nothing", []) => pure(PureOperation::MatchFailure, &[]),
             ("copy", [from]) => Ok((
                 Operation::Copy {

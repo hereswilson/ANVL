@@ -18,12 +18,14 @@ pub fn page_of_steps(first: usize) -> Page !{} {
     Page { first: first, count: 0, pieces: 0, before: 0, most: 0, full: false }
 }
 
-// Whether the next part belongs to this page. It can be as long as the longest one so far.
-pub fn is_next(inout page: Page) -> bool !{panic} {
+// Whether the next part belongs to this page. It `needs` that many pieces, or as many as the longest
+// one so far.
+pub fn is_next(inout page: Page, needs: usize) -> bool !{panic} {
     let last = page.pieces - page.before;
     if last > page.most { page.most = last; };
     page.before = page.pieces;
-    if page.pieces != 0 && page.pieces + page.most >= MANY { page.full = true; };
+    let next = page.pieces + (if needs > page.most { needs } else { page.most });
+    if page.pieces != 0 && next >= MANY { page.full = true; };
     if page.full { return false; };
     page.count = page.count + 1;
     page.count > page.first

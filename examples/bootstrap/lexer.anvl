@@ -399,6 +399,13 @@ pub fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
     Option::None
 }
 
+// The next character of a text or a character that is right.
+pub fn next_letter(src: text, inout cur: Cursor) -> char !{panic} {
+    let c = at(src, cur.pos);
+    if c != '\\' { advance(c, inout cur); return c; };
+    match escape(src, inout cur) { Option::Some(found) => found, Option::None => c, }
+}
+
 fn quoted(src: text, delim: char, inout cur: Cursor, inout out: StringBuilder) -> Kind !{alloc, panic} {
     let start = cur.offset;
     ascii_step(1_usize, inout cur);

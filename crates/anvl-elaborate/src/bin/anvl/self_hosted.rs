@@ -305,7 +305,7 @@ mod tests {
 gives usize
 does
 block 0
-let 1 owned text 120 121 : text
+let 1 owned text \"xy\" : text
 let 2 copy bytes 1 : usize
 do drop 1
 return 2

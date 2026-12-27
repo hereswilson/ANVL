@@ -137,7 +137,7 @@ fn no_exits() -> Exits !{} {
 // Room for a value in memory.
 struct Room { size: u64, align: u64, }
 
-type Rooms = [Room; 512];
+type Rooms = [Room; 2048];
 
 // Go through a function twice. The first time, it only finds out what has to be said before
 // the first step: what has to move, and where the program can fail. The result is false if the
@@ -147,7 +147,7 @@ fn write_function(
     blocks: Blocks, layouts: Layouts, parts: Parts, inout o: Operands, inout exits: Exits
 ) -> bool !{alloc, panic} {
     var n = no_notes();
-    var rooms = [Room { size: 0, align: 0 }; 512];
+    var rooms = [Room { size: 0, align: 0 }; 2048];
     page.silent = true;
     write_blocks(
         inout out, inout page, src, f, lines, words, values, blocks, layouts, parts, inout n, inout o, inout exits, inout rooms
@@ -554,7 +554,7 @@ fn move_all(
         var moved = Operand::Own;
         for k in 0..i { if moves[usize(k)].from == this.from { moved = from[usize(k)]; }; };
         if moved == Operand::Own {
-            if n.moves == 512 { panic("too much has to move"); };
+            if n.moves == 2048 { panic("too much has to move"); };
             moved = Operand::Moved(n.moves);
             rooms[usize(n.moves)] = Room { size: this.size, align: this.align };
             n.moves = n.moves + 1;

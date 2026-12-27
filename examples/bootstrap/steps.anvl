@@ -1,9 +1,9 @@
 use contents::{Use, allows};
 use copies::{basic_name, enter_wanted, known_type};
-use digits::{Page, decimal, is_next, long_decimal, page_of_steps, put, word};
+use digits::{Page, decimal, is_next, long_decimal, page_of_steps, put, put_cut, word};
 use flow::{Cells, Code, Low, closed, empty_cells, empty_slots, is_owned};
 use fractions::known_fraction;
-use lexer::{Cursor, Kind, advance, at, escape};
+use lexer::Kind;
 use lines::{begins, line_end, number_at, piece, word_end};
 use lower::lower_function;
 use names::Meaning;
@@ -48,7 +48,7 @@ use wholes::{case_number, place_of, record_owner};
 //                                              step that failed, with N steps
 //
 // A `token` is the right to look into a value, or to change it. Values and blocks have any
-// numbers. If the later steps cannot build something yet, the result is only
+// numbers. A text is written as in the program, so it can have spaces in it. If the later steps cannot build something yet, the result is only
 // `refused MODULE START END WHY`.
 fn main(src: text) -> text !{alloc, panic} { steps_of(src) }
 
@@ -122,13 +122,13 @@ fn lower_files(
         next = next + 1;
         if copy.form != Form::Copy { continue; };
         if copy.size != 0 {
-            if is_next(inout page) { known_function(inout out, inout page, copy.size); };
+            if is_next(inout page, 0) { known_function(inout out, inout page, copy.size); };
             continue;
         };
         let node = usize(words[usize(copy.of)].node);
         if node >= own {
             // Its file has the function itself.
-            if is_next(inout page) {
+            if is_next(inout page, 0) {
                 put(inout out, inout page, "want ");
                 item_name(inout out, inout page, src, words, copy.of);
                 type_arguments(inout out, inout page, src, pieces, words, types, copy.parts, true);
@@ -145,7 +145,7 @@ fn lower_files(
     next = 1;
     while next < s.types && !page.full {
         if has_shape(pieces, words, types, next) {
-            let shown = is_next(inout page);
+            let shown = is_next(inout page, 0);
             if !page.full { shape(inout out, inout page, src, pieces, words, inout types, inout s, next, shown); };
         };
         next = next + 1;
@@ -200,7 +200,7 @@ fn show_function(
     inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, inout types: Types,
     inout s: State, cells: Cells, low: Low, name: u32, given: u32
 ) !{alloc, panic} {
-    if is_next(inout page) { head(inout out, inout page, src, pieces, words, inout types, inout s, name, given); };
+    if is_next(inout page, 0) { head(inout out, inout page, src, pieces, words, inout types, inout s, name, given); };
     var steps = 0_u32;
     var failures = false;
     var block = low.first;
@@ -212,7 +212,7 @@ fn show_function(
         block = cells[usize(block)].next;
     };
     if !failures || page.full { return; };
-    if is_next(inout page) {
+    if is_next(inout page, 0) {
         word(inout out, inout page, "failures", steps);
         put(inout out, inout page, "\n");
     };
@@ -245,13 +245,13 @@ fn show_block(
     inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells,
     block: u32
 ) !{alloc, panic} {
-    if is_next(inout page) {
+    if is_next(inout page, 0) {
         word(inout out, inout page, "block", block);
         put(inout out, inout page, "\n");
     };
     var input = cells[usize(block)].a;
     while input != NONE && !page.full {
-        if is_next(inout page) {
+        if is_next(inout page, 0) {
             word(inout out, inout page, "in", input);
             put(inout out, inout page, " ");
             kind_and_type(inout out, inout page, src, pieces, words, types, cells[usize(input)].owned, cells[usize(input)].ty);
@@ -261,9 +261,21 @@ fn show_block(
     };
     var step = cells[usize(block)].b;
     while step != NONE && !page.full {
-        if is_next(inout page) { show_step(inout out, inout page, src, pieces, words, types, cells, step); };
+        let needs = if cells[usize(step)].code == Code::Array { list_pieces(cells, cells[usize(step)].b) } else { 0 };
+        if is_next(inout page, needs) { show_step(inout out, inout page, src, pieces, words, types, cells, step); };
         step = cells[usize(step)].next;
     };
+}
+
+// A table can have thousands of values. Each of them needs a space and at most four times two digits.
+fn list_pieces(cells: Cells, list: u32) -> usize !{panic} {
+    var count = 0_usize;
+    var item = list;
+    while item != NONE {
+        count = count + 5;
+        item = cells[usize(item)].next;
+    };
+    count
 }
 
 fn head(
@@ -358,7 +370,7 @@ fn show_parts(
             };
         },
         Code::Truth => { word(inout out, inout page, "", cell.a); },
-        Code::Text => { message(inout out, inout page, src, words, cell.a); },
+        Code::Text => { literal_text(inout out, inout page, src, words[usize(cell.a)]); },
         Code::Unit => {},
         Code::Nothing => {},
         Code::Call => {
@@ -540,6 +552,12 @@ fn fields_pattern(
     };
 }
 
+// A text as it is written in the program.
+fn literal_text(inout out: StringBuilder, inout page: Page, src: text, token: Word) !{alloc, panic} {
+    put(inout out, inout page, " ");
+    put_cut(inout out, inout page, piece(src, usize(token.from), usize(token.to)));
+}
+
 fn literal(
     inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, node: usize
 ) !{alloc, panic} {
@@ -548,9 +566,8 @@ fn literal(
         Kind::KwTrue => { put(inout out, inout page, " is bool 1"); },
         Kind::KwFalse => { put(inout out, inout page, " is bool 0"); },
         Kind::TextLiteral => {
-            let size = letters(inout out, inout page, src, first, false);
-            word(inout out, inout page, " text", size);
-            message(inout out, inout page, src, words, pieces[node].first);
+            put(inout out, inout page, " text");
+            literal_text(inout out, inout page, src, first);
         },
         _ => {
             put(inout out, inout page, " is ");
@@ -639,27 +656,4 @@ fn fraction_parts(inout out: StringBuilder, inout page: Page, value: f64) !{allo
     put(inout out, inout page, "/");
     decimal(inout out, inout page, u64::trunc_from(size));
     word(inout out, inout page, "", power);
-}
-
-// The characters of a text in the program, as numbers.
-fn message(inout out: StringBuilder, inout page: Page, src: text, words: Words, token: u32) !{alloc, panic} {
-    letters(inout out, inout page, src, words[usize(token)], true);
-}
-
-// Count them, and write them down if `shown`.
-fn letters(inout out: StringBuilder, inout page: Page, src: text, token: Word, shown: bool) -> u32 !{alloc, panic} {
-    var cur = Cursor { pos: usize(token.from) + 1, offset: 0 };
-    var count = 0_u32;
-    while cur.pos + 1 < usize(token.to) {
-        let c = at(src, cur.pos);
-        let decoded = if c == '\\' {
-            match escape(src, inout cur) { Option::Some(found) => found, Option::None => c, }
-        } else {
-            advance(c, inout cur);
-            c
-        };
-        if shown { word(inout out, inout page, "", u32(decoded)); };
-        count = count + 1;
-    };
-    count
 }

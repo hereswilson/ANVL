@@ -18,9 +18,9 @@ use tables::{
 // What is true at one point of the function: which variables are empty, and which of these
 // have been reported. There is one bit for each variable that can be empty. `runs` is
 // whether the function can get here.
-pub struct Flow { pub empty: [u128; 4], pub told: [u128; 4], pub runs: bool, }
+pub struct Flow { pub empty: [u128; 16], pub told: [u128; 16], pub runs: bool, }
 
-const MOST: u32 = 512;
+const MOST: u32 = 2048;
 
 // How many variables have a bit, and how many marks there are. `active` is the newest
 // access that is still going on. What leaves the innermost loop meets in `breaks` and
@@ -79,7 +79,7 @@ pub fn leave(inout o: Owning, inout flow: Flow, count: u32) !{panic} {
 
 pub fn kept(flow: Flow, count: u32) -> Flow !{panic} {
     var less = flow;
-    for i in 0..4_u32 {
+    for i in 0..16_u32 {
         let here = if count <= i * 128 { 0 } else { count - i * 128 };
         if here < 128 {
             let mask = (1_u128 << here) - 1;
@@ -119,7 +119,7 @@ pub fn meet(one: Flow, other: Flow) -> Flow !{panic} {
     if !one.runs { return other; };
     if !other.runs { return one; };
     var both = one;
-    for i in 0..4_usize {
+    for i in 0..16_usize {
         both.empty[i] = one.empty[i] | other.empty[i];
         both.told[i] = one.told[i] | other.told[i];
     };

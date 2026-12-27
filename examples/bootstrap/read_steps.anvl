@@ -16,7 +16,7 @@ use lines::{begins, line_end, word_end};
 //   #     a value or a block
 //   #@    a value that is lent
 //   &     how many values or blocks follow, and then each of them
-//   *     any words, up to a `;`
+//   *     any words, up to a `;` that is in no text
 //
 // Of a value or a block, there is only how far its number is from that of the last new one: twice
 // that, or one less if it leads back. The digits of a number are the characters from `!` to `O`,
@@ -348,6 +348,11 @@ fn fill_in(
             Fill::Word => { add_word(inout f, inout words, gap.word); },
             Fill::Free => {
                 var from = place;
+                if at(src, place) == '"' {
+                    // A text is one word, up to its last quote.
+                    place = place + 1;
+                    while at(src, place) != '"' { place = place + (if at(src, place) == '\\' { 2 } else { 1 }); };
+                };
                 while at(src, place) != ';' {
                     if at(src, place) == ' ' {
                         add_word(inout f, inout words, word_from(src, from, place));

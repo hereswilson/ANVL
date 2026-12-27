@@ -11,7 +11,7 @@ use names::Meaning;
 use numbers::{inside, is_constant, known};
 use parser::Syntax;
 use tables::{BOOL, F32, F64, Form, NONE, Pieces, State, TEXT, Types, UNIT, Words, entry, find_part, is_integer};
-use wholes::{case_number, lower_parts, lower_record};
+use wholes::{case_number, lower_elements, lower_parts, lower_record};
 
 // Lower expressions. The value of each one comes into the slot on top. Below it can be what it
 // looks into.
@@ -115,9 +115,7 @@ fn lower_value(
             lower_match(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
         },
         Syntax::ArrayExpression => {
-            lower_parts(
-                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, Code::Array, ty
-            );
+            lower_elements(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, ty);
         },
         Syntax::ArrayRepeatExpression => {
             let base = low.slots;

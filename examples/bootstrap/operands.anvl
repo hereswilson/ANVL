@@ -35,13 +35,13 @@ pub struct Thing { pub value: u32, pub number: u32, pub ty: u32, pub layout: Lay
 pub struct Notes {
     pub steps: u32, pub boxes: bool, pub failed: Operand, pub why: u32, pub asks: bool,
     pub here: u32, pub exits: u32, pub clauses: u32, pub moves: u32,
-    pub compares: u32, pub compared: [u32; 128], pub used: [u128; 16],
+    pub compares: u32, pub compared: [u32; 1024], pub used: [u128; 16],
 }
 
 pub fn no_notes() -> Notes !{} {
     Notes {
         steps: 0, boxes: false, failed: Operand::Own, why: 0, asks: false, here: 0, exits: 0, clauses: 0, moves: 0,
-        compares: 0, compared: [NONE; 128], used: [0; 16]
+        compares: 0, compared: [NONE; 1024], used: [0; 16]
     }
 }
 

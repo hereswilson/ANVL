@@ -299,6 +299,7 @@ fn every_name_of_the_front_end_matches_the_checker() {
         module(PARSER),
         module(NFC),
         module(LITERALS),
+        module(super::bootstrap_resolve::LINES),
         module(BUILDER),
         ("map", text(MAP)),
         ("vec", text(VEC)),

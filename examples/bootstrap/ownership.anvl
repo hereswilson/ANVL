@@ -22,8 +22,8 @@ pub fn check_ownership(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize
 ) !{panic} {
     var marks = [Mark { kind: 0, from: 0, value: 0 }; 8192];
-    var flow = Flow { empty: [0; 4], told: [0; 4], runs: true };
-    let none = Flow { empty: [0; 4], told: [0; 4], runs: false };
+    var flow = Flow { empty: [0; 16], told: [0; 16], runs: true };
+    let none = Flow { empty: [0; 16], told: [0; 16], runs: false };
     var o = Owning {
         function: node, variables: 0, marks: 0, active: NONE, outside: 0, breaks: none, continues: none
     };

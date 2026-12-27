@@ -17,6 +17,10 @@ use std::{
 
 const DECLARE: &[u8] = include_bytes!("../../../../examples/bootstrap/declare.anvl");
 const RESOLVE: &[u8] = include_bytes!("../../../../examples/bootstrap/resolve.anvl");
+pub(super) const LINES: ModuleSource = ModuleSource {
+    path: "lines",
+    bytes: include_bytes!("../../../../examples/bootstrap/lines.anvl"),
+};
 const MAP: ModuleSource = ModuleSource {
     path: "map",
     bytes: include_bytes!("../../../../library/map.anvl"),
@@ -46,7 +50,7 @@ impl Resolver {
         };
         Self {
             declare: compile(DECLARE, &[LEXER, PARSER, NFC, BUILDER]),
-            resolve: compile(RESOLVE, &[LEXER, MAP, VEC, BUILDER]),
+            resolve: compile(RESOLVE, &[LEXER, LINES, MAP, VEC, BUILDER]),
         }
     }
 
@@ -898,6 +902,7 @@ fn resolver_connects_every_file_of_its_own_program() {
         PARSER,
         NFC,
         LITERALS,
+        LINES,
         BUILDER,
         MAP,
         VEC,

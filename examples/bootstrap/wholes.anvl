@@ -1,6 +1,6 @@
 use compute::{lower, lower_name};
 use flow::{
-    Cells, Code, ERROR, Low, NOTHING, OK, SOME, Slots, closed, give, look_into, make_cell, make_step, push, set, settle,
+    Cells, Code, ERROR, Low, NOTHING, OK, SOME, Slots, closed, give, look_into, make_cell, make_step, pop, push, set, settle,
     succeed,
 };
 use names::Meaning;
@@ -68,6 +68,28 @@ pub fn lower_parts(
         part = pieces[value].after;
     };
     let new = gather(inout low, inout cells, inout slots, types, base, code, NONE, ty);
+    push(inout low, inout slots, new);
+}
+
+// The elements of an array are copied, so nobody has to look after them until it is built. They
+// wait in a list and not in slots, because there can be thousands.
+pub fn lower_elements(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, ty: u32
+) !{panic} {
+    let list = make_cell(inout low, inout cells, Code::Item, NONE, NONE, NONE, 0);
+    var part = pieces[node].part;
+    while part != NONE {
+        let value = usize(part);
+        let here = low.slots;
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+        settle(inout low, inout cells, inout slots, here);
+        let element = pop(inout low, slots);
+        give(inout low, inout cells, list, element, 0);
+        part = pieces[value].after;
+    };
+    let first = cells[usize(list)].b;
+    let new = make_step(inout low, inout cells, types, Code::Array, NONE, first, NONE, ty);
     push(inout low, inout slots, new);
 }
 

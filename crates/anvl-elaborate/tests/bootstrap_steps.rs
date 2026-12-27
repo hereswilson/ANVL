@@ -483,6 +483,79 @@ fn programs_give_the_right_results() {
     right_results(RESULTS, &[Way::Rust, Way::Plain, Way::Fast]);
 }
 
+/// As much as a function or a file can have, and what is said about more.
+#[test]
+fn much_fits_into_a_program() {
+    fn list(count: usize, item: impl Fn(usize) -> String) -> String {
+        (0..count).map(item).collect::<Vec<_>>().join(", ")
+    }
+    let with_parameters = |count: usize| {
+        let takes = list(count, |i| format!("a{i}: u8"));
+        let given = list(count, |i| (i % 100).to_string());
+        let last = count - 1;
+        format!(
+            "fn last({takes}) -> u8 !{{}} {{ a{last} }}\nfn main() -> u8 !{{}} {{ last({given}) }}"
+        )
+    };
+    let with_types = |count: usize| {
+        let types = list(count, |i| format!("T{i}"));
+        let takes = list(count, |i| format!("take a{i}: T{i}"));
+        let given = list(count, |i| format!("{i}_u8"));
+        let last = count - 1;
+        format!(
+            "fn last<{types}>({takes}) -> T{last} !{{}} {{ take a{last} }}\nfn main() -> u8 !{{}} {{ last({given}) }}"
+        )
+    };
+    let texts = (0..1000).map(|i| format!("let t{i} = text::concat(\"a\", \"{i}\");\n"));
+    let table = |i: usize| i * 7 % 1000;
+    // Each line break is one character and two in the program.
+    let letters = "abc\\n\u{e9}".repeat(6000);
+    let functions = (0..1200).map(|i| format!("fn say{i}() -> u16 !{{}} {{ {i} }}\n"));
+    let programs = [
+        (with_parameters(256), "55".to_string()),
+        (with_types(64), "63".into()),
+        (
+            format!(
+                "fn main() -> text !{{alloc}} {{\n{} take t999 }}",
+                texts.collect::<String>()
+            ),
+            "\"a999\"".into(),
+        ),
+        (
+            format!(
+                "fn pick(i: usize) -> u16 !{{panic}} {{ let t = [0_u16, {}]; t[i + 1] }}
+                fn main() -> u16 !{{panic}} {{ pick(4321) }}",
+                list(5000, |i| table(i).to_string())
+            ),
+            table(4321).to_string(),
+        ),
+        (
+            format!(
+                "fn main() -> (usize, usize, Option<char>) !{{}} {{ let t = \"{letters}\";
+                (text::byte_len(t), text::scalar_count(t), text::scalar_at(t, 29998)) }}"
+            ),
+            // `\u{e9}` is the last of five characters and has two bytes.
+            "(36000, 30000, #0('\\n'))".into(),
+        ),
+        (
+            format!(
+                "{}fn main() -> u16 !{{panic}} {{ say7() + say1199() }}",
+                functions.collect::<String>()
+            ),
+            "1206".into(),
+        ),
+    ];
+    let borrowed = programs.each_ref();
+    let borrowed = borrowed.map(|(source, result)| (source.as_str(), result.as_str()));
+    right_results(&borrowed, &[Way::Rust, Way::Plain]);
+
+    let lowered = lowered(&[one(&with_parameters(257))]);
+    assert_eq!(lowered, ["stopped a call has too many arguments"]);
+    let source = with_types(65);
+    let checked = COMPILER.check(&[("main", &source)]).lines;
+    assert_eq!(checked, "stopped there are too many type parameters");
+}
+
 /// Functions with their steps, also worked out by hand. Values and blocks have the numbers in
 /// which they come.
 const STEPS: &[(&str, &str)] = &[
@@ -580,7 +653,7 @@ const STEPS: &[(&str, &str)] = &[
         jump 4 3
         block 3
         in 4 owned text
-        let 5 owned text : text
+        let 5 owned text \"\" : text
         do drop 4
         jump 4 5
         block 4
@@ -621,7 +694,7 @@ const STEPS: &[(&str, &str)] = &[
         does alloc
         block 1
         in 1 owned text
-        let 2 owned text 33 : text
+        let 2 owned text \"!\" : text
         let 3 owned concat 1 2 : text
         do drop 2
         do drop 1

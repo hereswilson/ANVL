@@ -162,18 +162,18 @@ fn lower_call(
 
 // What a call needs: where each argument is, and the slot of the variable that it lends. Below
 // an argument can be what it looks into.
-struct Arguments { places: [u32; 64], lent: [u32; 64], count: usize, }
+struct Arguments { places: [u32; 256], lent: [u32; 256], count: usize, }
 
 fn arguments_of(
     pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
     inout low: Low, inout cells: Cells, inout slots: Slots, call: usize
 ) -> Arguments !{panic} {
-    var found = Arguments { places: [NONE; 64], lent: [NONE; 64], count: 0 };
+    var found = Arguments { places: [NONE; 256], lent: [NONE; 256], count: 0 };
     var part = argument_list(pieces, call);
     while part != NONE {
         let value = argument_value(pieces, part);
         lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
-        if found.count == 64 { panic("too many arguments"); };
+        if found.count == 256 { panic("a call has too many arguments"); };
         found.places[found.count] = low.slots - 1;
         let start = usize(pieces[usize(part)].first);
         if words[start].kind == Kind::KwInout {
@@ -201,7 +201,7 @@ fn lower_arguments(
     // An argument that the function changes is lent to it, and its variable gets the new value.
     // What it takes leaves its slots.
     let refills = make_cell(inout low, inout cells, Code::Item, NONE, NONE, NONE, 0);
-    var tokens = [NONE; 64];
+    var tokens = [NONE; 256];
     var parameter = signature.parts;
     for i in 0..found.count {
         let taken = types[usize(parameter)];

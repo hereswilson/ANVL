@@ -164,14 +164,14 @@ fn check_call(
     let function = types[usize(ty)];
     let size = list_length(types, function.parts);
     let passed = if list == NONE { 0 } else { count_parts(pieces, usize(pieces[call].part), Syntax::Argument) };
-    if function.form != Form::Function || size != passed || count > 16 {
+    if function.form != Form::Function || size != passed {
         if function.form == Form::Function { report(inout pieces, node, Mistake::Count, size, passed); }
         else if ty != UNKNOWN { report(inout pieces, node, Mistake::NotCallable, NONE, ty); };
         check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
         return UNKNOWN;
     };
     pieces[call].wanted = ty;
-    var given = [UNKNOWN; 16];
+    var given = none_given(count);
     if wanted != NONE && !infer(types, function.of, wanted, inout given) {
         return report(inout pieces, node, Mistake::Mismatch, wanted, NONE);
     };
@@ -251,9 +251,17 @@ fn check_call(
     result
 }
 
+// What each type parameter stands for, as far as that is known.
+type Given = [u32; 64];
+
+fn none_given(count: u32) -> Given !{panic} {
+    if count > 64 { panic("there are too many type parameters"); };
+    [UNKNOWN; 64]
+}
+
 // Whether a type parameter still stands for nothing. It has to, even if it is only used
 // inside the function.
-fn leaves_open(types: Types, given: [u32; 16], count: u32) -> bool !{panic} {
+fn leaves_open(types: Types, given: Given, count: u32) -> bool !{panic} {
     for i in 0..usize(count) { if given[i] == UNKNOWN || types[usize(given[i])].blank { return true; }; };
     false
 }
@@ -269,14 +277,14 @@ fn is_generic_value(pieces: Pieces, words: Words, value: usize) -> bool !{panic}
 }
 
 // The type or list with its type parameters replaced by what is known about them.
-fn filled(inout types: Types, inout s: State, ty: u32, given: [u32; 16], count: u32) -> u32 !{panic} {
+fn filled(inout types: Types, inout s: State, ty: u32, given: Given, count: u32) -> u32 !{panic} {
     if !types[usize(ty)].open || count == 0 { return ty; };
     let list = given_list(inout types, inout s, given, 0, count);
     replaced(inout types, inout s, ty, list)
 }
 
 // The list of the first `count` types in `given`.
-fn given_list(inout types: Types, inout s: State, given: [u32; 16], from: u32, count: u32) -> u32 !{panic} {
+fn given_list(inout types: Types, inout s: State, given: Given, from: u32, count: u32) -> u32 !{panic} {
     if from == count { return 0; };
     let rest = given_list(inout types, inout s, given, from + 1, count);
     entry(inout types, inout s, Form::Part, given[usize(from)], rest, 0)
@@ -284,7 +292,7 @@ fn given_list(inout types: Types, inout s: State, given: [u32; 16], from: u32, c
 
 // Find out what the type parameters of `pattern` stand for. The result is whether it can
 // describe `ty` where it has type parameters. The rest has to be compared after this.
-fn infer(types: Types, pattern: u32, ty: u32, inout given: [u32; 16]) -> bool !{panic} {
+fn infer(types: Types, pattern: u32, ty: u32, inout given: Given) -> bool !{panic} {
     let whole = types[usize(pattern)];
     let actual = types[usize(ty)];
     if !whole.open || ty == UNKNOWN || ty == BLANK { return true; };
@@ -312,7 +320,7 @@ pub fn check_generic_value(
     if wanted == NONE || types[usize(wanted)].form != Form::Function {
         return report(inout pieces, node, Mistake::NeedsType, NONE, ty);
     };
-    var given = [UNKNOWN; 16];
+    var given = none_given(count);
     if !infer(types, ty, wanted, inout given) { return report(inout pieces, node, Mistake::Mismatch, wanted, ty); };
     pieces[node].given = given_list(inout types, inout s, given, 0, count);
     let own = filled(inout types, inout s, ty, given, count);
@@ -566,11 +574,11 @@ fn build_case(
     let list = if call == NONE { NONE } else { argument_list(pieces, usize(call)) };
     let size = list_length(types, values);
     let passed = if list == NONE { 0 } else { count_parts(pieces, usize(pieces[usize(call)].part), Syntax::Argument) };
-    if size != passed || count > 16 {
+    if size != passed {
         check_arguments(inout pieces, inout words, inout types, inout s, list, UNKNOWN);
         return report(inout pieces, node, Mistake::Count, size, passed);
     };
-    var given = [UNKNOWN; 16];
+    var given = none_given(count);
     if wanted != NONE && wanted != UNKNOWN {
         let asked = types[usize(wanted)];
         if asked.form != form || asked.of != of { return report(inout pieces, node, Mistake::Mismatch, wanted, NONE); };
@@ -646,7 +654,7 @@ pub fn check_record(
         };
     };
     if item == NONE || fields == NONE {
-        var none = [UNKNOWN; 16];
+        var none = none_given(0);
         check_fields(inout pieces, inout words, inout types, inout s, record, NONE, 0, inout none, 0);
         return UNKNOWN;
     };
@@ -665,7 +673,7 @@ pub fn check_record(
     // Where the type is left open, the fields decide what its type parameters stand for.
     let open = same && asked.blank;
     let count = if open { arity(pieces, usize(item)) } else { 0 };
-    var given = [UNKNOWN; 16];
+    var given = none_given(count);
     var argument = asked.parts;
     for i in 0..usize(count) { given[i] = types[usize(argument)].of; argument = types[usize(argument)].parts; };
     if !same_fields(inout pieces, inout words, node, record, fields, ty) { return UNKNOWN; };
@@ -717,7 +725,7 @@ fn same_fields(
 // is whether all of them are right.
 fn check_fields(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
-    record: usize, owner: u32, arguments: u32, inout given: [u32; 16], count: u32
+    record: usize, owner: u32, arguments: u32, inout given: Given, count: u32
 ) -> bool !{panic} {
     var right = true;
     var part = pieces[record].part;

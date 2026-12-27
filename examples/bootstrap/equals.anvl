@@ -32,7 +32,7 @@ pub fn same(
 // Which of the types that are compared this one is.
 fn number_of(inout n: Notes, ty: u32) -> u32 !{panic} {
     for i in 0..n.compares { if n.compared[usize(i)] == ty { return i + 1; }; };
-    if n.compares == 128 { panic("a function compares too many types"); };
+    if n.compares == 1024 { panic("a function compares too many types"); };
     n.compared[usize(n.compares)] = ty;
     n.compares = n.compares + 1;
     n.compares
