@@ -1,11 +1,14 @@
 use join::answer;
 use lexer::at;
-use lines::{begins, line_end, piece};
+use lines::{begins, line_end, number_at, piece};
 use llvm::code_of;
 use outline::outline_of;
 use program::check_program;
 use start::start_of;
 use steps::steps_of;
+use string_builder::{
+    builder_append, builder_append_owned, builder_append_usize, builder_decimal, builder_finish, builder_new,
+};
 
 // All parts of the compiler as one program. It cannot open files, so it takes a text and gives
 // one back. The first word says what to do with the rest:
@@ -20,6 +23,39 @@ fn main(src: text) -> text !{alloc, panic} {
     if begins(src, 0, "steps ") { return steps_of(src); };
     if begins(src, 0, "code ") { return code_of(src); };
     if begins(src, 0, "start ") { return start_of(src); };
+    if begins(src, 0, "batch ") { return batch(src); };
     let input = piece(src, line_end(src, 0) + 1, text::scalar_count(src));
     match at(src, 0) { 'o' => outline_of(input), 'c' => check_program(input), _ => answer(input), }
+}
+
+// Private self-check. Each member is a complete ordinary request, in scalars.
+// Reply frames carry their ordinal and byte length, even for a parse error.
+fn batch(src: text) -> text !{alloc, panic} {
+    let count = number_at(src, 6);
+    if count < 2 || count > 4 || line_end(src, 6) != 7 || text::byte_len(src) > 32768 {
+        panic("invalid compiler batch");
+    };
+    var from = 8_usize;
+    var out = builder_new();
+    for i in 0..count {
+        let size = number_at(src, from);
+        let end = line_end(src, from);
+        if size == 0 || piece(src, from, end) != builder_decimal(u64(size)) {
+            panic("invalid compiler batch");
+        };
+        let start = end + 1;
+        from = start + size;
+        let job = piece(src, start, from);
+        let input = piece(job, line_end(job, 0) + 1, size);
+        let reply = if begins(job, 0, "outline\n") { outline_of(input) }
+            else if begins(job, 0, "check\npart ") { check_program(input) }
+            else { panic("invalid compiler batch") };
+        builder_append_usize(inout out, i);
+        builder_append(inout out, " ");
+        builder_append_usize(inout out, text::byte_len(reply));
+        builder_append(inout out, "\n");
+        builder_append_owned(inout out, take reply);
+    };
+    if from != text::scalar_count(src) { panic("invalid compiler batch"); };
+    builder_finish(take out)
 }

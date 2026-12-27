@@ -7,6 +7,10 @@ use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
 
 fn check(source: &str, expected: Result<u8, PanicPayload>) {
+    check_unsigned(source, IntegerWidth::W8, expected.map(u16::from));
+}
+
+fn check_unsigned(source: &str, width: IntegerWidth, expected: Result<u16, PanicPayload>) {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
         let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget)
@@ -36,7 +40,7 @@ fn check(source: &str, expected: Result<u8, PanicPayload>) {
             Ok(value) => assert_eq!(
                 reference.outcome(),
                 Some(&Outcome::Return(RuntimeValue::Unsigned {
-                    width: IntegerWidth::W8,
+                    width,
                     value: u128::from(*value)
                 }))
             ),
@@ -45,6 +49,58 @@ fn check(source: &str, expected: Result<u8, PanicPayload>) {
             ),
         }
     }
+}
+
+#[test]
+fn matching_the_scrutinee_again_in_a_guard_preserves_the_outer_payload() {
+    check_unsigned(
+        include_str!("../../../examples/basics/app_feedback/reports/match_again_in_a_guard.anvl"),
+        IntegerWidth::W16,
+        Ok(74),
+    );
+    // The payload exceeds u8. A false guard must fall through, and an Ok
+    // must skip the guard entirely (entering it would return 7).
+    for (input, answer, expected) in [
+        ("Err(300)", true, 300),
+        ("Err(300)", false, 19),
+        ("Ok(4)", true, 23),
+    ] {
+        check_unsigned(
+            &format!(
+                "module main;
+                fn f(r: Result<u8, u16>) -> u16 {{
+                    match r {{
+                        Result::Err(e) if {{
+                            match r {{ Result::Ok(_) => {{ return 7; }}, Result::Err(_) => (), }};
+                            {answer}
+                        }} => e,
+                        Result::Err(_) => 19,
+                        Result::Ok(_) => 23,
+                    }}
+                }}
+                fn main() -> u16 {{ f(Result::{input}) }}"
+            ),
+            IntegerWidth::W16,
+            Ok(expected),
+        );
+    }
+    // Reverse the variants. Only the inner Err edge reaches the guard exit.
+    check_unsigned(
+        "module main;
+        fn f(r: Result<u8, u16>) -> u16 {
+            match r {
+                Result::Ok(n) if {
+                    match r { Result::Ok(_) => { return 7; }, Result::Err(_) => (), };
+                    true
+                } => u16(n),
+                Result::Ok(_) => 19,
+                Result::Err(e) => e,
+            }
+        }
+        fn main() -> u16 { f(Result::Ok(4)) + f(Result::Err(300)) }",
+        IntegerWidth::W16,
+        Ok(307),
+    );
 }
 
 #[test]

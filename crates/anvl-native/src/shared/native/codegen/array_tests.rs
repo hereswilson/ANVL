@@ -460,3 +460,147 @@ fn large_repeat_keeps_stack_rejections() {
         check_large_repeat(source, None);
     }
 }
+
+const TABLE_CALL: &str =
+    include_str!("../../../../../../examples/basics/app_feedback/reports/table_from_call.anvl");
+const TABLE_RECORD: &str =
+    include_str!("../../../../../../examples/basics/app_feedback/reports/table_in_record.anvl");
+
+fn check_table_storage(source: &str, bytes: u64) {
+    use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+    let mut budget =
+        AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
+    let unit = anvl_elaborate::compile_source_with_admission(
+        source.as_bytes(),
+        anvl_runtime::TargetPointerWidth::W64,
+        &mut budget,
+    )
+    .unwrap();
+    for target in [Target::WindowsX64V2, Target::LinuxX64V2] {
+        let p =
+            lower_and_verify(&unit.program, target, Limits::default(), NonZeroUsize::MIN).unwrap();
+        for mode in [Optimization::None, Optimization::Speed] {
+            let body = entry_body(&p, mode);
+            let total: u64 = body
+                .sized_stack_slots
+                .values()
+                .map(|s| u64::from(s.size))
+                .sum();
+            assert_eq!(total, bytes, "{target:?} {mode:?}");
+            // Call: one fill and one transfer into the ABI result. Record:
+            // two fills and no table transfer in either caller or reader.
+            assert_eq!(helper_calls(&p, mode), 2, "{target:?} {mode:?}");
+        }
+    }
+}
+
+#[test]
+fn table_return_uses_one_caller_buffer() {
+    check_table_storage(TABLE_CALL, 8_800_000);
+}
+
+#[test]
+fn table_record_reads_use_only_the_two_tables() {
+    check_table_storage(TABLE_RECORD, 6_400_000);
+}
+
+#[test]
+fn table_snapshot_still_exceeds_stack_budget() {
+    check_large_repeat(
+        "module main; fn table()->[u64;1100000] { [3_u64;1100000] }
+        fn main(i:usize)->bool !{panic} {
+            var a=table(); let old=a; a[i]=8_u64;
+            old[i]==3_u64 && a[i]==8_u64
+        }",
+        None,
+    );
+}
+
+#[cfg(anvl_native_sdk)]
+#[test]
+fn table_reports_return_expected_integers() {
+    use anvl_runtime::{IntegerWidth, MachineInput, MachineLimits, Outcome, RuntimeValue};
+    let input = MachineInput::new([], [], [], MachineLimits::generous())
+        .unwrap()
+        .with_sufficient_resources();
+    for (source, width, value) in [
+        (TABLE_CALL, IntegerWidth::W32, 7),
+        (TABLE_RECORD, IntegerWidth::W64, 3000),
+    ] {
+        let p = lowered(source);
+        for optimization in [Optimization::None, Optimization::Speed] {
+            let result = compile(
+                &p,
+                &Options {
+                    optimization,
+                    ..Options::default()
+                },
+            )
+            .unwrap()
+            .link(NonZeroUsize::MIN)
+            .unwrap()
+            .execute(&input)
+            .unwrap();
+            assert_eq!(
+                result.observation.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Unsigned { width, value }))
+            );
+        }
+    }
+}
+
+#[cfg(anvl_native_sdk)]
+#[test]
+fn table_calls_keep_live_versions_and_first_bounds_fault() {
+    let source = "module main;
+        struct T { a:[u64;16], b:[u64;16], }
+        fn table(x:u64)->[u64;16] { [x;16] }
+        fn read_at(t:T,i:usize)->u64 !{panic} { t.a[i]+t.b[i] }
+        fn main(i:usize)->bool !{panic} {
+            var a=table(3_u64);
+            a[i]=7_u64;
+            let b=table(11_u64);
+            let t=T{a:a,b:b};
+            a[i]=13_u64;
+            read_at(t,i)==18_u64 && a[i]==13_u64 && b[i]==11_u64
+        }";
+    execution::check(source, Some(15), false);
+    execution::check(source, Some(16), true);
+}
+
+#[cfg(anvl_native_sdk)]
+#[test]
+fn table_second_call_cannot_overwrite_an_updated_result() {
+    execution::check(
+        "module main;
+        fn table(x:u64)->[u64;16] { [x;16] }
+        fn main()->bool !{panic} {
+            var a=table(2_u64); a[0_usize]=9_u64;
+            let b=table(5_u64);
+            a[0_usize]==9_u64 && a[1_usize]==2_u64 && b[0_usize]==5_u64
+        }",
+        None,
+        false,
+    );
+}
+
+#[cfg(anvl_native_sdk)]
+#[test]
+fn table_swaps_and_repeated_fields_keep_their_values() {
+    let source = "module main;
+        struct T { a:[u64;16], b:[u64;16], }
+        fn at(t:T,i:usize)->u64 !{panic} { t.a[i]*10_u64+t.b[i] }
+        fn main(i:usize)->bool !{panic} {
+            var x=T{b:[2_u64;16],a:[1_u64;16]};
+            let a=[7_u64;16];
+            var y=T{a:a,b:a};
+            var j=0_usize;
+            while j<3_usize {
+                let saved=x; x=y; y=saved;
+                j=j+1_usize;
+            };
+            at(x,i)==77_u64 && at(y,i)==12_u64
+        }";
+    execution::check(source, Some(15), false);
+    execution::check(source, Some(16), true);
+}

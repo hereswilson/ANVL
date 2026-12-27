@@ -101,30 +101,42 @@ impl Embedded {
         unreachable!("embedded() always returns None on this platform")
     }
 
-    pub(super) fn execute(
+    pub(super) fn prepare(
         self,
-        program: &shared::VerifiedLoweredProgram,
-        input: &MachineInput,
-    ) -> Result<SemanticObservation, String> {
-        #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-        {
-            let started = profiling().then(std::time::Instant::now);
-            let execution = self
-                .bundle
-                .execute(program, input)
-                .map_err(|e| format!("native execution failed: {e:?}"))?;
-            if let Some(started) = started {
-                // Nested intervals: the child includes the kernel and isolation.
-                stage("bundle execution", started.elapsed());
-                stage("native child", execution.wall_time);
-                stage("native kernel", execution.kernel_time);
+        _eligible: bool,
+    ) -> impl FnOnce(&shared::VerifiedLoweredProgram, &MachineInput) -> Result<SemanticObservation, String>
+    {
+        #[cfg(all(windows, target_arch = "x86_64"))]
+        let run = self.bundle.prepare_recheck(_eligible);
+        move |program, input| {
+            #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+            {
+                let started = profiling().then(std::time::Instant::now);
+                #[cfg(windows)]
+                let (execution, overlap) =
+                    run(program, input).map_err(|e| format!("native execution failed: {e:?}"))?;
+                #[cfg(target_os = "linux")]
+                let execution = self
+                    .bundle
+                    .execute(program, input)
+                    .map_err(|e| format!("native execution failed: {e:?}"))?;
+                if let Some(started) = started {
+                    // Child wall includes the kernel and may start before this stage.
+                    stage("bundle execution", started.elapsed());
+                    #[cfg(windows)]
+                    if let Some(overlap) = overlap {
+                        stage("native launcher overlap", overlap);
+                    }
+                    stage("native child", execution.wall_time);
+                    stage("native kernel", execution.kernel_time);
+                }
+                Ok(execution.observation)
             }
-            Ok(execution.observation)
-        }
-        #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
-        {
-            let _ = (program, input);
-            Err("standalone execution requires Linux or Windows x86-64".into())
+            #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
+            {
+                let _ = (program, input);
+                Err("standalone execution requires Linux or Windows x86-64".into())
+            }
         }
     }
 }

@@ -48,6 +48,62 @@ impl Made {
     }
 }
 
+#[test]
+fn bootstrap_receipt_must_name_a_real_panic_step() {
+    use crate::bootstrap_native::Ended::{Number, Panic, Value};
+    use anvl_runtime::{IntegerWidth, NodeSubject, PanicInfo};
+
+    // Hand-written steps for last have three lets, two drops and two cleanup drops.
+    let (source, body) = super::STEPS
+        .iter()
+        .find(|(source, _)| source.starts_with("fn last("))
+        .unwrap();
+    let files = one(&source.replacen("fn last(", "fn main(", 1));
+    let declared = Declared::of(&compiled(&files).unwrap(), &borrowed(&files));
+    let steps = body
+        .lines()
+        .map(str::trim_start)
+        .collect::<Vec<_>>()
+        .join("\n")
+        .replacen("fn main::last", "fn main::main", 1);
+    read(&steps, &declared).unwrap();
+    let decode = |ended| outcome(&ended, &steps, &declared);
+    let owner = declared.function("main::main").unwrap();
+    let node = NodeSubject::new(owner.clone(), 2);
+    assert_eq!(
+        decode(Panic(2, 2, 0, String::new())),
+        Ok(Outcome::Panic(PanicInfo::new(owner, node, DivideByZero)))
+    );
+    for site in [5, 7, u64::MAX] {
+        assert_eq!(
+            decode(Panic(site, 2, 0, String::new())).unwrap_err(),
+            "no such panic step"
+        );
+    }
+    for wrong in [
+        Panic(2, 6, 2 << 32, String::new()),
+        Panic(2, 2, 1, String::new()),
+        Panic(2, 2, 0, "extra".into()),
+    ] {
+        assert_eq!(decode(wrong).unwrap_err(), "invalid panic data");
+    }
+    assert_eq!(
+        decode(Number(32, 42)),
+        Ok(Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W32,
+            value: 42
+        }))
+    );
+    assert_eq!(
+        decode(Number(32, (1 << 32) | 42)).unwrap_err(),
+        "excess scalar bits"
+    );
+    assert_eq!(
+        decode(Value(0x8000_0000, 42_u32.to_le_bytes().into())).unwrap_err(),
+        "expected a scalar result"
+    );
+}
+
 fn number(value: u128) -> RuntimeValue {
     let width = anvl_runtime::IntegerWidth::W128;
     RuntimeValue::Unsigned { width, value }

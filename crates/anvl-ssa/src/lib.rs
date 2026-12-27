@@ -5236,6 +5236,7 @@ impl<'graph> Lowerer<'graph> {
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let arm_cleanup_depth = self.cleanup_scopes.len();
+            let mut guard_copies = Vec::new();
             let body_start = if let Some(guard) = arm.guard() {
                 let base = if affine {
                     *arm_environment
@@ -5252,6 +5253,23 @@ impl<'graph> Lowerer<'graph> {
                     &bindings,
                     false,
                 )?;
+                // A guard can match the same value again. Its only continuing edge
+                // may prove a different variant, even though the arm then cannot run.
+                // Keep the original projections made under this arm's own test.
+                if self
+                    .value_definition(base)
+                    .is_some_and(|value| value.ownership == Ownership::Copy)
+                    && bindings
+                        .iter()
+                        .any(|(_, path, _)| path.contains(&PatternStep::VariantPayload))
+                {
+                    for (binding, _) in &previous {
+                        let value = *arm_environment
+                            .get(binding)
+                            .ok_or(LoweringError::Signature)?;
+                        guard_copies.push((binding.clone(), value));
+                    }
+                }
                 let failed = next.ok_or(LoweringError::Signature)?;
                 match self.compile(guard, arm_block, &mut arm_environment)? {
                     CompileFlow::Terminated => {
@@ -5265,6 +5283,16 @@ impl<'graph> Lowerer<'graph> {
                         None
                     }
                     CompileFlow::Open(guard_end, guard_value) => {
+                        if guard_end == arm_block
+                            || guard_copies.iter().any(|(binding, value)| {
+                                arm_environment.get(binding) != Some(value)
+                                    || self.value_definition(*value).is_none_or(|definition| {
+                                        definition.ownership != Ownership::Copy
+                                    })
+                            })
+                        {
+                            guard_copies.clear();
+                        }
                         self.close_match_bindings(
                             node,
                             Some(guard_end),
@@ -5390,14 +5418,34 @@ impl<'graph> Lowerer<'graph> {
                     // With nothing bound, the arm may replace or take the record.
                     self.drop_binding(body_start, node, &mut arm_environment, &scrutinee_binding)?;
                 }
-                let previous_bindings = self.bind_match_pattern(
-                    node,
-                    body_start,
-                    &mut arm_environment,
-                    base,
-                    &bindings,
-                    owned,
-                )?;
+                let previous_bindings = if guard_copies.is_empty() {
+                    self.bind_match_pattern(
+                        node,
+                        body_start,
+                        &mut arm_environment,
+                        base,
+                        &bindings,
+                        owned,
+                    )?
+                } else {
+                    // Keep one instruction and a fresh body binding per projection.
+                    let mut previous = Vec::new();
+                    for (binding, value) in guard_copies {
+                        let source = self
+                            .value_definition(value)
+                            .ok_or(LoweringError::Signature)?;
+                        let copy = self.emit(
+                            body_start,
+                            node,
+                            Operation::Copy { value },
+                            source.ty().clone(),
+                            Ownership::Copy,
+                        )?;
+                        let old = arm_environment.insert(binding.clone(), copy);
+                        previous.push((binding, old));
+                    }
+                    previous
+                };
                 let flow = self.compile_use(arm.body(), body_start, &mut arm_environment, used)?;
                 self.csv_arm(arm.body(), &flow)?;
                 let end = match flow {

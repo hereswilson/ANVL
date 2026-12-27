@@ -33,14 +33,54 @@ fn plain(r: Repr, layouts: &[Layout], memo: &mut [Option<bool>]) -> bool {
     ok
 }
 
+// A table of records can be lent for a read without interpreting padding,
+// inactive bytes or pointers. Check the row once, independent of array length.
+fn packed_table(ty: Repr, layouts: &[Layout], rows: &mut Vec<Option<bool>>) -> bool {
+    let Some(array) = ty.aggregate_id().and_then(|i| layouts[i as usize].array) else {
+        return false;
+    };
+    let Some(id) = array.element.aggregate_id().map(|id| id as usize) else {
+        return false;
+    };
+    if rows.is_empty() {
+        rows.resize(layouts.len(), None);
+    }
+    let row = &layouts[id];
+    array.count != 0
+        && row.size == array.stride
+        && *rows[id].get_or_insert_with(|| {
+            if row.definition.is_none() || row.enum_schema.is_some() || row.fields.is_empty() {
+                return false;
+            }
+            let mut end = 0;
+            for field in &row.fields {
+                let Some(k) = field.repr.scalar_kind() else {
+                    return false;
+                };
+                if field.offset != end || k.bytes() == 0 {
+                    return false;
+                }
+                end += k.bytes();
+            }
+            end == row.size
+        })
+}
+
 impl<'a> Analysis<'a> {
     pub(super) fn new(p: &'a LoweredProgram) -> Self {
         let mut memo = vec![None; p.layouts.len()];
+        let mut rows = Vec::new();
         let mut direct: Vec<_> =
             p.functions
                 .iter()
                 .map(|f| {
                     let sig = &f.signature;
+                    let read_only = !p.stream
+                        && sig.result.scalar_kind().is_some()
+                        && sig
+                            .parameters
+                            .iter()
+                            .all(|(_, mode, _)| *mode == ParameterMode::Read);
                     (sig.result_wire.class != WireClass::Address
                         || plain(sig.result, &p.layouts, &mut memo))
                         && !f.operations.iter().any(|op| {
@@ -57,7 +97,10 @@ impl<'a> Analysis<'a> {
                         })
                         && sig.parameters.iter().all(|(ty, m, _)| {
                             matches!(m, ParameterMode::Read | ParameterMode::Inout)
-                                && plain(*ty, &p.layouts, &mut memo)
+                                && (plain(*ty, &p.layouts, &mut memo)
+                                    || (read_only
+                                        && ty.wire(&p.layouts) == WireClass::Address
+                                        && packed_table(*ty, &p.layouts, &mut rows)))
                         })
                 })
                 .collect();
@@ -582,6 +625,56 @@ mod tests {
                 _ => None,
             })
             .unwrap()
+    }
+
+    #[test]
+    fn lent_table_requires_plain_rows_and_a_stable_read() {
+        for (ty, value, eligible) in [
+            ("u64", "1_u64", true),
+            ("u8", "1_u8", false), // seven bytes of padding
+            ("Tag", "Tag::A", false),
+        ] {
+            let row = format!("Row {{ field:{value}, value:9_u64 }}");
+            let source = format!(
+                "module main;
+                enum Tag {{ A, B, }}
+                struct Row {{ field:{ty}, value:u64, }}
+                fn peek(rows:[Row;4])->u64 !{{panic}} {{ rows[0_usize].value }}
+                fn main()->u64 !{{panic,alloc}} {{
+                    let rows=[{row},{row},{row},{row}];
+                    let owned=box(1_u64);
+                    peek(rows)+unbox(take owned)
+                }}"
+            );
+            let mut p = compile(source.as_bytes());
+            let id = callee(&p);
+            let f = &p.functions[id];
+            let r = f.operands(f.blocks[0].parameters).unwrap()[0];
+            let analysis = Analysis::new(&p);
+            let plan = Plan::for_function(&analysis, id, |r| r, |_| true);
+            assert_eq!(plan.borrows(r), eligible, "{ty}");
+            assert!(!Plan::for_function(&analysis, id, |r| r, |_| false).borrows(r));
+            if eligible {
+                // Affine array construction isn't a source feature. Substitute a
+                // real pointer-sized Box layout in the analysis only, never emit it.
+                let boxed = p
+                    .layouts
+                    .iter()
+                    .position(|l| l.box_element.is_some())
+                    .unwrap();
+                let table = f.signature.parameters[0].0.aggregate_id().unwrap();
+                let row = p.layouts[table as usize]
+                    .array
+                    .unwrap()
+                    .element
+                    .aggregate_id()
+                    .unwrap();
+                let pointer = Repr::aggregate(boxed as u32);
+                assert!(pointer.needs_drop(&p.layouts));
+                p.layouts[row as usize].fields[0].repr = pointer;
+                assert!(!Analysis::new(&p).direct[id]);
+            }
+        }
     }
 
     #[test]

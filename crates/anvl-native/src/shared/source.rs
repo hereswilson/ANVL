@@ -418,6 +418,162 @@ fn pattern_texts(
     }
     Ok(texts)
 }
+/// Native exits publish the caller's storage. Prove it matches each SSA exit.
+/// Check every path back to the last write, translating block parameters
+/// separately on each edge (including loop backedges and panic cleanup).
+fn check_inout_exits(
+    f: &anvl_ssa::Function,
+    active: &[bool],
+    places: &[Option<u32>],
+    aliases: &[Option<(Reg, u32)>],
+    fuel: &mut Fuel,
+) -> Result<(), Error> {
+    if places.is_empty() {
+        return Ok(());
+    }
+    let blocks = f.blocks_ref();
+    let mut incoming = vec![Vec::new(); blocks.len()];
+    let mut impossible = rustc_hash::FxHashSet::default();
+    let mut last = HashMap::default();
+    let mut pending = Vec::new();
+    let mut seen = rustc_hash::FxHashSet::default();
+    let mismatch = || Error::Unsupported("uncommitted inout exit");
+    // No write yet leaves an obligation at the block entrance. A call
+    // without a subsequent commit instead leaves an unknown value.
+    let mut require = |write: Option<Option<Reg>>,
+                       need: (usize, u32, Reg),
+                       pending: &mut Vec<(usize, u32, Reg)>| {
+        match write {
+            Some(id) if id != Some(need.2) => return Err(mismatch()),
+            None if seen.insert(need) => pending.push(need),
+            _ => {}
+        }
+        Ok(())
+    };
+    let mut entry_slot = 0;
+    for (param, mode) in blocks[0]
+        .parameters()
+        .iter()
+        .zip(f.signature().parameter_modes())
+    {
+        if *mode == ParameterMode::Inout {
+            last.insert((0, entry_slot), Some(param.id().get()));
+            entry_slot += 1;
+        }
+    }
+    for (b, block) in blocks.iter().enumerate() {
+        fuel.charge(1)?;
+        for edge in block.terminator().edges() {
+            fuel.charge(1)?;
+            incoming[edge.target().get() as usize].push((b, edge));
+        }
+        for ins in block.instructions() {
+            fuel.charge(1)?;
+            match ins.operation() {
+                // After a consuming match, SSA fills missing inouts on
+                // the impossible fallback with MatchFailure results. These
+                // definitions halt in SSA and lower to unconditional traps.
+                // Discarded checked-panic cleanup emits no such trap.
+                S::Pure {
+                    operation: P::MatchFailure,
+                    ..
+                } if active[b] => {
+                    impossible.insert((b, ins.results()[0].id().get()));
+                }
+                S::CommitEntryInout { ordinal, value } => {
+                    last.insert((b, *ordinal), Some(value.get()));
+                }
+                S::Call {
+                    arguments,
+                    access_tokens,
+                    ..
+                }
+                | S::IndirectCall {
+                    arguments,
+                    access_tokens,
+                    ..
+                }
+                | S::Checked {
+                    arguments,
+                    access_tokens,
+                    ..
+                } => {
+                    for (arg, token) in arguments.iter().zip(access_tokens) {
+                        fuel.charge(1)?;
+                        let Some(token) = token else { continue };
+                        let (root, _) = aliases
+                            .get(token.get() as usize)
+                            .copied()
+                            .flatten()
+                            .ok_or_else(mismatch)?;
+                        if let Some(slot) = places[root as usize] {
+                            // The callee reads through this address, then may
+                            // overwrite it. A pre-call commit cannot cover its exit.
+                            require(
+                                last.insert((b, slot), None),
+                                (b, slot, arg.get()),
+                                &mut pending,
+                            )?;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        let (values, empty): (&[anvl_ssa::ValueId], &[u32]) = match block.terminator() {
+            T::ReturnWithInout { inout, .. } => (inout, &[]),
+            T::PanicWithInout { inout, empty, .. } => (inout, empty),
+            _ => continue,
+        };
+        let mut slot = 0;
+        let mut holes = empty.iter().copied().peekable();
+        for value in values {
+            fuel.charge(1)?;
+            while holes.next_if_eq(&slot).is_some() {
+                slot += 1;
+            }
+            if !impossible.contains(&(b, value.get())) {
+                require(
+                    last.get(&(b, slot)).copied(),
+                    (b, slot, value.get()),
+                    &mut pending,
+                )?;
+            }
+            slot += 1;
+        }
+    }
+    while let Some((b, slot, wanted)) = pending.pop() {
+        fuel.charge(1)?;
+
+        let params = blocks[b].parameters();
+        fuel.charge(params.len())?;
+        let pos = params.iter().position(|p| p.id().get() == wanted);
+        if incoming[b].is_empty() {
+            return Err(mismatch());
+        }
+        for &(pred, edge) in &incoming[b] {
+            fuel.charge(1)?;
+            let id = match pos {
+                None => wanted,
+                Some(i) => match &edge.arguments()[i] {
+                    A::Value(v) => v.get(),
+                    _ => return Err(mismatch()),
+                },
+            };
+            // A shared return finalizer receives the placeholder on
+            // this edge only. Still prove every other predecessor.
+            if !impossible.contains(&(pred, id)) {
+                require(
+                    last.get(&(pred, slot)).copied(),
+                    (pred, slot, id),
+                    &mut pending,
+                )?;
+            }
+        }
+    }
+    Ok(())
+}
+
 pub(super) type DropFact = (u32, Reg, Box<[Box<[anvl_ssa::PatternStep]>]>);
 #[derive(Default)]
 pub(super) struct Scratch {
@@ -889,6 +1045,11 @@ pub(super) fn facts<'a>(
                     (None, &[][..])
                 }
                 S::MakePanic { payload, message } => {
+                    // Explicit text travels in a message register. The tag
+                    // alone can represent only the empty explicit message.
+                    if matches!(payload, Some(PanicPayload::Explicit(text)) if !text.is_empty()) {
+                        return Err(Error::Unsupported("static explicit panic text"));
+                    }
                     panic_cleanup = true;
                     let p = payload
                         .clone()
@@ -944,6 +1105,7 @@ pub(super) fn facts<'a>(
             )?;
         }
     }
+    check_inout_exits(f, &active, &places, &aliases, fuel)?;
     Ok(Facts {
         call_access,
         exclusive_roots,

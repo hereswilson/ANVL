@@ -144,6 +144,54 @@ fn hosted_export_keeps_checks_and_reuses_a_single_array_without_an_execution_sdk
     fs::remove_dir(dir).unwrap();
 }
 
+const LENT: &str = "../../examples/basics/app_feedback/reports/lent_array.anvl";
+const TABLE_READ: &str = r#"module main;
+struct Row { value:u64, tag:u64, }
+fn sum(a:[Row;64], b:[Row;64], i:usize)->u64 !{panic} {
+    a[i].value + b[63_usize].tag
+}
+fn main(i:usize)->u64 !{panic} {
+    let rows=[Row { value:5_u64, tag:13_u64 };64];
+    sum(rows,rows,i)
+}"#;
+
+#[test]
+fn lent_tables_use_one_buffer_across_repeated_calls_and_reads() {
+    let dir = work_dir("lent-ir");
+    let read = dir.join("read.anvl");
+    fs::write(&read, TABLE_READ).unwrap();
+    for (source, bytes) in [(Path::new(LENT), 2_097_152), (read.as_path(), 1024)] {
+        let path = dir.join("table.ll");
+        let out = cli("build", source)
+            .args([
+                "--native",
+                "--emit-hosted-llvm",
+                "x86_64-apple-darwin",
+                "-o",
+            ])
+            .arg(&path)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{source:?} {out:?}");
+        let ir = fs::read_to_string(&path).unwrap();
+        assert!(ir.contains("call void @anvl_panic("));
+        assert_eq!(
+            ir.matches(&format!("alloca i8, i64 {bytes},")).count(),
+            1,
+            "{source:?}"
+        );
+        assert!(
+            !ir.lines()
+                .any(|l| l.contains("@llvm.memmove")
+                    && l.contains(&format!(", i64 {bytes}, i1 false)"))),
+            "{source:?}"
+        );
+        fs::remove_file(path).unwrap();
+    }
+    fs::remove_file(read).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
+
 #[cfg(not(anvl_llvm_sdk))]
 #[test]
 fn llvm_needs_the_pinned_sdk_even_when_comparing_with_the_interpreter() {
@@ -167,6 +215,68 @@ fn llvm_needs_the_pinned_sdk_even_when_comparing_with_the_interpreter() {
 mod hosted {
     use super::*;
     use std::env::consts::EXE_SUFFIX;
+
+    #[test]
+    fn lent_tables_keep_versions_bounds_and_repeated_arguments() {
+        // Each group ends with a seven-node parent whose first child starts
+        // at the previous group boundary. Zero groups underflows at -1.
+        for (n, answer) in [
+            ("1", Ok("0")),
+            ("2", Ok("7")),
+            ("3", Ok("14")),
+            ("0", Err("Overflow")),
+        ] {
+            expect(cli("run", LENT).args(["--native", "--llvm", n]), "", answer);
+        }
+        let dir = work_dir("lent-versions");
+        let source = dir.join("case.anvl");
+        fs::write(&source, TABLE_READ).unwrap();
+        compare(&source, &["1"], Ok("18"));
+        compare(&source, &["64"], Err("Bounds"));
+        fs::write(
+            &source,
+            r#"module main;
+fn bump(inout a:[u64;64])->u64 !{panic} {
+    a[0_usize]=a[0_usize]+1_u64;
+    a[0_usize]
+}
+fn twice(inout a:[u64;64], take_first:bool)->u64 !{panic} {
+    let old=a;
+    let first=bump(inout a);
+    let middle=a;
+    let second=bump(inout a);
+    let saved=if take_first { old } else { middle };
+    saved[0_usize]+first+second
+}
+fn main(flag:bool)->(u64,u64) !{panic} {
+    var a=[3_u64;64];
+    let sum=twice(inout a,flag);
+    (sum,a[0_usize])
+}"#,
+        )
+        .unwrap();
+        compare(&source, &["true"], Ok("(12, 5)"));
+        compare(&source, &["false"], Ok("(13, 5)"));
+        fs::write(
+            &source,
+            r#"module main;
+struct Row { value:u64, tag:u64, }
+fn edit(rows:[Row;64], other:[Row;64], i:usize)->u64 !{panic} {
+    var changed=rows;
+    changed[i]=Row { value:19_u64, tag:0_u64 };
+    changed[i].value+other[i].value
+}
+fn main(i:usize)->(u64,u64) !{panic} {
+    let rows=[Row { value:5_u64, tag:13_u64 };64];
+    let result=edit(rows,rows,i);
+    (result,rows[i].value)
+}"#,
+        )
+        .unwrap();
+        compare(&source, &["63"], Ok("(24, 5)"));
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
 
     #[test]
     fn large_arrays_in_the_worker_keep_initializers_and_storage_limits() {

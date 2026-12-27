@@ -49,6 +49,39 @@ impl Slots {
         true
     }
 
+    // Merge only the entry and its proved reload groups. The certificate
+    // covers every name of this type across all edges, including dead phi
+    // destinations. Check the entire set before changing any root.
+    pub(super) fn join_versions(
+        &mut self,
+        f: &Function,
+        ty: Repr,
+        entry: Reg,
+        reloads: &[Reg],
+    ) -> bool {
+        if self.disjoint != Some(ty) {
+            return false;
+        }
+        let mut allowed = vec![false; self.roots.len()];
+        allowed[entry as usize] = true;
+        for &r in reloads {
+            allowed[self.root(r) as usize] = true;
+        }
+        if f.types
+            .iter()
+            .zip(&self.roots)
+            .any(|(t, &r)| *t == Some(ty) && !allowed[r as usize])
+        {
+            return false;
+        }
+        for r in &mut self.roots {
+            if allowed[*r as usize] {
+                *r = entry;
+            }
+        }
+        true
+    }
+
     pub(super) fn plan(
         f: &Function,
         p: &LoweredProgram,

@@ -3,7 +3,7 @@ use anvl_runtime::{IntegerWidth, Outcome, PanicPayload, RuntimeValue, TargetPoin
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use std::num::NonZeroUsize;
 
-fn compile(source: &str) -> anvl_ssa::VerifiedProgram {
+pub(super) fn compile(source: &str) -> anvl_ssa::VerifiedProgram {
     let mut budget =
         AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
     anvl_elaborate::compile_source_with_admission(
@@ -14,7 +14,7 @@ fn compile(source: &str) -> anvl_ssa::VerifiedProgram {
     .unwrap()
     .program
 }
-fn draft(source: &anvl_ssa::VerifiedProgram) -> LoweredProgram {
+pub(super) fn draft(source: &anvl_ssa::VerifiedProgram) -> LoweredProgram {
     lower(
         source,
         Target::WindowsX64V2,

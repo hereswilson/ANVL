@@ -103,20 +103,91 @@ fn plain_array(p: &LoweredProgram, layouts: &[layout::ValueLayout], repr: Repr) 
             })
 }
 
-/// Which arrays and enums need no copy for another name or a new version.
+// Only packed records of indirect scalar arrays. The first lane is the
+// address of the entire record; no padding or extra storage is required.
+fn table_record(p: &LoweredProgram, layouts: &[layout::ValueLayout], repr: Repr) -> bool {
+    let Some(id) = repr.aggregate_id() else {
+        return false;
+    };
+    let l = &p.layouts[id as usize];
+    if l.wire != WireClass::Address
+        || l.definition.is_none()
+        || l.enum_schema.is_some()
+        || l.fields.is_empty()
+        || l.size > STACK_LIMIT
+    {
+        return false;
+    }
+    let mut end = 0;
+    for field in &l.fields {
+        let Some(array) = field
+            .repr
+            .aggregate_id()
+            .and_then(|i| p.layouts[i as usize].array)
+        else {
+            return false;
+        };
+        if field.offset != end
+            || !storage::indirect(field.repr, layouts)
+            || array.element.scalar_kind().is_none()
+        {
+            return false;
+        }
+        end += field.repr.size(&p.layouts);
+    }
+    end == l.size
+}
+
+// Speed shares return scratch by representation. Only borrow an exclusive
+// return slot: a second call of that type or another definition of the
+// local could otherwise overwrite a result still in use.
+fn exclusive_returns(f: &Function, private: &FxHashSet<Reg>) -> FxHashSet<Reg> {
+    let mut results = FxHashMap::default();
+    if !private.is_empty() && !f.locals.is_empty() {
+        for op in &f.operations {
+            let (slot, value) = match *op {
+                Op::Call {
+                    result,
+                    return_slot: Some(slot),
+                    ..
+                } => (slot.get() - 1, private.contains(&result).then_some(result)),
+                Op::LocalAddress { slot, .. } => (slot, None),
+                _ => continue,
+            };
+            results
+                .entry(f.locals[slot as usize])
+                .and_modify(|r| *r = None)
+                .or_insert(value);
+        }
+    }
+    results.into_values().flatten().collect()
+}
+
+/// Which aggregate names can share storage.
 #[derive(Default)]
 pub struct Shared {
     /// All versions of one of these share a buffer, which updates change in place.
     pub private: FxHashSet<Reg>,
-    /// These stand for an argument, which nothing changes.
+    /// Private arrays whose ABI result already has its own storage.
+    pub returns: FxHashSet<Reg>,
+    /// Entry repeats placed directly into disjoint fields of one record.
+    pub fields: FxHashMap<Reg, (Reg, usize)>,
+    pub bases: FxHashMap<Reg, Value>,
+    /// Names of stable arguments and packed local records.
     pub borrowed: FxHashSet<Reg>,
 }
 
 impl Shared {
     pub fn of(p: &LoweredProgram, f: &Function, layouts: &[layout::ValueLayout]) -> Self {
+        let private = private_arrays(p, f, layouts);
+        let mut fields = FxHashMap::default();
+        let borrowed = borrowed(p, f, layouts, &private, &mut fields);
         Self {
-            private: private_arrays(p, f, layouts),
-            borrowed: borrowed(f, layouts),
+            returns: exclusive_returns(f, &private),
+            private,
+            borrowed,
+            fields,
+            bases: FxHashMap::default(),
         }
     }
 
@@ -125,14 +196,19 @@ impl Shared {
     }
 }
 
-/// The names of arrays and enums that this function was lent to read, or given. Their
-/// storage does not change before it returns, so each name can stand for the original.
-/// Block parameters often pass such a value on unchanged, for example around a loop.
-fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg> {
+/// A copy or block parameter can use an immutable buffer if every path,
+/// including every backedge, passes the same origin.
+fn borrowed(
+    p: &LoweredProgram,
+    f: &Function,
+    layouts: &[layout::ValueLayout],
+    private: &FxHashSet<Reg>,
+    fields: &mut FxHashMap<Reg, (Reg, usize)>,
+) -> FxHashSet<Reg> {
     #[derive(Clone, Copy, PartialEq)]
     enum Origin {
         Unseen,
-        Parameter(Reg),
+        Stable(Reg),
         Other,
     }
     fn meet(origins: &mut [Origin], to: Reg, from: Reg) -> bool {
@@ -156,14 +232,58 @@ fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg> {
     }
     let entry = f.operands(f.blocks[0].parameters).unwrap_or_default();
     let mut found = false;
+    let read_only = f
+        .signature
+        .parameters
+        .iter()
+        .all(|(_, mode, _)| *mode == ParameterMode::Read);
     for (r, (repr, mode, _)) in entry.iter().zip(&f.signature.parameters) {
-        let lent = *mode != ParameterMode::Inout && storage::indirect(*repr, layouts);
+        let lent = (*mode != ParameterMode::Inout && storage::indirect(*repr, layouts))
+            || (read_only && table_record(p, layouts, *repr));
         found |= lent;
         origins[*r as usize] = if lent {
-            Origin::Parameter(*r)
+            Origin::Stable(*r)
         } else {
             Origin::Other
         };
+    }
+    // Construct once, outside all loops. Each field needs its own repeat
+    // and may not participate in any in-place update. Consuming the repeat
+    // rejects duplicate fields and sharing across different records.
+    if !f
+        .blocks
+        .iter()
+        .any(|b| verify::edges(&b.end).any(|e| e.target == 0))
+    {
+        let mut repeats = FxHashSet::default();
+        for op in &f.operations[f.blocks[0].operations.clone()] {
+            match *op {
+                Op::Repeat { result, .. } if !private.contains(&result) => {
+                    repeats.insert(result);
+                }
+                Op::Compose {
+                    result,
+                    fields: args,
+                } => {
+                    let Some(repr) = f.types[result as usize] else {
+                        continue;
+                    };
+                    if !table_record(p, layouts, repr) {
+                        continue;
+                    }
+                    let Ok(args) = f.operands(args) else { continue };
+                    if args.iter().all(|r| repeats.remove(r)) {
+                        let l = &p.layouts[repr.aggregate_id().unwrap() as usize];
+                        for (&r, field) in args.iter().zip(&l.fields) {
+                            fields.insert(r, (result, field.offset));
+                        }
+                        origins[result as usize] = Origin::Stable(result);
+                        found = true;
+                    }
+                }
+                _ => {}
+            }
+        }
     }
     // Each round moves some name down one of two steps, so this ends.
     let mut changed = found;
@@ -187,7 +307,7 @@ fn borrowed(f: &Function, layouts: &[layout::ValueLayout]) -> FxHashSet<Reg> {
         }
     }
     let names = origins.iter().enumerate();
-    let names = names.filter(|(_, origin)| matches!(origin, Origin::Parameter(_)));
+    let names = names.filter(|(_, origin)| matches!(origin, Origin::Stable(_)));
     names.map(|(r, _)| r as Reg).collect()
 }
 
@@ -208,7 +328,6 @@ fn private_arrays(
     }
     let plain = |r: Reg| f.types[r as usize].is_some_and(|repr| plain_array(p, layouts, repr));
     let roots = f.operations.iter().filter_map(|op| match *op {
-        // The caller copies the result of a call out of the storage for returns.
         Op::Repeat { result, .. }
         | Op::Compose { result, .. }
         | Op::Call {

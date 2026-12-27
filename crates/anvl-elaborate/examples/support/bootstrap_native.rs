@@ -263,7 +263,10 @@ impl Program {
                 let input = MachineInput::new([input], [], [], MachineLimits::development());
                 let input = input.unwrap().with_sufficient_resources();
                 match program.run(copy, &input, false).map(|run| run.ended) {
-                    Ok(Ended::Value(_, value)) => String::from_utf8(value[8..].into()).unwrap(),
+                    Ok(Ended::Value(_, value)) => {
+                        assert_eq!(number(&value, 0, 8).unwrap(), (value.len() - 8) as u64);
+                        String::from_utf8(value[8..].into()).unwrap()
+                    }
                     other => panic!("{other:?}"),
                 }
             }) as Copy
@@ -303,6 +306,41 @@ fn number(bytes: &[u8], at: usize, size: usize) -> Result<u64, Error> {
     let part = bytes.get(at..at + size).ok_or("a message is too short")?;
     let digits = part.iter().rev();
     Ok(digits.fold(0, |all, byte| all << 8 | u64::from(*byte)))
+}
+
+// native_owned_runtime.h sends consecutive receipts from zero. Only odd operations can fail.
+fn allocation(bytes: &[u8], next: u64) -> Result<(u32, u64), Error> {
+    if bytes.len() != 24 || number(bytes, 0, 8)? != next {
+        return Err("invalid allocation sequence".into());
+    }
+    let operation = number(bytes, 8, 4)?;
+    if !matches!(operation, 0..=6 | 8) || number(bytes, 12, 4)? != (operation & 1) {
+        return Err("invalid allocation operation".into());
+    }
+    Ok((operation as u32, number(bytes, 16, 8)?))
+}
+
+#[test]
+fn bootstrap_receipt_allocation_order_and_kind() {
+    let mut body = [0; 24];
+    body[8] = 3;
+    body[12] = 1;
+    body[16] = 17;
+    assert_eq!(allocation(&body, 0), Ok((3, 17)));
+    assert_eq!(
+        allocation(&body, 1).unwrap_err(),
+        "invalid allocation sequence"
+    );
+    body[8] = 7;
+    assert_eq!(
+        allocation(&body, 0).unwrap_err(),
+        "invalid allocation operation"
+    );
+    body[8] = 8;
+    assert_eq!(
+        allocation(&body, 0).unwrap_err(),
+        "invalid allocation operation"
+    );
 }
 
 impl Worker {
@@ -381,11 +419,11 @@ impl Worker {
         loop {
             let (kind, bytes) = self.message()?;
             if kind == 3 {
-                let (count, operation) = (number(&bytes, 0, 8)?, number(&bytes, 8, 4)? as u32);
-                if !requests || count >= input.limits().allocator_requests() as u64 {
+                let count = asked.len() as u64;
+                if !requests || asked.len() >= input.limits().allocator_requests() {
                     return Err("too many requests for memory".into());
                 }
-                asked.push((operation, number(&bytes, 16, 8)?));
+                asked.push(allocation(&bytes, count)?);
                 let answer = [count.to_le_bytes(), 1_u64.to_le_bytes()].concat();
                 self.send(4, self.received - 1, &answer)?;
                 continue;
@@ -396,34 +434,55 @@ impl Worker {
             }
             let time = Duration::from_nanos(number(&bytes, 0, 8)?);
             let (ended, status) = match kind {
-                7 => {
+                7 if bytes.len() == 28 => {
                     let high = u128::from(number(&bytes, 20, 8)?) << 64;
                     let bits = high | u128::from(number(&bytes, 12, 8)?);
                     (Ended::Number(number(&bytes, 8, 4)? as u32, bits), 0)
                 }
-                8 => {
+                8 if bytes.len() == 32 => {
                     let size = number(&bytes, 28, 4)? as usize;
+                    if size > input.limits().value_bytes()
+                        || (size != 0 && number(&bytes, 16, 4)? != 0)
+                    {
+                        return Err("invalid panic text length".into());
+                    }
                     let mut text = Vec::new();
                     while text.len() < size {
-                        text.extend(self.receive(12)?);
+                        let part = self.receive(12)?;
+                        if part.is_empty() || part.len() > size - text.len() {
+                            return Err("invalid panic text chunk".into());
+                        }
+                        text.extend(part);
                     }
                     let text = String::from_utf8(text).map_err(wrong)?;
                     let (place, why) = (number(&bytes, 8, 8)?, number(&bytes, 16, 4)? as u32);
                     (Ended::Panic(place, why, number(&bytes, 20, 8)?, text), 101)
                 }
-                9 => (Ended::OutOfMemory, 102),
-                13 => {
+                9 if bytes.len() == 12 && number(&bytes, 8, 4)? == 1 => (Ended::OutOfMemory, 102),
+                13 if bytes.len() == 16 => {
+                    // start.anvl marks table references with bit 31. This checks only the tag class.
+                    let id = number(&bytes, 8, 8)?;
+                    if id >> 31 != 1 {
+                        return Err("invalid composite tag".into());
+                    }
                     let mut value = Vec::new();
                     loop {
                         match self.message()? {
-                            (14, part) => value.extend(part),
+                            (14, part) => {
+                                if part.is_empty()
+                                    || part.len() > input.limits().value_bytes() - value.len()
+                                {
+                                    return Err("invalid value chunk".into());
+                                }
+                                value.extend(part);
+                            }
                             (15, rest) if rest.is_empty() => break,
                             other => return Err(format!("this is no value: {other:?}")),
                         }
                     }
-                    (Ended::Value(number(&bytes, 8, 8)?, value), 0)
+                    (Ended::Value(id, value), 0)
                 }
-                _ => return Err(format!("no such message: {kind}")),
+                _ => return Err(format!("invalid terminal message: {kind}")),
             };
             let run = Run {
                 ended,
@@ -479,11 +538,22 @@ pub fn outcome(ended: &Ended, steps: &str, declared: &Declared) -> Result<Outcom
             if *kind != declared.plain_number(gives)? {
                 return Err(format!("the result has the type {kind}"));
             }
+            // start.anvl zero-extends the scalar register into two words.
+            let width = kind & 255;
+            if width < 128 && bits >> width != 0 {
+                return Err("excess scalar bits".into());
+            }
             Outcome::Return(declared.value(gives, &bits.to_le_bytes(), true)?)
+        }
+        Ended::Value(_, _) if declared.plain_number(gives).is_ok() => {
+            return Err("expected a scalar result".into());
         }
         Ended::Value(_, bytes) => Outcome::Return(declared.value(gives, bytes, false)?),
         Ended::OutOfMemory => Outcome::ResourceAbort(ResourceAbort::OutOfMemory),
         Ended::Panic(place, why, clause, text) => {
+            if (*why != 0 && !text.is_empty()) || (*why != 6 && *clause != 0) {
+                return Err("invalid panic data".into());
+            }
             let payload = match why {
                 0 => PanicPayload::Explicit(text.as_str().into()),
                 1 => PanicPayload::Overflow,
@@ -494,36 +564,82 @@ pub fn outcome(ended: &Ended, steps: &str, declared: &Declared) -> Result<Outcom
                 6 => PanicPayload::ContractViolation {
                     phase: match clause >> 32 {
                         0 => ContractPhase::Requires,
-                        _ => ContractPhase::Ensures,
+                        1 => ContractPhase::Ensures,
+                        _ => return Err("invalid panic data".into()),
                     },
                     ordinal: *clause as u32,
                 },
                 _ => return Err(format!("no such reason: {why}")),
             };
-            // The steps of all functions are counted, one function after the other.
-            let mut step = *place;
-            let mut name = None;
-            for line in steps.lines() {
-                if let Some(function) = line.strip_prefix("fn ") {
-                    name = Some(function);
-                }
-                if line.starts_with("let ") || line.starts_with("do ") {
-                    if step == 0 {
-                        break;
-                    }
-                    step -= 1;
-                }
-            }
-            let name = name.ok_or("no such step")?;
-            let before = steps.split(&format!("fn {name}\n")).next().unwrap();
-            let before = before.lines();
-            let before = before.filter(|line| line.starts_with("let ") || line.starts_with("do "));
-            let step = u32::try_from(*place).map_err(wrong)? - before.count() as u32;
+            let (name, step) = panic_step(steps, *place, *why, *clause)?;
             let function = declared.function(name)?;
             let node = NodeSubject::new(function.clone(), step);
             Outcome::Panic(PanicInfo::new(function, node, payload))
         }
     })
+}
+
+// start.anvl counts all steps, including cleanup omitted by code_inputs.
+// Only a real instruction in the emitted part may report a panic.
+fn panic_step(steps: &str, mut place: u64, why: u32, clause: u64) -> Result<(&str, u32), Error> {
+    let mut function = None;
+    let mut local = 0_u32;
+    for line in steps.lines() {
+        if let Some(name) = line.strip_prefix("fn ") {
+            function = Some(name);
+            local = 0;
+        } else if line.starts_with("failures ") {
+            function = None;
+        } else if line.starts_with("let ") || line.starts_with("do ") {
+            if place == 0 {
+                let name = function.ok_or("no such panic step")?;
+                let mut words = line.split_ascii_whitespace();
+                let op = words.nth(if line.starts_with("let ") { 3 } else { 1 });
+                let valid = match (op, why) {
+                    (Some("panic"), 0)
+                    | (Some("try_negate" | "try_convert"), 1)
+                    | (Some("try_index" | "try_update" | "try_in" | "try_place"), 4)
+                    | (Some("try_assert"), 5) => true,
+                    (Some("try_binary"), tag) => matches!(
+                        (words.next(), tag),
+                        (Some("add" | "subtract" | "multiply"), 1)
+                            | (Some("divide" | "remainder"), 1 | 2)
+                            | (Some("shift_left" | "shift_right"), 3)
+                    ),
+                    (Some("try_clause"), 6) => {
+                        words.nth(1).and_then(|p| p.parse::<u64>().ok()) == Some(clause >> 32)
+                            && words.next().and_then(|n| n.parse::<u32>().ok())
+                                == Some(clause as u32)
+                    }
+                    _ => false,
+                };
+                if !valid {
+                    return Err("wrong panic reason for step".into());
+                }
+                return Ok((name, local));
+            }
+            place -= 1;
+            local = local.checked_add(1).ok_or("too many steps")?;
+        }
+    }
+    Err("no such panic step".into())
+}
+
+#[test]
+fn bootstrap_receipt_cleanup_counts_towards_next_function() {
+    let steps = "fn a
+failures 1
+do drop 3
+fn b
+let 1 copy try_clause 0 1 2 : unit
+";
+    assert_eq!(panic_step(steps, 1, 6, (1 << 32) | 2), Ok(("b", 0)));
+    for (reason, data) in [(6, 2), (6, (1 << 32) | 3), (5, 0)] {
+        assert_eq!(
+            panic_step(steps, 1, reason, data).unwrap_err(),
+            "wrong panic reason for step"
+        );
+    }
 }
 
 /// The limits and the arguments: numbers, or one text.

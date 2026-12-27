@@ -435,7 +435,7 @@ fn itself() -> ExitCode {
 #[cfg(feature = "cli")]
 fn compile(compiler: &Compiler, files: &[(&str, &str)]) -> Option<(String, String)> {
     let start = Instant::now();
-    let answer = compiler.check(files);
+    let answer = compiler.check_self(files);
     if !answer.lines.starts_with("checked") {
         eprintln!("{}", answer.lines);
         return None;

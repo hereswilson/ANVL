@@ -4,6 +4,8 @@ mod launch;
 #[cfg(all(test, windows, anvl_native_sdk))]
 #[path = "conformance/launch.rs"]
 mod launch_tests;
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+pub(super) mod llvm_session;
 mod native_release;
 pub use native_release::save_native_release;
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
@@ -39,11 +41,19 @@ const HEAP_MAX: usize = 65_536;
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 // Record only staged files. An installed worker needs an empty working
 // directory and should not pay for unlinking compiler intermediates.
-struct Directory(PathBuf, smallvec::SmallVec<[&'static str; 4]>);
+struct Directory(
+    PathBuf,
+    smallvec::SmallVec<[&'static str; 4]>,
+    // A single launch may grant its AppContainer access to this directory.
+    #[cfg(windows)] std::sync::Mutex<()>,
+);
 impl Directory {
-    fn create() -> Result<Self, NativeError> {
+    fn empty() -> Result<Self, NativeError> {
         let base = std::env::temp_dir().canonicalize().map_err(io_error)?;
-        let directory = Self::reserve(&base, &SEQUENCE)?;
+        Self::reserve(&base, &SEQUENCE)
+    }
+    fn create() -> Result<Self, NativeError> {
+        let directory = Self::empty()?;
         // Freshly linked and packaged workers use the same AppContainer launcher.
         #[cfg(all(windows, anvl_native_sdk))]
         let directory = {
@@ -73,7 +83,14 @@ impl Directory {
             #[cfg(not(unix))]
             let created = fs::create_dir(&dir);
             match created {
-                Ok(()) => return Ok(Self(dir, smallvec::SmallVec::new())),
+                Ok(()) => {
+                    return Ok(Self(
+                        dir,
+                        smallvec::SmallVec::new(),
+                        #[cfg(windows)]
+                        std::sync::Mutex::new(()),
+                    ));
+                }
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
                 Err(e) => return Err(io_error(e)),
             }
@@ -82,17 +99,42 @@ impl Directory {
             "native staging names exhausted".into(),
         ))
     }
+    // Copy only the linked image bytes. Neither a hard link nor an ACL
+    // copied from another run would give this launch a private ACL target.
+    #[cfg(windows)]
+    fn copy_worker(&mut self, source: &Path) -> Result<PathBuf, NativeError> {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_READ: u32 = 1;
+        let file = OpenOptions::new()
+            .read(true)
+            .share_mode(FILE_SHARE_READ)
+            .open(source)
+            .map_err(io_error)?;
+        let metadata = file.metadata().map_err(io_error)?;
+        if !metadata.is_file() || metadata.len() == 0 {
+            return Err(NativeError::Invalid("linked worker image"));
+        }
+        let path = self.0.join("program.exe");
+        let mut output = fs::File::create_new(&path).map_err(io_error)?;
+        self.1.push("program.exe");
+        let size = metadata.len();
+        if std::io::copy(&mut file.take(size), &mut output).map_err(io_error)? != size {
+            return Err(NativeError::Invalid("short worker image"));
+        }
+        Ok(path)
+    }
     fn stage(&mut self, name: &'static str) -> PathBuf {
         self.1.push(name);
         self.0.join(name)
     }
     fn write(&mut self, name: &'static str, bytes: &[u8]) -> Result<PathBuf, NativeError> {
-        let path = self.stage(name);
+        let path = self.0.join(name);
         let mut f = OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&path)
             .map_err(io_error)?;
+        self.1.push(name);
         f.write_all(bytes).map_err(io_error)?;
         Ok(path)
     }
@@ -146,18 +188,63 @@ pub(super) fn llvm_object_checked(
     opt: Optimization,
     stream: Option<&LoweredProgram>,
 ) -> Result<Vec<u8>, NativeError> {
+    prepare_llvm(&llvm_sdk(target)?, target, ir, opt, stream)?.finish(stream)
+}
+
+struct LlvmBuild {
+    command: Command,
+    directory: Directory,
+    source: PathBuf,
+    object: PathBuf,
+}
+
+fn llvm_sdk(target: Target) -> Result<crate::dev_sdk::Sdk, NativeError> {
     RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
-    let sdk =
-        crate::dev_sdk::Sdk::admit(target.triple(), Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")))
-            .map_err(NativeError::Sdk)?;
-    let compiler = sdk
-        .llvm_compiler()
-        .map_err(|e| NativeError::Sdk(format!("LLVM SDK unavailable: {e}")))?;
+    admit_sdk(target)
+}
+
+fn admit_sdk(target: Target) -> Result<crate::dev_sdk::Sdk, NativeError> {
+    crate::dev_sdk::Sdk::admit(target.triple(), Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")))
+        .map_err(NativeError::Sdk)
+}
+
+fn checked_compiler(sdk: &crate::dev_sdk::Sdk) -> Result<PathBuf, NativeError> {
+    sdk.llvm_compiler()
+        .map_err(|e| NativeError::Sdk(format!("LLVM SDK unavailable: {e}")))
+}
+
+fn prepare_llvm(
+    sdk: &crate::dev_sdk::Sdk,
+    target: Target,
+    ir: &str,
+    opt: Optimization,
+    stream: Option<&LoweredProgram>,
+) -> Result<LlvmBuild, NativeError> {
+    let compiler = checked_compiler(sdk)?;
     let mut directory = Directory::create()?;
     let source = directory.write("module.ll", ir.as_bytes())?;
     let object = directory.stage("module.o");
+    let mut command = llvm_command(target, compiler, opt, stream.is_some())?;
+    command.current_dir(&directory.0);
+    if stream.is_some() {
+        directory.stage("module.su");
+    }
+    Ok(LlvmBuild {
+        command,
+        directory,
+        source,
+        object,
+    })
+}
+
+fn llvm_command(
+    target: Target,
+    compiler: PathBuf,
+    opt: Optimization,
+    stream: bool,
+) -> Result<Command, NativeError> {
     let mut command = Command::new(compiler);
-    command.env_clear().current_dir(&directory.0);
+    command.env_clear();
     if target == Target::WindowsX64V2 {
         command
             .env(
@@ -166,11 +253,10 @@ pub(super) fn llvm_object_checked(
             )
             .arg("-mno-incremental-linker-compatible");
     }
-    if stream.is_some() {
-        directory.stage("module.su");
+    if stream {
         command.args(["-fstack-usage", "-mno-red-zone"]);
     }
-    let result = command
+    command
         .args([
             "--no-default-config",
             "-x",
@@ -183,26 +269,39 @@ pub(super) fn llvm_object_checked(
         .arg(match opt {
             Optimization::None => "-O0",
             Optimization::Speed => "-O2",
-        })
-        .arg(source)
-        .arg("-o")
-        .arg(&object)
-        .output()
-        .map_err(io_error)?;
-    if !result.status.success() {
-        return Err(NativeError::Codegen(
-            String::from_utf8_lossy(&result.stderr)
-                .chars()
-                .take(2048)
-                .collect(),
-        ));
+        });
+    Ok(command)
+}
+
+impl LlvmBuild {
+    fn finish(self, stream: Option<&LoweredProgram>) -> Result<Vec<u8>, NativeError> {
+        let Self {
+            mut command,
+            directory,
+            source,
+            object,
+        } = self;
+        let result = command
+            .arg(source)
+            .arg("-o")
+            .arg(&object)
+            .output()
+            .map_err(io_error)?;
+        if !result.status.success() {
+            return Err(NativeError::Codegen(
+                String::from_utf8_lossy(&result.stderr)
+                    .chars()
+                    .take(2048)
+                    .collect(),
+            ));
+        }
+        let bytes = fs::read(object).map_err(io_error)?;
+        if let Some(program) = stream {
+            let usage = fs::read_to_string(directory.0.join("module.su")).map_err(io_error)?;
+            llvm::streaming::check_stack(program, &usage, &bytes)?;
+        }
+        Ok(bytes)
     }
-    let bytes = fs::read(object).map_err(io_error)?;
-    if let Some(program) = stream {
-        let usage = fs::read_to_string(directory.0.join("module.su")).map_err(io_error)?;
-        llvm::streaming::check_stack(program, &usage, &bytes)?;
-    }
-    Ok(bytes)
 }
 
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
@@ -225,7 +324,168 @@ pub(super) struct SavedLink {
     inputs: Option<LinkInputs>,
     object: Vec<u8>,
     worker: Option<Vec<u8>>,
+    run_pin: Option<[u8; 32]>,
     pub(super) reused: bool,
+    pub(super) llvm: Option<llvm_session::Entry>,
+}
+
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+impl SavedLink {
+    pub(super) fn retain_llvm(
+        mut self: Box<Self>,
+        entry: Option<llvm_session::Entry>,
+    ) -> Option<Box<Self>> {
+        // A verified hit must be able to compare the freshly linked image too.
+        self.inputs.as_ref()?;
+        self.run_pin?;
+        self.worker.as_ref()?;
+        self.llvm = Some(entry?);
+        Some(self)
+    }
+
+    fn prepare_run(&mut self, linked: &mut LinkedProgram<'_>) -> Result<(), NativeError> {
+        let executable = &linked.executable;
+        use sha2::{Digest, Sha256};
+        const MISMATCH: NativeError = NativeError::Invalid("session link mismatch");
+        if self.reused {
+            let bytes = self.worker.as_deref().ok_or(MISMATCH)?;
+            if self.run_pin != Some(Sha256::digest(bytes).into()) {
+                return Err(MISMATCH);
+            }
+            let mut file = fs::File::create_new(executable).map_err(io_error)?;
+            linked.directory.1.push("program.exe");
+            file.write_all(bytes).map_err(io_error)?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                file.set_permissions(fs::Permissions::from_mode(0o700))
+                    .map_err(io_error)?;
+            }
+            return Ok(());
+        }
+
+        // Snapshot the pinned linker's fresh output before launching. The
+        // existing image bound limits retention, not ordinary execution.
+        let mut file = fs::File::open(executable).map_err(io_error)?;
+        let size = file.metadata().map_err(io_error)?.len();
+        if size == 0 || size > package::MAX_IMAGE as u64 {
+            return if self.worker.is_some() {
+                Err(MISMATCH)
+            } else {
+                Ok(())
+            };
+        }
+        let mut bytes = vec![0; size as usize];
+        file.read_exact(&mut bytes).map_err(io_error)?;
+        if file.read(&mut [0]).map_err(io_error)? != 0 {
+            return Err(MISMATCH);
+        }
+        let pin: [u8; 32] = Sha256::digest(&bytes).into();
+        if let Some(expected) = &self.worker {
+            if expected != &bytes || self.run_pin != Some(pin) {
+                return Err(MISMATCH);
+            }
+        } else {
+            self.worker = Some(bytes);
+            self.run_pin = Some(pin);
+        }
+        Ok(())
+    }
+}
+
+// An admission belongs to one request, never to the retained generation.
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+pub(super) struct SessionLink {
+    prior: Option<Box<SavedLink>>,
+    llvm: Option<LinkSdk>,
+}
+
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+impl From<Option<Box<SavedLink>>> for SessionLink {
+    fn from(prior: Option<Box<SavedLink>>) -> Self {
+        Self { prior, llvm: None }
+    }
+}
+
+#[derive(Clone)]
+struct LinkSdk {
+    sdk: crate::dev_sdk::Sdk,
+    compiler_pending: bool,
+}
+
+impl From<&crate::dev_sdk::Sdk> for LinkSdk {
+    fn from(sdk: &crate::dev_sdk::Sdk) -> Self {
+        Self {
+            sdk: sdk.clone(),
+            compiler_pending: false,
+        }
+    }
+}
+
+impl LinkSdk {
+    fn authenticate(&self, workers: NonZeroUsize) -> Result<(), NativeError> {
+        if self.compiler_pending {
+            checked_compiler(&self.sdk)?;
+        }
+        self.sdk
+            .check_link_inputs_with_workers(workers.get())
+            .map_err(NativeError::Sdk)
+    }
+}
+
+// A child can overlap either a real link or the full SDK check on a run hit.
+type WorkWindow = std::ops::Range<Instant>;
+struct LinkHit<T> {
+    pending: T,
+    directory: Directory,
+    executable: PathBuf,
+    staging_time: Duration,
+    checked: WorkWindow,
+}
+
+fn prepare_link_hit<T>(
+    sdk: impl Into<LinkSdk>,
+    workers: NonZeroUsize,
+    gate_on_hit: bool,
+    prepare: impl FnOnce(&Directory, &Path) -> T,
+) -> Result<LinkHit<T>, NativeError> {
+    let sdk = sdk.into();
+    let authenticate = || {
+        let start = Instant::now();
+        sdk.authenticate(workers)?;
+        Ok::<_, NativeError>(start..Instant::now())
+    };
+    let checked = if gate_on_hit {
+        None
+    } else {
+        Some(authenticate()?)
+    };
+    let start = Instant::now();
+    let directory = if gate_on_hit {
+        Directory::create()
+    } else {
+        Directory::empty()
+    };
+    // Defer any staging error until after SDK verification. The tuple drops
+    // in field order, joining the gated task before removing its directory.
+    let staged = directory.map(|directory| {
+        let executable = directory.0.join("program.exe");
+        let staging = start.elapsed();
+        let pending = prepare(&directory, &executable);
+        (pending, directory, executable, staging)
+    });
+    let checked = match checked {
+        Some(window) => window,
+        None => authenticate()?,
+    };
+    let (pending, directory, executable, staging_time) = staged?;
+    Ok(LinkHit {
+        pending,
+        directory,
+        executable,
+        staging_time,
+        checked,
+    })
 }
 
 pub struct LinkedProgram<'a> {
@@ -294,14 +554,101 @@ impl<'a> Artifact<'a> {
         verify: bool,
         report: impl Fn(&str, Duration),
     ) -> Result<Box<SavedLink>, NativeError> {
-        let mut saved = prior.unwrap_or_default();
+        let prior = prior.filter(|link| link.run_pin.is_none());
+        let (linked, mut saved, (), _) =
+            self.link_session(workers, prior, verify, &report, |_, _, _, _| ())?;
+        let start = Instant::now();
+        linked.save_dev(source, output, Some(&mut saved))?;
+        report("native packaging", start.elapsed());
+        Ok(saved)
+    }
+
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub(super) fn run_session(
+        self,
+        workers: NonZeroUsize,
+        input: &MachineInput,
+        prior: impl Into<SessionLink>,
+        verify: bool,
+        report: impl Fn(&str, Duration),
+    ) -> Result<(Execution, Box<SavedLink>), NativeError> {
+        let mut prior = prior.into();
+        prior.prior = prior.prior.filter(|link| link.run_pin.is_some());
+        // Preserve the serial fallback for an unexpected link-input miss.
+        #[cfg(windows)]
+        let overlap = prior.prior.is_none() || verify;
+        // Bind pending after linked so image errors cancel and join the
+        // gated launcher before its directory is removed.
+        #[cfg(windows)]
+        let (mut linked, mut saved, pending, window) = self.link_session(
+            workers,
+            prior,
+            verify,
+            &report,
+            |dir, exe, contract, hit| {
+                (overlap || hit).then(|| launch::Pending::start(dir, exe, contract))
+            },
+        )?;
+        #[cfg(not(windows))]
+        let (mut linked, mut saved, (), _) =
+            self.link_session(workers, prior, verify, &report, |_, _, _, _| ())?;
+        let start = Instant::now();
+        saved.prepare_run(&mut linked)?;
+        let image_end = Instant::now();
+        let image_time = image_end - start;
+        report("native worker image", image_time);
+        #[cfg(windows)]
+        let execution = if let Some(pending) = pending {
+            let mut work_overlap = Duration::ZERO;
+            let mut image_overlap = Duration::ZERO;
+            // Delay both launch errors and release until input admission.
+            let execution = linked.run_ordinary(input, || {
+                let worker = pending?.finish()?;
+                work_overlap = window
+                    .end
+                    .saturating_duration_since(worker.started.max(window.start));
+                image_overlap = image_end
+                    .saturating_duration_since(worker.started)
+                    .min(image_time);
+                Ok(worker)
+            })?;
+            if saved.reused {
+                report("native SDK child overlap", work_overlap);
+            } else {
+                report("native link child overlap", work_overlap);
+            }
+            report("native worker image child overlap", image_overlap);
+            execution
+        } else {
+            linked.execute_ordinary(input)?
+        };
+        #[cfg(not(windows))]
+        let execution = linked.execute_ordinary(input)?;
+        report("native child", execution.wall_time);
+        report("native kernel", execution.kernel_time);
+        Ok((execution, saved))
+    }
+
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    fn link_session<T>(
+        self,
+        workers: NonZeroUsize,
+        prior: impl Into<SessionLink>,
+        verify: bool,
+        report: impl Fn(&str, Duration),
+        prepare: impl FnOnce(&Directory, &Path, [u8; 32], bool) -> T,
+    ) -> Result<(LinkedProgram<'a>, Box<SavedLink>, T, WorkWindow), NativeError> {
+        let request = prior.into();
+        let mut saved = request.prior.unwrap_or_default();
         // Only the full embedded dev runtime is reachable here. Its bytes and
-        // the linker pin are fixed for this process. Recheck every pin first.
-        let (linked, (), _) = self.link_using(
+        // the linker pin are fixed for this process. A provisional match
+        // cannot be used until all the SDK pins are checked again.
+        let (linked, pending, window) = self.link_using(
             workers,
             self.dev_runtime()?,
             false,
-            |_, _| (),
+            request.llvm,
+            |dir, exe, hit| prepare(dir, exe, self.contract, hit),
             |sdk, command| {
                 let inputs = std::env::current_dir().ok().map(|cwd| LinkInputs {
                     target: self.program.target(),
@@ -319,20 +666,20 @@ impl<'a> Artifact<'a> {
                 });
                 if inputs.is_none() || saved.inputs != inputs || saved.object != self.object {
                     saved.worker = None;
+                    saved.run_pin = None;
                 }
                 saved.inputs = inputs;
                 saved.reused = !verify && saved.worker.is_some();
-                saved.reused
+                saved
+                    .reused
+                    .then_some(cfg!(windows) && saved.run_pin.is_some())
             },
         )?;
         report("native SDK verification", linked.sdk_time);
         report("native staging", linked.staging_time);
         report("native link", linked.link_time);
-        let start = Instant::now();
-        linked.save_dev(source, output, Some(&mut saved))?;
-        report("native packaging", start.elapsed());
         saved.object = self.object;
-        Ok(saved)
+        Ok((linked, saved, pending, window))
     }
 
     fn link_prepared<T>(
@@ -342,7 +689,15 @@ impl<'a> Artifact<'a> {
         release: bool,
         prepare: impl FnOnce(&Directory, &Path) -> T,
     ) -> Result<(LinkedProgram<'a>, T, Instant), NativeError> {
-        self.link_using(workers, runtime, release, prepare, |_, _| false)
+        self.link_using(
+            workers,
+            runtime,
+            release,
+            None,
+            |dir, exe, _| prepare(dir, exe),
+            |_, _| None,
+        )
+        .map(|(linked, pending, window)| (linked, pending, window.end))
     }
 
     fn link_using<T>(
@@ -350,21 +705,60 @@ impl<'a> Artifact<'a> {
         workers: NonZeroUsize,
         runtime: &[u8],
         release: bool,
-        prepare: impl FnOnce(&Directory, &Path) -> T,
-        reuse: impl FnOnce(&crate::dev_sdk::Sdk, &Command) -> bool,
-    ) -> Result<(LinkedProgram<'a>, T, Instant), NativeError> {
+        snapshot: Option<LinkSdk>,
+        prepare: impl FnOnce(&Directory, &Path, bool) -> T,
+        reuse: impl FnOnce(&crate::dev_sdk::Sdk, &Command) -> Option<bool>,
+    ) -> Result<(LinkedProgram<'a>, T, WorkWindow), NativeError> {
         let target = self.program.target();
         if target != host_target()? {
             return Err(NativeError::Unsupported("cross-target execution"));
         }
         let sdk_started = Instant::now();
-        let sdk = crate::dev_sdk::Sdk::admit(
-            target.triple(),
-            Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")),
-        )
-        .map_err(NativeError::Sdk)?;
-        sdk.check_link_inputs_with_workers(workers.get())
-            .map_err(NativeError::Sdk)?;
+        let auth = match snapshot {
+            Some(auth) if auth.sdk.target == target.triple() => auth,
+            Some(_) => return Err(NativeError::Invalid("session SDK target")),
+            None => LinkSdk {
+                sdk: admit_sdk(target)?,
+                compiler_pending: false,
+            },
+        };
+        let sdk = &auth.sdk;
+        let admission = sdk_started.elapsed();
+        let mut command = Command::new(sdk.linker.path());
+        command.env_clear();
+        let windows = target == Target::WindowsX64V2;
+        let root = if windows {
+            std::env::var_os("SystemRoot")
+        } else {
+            None
+        };
+        if let Some(root) = &root {
+            command.env("SystemRoot", root);
+        }
+        // The embedded flags, SDK inputs and captured environment determine
+        // a possible hit. A missing SystemRoot still fails after pins and staging.
+        if (!windows || root.is_some())
+            && let Some(gate_on_hit) = reuse(sdk, &command)
+        {
+            let hit = prepare_link_hit(auth, workers, gate_on_hit, |dir, exe| {
+                prepare(dir, exe, true)
+            })?;
+            let linked = LinkedProgram {
+                program: self.program,
+                #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+                minimal: false,
+                contract: self.contract,
+                site_starts: self.site_starts.clone(),
+                directory: hit.directory,
+                executable: hit.executable,
+                sdk_time: admission + (hit.checked.end - hit.checked.start),
+                staging_time: hit.staging_time,
+                link_time: Duration::ZERO,
+            };
+            return Ok((linked, hit.pending, hit.checked));
+        }
+        // Even after an object hit, a changed linker input requires a real link.
+        auth.authenticate(workers)?;
         let sdk_time = sdk_started.elapsed();
         let staging_started = Instant::now();
         let mut directory = Directory::create()?;
@@ -376,8 +770,6 @@ impl<'a> Artifact<'a> {
             .map(|worker| directory.write("start.o", worker.start))
             .transpose()?;
         let staging_time = staging_started.elapsed();
-        let mut command = Command::new(sdk.linker.path());
-        command.env_clear();
         if let Some(start) = start {
             // Retain the pinned ELF flags, replacing only CRT objects and
             // archives. Undefined references must still fail the link.
@@ -386,11 +778,10 @@ impl<'a> Artifact<'a> {
         } else {
             command.args(sdk.link_args(!release));
         }
-        if target == Target::WindowsX64V2 {
-            command.env(
-                "SystemRoot",
-                std::env::var_os("SystemRoot").ok_or(NativeError::Invalid("SystemRoot"))?,
-            );
+        if windows {
+            if root.is_none() {
+                return Err(NativeError::Invalid("SystemRoot"));
+            }
             command
                 .arg(format!("/threads:{}", workers.get()))
                 .arg(format!("/out:{}", executable.display()));
@@ -411,28 +802,21 @@ impl<'a> Artifact<'a> {
             command.args(&sdk.link_after);
         }
         // Dropped before the directory on every linker error.
-        let pending = prepare(&directory, &executable);
+        let pending = prepare(&directory, &executable, false);
         let started = Instant::now();
-        // Only session packaging can consume a memory-only worker. Execution
-        // and release callers always invoke the linker and require its file.
-        let finished = if reuse(&sdk, &command) {
-            started
-        } else {
-            let result = command.output().map_err(io_error)?;
-            let finished = Instant::now();
-            if !result.status.success() {
-                return Err(NativeError::Link(
-                    String::from_utf8_lossy(&result.stderr)
-                        .chars()
-                        .take(4096)
-                        .collect(),
-                ));
-            }
-            if !executable.is_file() {
-                return Err(NativeError::Protocol("linker produced no executable"));
-            }
-            finished
-        };
+        let result = command.output().map_err(io_error)?;
+        let finished = Instant::now();
+        if !result.status.success() {
+            return Err(NativeError::Link(
+                String::from_utf8_lossy(&result.stderr)
+                    .chars()
+                    .take(4096)
+                    .collect(),
+            ));
+        }
+        if !executable.is_file() {
+            return Err(NativeError::Protocol("linker produced no executable"));
+        }
         let link_time = finished - started;
         let linked = LinkedProgram {
             program: self.program,
@@ -446,7 +830,7 @@ impl<'a> Artifact<'a> {
             staging_time,
             link_time,
         };
-        Ok((linked, pending, finished))
+        Ok((linked, pending, started..finished))
     }
 }
 struct Running(Child);
@@ -499,7 +883,7 @@ impl Drop for ProfileCleanup {
         if self.completed {
             return;
         }
-        let _ = Command::new(&self.launcher)
+        let _cleanup = Command::new(&self.launcher)
             .arg("--cleanup")
             .arg(&self.nonce)
             .stdin(Stdio::null())
@@ -507,6 +891,8 @@ impl Drop for ProfileCleanup {
             .stderr(Stdio::null())
             .creation_flags(0x08000000)
             .status();
+        #[cfg(all(test, anvl_native_sdk))]
+        launch_tests::CLEANUP.set(Some(_cleanup.is_ok_and(|status| status.success())));
     }
 }
 fn nonce() -> [u8; 16] {
@@ -606,9 +992,7 @@ impl LinkedProgram<'_> {
     /// Ordinary CLI only. An eligible run omits allocation events; use execute
     /// for comparisons, replay and any consumer requiring a complete transcript.
     pub fn execute_ordinary(&self, input: &MachineInput) -> Result<Execution, NativeError> {
-        self.run_ordinary(input, || {
-            Worker::launch(&self.directory, &self.executable, self.contract, false)
-        })
+        self.execute_linked(input, true)
     }
 
     fn run_ordinary(
@@ -650,9 +1034,34 @@ impl LinkedProgram<'_> {
     }
 
     pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
-        self.execute_worker(input, || {
+        self.execute_linked(input, false)
+    }
+
+    fn execute_linked(
+        &self,
+        input: &MachineInput,
+        ordinary: bool,
+    ) -> Result<Execution, NativeError> {
+        // Keep the original lease or the private copy through reaping and
+        // profile cleanup, even on failure. Never wait for another launch.
+        #[cfg(windows)]
+        let lease = self.directory.2.try_lock();
+        #[cfg(windows)]
+        let mut private = None;
+        let launch = || {
+            #[cfg(windows)]
+            if lease.is_err() {
+                let dir = private.insert(Directory::create()?);
+                let exe = dir.copy_worker(&self.executable)?;
+                return Worker::launch(dir, &exe, self.contract, false);
+            }
             Worker::launch(&self.directory, &self.executable, self.contract, false)
-        })
+        };
+        if ordinary {
+            self.run_ordinary(input, launch)
+        } else {
+            self.execute_worker(input, launch)
+        }
     }
 }
 impl WorkerContract for LinkedProgram<'_> {
@@ -723,6 +1132,8 @@ impl Worker {
         contract: [u8; 32],
         prewarm: bool,
     ) -> Result<Self, NativeError> {
+        #[cfg(all(test, windows, anvl_native_sdk))]
+        launch_tests::before_launch(directory);
         Self::launch_inner(
             &directory.0,
             executable,
@@ -748,8 +1159,8 @@ impl Worker {
         let mut profile_cleanup = ProfileCleanup {
             launcher: directory.join("launcher.exe"),
             nonce: hex(&nonce),
-            // No profile can exist before the one-shot release.
-            completed: gate.is_some(),
+            // Arm only when the launcher can create a profile.
+            completed: true,
         };
         #[cfg(windows)]
         let mut command = {
@@ -812,6 +1223,10 @@ impl Worker {
         let started = Instant::now();
         let deadline = started + TIMEOUT;
         let child = Running(command.spawn().map_err(io_error)?);
+        #[cfg(windows)]
+        if gate.is_none() {
+            profile_cleanup.completed = false;
+        }
         #[cfg(not(target_os = "linux"))]
         let mut child = child;
         drop(command); // Close the parent's copies of the child endpoints.

@@ -18,6 +18,84 @@ All six run with the experimental ANVL LLVM backend on x86-64 Windows
 and Ubuntu. The n-body, text scanning, hash counting and binary tree
 workloads are still proposals.
 
+## Common task comparisons
+
+These optional checks follow the [common task research](../../../research/feature-comparison-and-prospects-2026.md#common-task-research).
+They leave the six kernels, goals and ratios unchanged. Only the decimal
+task below has a driver here. The other comparisons are proposed controls.
+
+### Parse unsigned decimal rows
+
+From this directory, use Python 3.11+, a freshly built native-capable ANVL
+CLI and an empty work directory. This uses the same Cranelift development
+build flags as `anvl-dev`. On Windows give the output an `.exe` suffix.
+
+```bash
+set -e
+ANVL=/absolute/path/to/anvl
+work=/absolute/path/to/empty-work
+python3 -B -m unittest test_parse_decimal
+"$ANVL" build parse_decimal.anvl --native --native-opt none -o "$work/parse_decimal"
+python3 -B parse_decimal.py --anvl-exe "$work/parse_decimal" --repeat 5
+```
+
+Omit `--repeat` for correctness alone. [The driver](parse_decimal.py) writes
+regular UTF-8 files and invokes the package with `--unwrap --input FILE`.
+[ANVL](parse_decimal.anvl) reads one or more LF-terminated rows of ASCII
+digits. Leading zeros are allowed. Each value and the sum must fit in
+`u64`. The full file repeats `0\n7\n42\n1000\n12345678\n4294967295\n`
+2,048 times. Each 32-byte block sums to 4,307,314,022. Expect 65,536 bytes,
+12,288 rows and a sum of 8,821,379,117,056. The [tests](test_parse_decimal.py)
+also check these answers with Python integers.
+
+Check the exit code and both streams on every launch. Success prints
+`Totals { count: 12288, sum: 8821379117056 }` plus LF for the full input.
+Failure exits 1 with empty stdout and the exact error on stderr. Check
+empty input, a blank row, a plus sign, CRLF, embedded NUL, a non-ASCII digit,
+missing final LF, overflow and a malformed last byte. Offsets start at zero.
+Value overflow points to the offending digit, sum overflow to the LF and
+missing LF to end of input. A panic cannot satisfy a rejection check.
+
+Only after all controls and one correct full launch does the driver collect
+repeats. JSON includes package and input hashes and individual whole-launch
+seconds from `bench.measure`. This includes source rechecking, file input,
+worker isolation and output through exit. Fixture creation and the initial
+build are outside the samples. Measure parser-only cost separately inside
+each implementation before drawing conclusions about parsing speed.
+
+### Controls for later comparisons
+
+- **Blood workloads.** For the Arm Linux comparison with Rust, C, .NET
+  NativeAOT and AArch64 assembly, match hardware, input bytes, errors,
+  outputs and timing boundaries. Report checked parsing separately from
+  padded, sentinel or unsafe variants. For `u64` sorting check all keys,
+  including duplicates and extrema, against a separately sorted list.
+  For CSV, group `a,2`, `b,0`, `a,3` and require sums 5 and 0, then spoil the
+  last row. Agree on duplicate keys, numbers and serialized bytes before
+  timing JSON parsing and writing. Defer HTTP pending network approval.
+  For keep-alive, separate connection setup and match request counts,
+  concurrency, response bodies and errors.
+- **Zerolang relaxed SIMD.** A trap proof with an opaque multiply-add
+  leaves the value open. Check binary32 `(1 + 2^-13) × (1 - 2^-13) - 1`.
+  The exact product is `1 - 2^-26`. Fusing gives `-2^-26`, while rounding
+  the product to 1 first gives `+0`. Under the relaxed contract accept
+  both outcomes and reject `+2^-26`. Keep ANVL's exact checks.
+- **Bandage change reports.** Give two modules a function named `parse`,
+  test only one and add then remove an import cycle. Check diff-only
+  findings, cycles and test reach against resolved calls and a clean test
+  run. Bandage reports missing 884 of 1,237 items the Blood compiler
+  marked dead. Name-based findings are advisory. Always run the tests.
+- **Service requirements.** Add a service call to a leaf, then remove it.
+  Track the requirement through an unchanged helper to the Blood root.
+  In ANVL check declared effects and host grants separately. Require denial
+  without a grant and check that the repaired graph drops the requirement.
+- **Mutation edits.** Change a local counter from 4 to 5, then move the
+  update into a helper. Compare Blood local reassignment, plain `mut`
+  arguments and implicit mutable dot receivers with ANVL `let`, `var` and
+  explicit `inout`. Omit and restore the plain-call marker. Count changed
+  sites, unrelated diagnostics and errors left after repair. Check the
+  caller's final value each time the program succeeds.
+
 ## Compiler workload
 
 From the repository root, point `--anvl` at a freshly built Rust bootstrap CLI.

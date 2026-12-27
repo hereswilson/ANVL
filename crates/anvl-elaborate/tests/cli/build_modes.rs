@@ -198,6 +198,11 @@ fn worker_modes_and_legacy_builds_keep_checked_arithmetic() {
             &["--native", "--native-opt", "none"],
             b"ANVL.package.v3!\x01",
         ),
+        #[cfg(anvl_release_launcher)]
+        (
+            &["--native", "--native-opt", "none", "--release"],
+            b"ANVL.release.v4!\x01",
+        ),
         #[cfg(all(anvl_release_launcher, anvl_llvm_sdk))]
         (&["--mode", "isolated-release"], b"ANVL.release.v4!\x01"),
         #[cfg(all(anvl_release_launcher, anvl_llvm_sdk))]
@@ -210,11 +215,24 @@ fn worker_modes_and_legacy_builds_keep_checked_arithmetic() {
         assert!(out.status.success(), "{flags:?} {out:?}");
         let image = fs::read(&app).unwrap();
         assert!(image.windows(slot.len()).any(|s| s == slot), "{flags:?}");
+        for fragment in [CHECKED, "usage: anvl check FILE.anvl"] {
+            assert_eq!(
+                image
+                    .windows(fragment.len())
+                    .any(|s| s == fragment.as_bytes()),
+                slot == b"ANVL.package.v3!\x01",
+                "{flags:?}: {fragment}"
+            );
+        }
         drop(image);
         run(&app, &["254"], "255\n");
         rejected(
             Command::new(&app).arg("255").output().unwrap(),
             "program panicked: Overflow",
+        );
+        rejected(
+            Command::new(&app).arg("256").output().unwrap(),
+            "argument admission failed: TypeMismatch",
         );
         fs::remove_file(&app).unwrap();
     }

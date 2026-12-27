@@ -3,13 +3,13 @@
 use super::*;
 use std::sync::mpsc;
 
-struct Pending {
+pub(super) struct Pending {
     gate: Option<mpsc::Sender<()>>,
     task: Option<thread::JoinHandle<Result<Worker, NativeError>>>,
 }
 
 impl Pending {
-    fn start(
+    pub(super) fn start(
         directory: &Directory,
         executable: &Path,
         contract: [u8; 32],
@@ -26,7 +26,7 @@ impl Pending {
         })
     }
 
-    fn finish(mut self) -> Result<Worker, NativeError> {
+    pub(super) fn finish(mut self) -> Result<Worker, NativeError> {
         // A disconnected receiver has a more specific spawn/timeout error.
         let _ = self.gate.take().unwrap().send(());
         self.task

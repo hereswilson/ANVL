@@ -41,7 +41,7 @@ impl Plan {
                     c.predicate,
                     Predicate::InBounds { .. }
                         | Predicate::BinaryFits {
-                            operation: B::Add,
+                            operation: B::Add | B::Multiply,
                             ..
                         }
                 )
@@ -84,6 +84,24 @@ impl Plan {
                     left,
                     right,
                 } if g.constant(right) == Some(1) => (left, u64::MAX - 1),
+                Predicate::BinaryFits {
+                    operation: op @ (B::Add | B::Multiply),
+                    left,
+                    right,
+                } if check != 0
+                    && f.types[left as usize].and_then(Ty::scalar_kind)
+                        == Some(ScalarType::Usize) =>
+                {
+                    let (row, stride, col) = if op == B::Multiply {
+                        (left, right, None)
+                    } else if let Some((row, stride)) = g.local_binary(b, left, B::Multiply) {
+                        (row, stride, Some(right))
+                    } else {
+                        continue;
+                    };
+                    plan.0[check as usize] = g.flat_fits(b, row, stride, col, check);
+                    continue;
+                }
                 _ => continue,
             };
             if f.types[r as usize].and_then(Ty::scalar_kind) == Some(ScalarType::Usize) {
@@ -103,24 +121,30 @@ impl Graph<'_> {
         }
     }
 
-    // Recognize only a checked unit increment in this block, allowing
-    // one assignment copy. A different stride could skip the reset.
-    fn prior_index(&self, b: usize, r: Reg) -> Option<Reg> {
-        let add = match self.defs[r as usize] {
+    // Follow the single copy that lowering may insert on a success edge.
+    // Both the copy and the arithmetic must be local to this block.
+    fn local_binary(&self, b: usize, r: Reg, op: B) -> Option<(Reg, Reg)> {
+        let value = match self.defs[r as usize] {
             Def::Operation(owner, Op::Copy { source, .. }) if owner == b => *source,
             _ => r,
         };
-        match self.defs[add as usize] {
+        match self.defs[value as usize] {
             Def::Operation(
                 owner,
                 Op::Primitive {
-                    primitive: Primitive::Binary(B::Add),
+                    primitive: Primitive::Binary(found),
                     arguments,
                     ..
                 },
-            ) if owner == b && self.constant(arguments[1]) == Some(1) => Some(arguments[0]),
+            ) if owner == b && *found == op => Some((arguments[0], arguments[1])),
             _ => None,
         }
+    }
+
+    // A different stride could skip the reset.
+    fn prior_index(&self, b: usize, r: Reg) -> Option<Reg> {
+        let (old, step) = self.local_binary(b, r, B::Add)?;
+        (self.constant(step) == Some(1)).then_some(old)
     }
 
     // Substitute exactly one incoming argument for a block parameter. Never
@@ -134,6 +158,86 @@ impl Graph<'_> {
             Def::Missing => None,
             _ => Some(r),
         }
+    }
+
+    // row < rows implies row*stride <= rows*stride. With col < stride,
+    // row*stride + col < rows*stride too. This proves no array capacity.
+    // Trace each operand back along the same edge. Replace row with its
+    // strict upper bound once, and discharge col only against this stride.
+    fn flat_fits(
+        &self,
+        start: usize,
+        row: Reg,
+        stride: Reg,
+        col: Option<Reg>,
+        check: CheckId,
+    ) -> bool {
+        let mut todo = vec![(start, row, stride, col, false)];
+        let mut seen = std::collections::BTreeSet::new();
+        let mut fuel = 256;
+        while let Some((b, r, s, c, bounded)) = todo.pop() {
+            if !seen.insert((b, r, s, c, bounded)) {
+                continue;
+            }
+            if b == 0 || self.incoming[b].is_empty() {
+                return false;
+            }
+            for &(p, yes, edge) in &self.incoming[b] {
+                if fuel == 0 {
+                    return false;
+                }
+                fuel -= 1;
+                let (Some(mut row), Some(stride)) =
+                    (self.before(b, r, edge), self.before(b, s, edge))
+                else {
+                    return false;
+                };
+                let mut col = c.and_then(|v| self.before(b, v, edge));
+                if c.is_some() && col.is_none() {
+                    return false;
+                }
+                let mut bound = bounded;
+                match self.f.blocks[p].end {
+                    End::Branch { condition, .. } if yes => {
+                        if let Def::Operation(
+                            owner,
+                            Op::Primitive {
+                                primitive: Primitive::Binary(B::Less),
+                                arguments,
+                                ..
+                            },
+                        ) = self.defs[condition as usize]
+                            && owner == p
+                        {
+                            if !bound && arguments[0] == row {
+                                row = arguments[1];
+                                bound = true;
+                            }
+                            if col == Some(arguments[0]) && arguments[1] == stride {
+                                col = None;
+                            }
+                        }
+                    }
+                    End::Guard { check: prior, .. }
+                        if yes && prior < check && bound && col.is_none() =>
+                    {
+                        if let Predicate::BinaryFits {
+                            operation: B::Multiply,
+                            left,
+                            right,
+                        } = self.f.checks[prior as usize].predicate
+                            && left == row
+                            && right == stride
+                        {
+                            continue;
+                        }
+                    }
+                    _ => {}
+                }
+                todo.push((p, row, stride, col, bound));
+            }
+        }
+        true
     }
 
     // Work backwards from the terminator. A violation must have a finite
@@ -372,6 +476,110 @@ mod tests {
         // MAX <= MAX, and MAX-1 < MAX. Neither addition below is total.
         assert_eq!(facts(&inc.replace("i<n", "i<=n")).1, [false]);
         assert_eq!(facts(&inc.replace("1_usize", "2_usize")).1, [false]);
+    }
+
+    const RECT: &str = "module main;
+        fn main(rows:usize,stride:usize,row:usize,col:usize)->usize !{panic} {
+            let cells=rows*stride;
+            if row<rows {
+                if col<stride { row*stride+col } else { cells }
+            } else { cells }
+        }";
+
+    #[test]
+    fn flat_index_requires_the_exact_checked_product_and_strict_bounds() {
+        use anvl_runtime::{IntegerWidth, Outcome, PanicPayload, RuntimeValue};
+        let checks = |source: &str| {
+            let p = lower_case(source);
+            let f = &p.program.functions[p.program.entry as usize];
+            let plan = Plan::new(f, TargetPointerWidth::W64);
+            f.checks
+                .iter()
+                .enumerate()
+                .filter_map(|(i, c)| {
+                    if let Predicate::BinaryFits { operation, .. } = c.predicate {
+                        Some((operation, plan.proven(i as CheckId)))
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<_>>()
+        };
+        let mul = (B::Multiply, false);
+        let safe = (B::Multiply, true);
+        let add = (B::Add, false);
+        assert_eq!(checks(RECT), [mul, safe, (B::Add, true)]);
+        // MAX rows, stride=1, row=2: multiplying by rows overflows.
+        assert_eq!(
+            checks(&RECT.replace("row*stride", "row*rows")),
+            [mul, mul, add]
+        );
+        // MAX rows, stride=1, row=MAX-1, col=2: column spill overflows.
+        assert_eq!(
+            checks(&RECT.replace("col<stride", "col<rows")),
+            [mul, safe, add]
+        );
+        // row=2 bypasses the checked product and can overflow with stride=MAX.
+        let bypass = RECT.replace(
+            "rows*stride",
+            "if row==0_usize { rows*stride } else { 0_usize }",
+        );
+        assert_eq!(checks(&bypass), [mul, mul, add]);
+
+        let index = |value: u64| RuntimeValue::Unsigned {
+            width: IntegerWidth::Pointer64,
+            value: value.into(),
+        };
+        let run = |s: &str, args: [u64; 4]| {
+            interpret(&lower_case(s), &args.map(index), ExecutionLimits::default()).unwrap()
+        };
+        assert_eq!(
+            run(RECT, [3, 5, 2, 3]).outcome(),
+            Some(&Outcome::Return(index(13)))
+        );
+        for (source, args) in [
+            (RECT, [u64::MAX, 2, 0, 0]),
+            (&bypass[..], [3, u64::MAX, 2, 0]),
+        ] {
+            assert!(
+                matches!(run(source,args).outcome(),Some(Outcome::Panic(p)) if p.payload()==&PanicPayload::Overflow)
+            );
+        }
+    }
+
+    #[cfg(feature = "native-dev")]
+    #[test]
+    fn flat_index_loop_keeps_dynamic_capacity_and_rejects_changed_limit() {
+        let source = "module main; fn main(rows:usize,stride:usize)->u8 !{panic} {
+            let a=[9_u8;11]; let cells=rows*stride;
+            var last=0_u8; var row=0_usize;
+            while row<rows {
+                var col=0_usize;
+                while col<stride {
+                    last=a[row*stride+col]; col=col+1_usize;
+                };
+                row=row+1_usize;
+            };
+            last
+        }";
+        let emit = |s: &str| native::emit_hosted_llvm(&lower_case(s)).unwrap();
+        let ir = emit(source);
+        let mul = "call { i64, i1 } @llvm.umul.with.overflow.i64";
+        let add = "call { i64, i1 } @llvm.uadd.with.overflow.i64";
+        assert_eq!(ir.matches(mul).count(), 1);
+        assert!(!ir.contains(add));
+        assert!(ir.contains(" = mul i64 ") && ir.contains(" = add i64 "));
+        // 3x4 fits usize, yet the last cell exceeds the allocation.
+        assert!(
+            ir.lines()
+                .any(|s| s.contains("icmp ult i64") && s.ends_with(", 11"))
+        );
+        let changed = source
+            .replace("while row<rows", "var stop=rows; while row<stop")
+            .replace("row=row+", "stop=cells; row=row+");
+        let other = emit(&changed);
+        assert_eq!(other.matches(mul).count(), 2);
+        assert_eq!(other.matches(add).count(), 1);
     }
 
     const RING: &str = "module main; fn main(n:usize)->u8 !{panic} {

@@ -418,6 +418,104 @@ fn release_word_count_admits_utf8_and_enforces_the_file_limit() {
     fs::remove_dir(work).unwrap();
 }
 
+#[cfg(windows)]
+#[test]
+fn packaged_recheck_gates_launcher_until_argument_admission() {
+    let work = work_dir("gated dev package");
+    let source = work.join("length.anvl");
+    let app = work.join("length.exe");
+    fs::write(
+        &source,
+        "module main; fn main(t: text) -> usize !{} { text::byte_len(t) }",
+    )
+    .unwrap();
+    let built = build(&source, &app, &["--native-opt", "none"]);
+    assert!(built.status.success(), "{built:?}");
+    let input = work.join("input.txt");
+    fs::write(&input, "\u{03bb}xy").unwrap();
+
+    let run = |name: &str, args: &[&str], missing_profile: bool, expected: Result<&str, &str>| {
+        let temp = work.join(name);
+        fs::create_dir(&temp).unwrap();
+        let mut cmd = packaged(&app);
+        cmd.env("TMP", &temp)
+            .env("TEMP", &temp)
+            .env("ANVL_PROFILE_COMPILE", "1");
+        if missing_profile {
+            cmd.env_remove("APPDATA");
+        }
+        let out = cmd.args(args).output().unwrap();
+        // Non-recursive removal also fails if an unreaped launcher holds its directory.
+        fs::remove_dir(&temp).unwrap();
+        let log = String::from_utf8(out.stderr).unwrap();
+        match expected {
+            Ok(answer) => {
+                assert!(out.status.success(), "{name}: {log}");
+                assert_eq!(out.stdout, answer.as_bytes(), "{name}");
+            }
+            Err(message) => {
+                assert_eq!(out.status.code(), Some(1), "{name}: {log}");
+                assert!(out.stdout.is_empty(), "{name}");
+                assert!(log.ends_with(message), "{name}: {log}");
+            }
+        }
+        log
+    };
+    let stage = "compile stage: native launcher overlap: ";
+    let log = run("literal", &["\u{03bb}x"], false, Ok("3\n"));
+    let mut overlaps = log.lines().filter_map(|line| line.strip_prefix(stage));
+    let ms: f64 = overlaps
+        .next()
+        .unwrap_or_else(|| panic!("missing launcher overlap: {log}"))
+        .strip_suffix(" ms")
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(
+        ms.is_finite() && ms >= 0.0 && overlaps.next().is_none(),
+        "{log}"
+    );
+
+    let log = run(
+        "file",
+        &["--input", input.to_str().unwrap()],
+        false,
+        Ok("4\n"),
+    );
+    assert!(
+        log.contains("compile stage: native child: ") && !log.contains(stage),
+        "{log}"
+    );
+
+    let arity =
+        "anvl: argument admission failed: arguments must match read-only scalar entry parameters\n";
+    run("missing argument", &[], false, Err(arity));
+    // The same launcher fault is observable only after successful admission.
+    run(
+        "missing profile",
+        &["ok"],
+        true,
+        Err("Invalid(\"Windows profile environment\")\n"),
+    );
+    run("both faults", &[], true, Err(arity));
+
+    // Change one byte of the authenticated footer, keeping the length intact.
+    let mut image = fs::read(&app).unwrap();
+    *image.last_mut().unwrap() ^= 1;
+    fs::write(&app, image).unwrap();
+    let log = run(
+        "tampered",
+        &["ok"],
+        false,
+        Err("anvl: standalone admission failed: Invalid(\"corrupt standalone executable\")\n"),
+    );
+    assert!(!log.contains("compile stage:"), "{log}");
+    for path in [app, source, input] {
+        fs::remove_file(path).unwrap();
+    }
+    fs::remove_dir(work).unwrap();
+}
+
 #[test]
 fn packaged_text_input_enforces_the_utf8_byte_limit() {
     let work = work_dir("text limit");

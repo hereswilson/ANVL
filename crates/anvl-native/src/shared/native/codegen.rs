@@ -1447,6 +1447,15 @@ impl Builder<'_, '_> {
                         && arrays::entry_array(self.p) == Some((*result, size))
                     {
                         self.global(arrays::ENTRY_ARRAY_NS, *result)
+                    } else if let Some(&(record, offset)) = self.shared.fields.get(result) {
+                        let base = if let Some(&base) = self.shared.bases.get(&record) {
+                            base
+                        } else {
+                            let base = self.slot(self.repr(record)?)?;
+                            self.shared.bases.insert(record, base);
+                            base
+                        };
+                        self.b.ins().iadd_imm_u(base, offset as i64)
                     } else {
                         self.slot(repr)?
                     };
@@ -1869,7 +1878,7 @@ impl Builder<'_, '_> {
                 };
                 let result_values = self.b.inst_results(call).to_vec();
                 let v = if let Some(out) = out {
-                    self.load(signature.result, out)?
+                    self.load_mode(signature.result, out, !self.shared.returns.contains(result))?
                 } else {
                     self.decode_wire(signature.result, &result_values)?
                 };
@@ -1884,6 +1893,14 @@ impl Builder<'_, '_> {
                     let address = self.b.ins().stack_addr(types::I64, slot, 0);
                     self.store(self.repr(*initial)?, address, self.values(*initial)?)?;
                     address
+                } else if self.shared.borrowed.contains(initial)
+                    && !self.indirect(self.repr(*initial)?)
+                {
+                    // A packed record starts at its first array, even through a phi.
+                    *self
+                        .values(*initial)?
+                        .first()
+                        .ok_or(NativeError::Invalid("record address"))?
                 } else {
                     self.one(*initial)?
                 };

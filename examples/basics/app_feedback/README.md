@@ -71,8 +71,8 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 53 | New | The verifier accepts steps that compiled code runs wrong. A new value for an `inout` parameter gets lost if no `CommitEntryInout` follows, and a panic whose message is part of the step loses it. The Rust compiler never writes such steps, but another compiler can, as the one written in ANVL did at first. Either the verifier should refuse them, or compiled code should do what the interpreter does. | `anvl_ssa::verify`, `MakePanic` in `anvl-native` |
 | 54 | New | A guard that takes the same value apart again can stop the compiler with the raw error `Link(Admission(TypeMismatch))`, whichever compiler made the steps. If the inner `match` always leaves the function for one case, the last check of the steps thinks that only the other cases are left. It then refuses the outer arm that opens this case, although nothing reaches it. | [match_again_in_a_guard](reports/match_again_in_a_guard.anvl) |
 | 55 | Fixed | Two kinds of right programs ended in "The compiler cannot build `main` yet": a block with a `let` that ends by reading a part of a value without a name, as in `size({ let n = 1; make().name })`, and a loop without an end inside another one that waits for its value. Found by comparing Rust with the [lowering written in ANVL](../../bootstrap/README.md#lower-a-program-into-steps) on random programs. | `source_records_text.rs` |
-| 56 | New | On Windows, a compiled program takes 0.1 to 0.2 seconds to start, and only about 47 of them start in a second, however many threads ask for it. The program itself can be done after 5 microseconds. Each start makes a profile for its sandbox and deletes it again. The [compiler in ANVL](../../bootstrap/README.md#turn-the-steps-into-code) needs 380 starts to compile itself. On the same laptop, that takes 14 seconds on Windows and 1.1 on Linux. | `CreateAppContainerProfile` in `native_launcher_windows.c` |
-| 57 | New | The stack of a compiled program on Windows grows by one page at a time while the program runs. With all of its 64 MiB there from the start, the compiler in ANVL did the same work in 602 ms instead of 876 ms. That was only tried once, with `/stack:67108864,67108864` for the linker. | `link_args` in `crates/anvl-native/src/dev_sdk.rs` |
+| 56 | Partial | On Windows, each isolated start creates and deletes a sandbox profile. In the original test, a program that ran for 5 microseconds took 0.1 to 0.2 seconds to start, and throughput topped out at about 47 starts per second. That [self-build](../../bootstrap/README.md#turn-the-steps-into-code) used 380 starts and took 14 seconds on Windows and 1.1 on Linux on the same laptop. Within one compiler, [identical step requests](../../../crates/anvl-elaborate/tests/bootstrap_rebuild.rs) can reuse the previous replies. Grouping small requests reduces starts during a cold self-check. Each remaining start still pays the sandbox cost. | `CreateAppContainerProfile` in `native_launcher_windows.c` |
+| 57 | Not adopted | On Windows the worker stack grows a page at a time. In one trial, committing all 64 MiB at startup (`/stack:67108864,67108864`) reduced compiler time from 876 ms to 602 ms. Follow-up self-build timings were mixed, and peak memory per worker rose from about 50 to 269 MiB. | `link_args` in `crates/anvl-native/src/dev_sdk.rs` |
 | 58 | Partial | The original `anvl-native` could not run code made by another compiler. So the driver and the tests of the compiler in ANVL include `dev_sdk.rs` and repeat the part of `process.rs` that talks to a program. The proposed replacement would run LLVM text with the same runtime, sandbox and limits. [`run_verified`](../../../crates/anvl-native/src/shared/native/mod.rs) accepts only verified SSA. Raw LLVM text and replacement of the prototype driver remain open under [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md). | [bootstrap_native.rs](../../../crates/anvl-elaborate/examples/support/bootstrap_native.rs) |
 | 9 | Fixed | `text` had no slice, so a program copied every field one character at a time, with two allocations for each. In two programs that agents wrote for a benchmark, 26% of the lines only turned a character into a text without allocating. [`text::slice`](../../../spec/decisions/0061-copy-part-of-a-text.md) copies a piece in one step. | [88](../88_copy_part_of_a_text.anvl) |
 
@@ -184,6 +184,27 @@ ANVL, and 52 to 55 while writing the lowering.
    and the [delivery plan](../../../experiments/log-cli-001/plan.md#current-execution).
    Reproduce Linux exit 125. Require correct output, receipts and cleanup on
    both hosts. Rerun current verification. Release qualification remains separate.
+
+### Checks for the existing priorities
+
+Keep the order above. Use these [research leads](../../../research/feature-comparison-and-prospects-2026.md#common-task-research)
+when the corresponding work comes up.
+
+- **4. Dependency checks.** Give two modules a `parse` function. Test only one.
+  Add and remove an import cycle. Compare the change report with resolved
+  calls and a fresh test run. A clean report cannot justify skipping tests.
+  For the relaxed multiply-add example, independently require both allowed
+  results to pass and the wrong sign to fail even when no trap occurs.
+- **5. Services and edits.** Add a service call in a leaf and remove it. Trace the
+  requirement through an unchanged caller to the root. Require refusal
+  without a grant and no stale requirement after repair. Separately, script
+  a counter edit from a local reassignment to a helper that changes 4 to 5.
+  Omit the marker on a plain call, then restore it. Count changed sites,
+  unrelated diagnostics and stale errors after repair in each language.
+- **7. Workloads.** Start the [common task comparisons](../bench/README.md#common-task-comparisons)
+  with decimal overflow, duplicate sort keys and hand-calculated CSV groups.
+  Check malformed input and exact output before timing. Defer JSON until
+  contracts match and HTTP until the owner approves network access.
 
 ## Everyday work that is out of reach
 

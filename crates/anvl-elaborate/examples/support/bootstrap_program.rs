@@ -51,6 +51,15 @@ pub struct Compiler {
     parts: Native,
     /// The answers about files, by their inputs.
     known: Mutex<HashMap<String, String>>,
+    steps: Mutex<StepCache>,
+}
+
+// One generation, local to this compiler. Only whole replies live here,
+// never the combined program, its verification or executable code.
+#[derive(Default)]
+struct StepCache {
+    turn: Arc<()>,
+    replies: HashMap<String, String>,
 }
 
 pub struct Answer {
@@ -275,8 +284,30 @@ impl Compiler {
 
     /// The same program, compiled in some other way.
     pub fn of(parts: Native) -> Self {
-        let known = Mutex::default();
-        Self { parts, known }
+        Self {
+            parts,
+            known: Mutex::default(),
+            steps: Mutex::default(),
+        }
+    }
+
+    // Take the last generation before doing any work. A failure leaves no
+    // replies behind. Never hold the lock across calls into the compiler.
+    fn take_steps(&self) -> StepCache {
+        let mut cache = self.steps.lock().unwrap();
+        cache.turn = Arc::new(());
+        StepCache {
+            turn: cache.turn.clone(),
+            replies: std::mem::take(&mut cache.replies),
+        }
+    }
+
+    fn keep_steps(&self, finished: StepCache) {
+        let mut cache = self.steps.lock().unwrap();
+        // A concurrent check or lowering may have superseded this one.
+        if Arc::ptr_eq(&cache.turn, &finished.turn) {
+            *cache = finished;
+        }
     }
 
     /// The program itself, with all of its files.
@@ -295,12 +326,154 @@ impl Compiler {
 
     /// The answer to each input, from before if there is one.
     pub fn ask(&self, inputs: &[String]) -> Vec<String> {
+        self.ask_using(inputs, false)
+    }
+
+    fn ask_using(&self, inputs: &[String], batch: bool) -> Vec<String> {
         let new = inputs.iter().filter(|input| !self.knows(input));
         let new: Vec<_> = new.cloned().collect::<BTreeSet<_>>().into_iter().collect();
-        let answers = self.parts.run(&new);
+        let answers = if batch {
+            self.grouped(&new)
+        } else {
+            self.parts.run(&new)
+        };
         let mut known = self.known.lock().unwrap();
+        if answers.iter().any(|reply| reply.starts_with("stopped ")) {
+            // Resolve this call from its own misses and previous hits. Never
+            // publish a partial phase or replace a stop with a concurrent hit.
+            return inputs
+                .iter()
+                .map(|key| match new.binary_search(key) {
+                    Ok(i) => answers[i].clone(),
+                    Err(_) => known[key].clone(),
+                })
+                .collect();
+        }
         known.extend(new.into_iter().zip(answers));
         inputs.iter().map(|input| known[input].clone()).collect()
+    }
+
+    // Only the self-build opts in, separately for outlines and checks.
+    // Group cache misses by size, but restore their order before publication.
+    fn grouped(&self, inputs: &[String]) -> Vec<String> {
+        let mut order: Vec<_> = (0..inputs.len()).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(inputs[i].len()));
+        let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
+        for i in order {
+            // At most five decimal digits and a newline per item in a 32 KiB group.
+            let size = inputs[i].len() + 6;
+            if let Some((used, ids)) = groups
+                .iter_mut()
+                .find(|(used, ids)| ids.len() < 4 && *used + size <= 32768)
+            {
+                *used += size;
+                ids.push(i);
+            } else {
+                groups.push(("batch 0\n".len() + size, vec![i]));
+            }
+        }
+        let jobs: Vec<_> = groups
+            .iter()
+            .map(|(_, ids)| {
+                if ids.len() == 1 {
+                    return inputs[ids[0]].clone();
+                }
+                let mut job = format!("batch {}\n", ids.len());
+                for &i in ids {
+                    writeln!(job, "{}", inputs[i].chars().count()).unwrap();
+                    job.push_str(&inputs[i]);
+                }
+                job
+            })
+            .collect();
+        let mut answers = vec![String::new(); inputs.len()];
+        for ((_, ids), reply) in groups.into_iter().zip(self.parts.run(&jobs)) {
+            if reply.starts_with("stopped ") {
+                // A stopped worker returned no frames. Every member failed,
+                // including the one earliest in the caller's order.
+                for i in ids {
+                    answers[i] = reply.clone();
+                }
+            } else if ids.len() == 1 {
+                answers[ids[0]] = reply;
+            } else if Self::unpack(inputs, &ids, &reply, &mut answers).is_none() {
+                panic!("invalid compiler batch");
+            }
+        }
+        answers
+    }
+
+    // Use the same refusal tags as the ordinary checker. For a check reply
+    // offsets belong to the named part or interface.
+    fn batch_refusal(input: &str, why: &str, place: &str) -> Option<()> {
+        let (source, place) = if let Some(source) = input.strip_prefix("outline\n") {
+            (source, place)
+        } else {
+            let (module, place) = place.strip_suffix('\n')?.split_once(' ')?;
+            let source = input
+                .strip_prefix("check\n")?
+                .split_terminator("\u{1}\n")
+                .find_map(|part| {
+                    let (header, source) = part.split_once('\n')?;
+                    let name = header
+                        .strip_prefix("part ")
+                        .or_else(|| header.strip_prefix("interface "))?;
+                    (name == module && !name.is_empty()).then_some(source)
+                })?;
+            (source, place)
+        };
+        let offset = |word: &str| {
+            let n = word.parse::<usize>().ok()?;
+            (word == n.to_string() && source.is_char_boundary(n)).then_some(n)
+        };
+        let (start, end) = match why {
+            "error" => ("0", place),
+            "refused" => place.strip_suffix(" large")?.split_once(' ')?,
+            "CLI0001" | "A7001" => place.split_once(' ')?,
+            _ => return None,
+        };
+        (offset(start)? <= offset(end)?).then_some(())
+    }
+
+    // Requests use ANVL scalar offsets. Replies use UTF-8 byte lengths.
+    // A broken group is fatal: never retry a member or cache a partial reply.
+    fn unpack(
+        inputs: &[String],
+        ids: &[usize],
+        mut rest: &str,
+        answers: &mut [String],
+    ) -> Option<()> {
+        for (ordinal, &i) in ids.iter().enumerate() {
+            let (header, body) = rest.split_once('\n')?;
+            let size = header.split_once(' ')?.1.parse::<usize>().ok()?;
+            if size == 0 || header != format!("{ordinal} {size}") {
+                return None;
+            }
+            let (answer, tail) = body.split_at_checked(size)?;
+            if let Some((why, place)) = refusal(answer) {
+                Self::batch_refusal(&inputs[i], why, place)?;
+            } else if inputs[i].starts_with("outline\n") {
+                let mut lines = answer.lines();
+                if lines.next()?.split(' ').next()? != "imports"
+                    || lines.next()?.split(' ').next()? != "needs"
+                {
+                    return None;
+                }
+            } else {
+                let mut fields = answer.split_once('\n')?.0.strip_prefix("step ")?.split(' ');
+                if fields.next()?.parse::<u8>().ok()? > 5 {
+                    return None;
+                }
+                fields.next()?.parse::<u64>().ok()?;
+                fields.next()?.parse::<u64>().ok()?;
+                if fields.next().is_some() || !answer.ends_with('\n') {
+                    return None;
+                }
+            }
+            answers[i] = answer.to_owned();
+            rest = tail;
+        }
+        rest.is_empty().then_some(())
     }
 
     /// These files, and every other one that they use. `find` gives the source of a module, if
@@ -335,8 +508,26 @@ impl Compiler {
 
     /// Check a program. The main file comes first, and no two files have one name.
     pub fn check(&self, files: &[(&str, &str)]) -> Answer {
+        self.check_using(files, false)
+    }
+
+    /// Only for the compiler checking its own files in one cold round.
+    pub(crate) fn check_self(&self, files: &[(&str, &str)]) -> Answer {
+        self.check_using(files, true)
+    }
+
+    fn check_using(&self, files: &[(&str, &str)], batch: bool) -> Answer {
+        let saved = self.take_steps();
+        let answer = self.check_files(files, batch);
+        if answer.lines.lines().next() == Some("checked") {
+            self.keep_steps(saved);
+        }
+        answer
+    }
+
+    fn check_files(&self, files: &[(&str, &str)], batch: bool) -> Answer {
         let asked = |(_, source): &(&str, &str)| format!("outline\n{source}");
-        let outlines = self.ask(&files.iter().map(asked).collect::<Vec<_>>());
+        let outlines = self.ask_using(&files.iter().map(asked).collect::<Vec<_>>(), batch);
         let refused = |lines| Answer {
             lines,
             checked: BTreeSet::new(),
@@ -356,9 +547,19 @@ impl Compiler {
         let new = files.iter().zip(&inputs);
         let new = new.filter(|(_, input)| !self.knows(input));
         let checked = new.map(|((path, _), _)| path.to_string()).collect();
-        let results = self.ask(&inputs);
-        if let Some(stopped) = results.iter().find(|said| said.starts_with("stopped ")) {
-            return refused(stopped.clone());
+        let results = self.ask_using(&inputs, batch);
+        // An unframed stop or standalone parser refusal has no step
+        // header. Join could discard it after a successful sibling.
+        for result in &results {
+            if result.starts_with("stopped ") {
+                return refused(result.clone());
+            }
+            if batch && refusal(result).is_some() {
+                return Answer {
+                    lines: result.clone(),
+                    checked,
+                };
+            }
         }
         let results = results.concat();
         let lines = self.ask(&[format!("join\n{results}")]).remove(0);
@@ -369,6 +570,9 @@ impl Compiler {
     pub fn inputs(&self, files: &[(&str, &str)]) -> Vec<String> {
         let asked = |(_, source): &(&str, &str)| format!("outline\n{source}");
         let outlines = self.ask(&files.iter().map(asked).collect::<Vec<_>>());
+        if let Some(stop) = outlines.iter().find(|line| line.starts_with("stopped ")) {
+            return vec![stop.clone()];
+        }
         with_interfaces(files, &outlines)
     }
 
@@ -385,6 +589,40 @@ impl Compiler {
     /// The steps for a program, one file after the other. `inputs` has each of the files with
     /// its interfaces.
     pub fn apart(&self, files: &[(&str, &str)], inputs: &[String]) -> String {
+        self.apart_with_comparison(files, inputs, false)
+    }
+
+    /// With comparison, run every job and check every hit against its full fresh reply.
+    pub fn apart_with_comparison(
+        &self,
+        files: &[(&str, &str)],
+        inputs: &[String],
+        compare: bool,
+    ) -> String {
+        let mut saved = self.take_steps();
+        if let Some(stop) = inputs.iter().find(|line| line.starts_with("stopped ")) {
+            return format!("{stop}\n");
+        }
+        let mut previous = std::mem::take(&mut saved.replies);
+        // Only use the per-file format made by with_interfaces. Otherwise
+        // pass the inputs through as before, without retaining the result.
+        let mut reusable = files.len() == inputs.len()
+            && files.iter().zip(inputs).all(|((name, src), input)| {
+                input
+                    .strip_prefix("part ")
+                    .and_then(|s| s.split_once('\n'))
+                    .is_some_and(|(path, body)| {
+                        path == *name
+                            && body
+                                .strip_prefix(*src)
+                                .is_some_and(|tail| tail.starts_with("\u{1}\n"))
+                    })
+            });
+        if !reusable {
+            previous.clear();
+        }
+        // These are retention caps only. Larger jobs still run normally.
+        let mut left = 16 * 1024 * 1024_usize;
         let mut all = String::new();
         // Several files can say what a type holds. They have to agree.
         let mut holds = String::new();
@@ -392,12 +630,47 @@ impl Compiler {
         let mut asked = BTreeSet::new();
         let mut jobs: Vec<_> = (0..files.len()).map(|file| (file, String::new())).collect();
         while !jobs.is_empty() {
-            let said = self.parts.each(&jobs, |copy, (file, wanted)| {
-                whole(copy, "steps", "", &format!("{wanted}{}", inputs[*file]))
-            });
+            // Each key is exactly the body after "steps 0": all requested copies
+            // in order followed by the module, its source and every interface.
+            let work: Vec<_> = jobs
+                .into_iter()
+                .map(|(file, mut key)| {
+                    key.push_str(&inputs[file]);
+                    let hit = previous.remove(&key);
+                    (key, hit)
+                })
+                .collect();
+            let misses: Vec<_> = work
+                .iter()
+                .filter(|(_, hit)| compare || hit.is_none())
+                .map(|(key, _)| key.as_str())
+                .collect();
+            let mut fresh = self
+                .parts
+                .each(&misses, |copy, key| whole(copy, "steps", "", key))
+                .into_iter();
+            let mut said = Vec::with_capacity(work.len());
+            for (key, hit) in work {
+                let reply = match hit {
+                    Some(old) if !compare => old,
+                    old => {
+                        let reply = fresh.next().unwrap();
+                        // A stop is not an answer to compare. Propagate it
+                        // below in file order, discarding this generation.
+                        if !reply.starts_with("stopped ") {
+                            assert!(
+                                old.is_none_or(|value| value == reply),
+                                "cached steps differ"
+                            );
+                        }
+                        reply
+                    }
+                };
+                said.push((key, reply));
+            }
             // A file can ask for a generic function of another one.
             let mut next = BTreeMap::<usize, String>::new();
-            for line in said.iter().flat_map(|said| said.lines()) {
+            for line in said.iter().flat_map(|(_, reply)| reply.lines()) {
                 if line.starts_with("refused ") || line.starts_with("stopped ") {
                     return format!("{line}\n");
                 }
@@ -425,13 +698,32 @@ impl Compiler {
                     writeln!(wanted, "{line}").unwrap();
                 }
             }
+            for (key, reply) in said {
+                // A generic provider may legitimately produce no steps yet.
+                reusable &= reply.is_empty()
+                    || reply.starts_with("fn ")
+                    || reply.starts_with("want ")
+                    || reply.starts_with("type ");
+                let bytes = key.capacity() + reply.capacity();
+                if reusable && bytes <= left && saved.replies.len() < 4096 {
+                    left -= bytes;
+                    saved.replies.insert(key, reply);
+                }
+            }
             jobs = next.into_iter().collect();
         }
-        all + &holds
+        all += &holds;
+        if reusable {
+            self.keep_steps(saved);
+        }
+        all
     }
 
     /// The functions among these steps, in parts that fit into an input. Each part has all types.
     pub fn code_inputs(steps: &str) -> Result<Vec<String>, String> {
+        if steps.starts_with("stopped ") || steps.starts_with("refused ") {
+            return Err(steps.into());
+        }
         let at = steps.find("\ntype ").map_or(steps.len(), |at| at + 1);
         let (functions, types) = steps.split_at(at);
         let mut inputs = vec![types.to_string()];
@@ -463,6 +755,15 @@ impl Compiler {
     /// The code for LLVM of a program, from its steps and what its types hold. If something is
     /// too large for this, the result says what.
     pub fn code(&self, steps: &str, target: &str) -> Result<String, String> {
+        let saved = self.take_steps();
+        let result = self.emit_code(steps, target);
+        if result.is_ok() {
+            self.keep_steps(saved);
+        }
+        result
+    }
+
+    fn emit_code(&self, steps: &str, target: &str) -> Result<String, String> {
         let at = steps.find("\ntype ").map_or(steps.len(), |at| at + 1);
         let types = &steps[at..];
         let inputs = Self::code_inputs(steps)?;

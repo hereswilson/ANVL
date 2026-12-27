@@ -20,6 +20,15 @@ pub fn compile_llvm<'a>(
     program: &'a VerifiedLoweredProgram,
     options: &Options,
 ) -> Result<Artifact<'a>, NativeError> {
+    compile_using(program, |target, ir| {
+        process::llvm_object(target, &ir, options.optimization)
+    })
+}
+
+pub(super) fn compile_using<'a>(
+    program: &'a VerifiedLoweredProgram,
+    build: impl FnOnce(Target, String) -> Result<Vec<u8>, NativeError>,
+) -> Result<Artifact<'a>, NativeError> {
     let started = Instant::now();
     let p = &program.program;
     if p.stream {
@@ -32,7 +41,7 @@ pub fn compile_llvm<'a>(
     let ir = module(p, &contract, &site_starts, None)?;
     let llvm = started.elapsed();
     let started = Instant::now();
-    let object = process::llvm_object(p.target, &ir, options.optimization)?;
+    let object = build(p.target, ir)?;
     Ok(Artifact {
         program,
         object,

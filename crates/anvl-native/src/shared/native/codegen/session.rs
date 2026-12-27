@@ -76,7 +76,7 @@ impl SessionCodegen {
         exact: bool,
         report: impl Fn(&str, std::time::Duration),
     ) -> Result<(), NativeError> {
-        let prior = self.link.take().filter(|_| exact);
+        let prior = self.link.take().filter(|link| exact && link.llvm.is_none());
         let artifact = self.compile(program, options)?;
         report("Cranelift", artifact.times.cranelift);
         report("native object", artifact.times.object);
@@ -89,6 +89,91 @@ impl SessionCodegen {
             report,
         )?);
         Ok(())
+    }
+
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn llvm_object_reused(&self) -> bool {
+        self.link
+            .as_ref()
+            .and_then(|link| link.llvm.as_ref())
+            .is_some_and(|e| e.reused)
+    }
+
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn llvm_object_compared(&self) -> bool {
+        self.link
+            .as_ref()
+            .and_then(|link| link.llvm.as_ref())
+            .is_some_and(|e| e.compared)
+    }
+
+    /// A successful LLVM run retains one linked image and its whole object.
+    /// There are no per-function Cranelift hits in this mode.
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn run_llvm(
+        &mut self,
+        program: &VerifiedLoweredProgram,
+        options: &Options,
+        input: &anvl_runtime::MachineInput,
+        exact: bool,
+        report: impl Fn(&str, std::time::Duration),
+    ) -> Result<Execution, NativeError> {
+        let mut prior = process::SessionLink::from(
+            self.link.take().filter(|link| exact && link.llvm.is_some()),
+        );
+        *self = Self::new(self.verify);
+        if !options.verifier || options.optimization != Optimization::Speed {
+            return Err(NativeError::Unsupported(
+                "verified LLVM speed session required",
+            ));
+        }
+        let (artifact, entry) =
+            process::llvm_session::compile(program, options.optimization, &mut prior, self.verify)?;
+        report("LLVM IR", artifact.times.llvm);
+        report("native object", artifact.times.object);
+        let (execution, saved) =
+            artifact.run_session(options.workers, input, prior, self.verify, report)?;
+        if matches!(
+            execution.observation.outcome(),
+            Some(anvl_runtime::Outcome::Return(_))
+        ) {
+            self.link = saved.retain_llvm(entry);
+        }
+        Ok(execution)
+    }
+
+    /// A link hit still requires a new isolated execution for this input.
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn run_dev(
+        &mut self,
+        program: &VerifiedLoweredProgram,
+        options: &Options,
+        input: &anvl_runtime::MachineInput,
+        exact: bool,
+        report: impl Fn(&str, std::time::Duration),
+    ) -> Result<Execution, NativeError> {
+        let prior = self.link.take().filter(|link| exact && link.llvm.is_none());
+        let artifact = self.compile(program, options)?;
+        report("Cranelift", artifact.times.cranelift);
+        report("native object", artifact.times.object);
+        let result = artifact.run_session(options.workers, input, prior, self.verify, report);
+        match result {
+            Ok((execution, saved)) => {
+                if matches!(
+                    execution.observation.outcome(),
+                    Some(anvl_runtime::Outcome::Return(_))
+                ) {
+                    self.link = Some(saved);
+                } else {
+                    self.previous = None;
+                }
+                Ok(execution)
+            }
+            Err(error) => {
+                self.previous = None;
+                Err(error)
+            }
+        }
     }
 
     pub fn compile<'a>(

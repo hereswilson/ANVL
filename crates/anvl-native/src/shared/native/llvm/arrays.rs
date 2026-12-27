@@ -119,7 +119,10 @@ impl Emitter<'_> {
         {
             return Ok(None);
         }
-        let mut reload = None;
+        // Repeated nested accesses each get their own SSA address, but
+        // only ParameterAddress(0) denotes the actual caller's buffer.
+        let others: rustc_hash::FxHashSet<_> = places.collect();
+        let mut reloads = Regs::new();
         let mut account_entry = false;
         for block in &self.f.blocks {
             let mut pending = None;
@@ -175,6 +178,7 @@ impl Emitter<'_> {
                         if self.repr(result).scalar_kind().is_none() {
                             return Ok(None);
                         }
+                        let mut passed = false;
                         for (arg, &(kind, mode, _)) in args.iter().zip(&sig.parameters) {
                             if mode == ParameterMode::Read && kind.scalar_kind().is_some() {
                                 continue;
@@ -182,9 +186,11 @@ impl Emitter<'_> {
                             // No second address, indirect argument, or intervening use.
                             if mode != ParameterMode::Inout
                                 || kind != ty
-                                || reload.is_some()
-                                || ![place, nested].contains(&Some(arg.value))
-                                || (self.p.stream && nested != Some(arg.value))
+                                || passed
+                                || (![place, nested].contains(&Some(arg.value))
+                                    && !others.contains(&arg.value))
+                                || (self.p.stream
+                                    && (!reloads.is_empty() || nested != Some(arg.value)))
                             {
                                 return Ok(None);
                             }
@@ -196,7 +202,8 @@ impl Emitter<'_> {
                             {
                                 return Ok(None);
                             }
-                            reload = Some(result);
+                            passed = true;
+                            reloads.push(result);
                         }
                     }
                     Op::Call { .. } | Op::Stream { .. } => return Ok(None),
@@ -212,7 +219,25 @@ impl Emitter<'_> {
                 return Ok(None);
             }
         }
-        let second = reload.map(|r| self.slots.root(r)).filter(|&r| r != root);
+        if reloads.len() > 1 {
+            // Every nested call wrote the same place and committed its exact
+            // reload. No saved version may be live across any of those writes.
+            if self.f.signature.result.scalar_kind().is_none()
+                || !self.slots.join_versions(self.f, ty, root, &reloads)
+            {
+                return Ok(None);
+            }
+            // As for one nested call, reserve the entry and a reload. The
+            // disjointness proof lets all reloads use the same storage.
+            self.account_slot(self.size(ty), self.alignment(ty));
+            self.account_slot(self.size(ty), self.alignment(ty));
+            reloaded.extend(reloads);
+            return Ok(Some(root));
+        }
+        let second = reloads
+            .first()
+            .map(|&r| self.slots.root(r))
+            .filter(|&r| r != root);
         if self.f.types.iter().enumerate().any(|(i, t)| {
             *t == Some(ty)
                 && self.slots.root(i as Reg) != root
@@ -232,7 +257,7 @@ impl Emitter<'_> {
             // Preserve the original entry allocation even for leaf stream writers.
             self.account_slot(self.size(ty), self.alignment(ty));
         }
-        reloaded.extend(reload);
+        reloaded.extend(reloads);
         Ok(Some(root))
     }
 

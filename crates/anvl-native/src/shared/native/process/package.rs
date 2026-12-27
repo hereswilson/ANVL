@@ -14,7 +14,7 @@ use std::os::unix::fs::{FileExt, OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
 const MAX_PAYLOAD: usize = 4 * 1024 * 1024;
-const MAX_IMAGE: usize = 256 * 1024 * 1024;
+pub(super) const MAX_IMAGE: usize = 256 * 1024 * 1024;
 const CORRUPT: NativeError = NativeError::Invalid("corrupt standalone executable");
 
 // The packager fills this slot in the output ELF or PE writable data section.
@@ -426,22 +426,27 @@ impl Standalone {
         Ok((directory, executable))
     }
 
-    pub fn execute(
-        self,
-        program: &VerifiedLoweredProgram,
-        input: &MachineInput,
-    ) -> Result<Execution, NativeError> {
+    fn checked_sites(&self, program: &VerifiedLoweredProgram) -> Result<Vec<u32>, NativeError> {
         entry(program)?;
         let (contract, site_starts) = codegen::artifact_identity(&program.program)?;
         if contract != self.contract {
             return Err(NativeError::Invalid("standalone program contract mismatch"));
         }
-        let (directory, executable) = self.stage()?;
+        Ok(site_starts)
+    }
+
+    fn linked<'a>(
+        &self,
+        program: &'a VerifiedLoweredProgram,
+        site_starts: Vec<u32>,
+        directory: Directory,
+        executable: PathBuf,
+    ) -> LinkedProgram<'a> {
         LinkedProgram {
             program,
             #[cfg(target_os = "linux")]
             minimal: false,
-            contract,
+            contract: self.contract,
             site_starts,
             directory,
             executable,
@@ -449,7 +454,67 @@ impl Standalone {
             staging_time: Duration::ZERO,
             link_time: Duration::ZERO,
         }
-        .execute(input)
+    }
+
+    pub fn execute(
+        self,
+        program: &VerifiedLoweredProgram,
+        input: &MachineInput,
+    ) -> Result<Execution, NativeError> {
+        let sites = self.checked_sites(program)?;
+        let (directory, executable) = self.stage()?;
+        self.linked(program, sites, directory, executable)
+            .execute(input)
+    }
+
+    /// Only overlap the trusted launcher with a recheck that needs no further
+    /// external input. Dropping the continuation cancels the gated launch.
+    #[cfg(windows)]
+    pub fn prepare_recheck(
+        self,
+        eligible: bool,
+    ) -> impl FnOnce(
+        &VerifiedLoweredProgram,
+        &MachineInput,
+    ) -> Result<(Execution, Option<Duration>), NativeError> {
+        struct Reservation {
+            // Field order reaps the launcher before cleanup on cancellation,
+            // including a failed source check, contract check or worker write.
+            pending: Result<launch::Pending, NativeError>,
+            directory: Directory,
+        }
+        let early = (eligible && cfg!(anvl_native_sdk)).then(|| {
+            Directory::create().map(|directory| Reservation {
+                pending: launch::Pending::start(
+                    &directory,
+                    &directory.0.join("program.exe"),
+                    self.contract,
+                ),
+                directory,
+            })
+        });
+        move |program, input| {
+            let Some(reserved) = early else {
+                return self
+                    .execute(program, input)
+                    .map(|execution| (execution, None));
+            };
+            let rechecked = Instant::now();
+            let sites = self.checked_sites(program)?;
+            // Defer directory errors until staging and launcher errors until
+            // execute_worker has validated and encoded the complete input.
+            let mut reservation = reserved?;
+            let executable = reservation.directory.write("program.exe", self.worker())?;
+            let linked = self.linked(program, sites, reservation.directory, executable);
+            let pending = reservation.pending;
+            let mut overlap = Duration::ZERO;
+            let execution = linked.execute_worker(input, || {
+                let worker = pending?.finish()?;
+                overlap = rechecked.saturating_duration_since(worker.started);
+                Ok(worker)
+            })?;
+            Ok((execution, Some(overlap)))
+        }
     }
 }
 

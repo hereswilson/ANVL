@@ -981,6 +981,43 @@ path. Use the exact development flag sequence above with optional `--verify-reus
 Ordinary one-shot options, direct native runs, release modes and platform
 support are unchanged.
 
+For an answer after each edit, start a development run session on the same
+supported host with the development SDK. Put optional fixed arguments after
+`--`. Everything after it is a program argument, including flag-like text.
+
+```sh
+./target/release/anvl run examples/basics/main_args/01_u8_bounds.anvl --native --native-opt none --session -- 50 8
+```
+
+Send `run` and a newline. This example returns `"output":"42"` in a JSON line
+with `mode="run"` and the build counters above. Each request rereads the file,
+admits the program and arguments again, verifies lowering and checks the SDK.
+Every execution uses a fresh isolated worker. The session skips packaging
+and never reuses an answer. A failure returns `status="incomplete"` with
+`output=null` and clears reuse state. Use `fresh` to rebuild and run from
+scratch, or add `--verify-reuse` immediately after `--session` to recompute
+and compare hits and relink on every request.
+
+For an optimized LLVM run session on x86-64 Windows or Linux, use the pinned
+development SDK and this exact flag order. Include `--` even with no arguments.
+
+```sh
+./target/release/anvl run examples/basics/main_args/01_u8_bounds.anvl --native --llvm --native-opt speed --session -- 50 8
+```
+
+Only an exact source match with the last successful request can reuse the
+whole LLVM object in memory. The compiler and SDK checks still run, and
+each request that reaches execution starts a fresh isolated worker.
+Successful responses report `llvm_object_reused` and `llvm_object_compared`.
+The three `codegen_*` function counts stay zero. With `--verify-reuse` an
+exact hit still reports `frontend_reused=true`. The session recompiles and
+compares the object on every object hit. It always relinks, but compares
+worker bytes only when all link inputs match. A changed worker count, for
+example, requires a fresh link without comparing the old image. Any mismatch
+in a comparison fails the request.
+A verified hit reports `llvm_object_compared=true`, `llvm_object_reused=false`
+and `link_reused=false`. `fresh` and incomplete requests clear retained state.
+
 <details>
 <summary>Recorded delivery and recovery checkpoints</summary>
 

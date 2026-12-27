@@ -401,3 +401,146 @@ fn malformed_entry_inputs_fail_before_execution_or_storage_admission() {
         Err(shared::InterpretError::Input)
     );
 }
+
+// Change only instruction choices a second SSA producer can make. Keep the
+// checked signatures, control flow and semantic subjects of the source.
+fn alternate(
+    source: &str,
+    mut rewrite: impl FnMut(&anvl_ssa::Instruction) -> Option<anvl_ssa::Instruction>,
+) -> anvl_ssa::VerifiedProgram {
+    let p = compile(source);
+    let functions = p.functions().iter().map(|verified| {
+        let mut f = verified.function().clone();
+        for block in f.blocks_mut() {
+            *block = anvl_ssa::Block::new(
+                block.id(),
+                block.parameters().iter().cloned(),
+                block.instructions().iter().filter_map(&mut rewrite),
+                block.terminator().clone(),
+            );
+        }
+        f
+    });
+    anvl_ssa::link_foreign_program(
+        p.entry().clone(),
+        p.target_pointer_width(),
+        p.runtime_nominals().cloned(),
+        functions,
+        p.nominal_context().unwrap(),
+        anvl_ssa::SsaLimits::new(100, 100, 100, 100, 100, 100, 100, 10000, 100, 10).unwrap(),
+        &mut AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 256).unwrap()),
+    )
+    .unwrap()
+}
+
+#[test]
+fn alternate_ssa_inout_requires_the_current_value_on_every_path() {
+    let source = "module main; fn main(inout x:u8, left:bool)->u8 {
+        x=2_u8; if left { x=9_u8; } else { x=8_u8; }; 3_u8 }";
+    let byte = |value| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    };
+    // Keep all commits, omit each branch separately, then drop all.
+    for omit in [&[][..], &[1], &[2], &[0, 1, 2]] {
+        let mut count = 0;
+        let p = alternate(source, |i| {
+            if matches!(i.operation(), anvl_ssa::Operation::CommitEntryInout { .. }) {
+                count += 1;
+                if omit.contains(&(count - 1)) {
+                    return None;
+                }
+            }
+            Some(i.clone())
+        });
+        assert_eq!(count, 3);
+        let lowered = shared::lower_and_verify(
+            &p,
+            Target::WindowsX64V2,
+            Limits::default(),
+            NonZeroUsize::MIN,
+        );
+        for (left, expected) in [(true, 9), (false, 8)] {
+            let args = [byte(1), RuntimeValue::Bool(left)];
+            let input = MachineInput::new(args.clone(), [], [], MachineLimits::generous()).unwrap();
+            let result = SsaInterpreter::new(&p, input).run();
+            assert_eq!(result.outcome(), Some(&Outcome::Return(byte(3))));
+            assert_eq!(result.inout_outputs(), [byte(expected)]);
+            if omit.is_empty() {
+                let native =
+                    shared::interpret(lowered.as_ref().unwrap(), &args, ExecutionLimits::default())
+                        .unwrap();
+                assert_eq!(native.inout_outputs(), [byte(expected)]);
+            }
+        }
+        if !omit.is_empty() {
+            assert_eq!(
+                lowered.err(),
+                Some(shared::Error::Unsupported("uncommitted inout exit"))
+            );
+        }
+    }
+}
+
+#[test]
+fn alternate_ssa_static_panic_text_cannot_be_silently_erased() {
+    let p = alternate(
+        r#"module main; fn main()->u8 !{panic} {panic("old")}"#,
+        |i| {
+            if matches!(i.operation(), anvl_ssa::Operation::MakePanic { .. }) {
+                return Some(anvl_ssa::Instruction::new(
+                    i.results().iter().cloned(),
+                    anvl_ssa::Operation::MakePanic {
+                        payload: Some(PanicPayload::Explicit("held out".into())),
+                        message: None,
+                    },
+                    i.semantic_subject().cloned(),
+                    i.report_provenance(),
+                ));
+            }
+            Some(i.clone())
+        },
+    );
+    let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+    let result = SsaInterpreter::new(&p, input).run();
+    assert!(matches!(result.outcome(), Some(Outcome::Panic(info))
+        if info.payload() == &PanicPayload::Explicit("held out".into())));
+    assert_eq!(
+        shared::lower_and_verify(&p, Target::LinuxX64V2, Limits::default(), NonZeroUsize::MIN)
+            .err(),
+        Some(shared::Error::Unsupported("static explicit panic text"))
+    );
+}
+
+#[test]
+fn alternate_ssa_consumed_inout_needs_a_commit_only_on_returning_paths() {
+    // The match consumes x. Its impossible fallback names a dummy x,
+    // whereas the real arms both reach the assignment.
+    let source = r#"module main;
+        enum Item { Empty, Named(text), }
+        fn flip(inout x:Item) {
+            x = match take x { Item::Empty => Item::Named("new"), Item::Named(_) => Item::Empty, };
+        }
+        fn main()->bool {
+            var x = Item::Empty;
+            flip(inout x);
+            match take x { Item::Named(name) => name == "new", Item::Empty => false, }
+        }"#;
+    assert_eq!(
+        compare(source, &[]).outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+    let missing = alternate(source, |i| {
+        (!matches!(i.operation(), anvl_ssa::Operation::CommitEntryInout { .. })).then(|| i.clone())
+    });
+    assert_eq!(
+        shared::lower_and_verify(
+            &missing,
+            Target::WindowsX64V2,
+            Limits::default(),
+            NonZeroUsize::MIN
+        )
+        .err(),
+        Some(shared::Error::Unsupported("uncommitted inout exit"))
+    );
+}

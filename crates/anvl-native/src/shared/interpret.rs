@@ -536,6 +536,25 @@ fn field_pointer(pointer: Pointer, offset: usize) -> Result<Pointer, InterpretEr
             .ok_or(InterpretError::Memory(MemoryFault::Bounds))?,
     })
 }
+// Only plain scalar fields can be compared as bytes. Every byte must
+// belong to a field, and stepping by one row must preserve its alignment.
+fn packed_row(row: &Layout, stride: usize) -> bool {
+    if row.size != stride || stride == 0 || !stride.is_multiple_of(row.alignment) {
+        return false;
+    }
+    let mut end = 0;
+    for field in &row.fields {
+        let Some(kind) = field.repr.scalar_kind() else {
+            return false;
+        };
+        if field.offset != end || !stride.is_multiple_of(kind.bytes().max(1)) {
+            return false;
+        }
+        end += kind.bytes();
+    }
+    end == stride
+}
+
 fn load_value(
     memory: &Memory,
     layouts: &[Layout],
@@ -607,6 +626,32 @@ fn load_value(
                     })
                     .transpose()?;
                 return Ok(Value::Variant { ordinal, payload });
+            }
+            // Repeated initializers often leave long runs of equal records.
+            // Compare only inside this immutable, fully initialized read.
+            // If the range check fails, preserve field-by-field fault order.
+            if let Some(array) = layout.array
+                && array.count > 1
+                && let Some(id) = array.element.aggregate_id()
+                && array.stride.checked_mul(array.count) == Some(layout.size)
+                && packed_row(&layouts[id as usize], array.stride)
+                && let Ok(bytes) = memory.read(pointer, layout.size, layout.alignment)
+            {
+                let mut values = Vec::<Value>::with_capacity(array.count);
+                let mut previous: &[u8] = &[];
+                for (index, chunk) in bytes.chunks_exact(array.stride).enumerate() {
+                    let value = if let Some(last) = values.last()
+                        && chunk == previous
+                    {
+                        last.clone()
+                    } else {
+                        let at = field_pointer(pointer, index * array.stride)?;
+                        load_value(memory, layouts, at, array.element)?
+                    };
+                    values.push(value);
+                    previous = chunk;
+                }
+                return Ok(Value::Components(values.into()));
             }
             layout
                 .components()
@@ -1712,6 +1757,63 @@ impl Machine<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repeated_rows_share_only_within_a_checked_load() {
+        use crate::shared::tests::{compile, draft};
+
+        let program = draft(&compile(
+            "module main; struct Row { id: u32, mark: char, }
+             fn main(rows: [Row; 4]) -> u32 !{panic} { rows[0].id }",
+        ));
+        let repr = program.functions[program.entry as usize]
+            .signature
+            .parameters[0]
+            .0;
+        let mut memory = Memory::new(1, 32);
+        let p = memory.allocate(32, 4).unwrap();
+        let read = |memory: &Memory| load_value(memory, &program.layouts, p, repr);
+        let mark = field_pointer(p, 20).unwrap();
+        memory.write(p, &[0; 24], 4).unwrap();
+        // The unread tail has equal backing bytes, but is not initialized.
+        assert!(matches!(
+            read(&memory),
+            Err(InterpretError::Memory(MemoryFault::Uninitialized))
+        ));
+        let tail = field_pointer(p, 24).unwrap();
+        memory.write(tail, &[0; 8], 4).unwrap();
+        let Value::Components(before) = read(&memory).unwrap() else {
+            panic!()
+        };
+        memory.write(mark, &65_u32.to_le_bytes(), 4).unwrap();
+        let Value::Components(after) = read(&memory).unwrap() else {
+            panic!()
+        };
+        fn fields(row: &Value) -> &std::sync::Arc<[Value]> {
+            let Value::Components(fields) = row else {
+                panic!()
+            };
+            fields
+        }
+        assert_eq!(after.len(), 4);
+        assert!(matches!(fields(&before[2])[1], Value::Bits(0)));
+        for (row, expected) in after.iter().zip([0_u128, 0, 65, 0]) {
+            let pair = fields(row).as_ref();
+            assert!(matches!(pair, [Value::Bits(0), Value::Bits(x)] if *x == expected));
+        }
+        memory.write(mark, &0xd800_u32.to_le_bytes(), 4).unwrap();
+        assert!(matches!(
+            read(&memory),
+            Err(InterpretError::Invalid("stored scalar bits"))
+        ));
+        memory.free(p).unwrap();
+        assert!(matches!(
+            read(&memory),
+            Err(InterpretError::Memory(MemoryFault::UseAfterFree))
+        ));
+        // Equal neighbors should require only one immutable field buffer.
+        assert!(std::sync::Arc::ptr_eq(fields(&after[0]), fields(&after[1])));
+    }
 
     #[test]
     fn text_queries_validate_the_actual_range_and_object_on_each_read() {

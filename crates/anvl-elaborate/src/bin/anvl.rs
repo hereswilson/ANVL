@@ -548,6 +548,8 @@ fn run() -> Result<(), String> {
             bytes,
         })
         .collect::<Vec<_>>();
+    // Never hold a gated launcher across file or stdin input.
+    let embedded = embedded.map(|bundle| bundle.prepare(input_path.is_none()));
     let mut diagnostic = None;
     let compile = if native || compare_native {
         anvl_elaborate::compile_modules_for_native_with_workers(
@@ -793,7 +795,7 @@ fn run() -> Result<(), String> {
             );
         }
         let observation = if let Some(bundle) = embedded {
-            bundle.execute(shared, &input)?
+            bundle(shared, &input)?
         } else {
             execute_native(
                 shared,

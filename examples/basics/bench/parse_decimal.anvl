@@ -1,0 +1,48 @@
+module main;
+
+// Every accepted scalar is ASCII, so pos is also the first bad byte offset.
+struct Totals { count: usize, sum: u64, }
+
+enum DecimalError {
+    Empty,
+    Malformed(usize),
+    Overflow(usize),
+    SumOverflow(usize),
+    MissingLf(usize),
+}
+
+fn main(src: text) -> Result<Totals, DecimalError> !{panic} {
+    let end = text::byte_len(src);
+    if end == 0_usize { return Result::Err(DecimalError::Empty); };
+    let limit = 18446744073709551615_u64;
+    var count = 0_usize;
+    var sum = 0_u64;
+    var value = 0_u64;
+    var digits = false;
+    var pos = 0_usize;
+    while pos < end {
+        match text::scalar_at(src, pos) {
+            Option::Some(c) if c >= '0' && c <= '9' => {
+                let digit = u64(u32(c) - u32('0'));
+                if value > (limit - digit) / 10_u64 {
+                    return Result::Err(DecimalError::Overflow(pos));
+                };
+                value = value * 10_u64 + digit;
+                digits = true;
+            },
+            Option::Some('\n') if digits => {
+                if sum > limit - value {
+                    return Result::Err(DecimalError::SumOverflow(pos));
+                };
+                sum = sum + value;
+                count = count + 1_usize;
+                value = 0_u64;
+                digits = false;
+            },
+            _ => { return Result::Err(DecimalError::Malformed(pos)); },
+        };
+        pos = pos + 1_usize;
+    };
+    if digits { return Result::Err(DecimalError::MissingLf(end)); };
+    Result::Ok(Totals { count: count, sum: sum })
+}

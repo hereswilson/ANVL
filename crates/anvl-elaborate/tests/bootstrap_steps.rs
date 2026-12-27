@@ -112,30 +112,19 @@ fn interpreted(program: &VerifiedProgram) -> String {
     seen.outcome().map_or_else(|| format!("{seen:?}"), shown)
 }
 
-/// Run the steps with the native code of the Rust compiler.
-fn run(program: &VerifiedProgram, optimization: Optimization) -> Result<Outcome, String> {
-    let one = NonZeroUsize::MIN;
-    let target = if cfg!(windows) {
-        shared::Target::WindowsX64V2
-    } else {
-        shared::Target::LinuxX64V2
-    };
-    let wrong = |error: &dyn std::fmt::Debug| format!("{error:?}");
-    let limits = shared::Limits::default();
-    let lowered = shared::lower_and_verify(program, target, limits, one);
-    let lowered = lowered.map_err(|error| wrong(&error))?;
-    let options = Options {
-        workers: one,
-        optimization,
-        ..Options::default()
-    };
-    let artifact = shared::native::compile(&lowered, &options).map_err(|error| wrong(&error))?;
-    let linked = artifact.link(one).map_err(|error| wrong(&error))?;
-    let seen = linked
-        .execute_ordinary(&no_input())
-        .map_err(|error| wrong(&error))?;
-    let outcome = seen.observation.outcome().cloned();
-    outcome.ok_or_else(|| wrong(&seen.observation))
+fn allocation_requests(seen: &anvl_runtime::SemanticObservation) -> Vec<(u32, u64)> {
+    seen.allocation_events()
+        .iter()
+        .map(|entry| {
+            let request = entry.request();
+            // The number of each kind of request in the native runtime.
+            let operation = match request.operation() {
+                AllocationOperation::TextSlice => 8,
+                other => other as u32,
+            };
+            (operation, request.logical_extent())
+        })
+        .collect()
 }
 
 /// Who makes code from the steps.
@@ -160,20 +149,27 @@ fn result(
     let program = read(steps, &declared())?;
     let seen = SsaInterpreter::new(&program, no_input()).run();
     let outcome = seen.outcome().ok_or_else(|| format!("{seen:?}"))?;
-    let asked = seen.allocation_events().iter().map(|entry| {
-        let request = entry.request();
-        // The number of each kind of request in the native runtime.
-        let operation = match request.operation() {
-            AllocationOperation::TextSlice => 8,
-            other => other as u32,
-        };
-        (operation, request.logical_extent())
-    });
-    let asked: Vec<_> = asked.collect();
+    let asked = allocation_requests(&seen);
     let code = LazyLock::new(|| COMPILER.code(steps, TARGET));
     for way in ways {
         let (found, requests) = match way {
-            Way::Rust => (run(&program, Optimization::None)?, asked.clone()),
+            Way::Rust => {
+                let options = Options {
+                    optimization: Optimization::None,
+                    ..Options::default()
+                };
+                let actual = shared::native::run_verified(
+                    &program,
+                    &no_input(),
+                    shared::native::Backend::Cranelift,
+                    shared::Limits::default(),
+                    &options,
+                )
+                .map_err(|error| format!("{error:?}"))?
+                .observation;
+                let found = actual.outcome().ok_or_else(|| format!("{actual:?}"))?;
+                (found.clone(), allocation_requests(&actual))
+            }
             _ => {
                 let made = Made::new(code.as_ref()?, steps, declared(), *way == Way::Fast, 1)?;
                 made.run(0, &no_input())?
@@ -476,6 +472,75 @@ fn right_results(programs: &[(&str, &str)], ways: &[Way]) {
     );
     let wrong: Vec<_> = wrong.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn verified_native_steps_preserve_requests_before_return_and_panic() {
+    use anvl_native::shared::native::{Backend, NativeError, RunError, run_verified};
+    use anvl_runtime::{
+        AllocationResponse::Success, AllocationTranscriptEntry, IntegerWidth, MachineInput,
+        MachineLimits, PanicPayload, RuntimeValue,
+    };
+
+    // Read the ANVL compiler's steps. Rust supplies declarations and a separate control.
+    let files = one(r#"fn main(n: u8) -> u8 !{alloc, panic} {
+            let a = text::clone("é");
+            let word = text::concat(a, "!");
+            n + u8(text::byte_len(word))
+        }"#);
+    let rust = compiled(&files).unwrap();
+    let steps = lowered(std::slice::from_ref(&files));
+    assert_eq!(steps.len(), 1);
+    let program = read(&steps[0], &Declared::of(&rust, &borrowed(&files))).unwrap();
+    let byte = |value| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    };
+    let requests = [
+        AllocationTranscriptEntry::new(0, AllocationOperation::TextClone, 2, Success),
+        AllocationTranscriptEntry::new(1, AllocationOperation::TextConcat, 3, Success),
+    ];
+    let limits = shared::Limits::default();
+    let options = Options::default();
+    for backend in [Backend::Cranelift, Backend::Llvm] {
+        let run =
+            |input: &MachineInput, limits| run_verified(&program, input, backend, limits, &options);
+        assert_eq!(
+            run(&no_input(), limits).err(),
+            Some(RunError::Native(NativeError::Protocol(
+                "entry argument count"
+            )))
+        );
+        for n in [252, 253] {
+            let input = MachineInput::new([byte(n)], [], [], MachineLimits::development())
+                .unwrap()
+                .with_sufficient_resources();
+            let seen = run(&input, limits).unwrap().observation;
+            assert!(seen.complete());
+            assert_eq!(seen.allocation_events(), &requests);
+            if n == 252 {
+                assert_eq!(seen.outcome(), Some(&Outcome::Return(byte(255))));
+            } else {
+                assert!(matches!(seen.outcome(), Some(Outcome::Panic(info))
+                    if info.payload() == &PanicPayload::Overflow));
+            }
+            assert_eq!(seen, SsaInterpreter::new(&program, input.clone()).run());
+            let control = SsaInterpreter::new(&rust.program, input).run();
+            // Rust and ANVL can assign different node identities to the same panic.
+            assert_eq!(
+                shown(control.outcome().unwrap()),
+                shown(seen.outcome().unwrap())
+            );
+        }
+    }
+    let denied = shared::Limits {
+        functions: 0,
+        ..limits
+    };
+    assert_eq!(
+        run_verified(&program, &no_input(), Backend::Cranelift, denied, &options).err(),
+        Some(RunError::Lowering(shared::Error::Limit("functions")))
+    );
 }
 
 #[test]

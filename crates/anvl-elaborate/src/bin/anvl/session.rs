@@ -1,7 +1,10 @@
 //! Fixed-path sessions. Only run and fresh are accepted over stdin.
 use super::{DEFAULT_ADMISSION, read_source, report_generic_copies, source_error, testing};
 use anvl_elaborate::{CheckedCompilationError, CompilationLimits, ResidentCompiler};
-use anvl_native::shared::{VerifiedLoweredProgram, native::SessionCodegen};
+use anvl_native::shared::{
+    VerifiedLoweredProgram,
+    native::{Optimization, Options, SessionCodegen},
+};
 use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::{AdmissionBudget, AdmissionLimits, DigestDescriptor};
 use serde_json::{Value, json};
@@ -13,23 +16,75 @@ use std::{
 };
 
 #[derive(Clone, Copy)]
+enum Runner {
+    Cranelift,
+    Llvm,
+}
+
+#[derive(Clone, Copy)]
 enum Mode<'a> {
     Check,
     Test,
     Build(&'a Path),
+    Run(&'a [&'a str], Runner),
+}
+
+impl Mode<'_> {
+    fn native(self) -> bool {
+        matches!(self, Self::Build(_) | Self::Run(..))
+    }
 }
 
 pub(super) fn dispatch(args: &[OsString]) -> Option<Result<(), String>> {
     let [command, path, flags @ ..] = args else {
         return None;
     };
+    // Only the options before the first separator can start a run session.
+    let (flags, positional) = if command == "run"
+        && let Some(i) = flags.iter().position(|f| f == "--")
+    {
+        (&flags[..i], Some(&flags[i + 1..]))
+    } else {
+        (flags, None)
+    };
     let (options, verify) = match flags {
         [head @ .., last] if last == "--verify-reuse" => (head, true),
         _ => (flags, false),
     };
+    let mut values = Vec::new();
     let mode = match (command.to_str()?, options) {
         ("check", [flag]) if flag == "--session" => Mode::Check,
         ("test", [flag]) if flag == "--session" => Mode::Test,
+        ("run", [native, backend @ .., opt, level, flag])
+            if native == "--native" && opt == "--native-opt" && flag == "--session" =>
+        {
+            let runner = match backend {
+                [] if level == "none" => Runner::Cranelift,
+                [llvm]
+                    if llvm == "--llvm"
+                        && level == "speed"
+                        && positional.is_some()
+                        && cfg!(all(
+                            any(target_os = "linux", windows),
+                            target_arch = "x86_64"
+                        )) =>
+                {
+                    Runner::Llvm
+                }
+                _ => return Some(Err(super::usage())),
+            };
+            let positional = positional.unwrap_or_default();
+            if positional.len() > 128 {
+                return Some(Err(super::usage()));
+            }
+            for value in positional {
+                let Some(text) = value.to_str() else {
+                    return Some(Err(super::usage()));
+                };
+                values.push(text);
+            }
+            Mode::Run(&values, runner)
+        }
         ("build", [native, opt, level, out, dest, flag])
             if native == "--native"
                 && opt == "--native-opt"
@@ -43,7 +98,7 @@ pub(super) fn dispatch(args: &[OsString]) -> Option<Result<(), String>> {
             Mode::Build(Path::new(dest))
         }
         // In particular, never let -o consume a missing output's session flag.
-        ("build", _)
+        ("build" | "run", _)
             if flags
                 .iter()
                 .any(|f| f == "--session" || f == "--verify-reuse") =>
@@ -103,7 +158,7 @@ fn run(path: &Path, mode: Mode<'_>, verify: bool) -> Result<(), String> {
         } else {
             check.run(path, mode, &mut counts)
         };
-        if matches!(mode, Mode::Build(_)) {
+        if mode.native() {
             let (compiled, reused, compared) = counts;
             response["codegen_compiled"] = compiled.into();
             response["codegen_reused"] = reused.into();
@@ -144,16 +199,19 @@ fn check_row(
     let ssa = compiler
         .map(ResidentCompiler::ssa_stats)
         .unwrap_or_default();
-    let name = if matches!(mode, Mode::Build(_)) {
-        "build"
-    } else {
-        "check"
+    let name = match mode {
+        Mode::Run(..) => "run",
+        Mode::Build(_) => "build",
+        _ => "check",
     };
     let mut row = json!({"mode":name,"status":if error.is_some() {"incomplete"} else {"pass"},
         "error":error,"unchanged":unchanged,
         "checked":bodies.checked,"reused":bodies.reused,"compared":bodies.compared,
         "ssa_verified":ssa.verified,"ssa_reused":ssa.reused,"ssa_compared":ssa.compared});
-    if matches!(mode, Mode::Build(_)) {
+    if matches!(mode, Mode::Run(..)) {
+        row["output"] = Value::Null;
+    }
+    if mode.native() {
         row["frontend_reused"] = false.into();
         row["link_reused"] = false.into();
     }
@@ -181,6 +239,8 @@ struct Frontend {
     program: anvl_ssa::VerifiedProgram,
     source_locations: anvl_elaborate::SourceLocations,
     generic_copies: BTreeMap<Box<str>, usize>,
+    display_names: BTreeMap<DigestDescriptor, anvl_elaborate::NominalDisplay>,
+    instance_names: BTreeMap<DigestDescriptor, Box<str>>,
 }
 
 impl Frontend {
@@ -190,6 +250,8 @@ impl Frontend {
             program: c.program,
             source_locations: c.source_locations,
             generic_copies: c.generic_copies,
+            display_names: c.display_names,
+            instance_names: c.instance_names,
         }
     }
 
@@ -212,7 +274,15 @@ impl Frontend {
                 .program
                 .admit(&mut other)
                 .map_err(|e| format!("session frontend readmission failed: {e:?}"))?;
+            // NominalDisplay has a serialization contract but no Eq implementation.
+            let names = |f: &BTreeMap<DigestDescriptor, anvl_elaborate::NominalDisplay>| {
+                serde_json::to_vec(&f.values().collect::<Vec<_>>())
+                    .map_err(|e| format!("cannot verify display names: {e}"))
+            };
             if old.generic_copies != self.generic_copies
+                || old.instance_names != self.instance_names
+                || old.display_names.keys().ne(self.display_names.keys())
+                || names(&old.display_names)? != names(&self.display_names)?
                 || old.source_locations != self.source_locations
                 || program.entry() != self.program.entry()
                 || other.nodes_used() != budget.nodes_used()
@@ -267,7 +337,7 @@ impl Checker {
         let mut prior = self
             .built
             .take()
-            .filter(|old| matches!(mode, Mode::Build(_)) && old.source == source);
+            .filter(|old| mode.native() && old.source == source);
         let hit = prior.is_some();
         let mut compiled = if !self.verify
             && let Some(old) = prior.take()
@@ -286,9 +356,15 @@ impl Checker {
                 limits,
                 &mut diagnostic,
                 workers,
-                matches!(mode, Mode::Build(_)),
+                mode.native(),
             ) {
-                Ok(c) => Frontend::new(source, c),
+                Ok(mut c) => {
+                    if !matches!(mode, Mode::Run(..)) {
+                        c.display_names.clear();
+                        c.instance_names.clear();
+                    }
+                    Frontend::new(source, c)
+                }
                 Err(e) => {
                     return check_row(
                         mode,
@@ -323,7 +399,7 @@ impl Checker {
             }
         };
 
-        if let Mode::Build(output) = mode {
+        if mode.native() {
             report_generic_copies(&compiled.generic_copies);
             let program = match compiled.lower(workers, &budget, prior) {
                 Ok(program) => program,
@@ -332,17 +408,61 @@ impl Checker {
             let cache = self
                 .codegen
                 .get_or_insert_with(|| SessionCodegen::new(self.verify));
-            let error = emit_dev(path, &program, &compiled, output, workers, cache, hit).err();
-            *counts = cache.counts();
-            if error.is_none() {
-                self.built = Some(compiled);
+            let result = match mode {
+                Mode::Build(output) => {
+                    emit_dev(path, &program, &compiled, output, workers, cache, hit).map(|()| None)
+                }
+                Mode::Run(values, runner) => {
+                    let input = super::entry_signature(&compiled.program).and_then(|signature| {
+                        super::admit_input(
+                            &compiled.program,
+                            signature,
+                            values,
+                            super::runtime::limits(),
+                            true,
+                            &mut budget,
+                        )
+                    });
+                    let input = match input {
+                        Ok(input) => input,
+                        Err(error) => return check_row(mode, stats, false, Some(error)),
+                    };
+                    let options = match runner {
+                        Runner::Cranelift => dev_options(path, &compiled, workers),
+                        Runner::Llvm => Options {
+                            workers,
+                            optimization: Optimization::Speed,
+                            verifier: true,
+                            debug: Default::default(),
+                        },
+                    };
+                    execute_dev(&program, &compiled, runner, options, &input, cache, hit).map(Some)
+                }
+                _ => unreachable!("only build and run use native code"),
+            };
+            if !matches!(mode, Mode::Run(_, Runner::Llvm)) {
+                *counts = cache.counts();
             }
-            let mut row = check_row(mode, stats, false, error);
+            let mut row = match result {
+                Ok(output) => {
+                    self.built = Some(compiled);
+                    let mut row = check_row(mode, stats, false, None);
+                    if let Some(text) = output {
+                        row["output"] = text.into();
+                    }
+                    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+                    {
+                        row["link_reused"] = cache.link_reused().into();
+                        if matches!(mode, Mode::Run(_, Runner::Llvm)) {
+                            row["llvm_object_reused"] = cache.llvm_object_reused().into();
+                            row["llvm_object_compared"] = cache.llvm_object_compared().into();
+                        }
+                    }
+                    row
+                }
+                Err(error) => check_row(mode, stats, false, Some(error)),
+            };
             row["frontend_reused"] = hit.into();
-            #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-            if row["status"] == "pass" {
-                row["link_reused"] = cache.link_reused().into();
-            }
             return row;
         }
 
@@ -367,6 +487,63 @@ impl Checker {
     }
 }
 
+fn dev_options(
+    path: &Path,
+    compiled: &Frontend,
+    workers: std::num::NonZeroUsize,
+) -> anvl_native::shared::native::Options {
+    anvl_native::shared::native::Options {
+        workers,
+        optimization: anvl_native::shared::native::Optimization::None,
+        verifier: true,
+        debug: super::native_debug_lines(
+            path.as_os_str(),
+            &compiled.source,
+            &compiled.source_locations,
+            &compiled.program,
+        ),
+    }
+}
+
+fn execute_dev(
+    program: &VerifiedLoweredProgram,
+    compiled: &Frontend,
+    runner: Runner,
+    options: Options,
+    input: &anvl_runtime::MachineInput,
+    cache: &mut SessionCodegen,
+    exact: bool,
+) -> Result<String, String> {
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    {
+        let profile = std::env::var_os("ANVL_PROFILE_COMPILE").is_some();
+        let report = |name: &str, time: std::time::Duration| {
+            if profile {
+                eprintln!(
+                    "compile stage: {name}: {:.3} ms",
+                    time.as_secs_f64() * 1000.
+                );
+            }
+        };
+        let execution = match runner {
+            Runner::Cranelift => cache.run_dev(program, &options, input, exact, report),
+            Runner::Llvm => cache.run_llvm(program, &options, input, exact, report),
+        }
+        .map_err(|e| format!("native execution failed: {e:?}"))?;
+        super::render_outcome(
+            &execution.observation,
+            &compiled.display_names,
+            &compiled.instance_names,
+            false,
+        )
+    }
+    #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
+    {
+        let _ = (program, compiled, runner, options, input, cache, exact);
+        Err("native run sessions require x86-64 Windows or Linux".into())
+    }
+}
+
 // Rebuild the complete isolated development package, including the current
 // source map. The ordinary packager owns exclusive creation of the output.
 fn emit_dev(
@@ -388,17 +565,7 @@ fn emit_dev(
             single_process: false,
         },
         output,
-        anvl_native::shared::native::Options {
-            workers,
-            optimization: anvl_native::shared::native::Optimization::None,
-            verifier: true,
-            debug: super::native_debug_lines(
-                path.as_os_str(),
-                &compiled.source,
-                &compiled.source_locations,
-                &compiled.program,
-            ),
-        },
+        dev_options(path, compiled, workers),
         Some((cache, exact)),
     )
 }

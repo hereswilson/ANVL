@@ -126,7 +126,12 @@ static struct text_cursor *text_cursor_for(const unsigned char *bytes,uint64_t l
     while (n<TEXT_CURSORS && (text_cursors[n].bytes!=bytes || text_cursors[n].length!=length)) ++n;
     if (n) {
         struct text_cursor recent=n<TEXT_CURSORS?text_cursors[n]:(struct text_cursor){.bytes=bytes,.length=length};
-        if (n==TEXT_CURSORS && text_cursors[--n].marks) free(text_cursors[n].marks);
+        if (n==TEXT_CURSORS) {
+            --n;
+#ifndef ANVL_MINIMAL_WORKER
+            if (text_cursors[n].marks) free(text_cursors[n].marks);
+#endif
+        }
         for (;n;--n) text_cursors[n]=text_cursors[n-1];
         text_cursors[0]=recent;
     }

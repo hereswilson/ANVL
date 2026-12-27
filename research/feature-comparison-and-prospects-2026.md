@@ -1978,6 +1978,41 @@ These are author reports and proposed comparisons, not a language ranking.
 | [Convex](https://github.com/waynesutton/new-langs-on-convex) reports 435 cases, including Ship and Alang. The supplied review lists Rattle as untimed in the [Aho–Corasick and B+ tree comparison](https://metacortex.engineer/post/blood-vs-goose-rattle/). | Do not rank actions against mutations on different machines or score missing runs. Hold out queries, match safety checks, flags and AVX2 availability, and call C# versus Blood a tie when noise covers the difference. |
 | [CleverNet](https://github.com/cleverlang/clevernet/blob/main/BENCHMARKS.md) varies responses. [Kujo pong](https://github.com/kujolang/kujo/blob/2c744b8b080007c05d5110090cd67505f7b97e37/benchmarks/http-pong/README.md) counts 783 file bytes, including 610 bytes of instructions. | Verify actual replies and separate code from whole files. For [Rex/Lua](https://x.com/mitchellh/status/2135824068561801706) interactions count allocations per action. Compare Rust editing ergonomics by repair effort; report the [user outcome](https://outcomedrivendevelopment.com/) separately from the cost to build and maintain its tools. |
 
+### Common task research
+
+Keep [self-hosting first](../PLAN.md#complete-self-hosting-first). These external
+reports suggest [checks for existing work](../examples/basics/app_feedback/README.md#checks-for-the-existing-priorities).
+Only the questions and controls carry over. No upstream code, timings or
+proofs count as ANVL results.
+
+- **What did the proof establish?** [Zerolang PR 1024](https://github.com/vercel-labs/zerolang/pull/1024)
+  ([lead](https://x.com/ctatedev/status/2136967955498082626)) models Wasm Relaxed SIMD
+  multiply-add results as opaque in SMT. Proving that an operation cannot trap
+  leaves its numerical result open. For binary32, try `(1 + 2^-13) × (1 - 2^-13) - 1`.
+  Fusing gives exactly `-2^-26`. Rounding the product first gives 1, then
+  `+0`. Reject `+2^-26` even on a trap-free path. Apply this two-answer test
+  only to a relaxed contract. Keep ANVL's exact checks.
+- **What could a change report miss?** [Bandage v0.2.0](https://github.com/anveld-dev/bandage/blob/v0.2.0/README.md)
+  ([lead](https://x.com/BitByBen/status/2137007235276718153)) can show new findings,
+  import cycles and changed functions no test reaches. A single call can
+  keep several namesakes alive in its analysis. The authors report missing
+  884 of 1,237 definitions Blood's compiler marked dead in Blood 0.0.23.
+  Use such reports to guide inspection only.
+- **Which workloads transfer?** [blood-bench](https://github.com/javierbits/blood-bench)
+  ([lead](https://x.com/javierbits/status/2136755164153348216)) compares Blood, Rust,
+  C, C# NativeAOT and AArch64 assembly on Arm Linux. It covers decimal
+  parsing, `u64` sorting, CSV aggregation, JSON parsing and serialization,
+  and HTTP keep-alive. The [common task comparisons](../examples/basics/bench/README.md#common-task-comparisons)
+  should separate checked input from sentinel or unsafe variants.
+- **Where does a service requirement surface?** Blood's [effects guide](https://github.com/anomalyco/blood/blob/dev/docs/guide/effects.md)
+  ([lead](https://x.com/QIM957/status/2136878948260933842)) describes roots providing
+  services that helpers need. Trace ANVL's declared effects and explicit
+  host grants separately. Declaring an effect grants no access.
+- **Which edits make mutation visible?** Blood's [language guide](https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md)
+  ([lead](https://x.com/kitlangton/status/2137013421124288614)) permits reassignment of
+  locals and marks mutable arguments with `mut`, implicit for a dot receiver.
+  Compare repair effort with ANVL's `let`, `var` and explicit `inout`.
+
 ## Integration candidate view
 
 The active [language-learning campaign](../experiments/process-018/language-campaign.md)

@@ -147,6 +147,7 @@ fn only_the_exact_development_form_can_start_a_build_session() {
     for (opt, flags) in [
         ("none", &["--release", "--session"][..]),
         ("none", &["--llvm", "--session"]),
+        ("speed", &["--llvm", "--session"]),
         ("speed", &["--session"]),
         ("none", &["--session", "--session"]),
         ("none", &["--session", "--verify-reuse", "--verify-reuse"]),
@@ -367,4 +368,266 @@ fn only_an_unchanged_successful_run_can_skip_the_linker() {
     assert!(fs::read(&app).unwrap() == fs::read(work.0.join("edited")).unwrap());
     assert_eq!(child.wait().unwrap().code(), Some(1));
     assert!(out.fill_buf().unwrap().is_empty());
+}
+
+#[test]
+fn run_session_requires_exact_dev_options_and_respects_positional_arguments() {
+    let work = Work::new();
+    let src = work.0.join("main.anvl");
+    for flags in [
+        "--session",
+        "--native --session",
+        "--native --native-opt speed --session",
+        "--native --llvm --session",
+        "--native --llvm --native-opt none --session",
+        "--compare-native --llvm --native-opt speed --session",
+        "--native --llvm --native-opt speed --release --session",
+        "--native --llvm --native-opt speed --session --verify-reuse --verify-reuse",
+        "--native --llvm --session --",
+        "--native --llvm --native-opt none --session --",
+        "--compare-native --llvm --native-opt speed --session --",
+        "--native --llvm --native-opt speed --release --session --",
+        "--native --llvm --native-opt speed --session --verify-reuse --verify-reuse --",
+        "--native --native-opt none --session --release",
+        "--native --native-opt none --session --session",
+    ] {
+        let out = Command::new(CLI)
+            .arg("run")
+            .arg(&src)
+            .args(flags.split_ascii_whitespace())
+            .output()
+            .unwrap();
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{flags:?}: {out:?}");
+        assert!(out.stdout.is_empty(), "{out:?}");
+        assert!(
+            error.contains("usage: anvl") || error.contains("--session"),
+            "{error}"
+        );
+    }
+    fs::write(
+        &src,
+        "module main; fn main(s: text) -> usize !{panic} { text::byte_len(s) }",
+    )
+    .unwrap();
+    let out = Command::new(CLI)
+        .arg("run")
+        .arg(src)
+        .args(["--", "--session"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"9\n");
+}
+
+#[test]
+#[cfg_attr(not(anvl_native_sdk), ignore = "requires the pinned native SDK")]
+fn run_session_rechecks_edits_arguments_and_traps_and_verifies_hits() {
+    let work = Work::new();
+    let src = work.0.join("main.anvl");
+    let with_arg = SOURCE
+        .replace("main()", "main(x: u8)")
+        .replace("sibling() }", "sibling() + x }");
+    for verify in [false, true] {
+        let mut cmd = Command::new(CLI);
+        cmd.env_remove("ANVL_PROFILE_COMPILE")
+            .arg("run")
+            .arg(&src)
+            .args(["--native", "--native-opt", "none", "--session"]);
+        let answer = if verify {
+            cmd.arg("--verify-reuse");
+            fs::write(&src, SOURCE).unwrap();
+            "44"
+        } else {
+            cmd.args(["--", "3"]);
+            fs::write(&src, &with_arg).unwrap();
+            "47"
+        };
+        let mut child = cmd
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut out = BufReader::new(child.stdout.take().unwrap());
+        let mut request = |action: &str, exact: bool, expected: Result<&str, &str>| {
+            writeln!(child.stdin.as_mut().unwrap(), "{action}").unwrap();
+            let mut line = String::new();
+            assert_ne!(
+                out.read_line(&mut line).unwrap(),
+                0,
+                "missing {action} response"
+            );
+            let row: Value = serde_json::from_str(&line).unwrap();
+            assert_eq!(row["mode"], "run", "{row}");
+            assert_eq!(row["frontend_reused"], exact, "{row}");
+            assert_eq!(row["link_reused"], exact && !verify, "{row}");
+            match expected {
+                Ok(value) => {
+                    assert_eq!(row["status"], "pass", "{row}");
+                    assert_eq!(row.get("error"), Some(&Value::Null), "{row}");
+                    assert_eq!(row["output"], value, "{row}");
+                }
+                Err(message) => {
+                    assert_eq!(row["status"], "incomplete", "{row}");
+                    assert_eq!(row.get("output"), Some(&Value::Null), "{row}");
+                    assert!(row["error"].as_str().unwrap().contains(message), "{row}");
+                }
+            }
+            row
+        };
+        let cold = |row: Value| {
+            frontend(&row, [3, 0, 0, 3, 0, 0]);
+            assert_eq!(row["codegen_compiled"], 3, "{row}");
+            assert_eq!(row["codegen_reused"], 0, "{row}");
+        };
+        cold(request("run", false, Ok(answer)));
+        let hit = request("run", true, Ok(answer));
+        frontend(&hit, if verify { [0, 3, 3, 0, 3, 3] } else { [0; 6] });
+        assert_eq!(hit["codegen_compiled"], 0, "{hit}");
+        assert_eq!(hit["codegen_reused"], 3, "{hit}");
+        assert_eq!(hit["codegen_compared"], if verify { 3 } else { 0 }, "{hit}");
+
+        if !verify {
+            cold(request("fresh", false, Ok("47")));
+            let edit = with_arg.replace("42_u8", "43_u8");
+            fs::write(&src, &edit).unwrap();
+            let changed = request("run", false, Ok("48"));
+            assert!(
+                changed["codegen_compiled"].as_u64().unwrap() > 0,
+                "{changed}"
+            );
+            fs::write(&src, edit.replace("43_u8", "false")).unwrap();
+            let bad = request("run", false, Err("main.anvl:2:21: T3001:"));
+            assert_eq!(bad["codegen_compiled"], 0, "{bad}");
+            assert_eq!(bad["codegen_reused"], 0, "{bad}");
+            fs::write(&src, &edit).unwrap();
+            cold(request("run", false, Ok("48")));
+
+            // The fixed argument 3 must be admitted against the new signature.
+            fs::write(&src, "module main; fn main(x: bool) -> bool { x }").unwrap();
+            for _ in 0..2 {
+                request(
+                    "run",
+                    false,
+                    Err("argument admission failed: expected true or false"),
+                );
+            }
+            fs::write(&src, edit.replace("43_u8", "251_u8")).unwrap();
+            request("run", false, Err("program panicked: Overflow"));
+            fs::write(&src, &edit).unwrap();
+            cold(request("run", false, Ok("48")));
+        }
+        assert_eq!(
+            child.wait().unwrap().code(),
+            Some(if verify { 0 } else { 1 })
+        );
+        assert!(out.fill_buf().unwrap().is_empty());
+    }
+}
+
+#[test]
+#[cfg_attr(
+    not(all(anvl_native_sdk, anvl_llvm_sdk)),
+    ignore = "requires the pinned native and LLVM SDKs"
+)]
+fn llvm_run_session_reuses_only_the_last_exact_object_and_always_runs() {
+    let work = Work::new();
+    let src = work.0.join("main.anvl");
+    let profile = work.0.join("stages");
+    let original = SOURCE
+        .replace("main()", "main(x: u8)")
+        .replace("sibling() }", "sibling() + x }");
+    let edit = original.replace("42_u8", "43_u8");
+    for verify in [false, true] {
+        fs::write(&src, &original).unwrap();
+        let mut cmd = Command::new(CLI);
+        cmd.arg("run")
+            .arg(&src)
+            .args(["--native", "--llvm", "--native-opt", "speed", "--session"]);
+        if verify {
+            cmd.arg("--verify-reuse");
+        }
+        let mut child = cmd
+            .args(["--", "3"])
+            .env("ANVL_PROFILE_COMPILE", "1")
+            .stderr(fs::File::create(&profile).unwrap())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut reader = BufReader::new(child.stdout.take().unwrap());
+        let mut request = |action: &str, hit: bool, expected: Result<&str, &str>| {
+            writeln!(child.stdin.as_mut().unwrap(), "{action}").unwrap();
+            let mut line = String::new();
+            assert_ne!(
+                reader.read_line(&mut line).unwrap(),
+                0,
+                "missing {action} response"
+            );
+            let row: Value = serde_json::from_str(&line).unwrap();
+            assert_eq!(row["mode"], "run", "{row}");
+            assert_eq!(row["frontend_reused"], hit, "{row}");
+            assert_eq!(row["link_reused"], hit && !verify, "{row}");
+            for key in ["codegen_compiled", "codegen_reused", "codegen_compared"] {
+                assert_eq!(row[key], 0, "{key}: {row}");
+            }
+            match expected {
+                Ok(answer) => {
+                    assert_eq!(row["status"], "pass", "{row}");
+                    assert_eq!(row.get("error"), Some(&Value::Null), "{row}");
+                    assert_eq!(row["output"], answer, "{row}");
+                    assert_eq!(row["llvm_object_reused"], hit && !verify, "{row}");
+                    assert_eq!(row["llvm_object_compared"], hit && verify, "{row}");
+                }
+                Err(reason) => {
+                    assert_eq!(row["status"], "incomplete", "{row}");
+                    assert_eq!(row.get("output"), Some(&Value::Null), "{row}");
+                    assert!(row["error"].as_str().unwrap().contains(reason), "{row}");
+                }
+            }
+            row
+        };
+        frontend(&request("run", false, Ok("47")), [3, 0, 0, 3, 0, 0]);
+        let cold_bytes = fs::metadata(&profile).unwrap().len() as usize;
+        let hit = request("run", true, Ok("47"));
+        frontend(&hit, if verify { [0, 3, 3, 0, 3, 3] } else { [0; 6] });
+        if !verify {
+            fs::write(&src, &edit).unwrap();
+            request("run", false, Ok("48"));
+            frontend(&request("fresh", false, Ok("48")), [3, 0, 0, 3, 0, 0]);
+            // Equal machine code is insufficient when source bytes changed.
+            fs::write(&src, format!("{edit}\n")).unwrap();
+            request("run", false, Ok("48"));
+            fs::write(&src, edit.replace("43_u8", "false")).unwrap();
+            request("run", false, Err("main.anvl:2:21: T3001:"));
+            fs::write(&src, format!("{edit}\n")).unwrap();
+            frontend(&request("run", false, Ok("48")), [3, 0, 0, 3, 0, 0]);
+            // 251 + 2 + 3 is one above u8::MAX.
+            fs::write(&src, edit.replace("43_u8", "251_u8")).unwrap();
+            request("run", false, Err("program panicked: Overflow"));
+            fs::write(&src, format!("{edit}\n")).unwrap();
+            frontend(&request("run", false, Ok("48")), [3, 0, 0, 3, 0, 0]);
+        }
+        assert_eq!(
+            child.wait().unwrap().code(),
+            Some(if verify { 0 } else { 1 })
+        );
+        assert!(reader.fill_buf().unwrap().is_empty());
+        // A hit must still authenticate and execute a fresh isolated worker.
+        let report = fs::read_to_string(&profile).unwrap();
+        let compiled = if verify {
+            &report[cold_bytes..]
+        } else {
+            report.as_str()
+        };
+        assert!(compiled.contains("compile stage: LLVM"), "{report}");
+        assert!(!report.contains("compile stage: Cranelift"), "{report}");
+        for stage in ["native SDK verification", "native child"] {
+            assert_eq!(
+                report.matches(&format!("compile stage: {stage}:")).count(),
+                if verify { 2 } else { 8 },
+                "{report}"
+            );
+        }
+    }
 }
