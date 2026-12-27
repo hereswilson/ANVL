@@ -134,6 +134,11 @@ pub fn read_function(
         } else if begins(src, start, "gives ") {
             var place = word + 1;
             f.gives = known_type(src, inout layouts, inout parts, inout known, inout place);
+        } else if begins(src, start, "failures ") {
+            // The program ends where a step fails. So the rest never runs, but its steps count.
+            f.steps = f.steps + number_until(src, word + 1, line);
+            while at(src, start) != '\0' && !begins(src, start, "fn ") { start = line_end(src, start) + 1; };
+            break;
         } else if begins(src, start, "block ") {
             if f.blocks == 8192 { panic("a function has too many blocks"); };
             let number = number_until(src, word + 1, line);

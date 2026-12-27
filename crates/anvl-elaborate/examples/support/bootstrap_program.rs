@@ -387,6 +387,7 @@ impl Compiler {
     }
 
     /// The functions among these steps, in parts that fit into an input. Each part has all types.
+    /// What only cleans up after a failure is left out, because the program ends there.
     pub fn code_inputs(steps: &str) -> Result<Vec<String>, String> {
         let at = steps.find("\ntype ").map_or(steps.len(), |at| at + 1);
         let (functions, types) = steps.split_at(at);
@@ -395,14 +396,15 @@ impl Compiler {
         while from < functions.len() {
             let end = functions[from + 1..].find("\nfn ");
             let end = end.map_or(functions.len(), |end| from + 1 + end + 1);
+            let function = without_failures(&functions[from..end]);
             let last = inputs.last_mut().unwrap();
-            if last.len() > types.len() && last.len() + end - from > 58_000 {
+            if last.len() > types.len() && last.len() + function.len() > 58_000 {
                 inputs.push(types.to_string());
             }
             let input = inputs.last_mut().unwrap();
-            *input += &functions[from..end];
+            *input += &function;
             if input.len() > LONGEST {
-                let name = functions[from..end].lines().next().unwrap();
+                let name = function.lines().next().unwrap();
                 return Err(name.replace("fn ", "refused size "));
             }
             from = end;
@@ -469,6 +471,20 @@ fn with_interfaces(files: &[(&str, &str)], outlines: &[String]) -> Vec<String> {
         input
     });
     inputs.collect()
+}
+
+/// The steps of a function up to the line `failures N`, and no ways that lead behind it.
+fn without_failures(function: &str) -> String {
+    let mut lines = String::new();
+    for line in function.lines() {
+        let way = line.split_once(" / ").filter(|_| line.starts_with("try "));
+        lines += way.map_or(line, |(way, _)| way);
+        lines.push('\n');
+        if line.starts_with("failures ") {
+            break;
+        }
+    }
+    lines
 }
 
 /// An input can have 65,536 bytes, with a command in its first line.

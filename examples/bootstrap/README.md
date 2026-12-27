@@ -347,17 +347,20 @@ in 1 copy u32
 let 2 copy number 100 : u32
 let 3 copy try_binary divide 2 1 : u32
 try 3 9 ok / 4 bad
-block 4
-in 7 copy reason
-raise 7
 block 9
 in 11 copy u32
 return 11
+failures 0
+block 4
+in 7 copy reason
+raise 7
 ```
 
 Each value has a number, is made once and never changes. A block ends by going on to another
 one, and hands over what differs from way to way. A division can fail, so it ends its block.
-Then block 9 gets the result, or block 4 the reason why there is none.
+Then block 9 gets the result, or block 4 the reason why there is none. The blocks behind
+`failures` only clean up after a failure. Here they have 0 steps, because there is nothing to
+drop.
 
 ```sh
 target/release/examples/bootstrap steps examples/basics/programs/01_gcd_lcm.anvl
@@ -394,7 +397,7 @@ What the Rust compiler cannot build yet is refused here too, with the same place
 texts, a text in a pattern, or `inout` for a field.
 
 The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 68
-programs and the exact steps of six functions, worked out by hand. The verifier of the Rust
+programs and the exact steps of seven functions, worked out by hand. The verifier of the Rust
 compiler accepts every step, and it compares them with the types that the program declares.
 Every example gets the same result as from Rust in the interpreter for steps. Programs of
 several files give the same steps at once and one by one. If a line that hands on or drops a
@@ -442,7 +445,9 @@ here checks them. So `run` lets the Rust verifier do it first.
 
 `itself` lets the compiler make itself: it checks its own files, lowers them and writes the
 code. From this code, it does all of its work once more, and has to give the same steps and the
-same code. The Rust compiler is only needed for the first round.
+same code. The Rust compiler is only needed for the first round. On Windows and Linux, with two
+different versions of Clang, the code is the same too, except for the lines at its start that
+name the system.
 
 | File | What it does |
 |---|---|
@@ -471,14 +476,16 @@ everything with an owner has been dropped once. The runtime counts that, and ref
 if anything is left.
 
 A function can have 16 MiB of values in memory, as in the Rust compiler. One run of a program
-reads 64 KB, and the steps of a function have to fit into that. The largest function of this
-compiler needs 59 KB. The main function takes numbers or one text.
+reads 64 KB. The steps of a function have to fit into that, without those that only clean up
+after a failure. The largest function of this compiler needs 36 KB. The main function takes
+numbers or one text.
 
-The compiler has 56 files with 18,400 lines, which become 978 functions with 98,000 lines of
-code. Clang takes half a second for that, or five with optimization. On the development laptop,
-one round takes 14 seconds. Most of that is the time to start about 400 processes, item 56 of
-[these findings](../basics/app_feedback/README.md). Without it, the programs take this time to
-work on 12 files each:
+The compiler has 56 files with 18,400 lines, which become 981 functions with 98,500 lines of
+code. Clang takes half a second for that, or five with optimization. A round starts 380
+processes, eight at a time. On the development laptop, it takes 14 seconds on Windows and 1.1 on
+Linux, because a process starts so slowly on Windows (item 56 of
+[these findings](../basics/app_feedback/README.md)). Without the start, the programs take this
+time to work on 12 files each on Windows:
 
 | Work | Native code from Rust | Code from ANVL | Optimized |
 |---|---:|---:|---:|
@@ -505,10 +512,11 @@ a failure and the same requests for memory. They cover
 - the compiler, which makes itself again: the same steps, the same code and the same executable
 
 A wrong place in memory gives a wrong answer without an error. While this was written, about
-3,400 random programs from earlier tests, 1,200 about arrays and 1,200 about parts of values
-went through it. Only the last kind found such a mistake, in values that are built from their own
-parts. [random_parts.py](../../tools/random_parts.py) makes these programs, and
-[break_checks.py](../../tools/break_checks.py) puts 18 mistakes into the code above, one at a
+14,000 random programs went through it and gave the same as in the interpreter: 5,800 from earlier
+tests, 3,100 about arrays and 5,200 about parts of values. Only the last kind had found such a
+mistake before, in values that are built from their own parts.
+[random_parts.py](../../tools/random_parts.py) makes these programs, and
+[break_checks.py](../../tools/break_checks.py) puts 18 mistakes into the files above, one at a
 time, which the tests have to notice.
 
 ## Verify correctness and measure performance

@@ -535,6 +535,30 @@ const IN_MEMORY: &[(&str, &str)] = &[
         fn main() -> u8 !{panic} { var grid = [[1_u8, 2], [3, 4], [5, 6]]; set(inout grid, 2, 1); set(inout grid, 1, 2); grid[2][0] }",
         "panicked: Bounds",
     ),
+    // Values without any size, functions as values, and arguments of all kinds in one call.
+    (
+        "struct E {} struct P { e: E, n: u8, f: E, } fn give(e: E) -> E !{} { e }
+        fn main() -> (E, u8, P, [unit; 2], [[u8; 0]; 2]) !{} { let p = P { e: E {}, n: 7, f: E {} }; (give(p.e), p.n, p, [(), ()], [[], []]) }",
+        "({}, 7, {{}, 7, {}}, [(), ()], [[], []])",
+    ),
+    (
+        "fn two(f: fn(u8) -> u8 !{panic}, n: u8) -> u8 !{panic} { f(f(n)) } fn inc(n: u8) -> u8 !{panic} { n + 1 } fn dec(n: u8) -> u8 !{panic} { n - 1 }
+        fn main() -> (u8, u8) !{panic} { let which = 3_u8; (two(if which > 2 { inc } else { dec }, 253), two(dec, 2)) }",
+        "(255, 0)",
+    ),
+    (
+        "fn f(a: u8, b: [u8; 3], c: i128, d: text, e: f64, inout g: u16, inout h: [u16; 2], i: bool, j: char) -> (u8, i128, usize, f64, bool, char) !{panic} {
+            g = g + 1; h[1] = g; (a + b[2], c - 1, text::byte_len(d), e * 3.0, !i, j)
+        }
+        fn main() -> ((u8, i128, usize, f64, bool, char), u16, [u16; 2]) !{panic} {
+            var g = 5_u16; var h = [1_u16, 2]; let all = f(1, [2, 3, 4], -1, \"abc\", 0.5, inout g, inout h, true, 'x'); (all, g, h)
+        }",
+        "((5, -2, 3, 1.5, false, 'x'), 6, [1, 6])",
+    ),
+    (
+        "fn stop() -> never !{panic} { panic(\"deep\") } fn main() -> u8 !{panic} { if true { stop() } else { 1 } }",
+        "panicked: Explicit(\"deep\")",
+    ),
     // Two values are the same if all of their parts are.
     (
         "struct P { a: u32, b: f64, c: [u8; 2], } enum S { One(u8), Two(u8), Three(P, u8), Nil, }

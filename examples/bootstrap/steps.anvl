@@ -46,6 +46,8 @@ use wholes::{case_number, place_among, record_owner};
 //   try V B V... / B V...                      V can fail. `ok` is what it gives, `bad` why it failed
 //   return V V...                              the result, and what goes back to the caller
 //   raise V V...                               the reason, and what goes back. `-` if it was taken
+//   failures N                                 the blocks from here on only clean up after a
+//                                              step that failed, with N steps
 //
 // A `token` is the right to look into a value, or to change it. Values and blocks have any
 // numbers. If the later steps cannot build something yet, the result is only
@@ -208,33 +210,74 @@ fn text_function(name: u64) -> text {
     match name { 38 => "text::byte_len", 39 => "text::scalar_count", _ => "text::scalar_at", }
 }
 
+// The blocks that only clean up after a step has failed come last. Whoever ends the program there
+// does not need them.
 fn show_function(
     inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, inout types: Types,
     inout s: State, cells: Cells, low: Low, name: u32, given: u32
 ) !{alloc, panic} {
     if is_next(inout page, out) { head(inout out, src, pieces, words, inout types, inout s, name, given); };
+    var steps = 0_u32;
+    var failures = false;
     var block = low.first;
     while block != NONE && !page.full {
+        if cleans_up(cells, block) {
+            failures = true;
+            steps = steps + count_steps(cells, block);
+        } else { show_block(inout out, inout page, src, pieces, words, types, cells, block); };
+        block = cells[usize(block)].next;
+    };
+    if !failures || page.full { return; };
+    if is_next(inout page, out) {
+        word(inout out, "failures", steps);
+        builder_append_owned(inout out, "\n");
+    };
+    block = low.first;
+    while block != NONE && !page.full {
+        if cleans_up(cells, block) { show_block(inout out, inout page, src, pieces, words, types, cells, block); };
+        block = cells[usize(block)].next;
+    };
+}
+
+// Whether a block gets the reason why a step failed, and ends with it. One that ends with a `panic`
+// of the program makes the reason itself.
+fn cleans_up(cells: Cells, block: u32) -> bool !{panic} {
+    let last = cells[usize(cells[usize(block)].c)];
+    last.code == Code::Raise && cells[usize(last.a)].code == Code::In
+}
+
+fn count_steps(cells: Cells, block: u32) -> u32 !{panic} {
+    var count = 0_u32;
+    var step = cells[usize(block)].b;
+    while step != NONE {
+        let this = cells[usize(step)];
+        if this.code != Code::More && this.code != Code::Raise { count = count + 1; };
+        step = this.next;
+    };
+    count
+}
+
+fn show_block(
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells, block: u32
+) !{alloc, panic} {
+    if is_next(inout page, out) {
+        word(inout out, "block", block);
+        builder_append_owned(inout out, "\n");
+    };
+    var input = cells[usize(block)].a;
+    while input != NONE && !page.full {
         if is_next(inout page, out) {
-            word(inout out, "block", block);
+            word(inout out, "in", input);
+            builder_append_owned(inout out, " ");
+            kind_and_type(inout out, src, pieces, words, types, cells[usize(input)].owned, cells[usize(input)].ty);
             builder_append_owned(inout out, "\n");
         };
-        var input = cells[usize(block)].a;
-        while input != NONE && !page.full {
-            if is_next(inout page, out) {
-                word(inout out, "in", input);
-                builder_append_owned(inout out, " ");
-                kind_and_type(inout out, src, pieces, words, types, cells[usize(input)].owned, cells[usize(input)].ty);
-                builder_append_owned(inout out, "\n");
-            };
-            input = cells[usize(input)].next;
-        };
-        var step = cells[usize(block)].b;
-        while step != NONE && !page.full {
-            if is_next(inout page, out) { show_step(inout out, src, pieces, words, types, cells, step); };
-            step = cells[usize(step)].next;
-        };
-        block = cells[usize(block)].next;
+        input = cells[usize(input)].next;
+    };
+    var step = cells[usize(block)].b;
+    while step != NONE && !page.full {
+        if is_next(inout page, out) { show_step(inout out, src, pieces, words, types, cells, step); };
+        step = cells[usize(step)].next;
     };
 }
 

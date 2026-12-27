@@ -497,13 +497,45 @@ const STEPS: &[(&str, &str)] = &[
         in 1 copy u32
         let 2 copy number 100 : u32
         let 3 copy try_binary divide 2 1 : u32
-        try 3 3 ok / 2 bad
+        try 3 2 ok / 3 bad
         block 2
-        in 4 copy reason
-        raise 4
+        in 4 copy u32
+        return 4
+        failures 0
         block 3
-        in 5 copy u32
-        return 5",
+        in 5 copy reason
+        raise 5",
+    ),
+    // If it does, everything that is there is dropped first, the last one first.
+    (
+        "fn last(word: text, n: u32) -> u32 !{alloc, panic} { let own = text::clone(word); let part = 100 / n; part }",
+        "fn main::last
+        takes read owned text
+        takes read copy u32
+        gives u32
+        does alloc panic
+        block 1
+        in 1 owned text
+        in 2 copy u32
+        let 3 owned clone 1 : text
+        let 4 copy number 100 : u32
+        let 5 copy try_binary divide 4 2 : u32
+        try 5 2 ok 1 3 / 3 bad 1 3
+        block 2
+        in 6 copy u32
+        in 7 owned text
+        in 8 owned text
+        do drop 8
+        do drop 7
+        return 6
+        failures 2
+        block 3
+        in 9 copy reason
+        in 10 owned text
+        in 11 owned text
+        do drop 11
+        do drop 10
+        raise 9",
     ),
     // The two ways meet with a number of their own. The word is dropped where they do.
     (
@@ -644,6 +676,7 @@ fn renumbered(steps: &str) -> String {
         let words: Vec<_> = line.split(' ').collect();
         // Only some of the numbers are values. After the name of a step, that depends on it.
         let is_value = |at: usize| match (words[0], words.get(3).copied()) {
+            ("failures", _) => false,
             ("let", Some("number" | "text")) => at == 1,
             ("let", Some("test")) => at == 1 || at == 4,
             ("do", _) if words[1] == "commit" => at == 3,
@@ -1017,6 +1050,10 @@ fn broken_steps_are_refused() {
                 change(&[line, line]);
             }
             "let" if words[2] == "owned" => change(&[]),
+            "failures" => {
+                let steps: usize = words[1].parse().unwrap();
+                change(&[&format!("failures {}", steps + 1)]);
+            }
             "jump" | "branch" | "try" | "return" | "raise" => {
                 change(&[]);
                 if words.len() > 3 {

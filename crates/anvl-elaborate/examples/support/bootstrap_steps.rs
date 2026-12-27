@@ -530,6 +530,8 @@ struct Lines<'a> {
     gives: Option<CanonicalType>,
     does: Vec<Effect>,
     blocks: Vec<BlockLines<'a>>,
+    /// The first block that only cleans up after a failure, and the steps of all of these.
+    failures: Option<(usize, usize)>,
 }
 
 #[derive(Default)]
@@ -757,6 +759,10 @@ fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error
                     });
                 }
             }
+            "failures" => {
+                let steps = rest.parse().map_err(|_| "a number of steps")?;
+                function.failures = Some((function.blocks.len(), steps));
+            }
             "block" => function.blocks.push(BlockLines {
                 name: rest,
                 ..BlockLines::default()
@@ -817,7 +823,38 @@ fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error
             }
         }
     }
+    for function in &found {
+        check_failures(function)?;
+    }
     Ok(found)
+}
+
+/// Whoever leaves out the blocks behind `failures` has to know that each of them ends with a
+/// failure, that only a step that fails leads there, and how many steps they have.
+fn check_failures(function: &Lines) -> Result<(), Error> {
+    let (first, count) = function.failures.unwrap_or((function.blocks.len(), 0));
+    let (blocks, failures) = function.blocks.split_at(first);
+    let steps: usize = failures.iter().map(|block| block.steps.len()).sum();
+    let ends = failures
+        .iter()
+        .all(|block| block.end.first() == Some(&"raise"));
+    let leads = blocks.iter().any(|block| {
+        let mut ways = block.end.split(|word| *word == "/");
+        let (one, other) = (ways.next().unwrap_or(&[]), ways.next().unwrap_or(&[]));
+        let to = match block.end.first() {
+            Some(&"jump") => [one.get(1), None],
+            Some(&"branch") => [one.get(2), other.first()],
+            Some(&"try") => [one.get(2), None],
+            _ => [None, None],
+        };
+        let mut to = to.into_iter().flatten();
+        to.any(|to| failures.iter().any(|block| block.name == *to))
+    });
+    if steps == count && ends && !leads {
+        Ok(())
+    } else {
+        Err(format!("{}: not only failures at the end", function.name))
+    }
 }
 
 fn binary(word: &str) -> Result<BinaryOperator, Error> {
