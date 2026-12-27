@@ -448,6 +448,49 @@ const RESULTS: &[(&str, &str)] = &[
         fn main() -> u8 !{} { f(1) }",
         "5",
     ),
+    // A guard can match the same value again, and leave the function for the case of its own arm.
+    // The arm can still use its names. The results are 7 * 10 + 4 and 7 + 300.
+    (
+        "fn f(r: Result<u8, u16>) -> u16 {
+            match r {
+                Result::Err(e) if { match r { Result::Ok(_) => (), Result::Err(_) => { return 7; }, }; true } => e,
+                Result::Err(e) => e,
+                Result::Ok(n) => u16(n),
+            }
+        }
+        fn main() -> u16 { f(Result::Err(4)) * 10 + f(Result::Ok(4)) }",
+        "74",
+    ),
+    (
+        "fn f(r: Result<u8, u16>) -> u16 {
+            match r {
+                Result::Ok(n) if { match r { Result::Ok(_) => { return 7; }, Result::Err(_) => (), }; true } => u16(n),
+                Result::Ok(_) => 19,
+                Result::Err(e) => e,
+            }
+        }
+        fn main() -> u16 { f(Result::Ok(4)) + f(Result::Err(300)) }",
+        "307",
+    ),
+    // The guards also change a variable, look at it and at several names, and one is inside another.
+    (
+        "enum S { A(u8, [u8; 3]), B { n: u16, m: (u8, u8), }, C, }
+        fn f(s: S, k: u8) -> u32 !{panic} {
+            var sum = k;
+            match s {
+                S::A(n, row) if { sum = sum + n; match s { S::A(m, _) if m == n => sum > 3, _ => { return 1000; }, } } => u32(row[1]) * 10 + u32(sum),
+                S::B { n, m: (a, b) } if { match s { S::C => (), S::A(_, _) => (), S::B { .. } => { if n > 500 { return 2000; }; }, }; a > b } => u32(n) + u32(a),
+                S::B { n, .. } => u32(n) * 3 + u32(sum),
+                S::A(n, _) if n > 1 && sum > 1 => u32(n) * 100 + u32(sum),
+                _ => 9 + u32(sum),
+            }
+        }
+        fn main() -> [u32; 7] !{panic} {
+            let row = [4_u8, 5, 6];
+            [f(S::A(2, row), 3), f(S::A(2, row), 1), f(S::B { n: 7, m: (3, 1) }, 1), f(S::B { n: 7, m: (1, 3) }, 1), f(S::B { n: 501, m: (3, 1) }, 1), f(S::C, 4), f(S::A(1, row), 1)]
+        }",
+        "[55, 203, 10, 22, 2000, 13, 11]",
+    ),
 ];
 
 /// Each program has to give its result: in the interpreter for the steps of the Rust compiler, and

@@ -405,7 +405,7 @@ The tables have room for programs that a person writes: 256 parameters, 64 type 
 2,048 variables that own something, a table of 12,000 numbers, and a text or 1,000 functions
 as long as an input can be. If something does not fit, the compiler stops and says what.
 
-The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 57
+The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 60
 programs and the exact steps of seven functions, worked out by hand, and the results of six
 programs that use as much as there is room for. The verifier of the Rust
 compiler accepts every step, and it compares them with the types that the program declares.

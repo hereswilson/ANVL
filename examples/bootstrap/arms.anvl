@@ -37,20 +37,27 @@ pub fn lower_match(
             others = split(inout low, inout cells, inout slots, types, test, true);
         };
         var body = usize(pieces[pattern].after);
+        var bound = false;
         if guarded {
-            // Until the condition is true, the names only read.
+            // Until the condition is true, the names only read. The parts of a copied value stay as
+            // they are. So do their names, because the condition can match the same value again, and
+            // after that, the verifier may not know any more which case it is.
             bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, false);
             let inner = low.slots;
             lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
             settle(inout low, inout cells, inout slots, inner);
             let test = pop(inout low, slots);
-            clear(inout low, inout cells, inout slots, count, NONE);
+            bound = low.here != NONE && !cells[usize(slots[usize(slot)].value)].owned;
+            if !bound { clear(inout low, inout cells, inout slots, count, NONE); };
             low.slots = count;
             let no = split(inout low, inout cells, inout slots, types, test, true);
             others = with_end(inout cells, others, no);
             body = usize(pieces[body].after);
+            if bound { low.slots = inner; };
         };
-        bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, true);
+        if !bound {
+            bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, true);
+        };
         lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
         let result = pop(inout low, slots);
         let end = leave(inout low, inout cells, inout slots, base, result);

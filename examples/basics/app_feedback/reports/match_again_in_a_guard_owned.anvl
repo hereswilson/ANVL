@@ -1,0 +1,13 @@
+module main;
+
+// Like match_again_in_a_guard.anvl, but the value holds a text, so it has an owner. This still
+// stops with the raw error `Link(Admission(TypeMismatch))`. The answer is 7 and 4.
+fn f(r: Result<u8, text>) -> usize {
+    match r {
+        Result::Err(e) if { match r { Result::Ok(_) => (), Result::Err(_) => { return 7; }, }; true } => text::byte_len(e),
+        Result::Err(e) => text::byte_len(e),
+        Result::Ok(n) => usize(n),
+    }
+}
+
+fn main() -> (usize, usize) { (f(Result::Err("abc")), f(Result::Ok(4))) }
