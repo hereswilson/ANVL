@@ -229,3 +229,39 @@ pub use process::{Execution, LinkedProgram, save_native_release};
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 pub use process::{Release, Standalone};
 pub use stream_worker::save_stream_worker;
+
+/// Host code generator for an already verified SSA program.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Backend {
+    Cranelift,
+    Llvm,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum RunError {
+    Lowering(super::Error),
+    Native(NativeError),
+}
+
+/// Lower and verify on the current host, then run the pinned native worker.
+/// Keep the full observation, including infallible allocation requests.
+pub fn run_verified(
+    program: &anvl_ssa::VerifiedProgram,
+    input: &anvl_runtime::MachineInput,
+    backend: Backend,
+    limits: Limits,
+    options: &Options,
+) -> Result<Execution, RunError> {
+    let target = process::host_target().map_err(RunError::Native)?;
+    let lowered =
+        lower_and_verify(program, target, limits, options.workers).map_err(RunError::Lowering)?;
+    let artifact = match backend {
+        Backend::Cranelift => compile(&lowered, options),
+        Backend::Llvm => compile_llvm(&lowered, options),
+    }
+    .map_err(RunError::Native)?;
+    artifact
+        .link(options.workers)
+        .and_then(|linked| linked.execute(input))
+        .map_err(RunError::Native)
+}
