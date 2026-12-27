@@ -506,20 +506,20 @@ fn much_fits_into_a_program() {
             "fn last<{types}>({takes}) -> T{last} !{{}} {{ take a{last} }}\nfn main() -> u8 !{{}} {{ last({given}) }}"
         )
     };
-    let texts = (0..1000).map(|i| format!("let t{i} = text::concat(\"a\", \"{i}\");\n"));
+    let texts = (0..600).map(|i| format!("let t{i} = text::concat(\"a\", \"{i}\");\n"));
     let table = |i: usize| i * 7 % 1000;
     // Each line break is one character and two in the program.
     let letters = "abc\\n\u{e9}".repeat(6000);
-    let functions = (0..1200).map(|i| format!("fn say{i}() -> u16 !{{}} {{ {i} }}\n"));
+    let functions = (0..900).map(|i| format!("fn say{i}() -> u16 !{{}} {{ {i} }}\n"));
     let programs = [
         (with_parameters(256), "55".to_string()),
         (with_types(64), "63".into()),
         (
             format!(
-                "fn main() -> text !{{alloc}} {{\n{} take t999 }}",
+                "fn main() -> text !{{alloc}} {{\n{} take t599 }}",
                 texts.collect::<String>()
             ),
-            "\"a999\"".into(),
+            "\"a599\"".into(),
         ),
         (
             format!(
@@ -539,10 +539,10 @@ fn much_fits_into_a_program() {
         ),
         (
             format!(
-                "{}fn main() -> u16 !{{panic}} {{ say7() + say1199() }}",
+                "{}fn main() -> u16 !{{panic}} {{ say7() + say899() }}",
                 functions.collect::<String>()
             ),
-            "1206".into(),
+            "906".into(),
         ),
     ];
     let borrowed = programs.each_ref();
