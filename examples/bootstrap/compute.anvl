@@ -1,0 +1,383 @@
+use arms::lower_match;
+use calls::lower_postfix;
+use flow::{
+    Cells, Code, Low, REASON, Slots, clear, closed, finish, forget, leave, make_step, meet, pop, push, restore, save,
+    settle, split, succeed, with_end,
+};
+use fractions::known_fraction;
+use lexer::Kind;
+use lower::{constant_slot, lower_block, lower_loop};
+use names::Meaning;
+use numbers::{inside, is_constant, known};
+use parser::Syntax;
+use tables::{BOOL, F32, F64, Form, NONE, Pieces, State, TEXT, Types, UNIT, Words, entry, find_part, is_integer};
+use wholes::{case_number, lower_parts, lower_record};
+
+// Lower expressions. The value of each one comes into the slot on top. Below it can be what it
+// looks into.
+
+// The value of an expression comes on top. If it looks into something without a name, that is
+// below it.
+pub fn lower(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, expression: usize
+) !{panic} {
+    if low.here == NONE { push(inout low, inout slots, NONE); return; };
+    let base = low.slots;
+    lower_value(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, expression);
+    let value = slots[usize(low.slots) - 1].value;
+    if low.here == NONE || value == NONE { low.slots = base; push(inout low, inout slots, value); return; };
+    let have = cells[usize(value)];
+    if types[usize(have.ty)].form == Form::Function {
+        // A function that does less than its place allows gets the type of the place.
+        let given = low.given;
+        let ty = closed(pieces, words, inout types, inout s, pieces[expression].ty, given);
+        if ty != have.ty {
+            let new = make_step(inout low, inout cells, types, Code::View, value, NONE, NONE, ty);
+            push(inout low, inout slots, new);
+        };
+    };
+    if !have.view { settle(inout low, inout cells, inout slots, base); };
+}
+
+fn lower_value(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, expression: usize
+) !{panic} {
+    let given = low.given;
+    let ty = closed(pieces, words, inout types, inout s, pieces[expression].ty, given);
+    // What is certain is computed already.
+    let whole = match known(pieces, words, expression) { Option::Some(_) => true, Option::None => false, };
+    let fraction = !whole && (ty == F32 || ty == F64)
+        && (match known_fraction(pieces, words, expression) { Option::Some(_) => true, Option::None => false, });
+    if whole || fraction {
+        let code = if whole { Code::Number } else { Code::Fraction };
+        let new = make_step(inout low, inout cells, types, code, u32(expression), NONE, NONE, ty);
+        push(inout low, inout slots, new);
+        return;
+    };
+    let node = inside(pieces, words, expression);
+    let piece = pieces[node];
+    match piece.kind {
+        Syntax::Literal => {
+            let value: u32 = if words[usize(piece.first)].kind == Kind::KwTrue { 1 } else { 0 };
+            let new = make_step(inout low, inout cells, types, Code::Truth, value, NONE, NONE, BOOL);
+            push(inout low, inout slots, new);
+        },
+        Syntax::TextLiteral => {
+            let new = make_step(inout low, inout cells, types, Code::Text, piece.first, NONE, NONE, TEXT);
+            push(inout low, inout slots, new);
+        },
+        Syntax::PathPrimary => {
+            lower_path(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, ty);
+        },
+        Syntax::Primary => {
+            lower_failure(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::Unary => {
+            lower_unary(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::Postfix => {
+            lower_postfix(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, ty);
+        },
+        Syntax::TupleOrGroup => {
+            if piece.part == NONE {
+                let nothing = make_step(inout low, inout cells, types, Code::Unit, NONE, NONE, NONE, UNIT);
+                push(inout low, inout slots, nothing);
+                return;
+            };
+            lower_parts(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, Code::Tuple, ty
+            );
+        },
+        Syntax::Block => {
+            lower_block(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::IfExpression => {
+            lower_if(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::LoopExpression => {
+            lower_loop(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::WhileExpression => {
+            lower_loop(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::ForExpression => {
+            lower_loop(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::LogicalAnd => {
+            lower_logical(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, true);
+        },
+        Syntax::LogicalOr => {
+            lower_logical(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, false);
+        },
+        Syntax::MatchExpression => {
+            lower_match(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+        Syntax::ArrayExpression => {
+            lower_parts(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, Code::Array, ty
+            );
+        },
+        Syntax::ArrayRepeatExpression => {
+            let base = low.slots;
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(piece.part));
+            settle(inout low, inout cells, inout slots, base);
+            let value = pop(inout low, slots);
+            let new = make_step(inout low, inout cells, types, Code::Repeat, value, NONE, NONE, ty);
+            push(inout low, inout slots, new);
+        },
+        _ => {
+            // The operators between two values.
+            if piece.part == NONE { panic("not yet: this expression"); };
+            lower_binary(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        },
+    };
+}
+
+fn lower_path(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, ty: u32
+) !{panic} {
+    let path = usize(pieces[node].part);
+    let name = usize(pieces[path].end) - 1;
+    if pieces[path].after != NONE {
+        let record = usize(pieces[path].after);
+        lower_record(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, record, name, ty);
+        return;
+    };
+    let meaning = words[name].meaning;
+    match meaning {
+        // A case without a value, or a function that belongs to `text`.
+        Meaning::Member => {
+            let place = case_number(pieces, words, name);
+            if place == NONE {
+                let known_ = words[name].known;
+                if known_ < 38 || known_ > 40 { panic("not yet: this function as a value"); };
+                entry(inout types, inout s, Form::Copy, 0, 0, u64(known_));
+                let function = make_step(inout low, inout cells, types, Code::Function, NONE, known_, NONE, ty);
+                push(inout low, inout slots, function);
+                return;
+            };
+            let new = make_step(inout low, inout cells, types, Code::Case, NONE, NONE, place, ty);
+            push(inout low, inout slots, new);
+        },
+        _ => {
+            lower_name(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, meaning, u32(node), ty
+            );
+        },
+    };
+}
+
+// The value of a variable, a constant or a function. `node` is the expression, or NONE for a
+// field that takes the variable with its name.
+pub fn lower_name(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, meaning: Meaning, node: u32, ty: u32
+) !{panic} {
+    match meaning {
+        Meaning::Named(name) => {
+            if is_constant(pieces, words, name) {
+                let slot = constant_slot(low, cells, name);
+                if slot != NONE {
+                    let built = slots[usize(slot)].value;
+                    push(inout low, inout slots, built);
+                    return;
+                };
+                let value = usize(find_part(pieces, usize(words[usize(name)].node), Syntax::Expression));
+                lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+                return;
+            };
+            let item = words[usize(name)].node;
+            if item != NONE && pieces[usize(item)].kind == Syntax::FunctionDecl {
+                let given = if node == NONE { 0 } else { pieces[usize(node)].given };
+                lower_function_name(
+                    pieces, words, inout types, inout s, inout low, inout cells, inout slots, name, given, ty
+                );
+                return;
+            };
+            let value = slots[usize(words[usize(name)].asked)].value;
+            push(inout low, inout slots, value);
+        },
+        Meaning::Result => {
+            let value = slots[usize(low.out)].value;
+            push(inout low, inout slots, value);
+        },
+        _ => { panic("not yet: this name"); },
+    };
+}
+
+// A function as a value. Its type is that of the place where it is used.
+fn lower_function_name(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, name: u32, list: u32, ty: u32
+) !{panic} {
+    let around = low.given;
+    let given = closed(pieces, words, inout types, inout s, list, around);
+    copy_of(inout types, inout s, name, given);
+    let new = make_step(inout low, inout cells, types, Code::Function, name, given, NONE, ty);
+    push(inout low, inout slots, new);
+}
+
+// Ask for a generic function with these types. The table of types has each of them once, and
+// `lower_files` goes through it.
+pub fn copy_of(inout types: Types, inout s: State, name: u32, given: u32) !{panic} {
+    if given != 0 { entry(inout types, inout s, Form::Copy, name, given, 0); };
+}
+
+// `panic("why")` and `assert(true)`.
+fn lower_failure(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    let part = usize(pieces[node].part);
+    if words[usize(pieces[node].first)].kind == Kind::KwPanic {
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+        let message = slots[usize(low.slots) - 1].value;
+        let why = make_step(inout low, inout cells, types, Code::Panic, message, NONE, NONE, REASON);
+        finish(inout low, inout cells, inout slots, Code::Raise, why);
+        low.slots = base;
+        push(inout low, inout slots, NONE);
+        return;
+    };
+    lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+    settle(inout low, inout cells, inout slots, base);
+    let value = pop(inout low, slots);
+    let tried = make_step(inout low, inout cells, types, Code::TryAssert, value, NONE, NONE, UNIT);
+    let result = succeed(inout low, inout cells, inout slots, types, tried);
+    push(inout low, inout slots, result);
+}
+
+// The signs before a value, the last one first.
+fn lower_unary(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    let part = usize(pieces[node].part);
+    lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+    var sign = pieces[part].first;
+    while sign > pieces[node].first && low.here != NONE {
+        sign = sign - 1;
+        let kind = words[usize(sign)].kind;
+        if kind == Kind::KwTake {
+            // The variable is empty now.
+            let taken = pop(inout low, slots);
+            if cells[usize(taken)].owned { forget(low, inout slots, taken); };
+            push(inout low, inout slots, taken);
+            continue;
+        };
+        settle(inout low, inout cells, inout slots, base);
+        let value = pop(inout low, slots);
+        let ty = cells[usize(value)].ty;
+        let tries = kind == Kind::Minus && is_integer(ty);
+        let code = if tries { Code::TryNegate } else if kind == Kind::Minus { Code::Negate }
+            else if kind == Kind::Bang { Code::Not } else { Code::Flip };
+        let new = make_step(inout low, inout cells, types, code, value, NONE, NONE, ty);
+        let result = if tries { succeed(inout low, inout cells, inout slots, types, new) } else { new };
+        push(inout low, inout slots, result);
+    };
+}
+
+fn lower_binary(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    let level = pieces[node].kind;
+    var left = usize(pieces[node].part);
+    lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, left);
+    while pieces[left].after != NONE {
+        // The left side stays where it is, because another value can be behind it.
+        let first = low.slots - 1;
+        let right = usize(pieces[left].after);
+        let sign = words[usize(pieces[left].end)].kind;
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, right);
+        left = right;
+        let a = slots[usize(first)].value;
+        let b = slots[usize(low.slots) - 1].value;
+        if low.here == NONE { low.slots = base; push(inout low, inout slots, NONE); continue; };
+        let ty = cells[usize(a)].ty;
+        let compares = level == Syntax::Equality || level == Syntax::Comparison;
+        let moves = level == Syntax::Additive || level == Syntax::Multiplicative;
+        let tries = level == Syntax::Shift || (moves && is_integer(ty));
+        let new = make_step(
+            inout low, inout cells, types, if tries { Code::TryBinary } else { Code::Binary }, a, b, NONE,
+            if compares { BOOL } else { ty }
+        );
+        cells[usize(new)].sign = sign;
+        let result = if tries { succeed(inout low, inout cells, inout slots, types, new) } else { new };
+        clear(inout low, inout cells, inout slots, base, NONE);
+        low.slots = base;
+        push(inout low, inout slots, result);
+    };
+}
+
+// The right side of `&&` and `||` only runs if the left one does not decide.
+fn lower_logical(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, all: bool
+) !{panic} {
+    let base = low.slots;
+    var part = usize(pieces[node].part);
+    var ends = NONE;
+    loop {
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+        settle(inout low, inout cells, inout slots, base);
+        let value = pop(inout low, slots);
+        if pieces[part].after == NONE || low.here == NONE {
+            let end = leave(inout low, inout cells, inout slots, base, value);
+            ends = with_end(inout cells, ends, end);
+            break;
+        };
+        let out = split(inout low, inout cells, inout slots, types, value, all);
+        // The value of the other way is certain.
+        let way = save(low, slots);
+        meet(inout low, inout cells, inout slots, out, base);
+        low.slots = base;
+        let decided = make_step(
+            inout low, inout cells, types, Code::Truth, if all { 0 } else { 1 }, NONE, NONE, BOOL
+        );
+        let end = leave(inout low, inout cells, inout slots, base, decided);
+        ends = with_end(inout cells, ends, end);
+        restore(way, inout low, inout slots);
+        part = usize(pieces[part].after);
+    };
+    meet(inout low, inout cells, inout slots, ends, base);
+}
+
+fn lower_if(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    let condition = usize(pieces[node].part);
+    lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, condition);
+    settle(inout low, inout cells, inout slots, base);
+    let test = pop(inout low, slots);
+    let other = split(inout low, inout cells, inout slots, types, test, true);
+    let first = usize(pieces[condition].after);
+    lower_block(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, first);
+    let result = pop(inout low, slots);
+    let end = leave(inout low, inout cells, inout slots, base, result);
+    var ends = with_end(inout cells, NONE, end);
+    meet(inout low, inout cells, inout slots, other, base);
+    low.slots = base;
+    let second = pieces[first].after;
+    if second == NONE {
+        let nothing = make_step(inout low, inout cells, types, Code::Unit, NONE, NONE, NONE, UNIT);
+        push(inout low, inout slots, nothing);
+    } else if pieces[usize(second)].kind == Syntax::Block {
+        lower_block(
+            pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(second)
+        );
+    } else {
+        lower_if(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(second));
+    };
+    let last = pop(inout low, slots);
+    let after = leave(inout low, inout cells, inout slots, base, last);
+    ends = with_end(inout cells, ends, after);
+    meet(inout low, inout cells, inout slots, ends, base);
+}

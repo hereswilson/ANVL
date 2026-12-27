@@ -1,0 +1,611 @@
+use contents::{Use, allows};
+use lexer::Kind;
+use tables::{BOX, Form, NONE, Pieces, State, TEXT, Types, Words, replaced};
+
+// Turn a function into the steps that a processor could take: Core SSA, the form from which
+// the Rust compiler builds a program. Each value is made once and never changes. Steps are in
+// blocks, and a block ends by going on to another one. A variable that changes on one of two
+// ways gets a new value where they meet, as an input of that block.
+//
+// An operator that can fail ends its block too. If it fails, the function panics.
+//
+// A text, a box or anything that holds one is owned. Each way has to give it away, hand it to
+// the next block or drop it, once. A block only knows the owned values that it gets.
+
+pub enum Code {
+    // Parts of a list, the way to another block, the end of a way, a block and what it gets.
+    Item, Edge, End, Block, In,
+    Number, Fraction, Truth, Unit, Text, Nothing,
+    Binary, Not, Flip, Negate, Convert, Next, Call, CallBy, More, Function, View,
+    // Make a value of others, and take one apart. `Test` compares it with a pattern.
+    Tuple, Record, Case, Array, Repeat, Field, Part, Test, TestCase, Unpack,
+    // Owned values, and what looks into them.
+    Boxed, Unboxed, Contents, Clone, Concat, FromChar, Slice, Bytes, Scalars, ScalarAt, Lend, Change, Borrow,
+    GiveBack, Drop, Copy, Commit,
+    // These can fail. `TryIn` looks whether an element is there, and `TryPlace` changes it.
+    TryBinary, TryNegate, TryConvert, TryCall, TryCallBy, TryAssert, TryClause, TryIndex, TryUpdate, TryIn, TryPlace,
+    Panic, Raise,
+    // The end of a block.
+    Jump, Branch, Try, Return,
+}
+
+// Item   `a` is a value. `b` is 1 for what a step that can fail gives, 2 for why it failed, and
+//        3 if this slot has the value of the slot `a`. `c` is what goes with it
+// Edge   `a` is the block, and `b` the list of what it gets
+// End    where a way ends that meets others: `a` is its block, and `b` the list of its values
+// Block  `a` is the list of its inputs, `b` its first step and `c` its last one
+//
+// The others are steps. The place of a step here is also the value that it makes, with the
+// type `ty`. A `view` looks into the value in the slot `owner`, or into one of the caller if that
+// is NONE. `next` leads on in a list, in a block and from one block to the next.
+pub struct Cell {
+    pub code: Code, pub sign: Kind, pub owned: bool, pub view: bool,
+    pub a: u32, pub b: u32, pub c: u32, pub ty: u32, pub next: u32, pub owner: u32,
+}
+
+pub type Cells = [Cell; 131072];
+
+// The value that a variable or an unfinished expression has now. It is NONE if there is none.
+// The innermost loop starts with a value for what `changes`. `back` is the type of an `inout`
+// parameter, whose value goes back to the caller, and 0 for others. A variable is `lent` if some
+// call can change it. `moved` is for whoever goes over all of them.
+pub struct Slot { pub value: u32, pub changes: bool, pub back: u32, pub lent: bool, pub moved: u32, }
+
+pub type Slots = [Slot; 4096];
+
+// `here` is the block that gets the next step, or NONE where nothing runs. The blocks are a
+// list from `first` to `last`. A failure without anything to clean up goes to `failed`. The
+// next call gives new values to the slots in the list `refills`. The first `used` cells tell
+// what a loop has when it starts and not when it starts again. `spent` is a list of more.
+//
+// A generic function is lowered once for each list of types that it is called with. That is
+// `given`, or 0. If the function promises something about its result, every `return` ends in
+// the list `returns`, with the first `kept` slots: the parameters. `out` is the slot of the
+// result while that is looked at. The list `constants` has those that were built at the start,
+// each with its name in `a` and its slot in `b`.
+pub struct Low {
+    pub cells: u32, pub slots: u32, pub here: u32, pub first: u32, pub last: u32, pub failed: u32,
+    pub result: u32, pub gives_back: bool, pub refills: u32, pub used: u32, pub spent: u32, pub around: Around,
+    pub given: u32, pub promises: bool, pub returns: u32, pub kept: u32, pub out: u32, pub constants: u32,
+}
+
+// The innermost loop: its piece, the block where it starts again, how many slots were there
+// before it, the ends of its breaks, and the counter of a `for`.
+pub struct Around { pub node: u32, pub head: u32, pub slots: u32, pub breaks: u32, pub counter: u32, }
+
+// What a value has in the place of a type: the right to use another one, why a step failed, and
+// the parts of a case.
+pub const TOKEN: u32 = 4294967290;
+pub const REASON: u32 = 4294967291;
+
+const MOST_CELLS: u32 = 131072;
+const MOST_SLOTS: u32 = 4096;
+
+// The places of the built-in cases.
+pub const SOME: u32 = 0;
+pub const NOTHING: u32 = 1;
+pub const OK: u32 = 0;
+pub const ERROR: u32 = 1;
+
+pub fn empty_cells() -> Cells !{} {
+    let nothing = Cell {
+        code: Code::Item, sign: Kind::Eof, owned: false, view: false, a: 0, b: 0, c: 0, ty: 0, next: NONE, owner: NONE
+    };
+    [nothing; 131072]
+}
+
+pub fn empty_slots() -> Slots !{} { [Slot { value: NONE, changes: false, back: 0, lent: false, moved: NONE }; 4096] }
+
+// ---- Cells ----
+
+pub fn make_cell(inout low: Low, inout cells: Cells, code: Code, a: u32, b: u32, c: u32, ty: u32) -> u32 !{panic} {
+    if low.cells == MOST_CELLS { panic("a function is too long"); };
+    let place = low.cells;
+    cells[usize(place)] = Cell {
+        code: code, sign: Kind::Eof, owned: false, view: false, a: a, b: b, c: c, ty: ty, next: NONE, owner: NONE
+    };
+    low.cells = place + 1;
+    place
+}
+
+pub fn make_block(inout low: Low, inout cells: Cells) -> u32 !{panic} {
+    let new = make_cell(inout low, inout cells, Code::Block, NONE, NONE, NONE, 0);
+    if low.last == NONE { low.first = new; } else { cells[usize(low.last)].next = new; };
+    low.last = new;
+    new
+}
+
+// Put an entry at the end of the list that starts in the field `b` of a cell. The first entry
+// keeps the last one in `owner`, because such a list can have thousands of elements.
+pub fn append(inout cells: Cells, list: u32, item: u32) !{panic} {
+    let start = cells[usize(list)].b;
+    if start == NONE { cells[usize(list)].b = item; return; };
+    let last = cells[usize(start)].owner;
+    cells[usize(if last == NONE { start } else { last })].next = item;
+    cells[usize(start)].owner = item;
+}
+
+fn add_input(inout cells: Cells, target: u32, input: u32) !{panic} {
+    var last = cells[usize(target)].a;
+    if last == NONE { cells[usize(target)].a = input; return; };
+    while cells[usize(last)].next != NONE { last = cells[usize(last)].next; };
+    cells[usize(last)].next = input;
+}
+
+pub fn give(inout low: Low, inout cells: Cells, list: u32, value: u32, half: u32) !{panic} {
+    let new = make_cell(inout low, inout cells, Code::Item, value, half, NONE, 0);
+    append(inout cells, list, new);
+}
+
+// A new input that takes the place of this value.
+pub fn input_like(inout low: Low, inout cells: Cells, target: u32, value: u32) -> u32 !{panic} {
+    let old = cells[usize(value)];
+    let new = make_cell(inout low, inout cells, Code::In, NONE, NONE, NONE, old.ty);
+    cells[usize(new)].owned = old.owned;
+    cells[usize(new)].view = old.view;
+    cells[usize(new)].owner = old.owner;
+    add_input(inout cells, target, new);
+    new
+}
+
+pub fn make_input(inout low: Low, inout cells: Cells, types: Types, target: u32, ty: u32) -> u32 !{panic} {
+    let new = make_cell(inout low, inout cells, Code::In, NONE, NONE, NONE, ty);
+    cells[usize(new)].owned = is_owned(types, ty);
+    add_input(inout cells, target, new);
+    new
+}
+
+fn follow(inout cells: Cells, target: u32, step: u32) !{panic} {
+    let last = cells[usize(target)].c;
+    if last == NONE { cells[usize(target)].b = step; } else { cells[usize(last)].next = step; };
+    cells[usize(target)].c = step;
+}
+
+pub fn make_step(
+    inout low: Low, inout cells: Cells, types: Types, code: Code, a: u32, b: u32, c: u32, ty: u32
+) -> u32 !{panic} {
+    if low.here == NONE { return NONE; };
+    let new = make_cell(inout low, inout cells, code, a, b, c, ty);
+    cells[usize(new)].owned = is_owned(types, ty);
+    follow(inout cells, low.here, new);
+    new
+}
+
+pub fn make_edge(inout low: Low, inout cells: Cells, target: u32) -> u32 !{panic} {
+    make_cell(inout low, inout cells, Code::Edge, target, NONE, NONE, 0)
+}
+
+// Whether values of this type have an owner. For structs and enums, the table already knows.
+pub fn is_owned(types: Types, ty: u32) -> bool !{panic} {
+    if ty >= TOKEN { return ty == TOKEN; };
+    let whole = types[usize(ty)];
+    match whole.form {
+        Form::Declared => {
+            if whole.copied == 0 { panic("nobody asked yet whether this type is copied"); };
+            whole.copied == 2
+        },
+        Form::Known => whole.of == BOX || (whole.parts != 0 && is_owned(types, whole.parts)),
+        Form::Tuple => is_owned(types, whole.parts),
+        Form::Array => is_owned(types, whole.of),
+        Form::Part => is_owned(types, whole.of) || (whole.parts != 0 && is_owned(types, whole.parts)),
+        Form::Function => true,
+        Form::Hidden => whole.size == 2,
+        _ => ty == TEXT,
+    }
+}
+
+// A type as it is written, with the types `given` for its type parameters. The table has to
+// know at once whether it is owned, and what a function of this type takes and gives.
+pub fn closed(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, declared: u32, given: u32
+) -> u32 !{panic} {
+    let ty = replaced(inout types, inout s, declared, given);
+    let whole = types[usize(ty)];
+    if whole.form == Form::Function {
+        closed(pieces, words, inout types, inout s, whole.of, 0);
+        var part = whole.parts;
+        while part != 0 {
+            let taken = types[usize(part)];
+            closed(pieces, words, inout types, inout s, taken.of, 0);
+            part = taken.parts;
+        };
+    } else { allows(pieces, words, inout types, inout s, ty, Use::Copy); };
+    ty
+}
+
+// ---- Slots ----
+
+pub fn push(inout low: Low, inout slots: Slots, value: u32) !{panic} {
+    if low.slots == MOST_SLOTS { panic("too many variables"); };
+    slots[usize(low.slots)] = Slot {
+        value: if low.here == NONE { NONE } else { value }, changes: false, back: 0, lent: false, moved: NONE
+    };
+    low.slots = low.slots + 1;
+}
+
+// Put a part of the value on top there. A value without a name stays below its part.
+pub fn push_part(inout low: Low, inout slots: Slots, value: u32) !{panic} {
+    let top = low.slots - 1;
+    let whole = slots[usize(top)].value;
+    if whole != NONE && first_with(slots, whole) < top { low.slots = top; };
+    push(inout low, inout slots, value);
+}
+
+// Give a variable a new value. If it belongs to the caller, that has it from now on.
+pub fn set(inout low: Low, inout cells: Cells, inout slots: Slots, slot: u32, value: u32) !{panic} {
+    slots[usize(slot)].value = value;
+    let here = low.here;
+    if here != NONE { commit(inout low, inout cells, slots, here, slot, value); };
+}
+
+fn commit(inout low: Low, inout cells: Cells, slots: Slots, target: u32, slot: u32, value: u32) !{panic} {
+    if slots[usize(slot)].back == 0 { return; };
+    var place = 0_u32;
+    for i in 0..slot { if slots[usize(i)].back != 0 { place = place + 1; }; };
+    let new = make_cell(inout low, inout cells, Code::Commit, place, value, NONE, 0);
+    follow(inout cells, target, new);
+}
+
+pub fn pop(inout low: Low, slots: Slots) -> u32 !{panic} {
+    low.slots = low.slots - 1;
+    slots[usize(low.slots)].value
+}
+
+// The first slot that has this value. Another one that has it too only reads it.
+pub fn first_with(slots: Slots, value: u32) -> u32 !{panic} {
+    var i = 0_u32;
+    while slots[usize(i)].value != value { i = i + 1; };
+    i
+}
+
+// Take a value out of all slots.
+pub fn forget(low: Low, inout slots: Slots, value: u32) !{panic} {
+    for i in 0..low.slots { if slots[usize(i)].value == value { slots[usize(i)].value = NONE; }; };
+}
+
+// The new value looks into `whole`. If that is owned, so is what this sees.
+pub fn look_into(inout cells: Cells, slots: Slots, new: u32, whole: u32) !{panic} {
+    if new == NONE || !cells[usize(new)].owned { return; };
+    let from = cells[usize(whole)];
+    cells[usize(new)].view = true;
+    cells[usize(new)].owner = if from.view { from.owner } else { first_with(slots, whole) };
+}
+
+pub fn end_value(inout low: Low, inout cells: Cells, target: u32, value: u32) !{panic} {
+    let code = if cells[usize(value)].ty == TOKEN { Code::GiveBack } else { Code::Drop };
+    let new = make_cell(inout low, inout cells, code, value, NONE, NONE, 0);
+    follow(inout cells, target, new);
+}
+
+// Drop what the slots from `base` on own, the last one first. `result` stays. Afterwards they
+// are empty.
+pub fn clear(inout low: Low, inout cells: Cells, inout slots: Slots, base: u32, result: u32) !{panic} {
+    let end = low.slots;
+    drop_slots(inout low, inout cells, inout slots, base, end, result);
+}
+
+pub fn drop_slots(inout low: Low, inout cells: Cells, inout slots: Slots, base: u32, end: u32, result: u32) !{panic} {
+    var i = end;
+    while i > base {
+        i = i - 1;
+        let value = slots[usize(i)].value;
+        if low.here != NONE && value != NONE && value != result && cells[usize(value)].owned {
+            let here = low.here;
+            if first_with(slots, value) == i { end_value(inout low, inout cells, here, value); };
+        };
+        slots[usize(i)].value = NONE;
+    };
+}
+
+// Only the result on top is left of the slots from `base` on.
+pub fn settle(inout low: Low, inout cells: Cells, inout slots: Slots, base: u32) !{panic} {
+    if low.slots == base + 1 { return; };
+    let value = pop(inout low, slots);
+    clear(inout low, inout cells, inout slots, base, value);
+    low.slots = base;
+    push(inout low, inout slots, value);
+}
+
+// ---- Ways ----
+
+// The next block gets every owned value, and the slots have it from there.
+fn move_on(inout low: Low, inout cells: Cells, inout slots: Slots, edge: u32, target: u32) !{panic} {
+    for i in 0..low.slots {
+        let value = slots[usize(i)].value;
+        // Slots with the same value got the new one together.
+        if value != NONE && cells[usize(value)].owned && first_with(slots, value) == i {
+            let new = input_like(inout low, inout cells, target, value);
+            give(inout low, inout cells, edge, value, 0);
+            for j in i..low.slots { if slots[usize(j)].value == value { slots[usize(j)].value = new; }; };
+        };
+    };
+}
+
+// Nobody uses this value, which looks into another one. If it is in no slot, it ends here.
+fn unused(inout low: Low, inout cells: Cells, slots: Slots, value: u32) -> u32 !{panic} {
+    var there = false;
+    for i in 0..low.slots { there = there || slots[usize(i)].value == value; };
+    let here = low.here;
+    if !there { end_value(inout low, inout cells, here, value); };
+    NONE
+}
+
+// Remember where this way ends, with the values of the first `count` slots and the result.
+pub fn leave(
+    inout low: Low, inout cells: Cells, inout slots: Slots, count: u32, value: u32
+) -> u32 !{panic} {
+    if low.here == NONE { return NONE; };
+    // A result that nobody uses can be a variable that is only read, or a part of one.
+    var result = value;
+    var read_ = NONE;
+    if value != NONE && cells[usize(value)].owned {
+        for i in 0..count { if read_ == NONE && slots[usize(i)].value == value { read_ = i; }; };
+        if read_ != NONE || cells[usize(value)].view { result = unused(inout low, inout cells, slots, value); };
+    };
+    clear(inout low, inout cells, inout slots, count, result);
+    let here = low.here;
+    let end = make_cell(inout low, inout cells, Code::End, here, NONE, NONE, 0);
+    for i in 0..count {
+        let had = slots[usize(i)].value;
+        let first = if had != NONE && cells[usize(had)].owned { first_with(slots, had) } else { i };
+        if first == i { give(inout low, inout cells, end, had, 0); } else { give(inout low, inout cells, end, first, 3); };
+    };
+    if read_ == NONE { give(inout low, inout cells, end, result, 0); }
+    else { give(inout low, inout cells, end, read_, 3); };
+    low.here = NONE;
+    end
+}
+
+// Join two lists of ends.
+pub fn with_end(inout cells: Cells, ends: u32, end: u32) -> u32 !{panic} {
+    if end == NONE { return ends; };
+    cells[usize(end)].next = ends;
+    end
+}
+
+// Go on if this is `wanted`. The result is the end of the other way.
+pub fn split(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, test: u32, wanted: bool
+) -> u32 !{panic} {
+    if low.here == NONE { return NONE; };
+    let next = make_block(inout low, inout cells);
+    let other = make_block(inout low, inout cells);
+    let on = make_edge(inout low, inout cells, next);
+    let out = make_edge(inout low, inout cells, other);
+    let end = make_cell(inout low, inout cells, Code::End, other, NONE, NONE, 0);
+    for i in 0..low.slots {
+        let value = slots[usize(i)].value;
+        if value != NONE && cells[usize(value)].owned {
+            let first = first_with(slots, value);
+            if first == i {
+                let new = input_like(inout low, inout cells, other, value);
+                give(inout low, inout cells, out, value, 0);
+                give(inout low, inout cells, end, new, 0);
+            } else { give(inout low, inout cells, end, first, 3); };
+        } else { give(inout low, inout cells, end, value, 0); };
+    };
+    give(inout low, inout cells, end, NONE, 0);
+    move_on(inout low, inout cells, inout slots, on, next);
+    make_step(
+        inout low, inout cells, types, Code::Branch, test, if wanted { on } else { out }, if wanted { out } else { on }, 0
+    );
+    low.here = next;
+    end
+}
+
+// Go on where all of these ways meet. Then `count` slots have their values, and the result
+// is pushed. What differs or is owned becomes an input of the new block. What only some of
+// them still have is dropped there.
+pub fn meet(inout low: Low, inout cells: Cells, inout slots: Slots, ends: u32, count: u32) !{panic} {
+    low.slots = count;
+    if ends == NONE {
+        low.here = NONE;
+        for i in 0..count { slots[usize(i)].value = NONE; };
+        push(inout low, inout slots, NONE);
+        return;
+    };
+    if cells[usize(ends)].next == NONE {
+        low.here = cells[usize(ends)].a;
+        var item = cells[usize(ends)].b;
+        for i in 0..count {
+            let had = cells[usize(item)];
+            slots[usize(i)].value = if had.b == 3 { slots[usize(had.a)].value } else { had.a };
+            item = had.next;
+        };
+        let result = cells[usize(item)];
+        let value = if result.b == 3 { slots[usize(result.a)].value } else { result.a };
+        push(inout low, inout slots, value);
+        return;
+    };
+    let target = make_block(inout low, inout cells);
+    // The way from each end, in its field `c`.
+    var end = ends;
+    while end != NONE {
+        let way = make_edge(inout low, inout cells, target);
+        cells[usize(end)].c = way;
+        end = cells[usize(end)].next;
+    };
+    low.here = target;
+    for i in 0..count + 1 {
+        let first = cells[usize(cells[usize(ends)].b)];
+        var same = true;
+        var empty = false;
+        var again = false;
+        var some = NONE;
+        end = ends;
+        while end != NONE {
+            let had = cells[usize(cells[usize(end)].b)];
+            same = same && had.a == first.a;
+            // What only reads a variable has no value of its own to pass on.
+            if had.b == 3 { again = true; } else if had.a == NONE { empty = true; } else { some = had.a; };
+            end = cells[usize(end)].next;
+        };
+        let stays = some == NONE || (same && !cells[usize(some)].owned);
+        let value = if again && some == NONE && !empty { slots[usize(first.a)].value }
+            else if some == NONE || empty || again { NONE } else if stays { first.a }
+            else { input_like(inout low, inout cells, target, some) };
+        end = ends;
+        while end != NONE {
+            let from = cells[usize(end)];
+            let item = cells[usize(from.b)];
+            let own = item.b != 3 && item.a != NONE && cells[usize(item.a)].owned;
+            if !stays && value != NONE { give(inout low, inout cells, from.c, item.a, 0); }
+            else if value == NONE && own { end_value(inout low, inout cells, from.a, item.a); };
+            cells[usize(end)].b = item.next;
+            end = from.next;
+        };
+        if i == count { push(inout low, inout slots, value); } else { slots[usize(i)].value = value; };
+    };
+    end = ends;
+    while end != NONE {
+        let from = cells[usize(end)];
+        let jump = make_cell(inout low, inout cells, Code::Jump, from.c, NONE, NONE, 0);
+        follow(inout cells, from.a, jump);
+        end = from.next;
+    };
+}
+
+// What one of two ways has, while the other one is lowered.
+struct Way { here: u32, slots: u32, values: [u32; 4096], }
+
+pub fn save(low: Low, slots: Slots) -> Way !{panic} {
+    var way = Way { here: low.here, slots: low.slots, values: [NONE; 4096] };
+    for i in 0..low.slots { way.values[usize(i)] = slots[usize(i)].value; };
+    way
+}
+
+pub fn restore(way: Way, inout low: Low, inout slots: Slots) !{panic} {
+    low.here = way.here;
+    low.slots = way.slots;
+    for i in 0..way.slots { slots[usize(i)].value = way.values[usize(i)]; };
+}
+
+// The step here can fail. Go on with what it gives. A call also gives new values to the slots
+// in `refills`, on both ways.
+pub fn succeed(inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, tried: u32) -> u32 !{panic} {
+    if low.here == NONE { return NONE; };
+    let refills = low.refills;
+    low.refills = NONE;
+    let bad = failing(inout low, inout cells, inout slots, types, tried, refills);
+    let next = make_block(inout low, inout cells);
+    let good = make_edge(inout low, inout cells, next);
+    let ty = cells[usize(tried)].ty;
+    let result = make_input(inout low, inout cells, types, next, ty);
+    give(inout low, inout cells, good, tried, 1);
+    var refill = refills;
+    while refill != NONE {
+        let item = cells[usize(refill)];
+        let new = make_input(inout low, inout cells, types, next, item.b);
+        give(inout low, inout cells, good, tried, 1);
+        cells[usize(refill)].c = new;
+        refill = item.next;
+    };
+    move_on(inout low, inout cells, inout slots, good, next);
+    make_step(inout low, inout cells, types, Code::Try, tried, good, bad, 0);
+    low.here = next;
+    refill = refills;
+    while refill != NONE {
+        let item = cells[usize(refill)];
+        set(inout low, inout cells, inout slots, item.a, item.c);
+        refill = item.next;
+    };
+    result
+}
+
+// The way on which a step fails. It drops everything that this function owns.
+fn failing(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, tried: u32, refills: u32
+) -> u32 !{panic} {
+    var owns = low.gives_back || refills != NONE;
+    for i in 0..low.slots {
+        let value = slots[usize(i)].value;
+        owns = owns || (value != NONE && cells[usize(value)].owned);
+    };
+    if !owns && low.failed != NONE {
+        let failed = low.failed;
+        let bad = make_edge(inout low, inout cells, failed);
+        give(inout low, inout cells, bad, tried, 2);
+        return bad;
+    };
+    let target = make_block(inout low, inout cells);
+    let bad = make_edge(inout low, inout cells, target);
+    give(inout low, inout cells, bad, tried, 2);
+    let why = make_input(inout low, inout cells, types, target, REASON);
+    let raise = make_cell(inout low, inout cells, Code::Raise, why, NONE, NONE, 0);
+    if !owns {
+        low.failed = target;
+        follow(inout cells, target, raise);
+        return bad;
+    };
+    var refill = refills;
+    while refill != NONE {
+        let item = cells[usize(refill)];
+        let new = make_input(inout low, inout cells, types, target, item.b);
+        give(inout low, inout cells, bad, tried, 2);
+        cells[usize(refill)].c = new;
+        commit(inout low, inout cells, slots, target, item.a, new);
+        refill = item.next;
+    };
+    for i in 0..low.slots {
+        let value = slots[usize(i)].value;
+        slots[usize(i)].moved = value;
+        if value != NONE && cells[usize(value)].owned && first_with(slots, value) == i {
+            let new = input_like(inout low, inout cells, target, value);
+            give(inout low, inout cells, bad, value, 0);
+            slots[usize(i)].moved = new;
+        };
+    };
+    refill = refills;
+    while refill != NONE {
+        let item = cells[usize(refill)];
+        slots[usize(item.a)].moved = item.c;
+        refill = item.next;
+    };
+    var i = low.slots;
+    while i > 0 {
+        i = i - 1;
+        let slot = slots[usize(i)];
+        let own = slot.moved != NONE && slot.moved != slot.value && cells[usize(slot.moved)].owned;
+        if own && slot.back == 0 { end_value(inout low, inout cells, target, slot.moved); };
+    };
+    return_slots(inout low, inout cells, slots, raise, true);
+    follow(inout cells, target, raise);
+    bad
+}
+
+// The values that the caller gets back, or the ones that they have on a failing way.
+fn return_slots(inout low: Low, inout cells: Cells, slots: Slots, end: u32, moved: bool) !{panic} {
+    for i in 0..low.slots {
+        let slot = slots[usize(i)];
+        if slot.back != 0 { give(inout low, inout cells, end, if moved { slot.moved } else { slot.value }, 0); };
+    };
+}
+
+// The end of the function: `Return` with its result, or `Raise` with the reason.
+pub fn finish(inout low: Low, inout cells: Cells, inout slots: Slots, code: Code, value: u32) !{panic} {
+    if low.here == NONE { return; };
+    let end = make_cell(inout low, inout cells, code, value, NONE, NONE, 0);
+    return_slots(inout low, inout cells, slots, end, false);
+    // What goes back is not dropped, wherever else it is read.
+    for i in 0..low.slots {
+        let slot = slots[usize(i)];
+        if slot.back != 0 && slot.value != NONE { forget(low, inout slots, slot.value); };
+    };
+    clear(inout low, inout cells, inout slots, 0, value);
+    follow(inout cells, low.here, end);
+    low.here = NONE;
+}
+
+// Nothing gets here, but the verifier wants an end all the same.
+pub fn never(inout low: Low, inout cells: Cells, inout slots: Slots, types: Types) !{panic} {
+    for i in 0..low.slots {
+        let slot = slots[usize(i)];
+        if slot.back != 0 && slot.value == NONE {
+            let missing = make_step(inout low, inout cells, types, Code::Nothing, NONE, NONE, NONE, slot.back);
+            slots[usize(i)].value = missing;
+        };
+    };
+    let promised = low.result;
+    let nothing = make_step(inout low, inout cells, types, Code::Nothing, NONE, NONE, NONE, promised);
+    finish(inout low, inout cells, inout slots, Code::Return, nothing);
+}

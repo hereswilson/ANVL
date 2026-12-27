@@ -57,13 +57,8 @@ fn check_words(src: text, inout words: Words, files: usize) -> text !{alloc, pan
     };
     var types = basic_types();
     let own = end_of_files(pieces, count, if files == 0 { 1 } else { files });
-    var s = State {
-        types: 21, result: NONE, wanted: NONE, given: NONE, file: NONE, first: 0, item: 0, own: 0, large: false, blanks: false
-    };
-    var work = Work {
-        values: 0, steps: 0, size: 0, why: Mistake::Nothing, circle: false, end: pieces[own - 1].end,
-        own_values: 0, own_steps: 0,
-    };
+    var s = new_state();
+    var work = new_work(pieces, own);
     let step = check_files(src, inout pieces, inout words, inout types, inout s, inout work, own, count);
     var out = builder_new();
     if files == 0 {
@@ -90,6 +85,20 @@ fn check_words(src: text, inout words: Words, files: usize) -> text !{alloc, pan
     builder_finish(take out)
 }
 
+pub fn new_state() -> State !{} {
+    State {
+        types: 21, result: NONE, wanted: NONE, given: NONE, file: NONE, first: 0, item: 0, own: 0, large: false, blanks: false
+    }
+}
+
+// The files to check have the pieces up to `own`.
+pub fn new_work(pieces: Pieces, own: usize) -> Work !{panic} {
+    Work {
+        values: 0, steps: 0, size: 0, why: Mistake::Nothing, circle: false, end: pieces[own - 1].end,
+        own_values: 0, own_steps: 0,
+    }
+}
+
 // Where generic types or functions need ever larger copies of each other.
 fn circle(
     src: text, pieces: Pieces, words: Words, types: Types, count: usize, functions: bool
@@ -113,7 +122,7 @@ fn circle_line(
 
 // The number of pieces in the first `files` files. The first piece of each is behind the last
 // one of the file before.
-fn end_of_files(pieces: Pieces, count: usize, files: usize) -> usize !{panic} {
+pub fn end_of_files(pieces: Pieces, count: usize, files: usize) -> usize !{panic} {
     var total = 0_usize;
     var rest = count;
     while rest != 0 { rest = rest - usize(pieces[rest - 1].size); total = total + 1; };
@@ -124,7 +133,7 @@ fn end_of_files(pieces: Pieces, count: usize, files: usize) -> usize !{panic} {
 
 // Read the files into the two tables. Gives the number of pieces, or where the parser had
 // to stop. The tables of the parser are only needed until then.
-fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, u64> !{alloc, panic} {
+pub fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, u64> !{alloc, panic} {
     let tokens = scan(src);
     var tree = empty_tree();
     var p = parser(tokens, false, false);
@@ -146,7 +155,7 @@ fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usiz
 //
 // After a step that finds something wrong there is no next one, as in the Rust compiler. The
 // result is that step, as join.anvl counts them.
-fn check_files(
+pub fn check_files(
     src: text, inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, inout work: Work,
     own: usize, count: usize
 ) -> u32 !{alloc, panic} {
@@ -446,6 +455,8 @@ fn show_type(inout out: StringBuilder, src: text, words: Words, types: Types, ty
             builder_append_owned(inout out, builder_decimal(whole.size));
             builder_append(inout out, "]");
         },
+        Form::Copy => {},
+        Form::Hidden => {},
         Form::Function => {
             builder_append(inout out, "fn(");
             show_list(inout out, src, words, types, whole.parts);

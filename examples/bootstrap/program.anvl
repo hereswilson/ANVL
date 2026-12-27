@@ -1,6 +1,6 @@
 use declare::facts_of;
 use join::answer;
-use lexer::at;
+use lexer::{Cursor, Kind, at, is_trivia, read_item};
 use lines::{begins, line_end, number_at, piece, word_end};
 use map::{Map, map_get, map_new, map_put, map_text_order};
 use resolve::resolved;
@@ -32,10 +32,15 @@ const MOST: usize = 64;
 
 type Parts = [Part; 64];
 
-pub fn check_program(src: text) -> text !{alloc, panic} {
+// The text that has all files behind each other, each with a line for its name. The first
+// `files` of them are the ones to check. The others only say what these can use.
+pub struct Program { pub all: text, pub files: usize, parts: Parts, count: usize, }
+
+pub fn joined(src: text) -> Program !{alloc, panic} {
     var parts = [Part { name: 0, end: 0, text: 0, stop: 0, base: 0 }; 64];
     var count = 0_usize;
     var files = 0_usize;
+    var all = builder_new();
     var from = 0_usize;
     while at(src, from) != '\u{0}' {
         if count == MOST { panic("too many files"); };
@@ -48,30 +53,55 @@ pub fn check_program(src: text) -> text !{alloc, panic} {
             stop = stop + 1;
         };
         parts[count] = Part { name: name, end: end, text: end + 1, stop: stop, base: 0 };
+        let own = piece(src, end + 1, stop);
+        // A file can leave out the line with its name.
+        if !names_itself(own) {
+            builder_append(inout all, "module ");
+            builder_append_owned(inout all, path_of(src, parts[count]));
+            builder_append(inout all, ";\n");
+        };
+        parts[count].base = builder_byte_len(all);
+        builder_append_owned(inout all, take own);
+        builder_append(inout all, "\n");
         count = count + 1;
         from = stop + 1;
         // The line behind it can end there.
         if at(src, from) == '\n' { from = from + 1; };
     };
+    Program { all: builder_finish(take all), files: files, parts: parts, count: count }
+}
+
+// Whether the first word of a file is `module`.
+fn names_itself(own: text) -> bool !{alloc, panic} {
+    var cur = Cursor { pos: 0, offset: 0 };
+    var mistakes = builder_new();
+    while cur.offset < text::byte_len(own) {
+        let kind = read_item(own, inout cur, inout mistakes);
+        if !is_trivia(kind) { return kind == Kind::KwModule; };
+    };
+    false
+}
+
+// Lines about places in the text that has all files, with the name of the file and counted
+// from there.
+pub fn placed(src: text, program: Program, lines: text) -> text !{alloc, panic} {
+    var out = builder_new();
+    with_modules(inout out, src, program.parts, program.count, lines);
+    builder_finish(take out)
+}
+
+pub fn check_program(src: text) -> text !{alloc, panic} {
+    let program = joined(src);
+    let files = program.files;
+    let parts = program.parts;
     var facts = builder_new();
     var others = builder_new();
-    var all = builder_new();
-    for i in 0..count {
+    for i in 0..program.count {
         let path = path_of(src, parts[i]);
-        let own = piece(src, parts[i].text, parts[i].stop);
-        let said = facts_of(own);
+        let said = facts_of(piece(src, parts[i].text, parts[i].stop));
         if begins(said, 0, "error ") {
             return text::concat(text::concat("error ", path), text::concat(piece(said, 5, text::byte_len(said)), "\n"));
         };
-        // A file can leave out the line with its name.
-        if !begins(said, 0, "module ") {
-            builder_append(inout all, "module ");
-            builder_append(inout all, path);
-            builder_append(inout all, ";\n");
-        };
-        parts[i].base = builder_byte_len(all);
-        builder_append(inout all, own);
-        builder_append(inout all, "\n");
         let named = text::concat(text::concat("file app ", path), text::concat("\n", said));
         if i < files { builder_append_owned(inout facts, take named); }
         else { builder_append_owned(inout others, take named); };
@@ -81,10 +111,10 @@ pub fn check_program(src: text) -> text !{alloc, panic} {
     var out = builder_new();
     let named = known == "" || begins(known, 0, "name ");
     if named {
-        let said = mistakes_of(builder_finish(take all), files);
+        let said = mistakes_of(program.all, files);
         let first = line_end(said, 0) + 1;
         builder_append_owned(inout out, piece(said, 0, first));
-        with_modules(inout out, src, parts, count, piece(said, first, text::scalar_count(said)));
+        with_modules(inout out, src, parts, program.count, piece(said, first, text::scalar_count(said)));
         if starts_here(src, parts[0], known) { builder_append(inout out, "main\n"); };
     } else {
         builder_append(inout out, "step 1 0 0\n");

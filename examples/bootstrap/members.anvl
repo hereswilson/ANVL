@@ -400,7 +400,7 @@ pub fn known_function(inout types: Types, inout s: State, known: u32) -> u32 !{p
 }
 
 // A known type with one argument, or with two if `rest` is a list.
-fn wrapped(inout types: Types, inout s: State, known: u32, ty: u32, rest: u32) -> u32 !{panic} {
+pub fn wrapped(inout types: Types, inout s: State, known: u32, ty: u32, rest: u32) -> u32 !{panic} {
     let list = entry(inout types, inout s, Form::Part, ty, rest, 0);
     made(inout types, inout s, Form::Known, known, list, 0)
 }
@@ -606,6 +606,8 @@ fn build_case(
     };
     if wrong { return UNKNOWN; };
     let arguments = given_list(inout types, inout s, given, 0, count);
+    // The next step needs them if something follows.
+    pieces[node].given = arguments;
     let ty = made(inout types, inout s, form, of, arguments, 0);
     fit(inout pieces, inout types, inout s, node, ty, wanted)
 }

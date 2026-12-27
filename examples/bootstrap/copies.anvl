@@ -1,0 +1,242 @@
+use lexer::{Kind, at};
+use lines::{begins, line_end, piece};
+use flow::closed;
+use nfc::nfc;
+use parser::Syntax;
+use tables::{Form, NONE, Pieces, State, Types, UNKNOWN, Words, entry, made};
+
+// A generic function is lowered with the file that declares it, once for each list of types.
+// Another file that calls it asks for that with a line `want NAME<TYPE,...>`, with the names of
+// all types as steps.anvl writes them. Before one that a file declares there is a `~` if its
+// values are owned. The function never looks into a value of these types. So this is all it
+// needs to know about one that its own file cannot see.
+
+// Read these lines from the place `from` on, and note each copy in the table of types. The lines
+// are behind the files in the same text.
+pub fn enter_wanted(
+    src: text, from: usize, pieces: Pieces, words: Words, inout types: Types, inout s: State, count: usize
+) !{alloc, panic} {
+    var line = from;
+    while begins(src, line, "want ") {
+        var place = Reading { at: line + 5, start: from };
+        let name = item_at(inout place, src, pieces, words, count, true);
+        if name == NONE || at(src, place.at) != '<' { panic("no such generic function"); };
+        place.at = place.at + 1;
+        let given = list_at(inout place, src, pieces, words, inout types, inout s, count, '>');
+        entry(inout types, inout s, Form::Copy, name, given, 0);
+        line = line_end(src, line) + 1;
+    };
+}
+
+// Where the next word is, and where the first line starts.
+struct Reading { at: usize, start: usize, }
+
+fn type_at(
+    inout place: Reading, src: text, pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    count: usize
+) -> u32 !{alloc, panic} {
+    let ty = open_type(inout place, src, pieces, words, inout types, inout s, count);
+    // The table has to know at once whether it is owned.
+    closed(pieces, words, inout types, inout s, ty, 0)
+}
+
+fn open_type(
+    inout place: Reading, src: text, pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    count: usize
+) -> u32 !{alloc, panic} {
+    let first = at(src, place.at);
+    if first == '(' {
+        place.at = place.at + 1;
+        let list = list_at(inout place, src, pieces, words, inout types, inout s, count, ')');
+        return made(inout types, inout s, Form::Tuple, 0, list, 0);
+    };
+    if first == '[' {
+        place.at = place.at + 1;
+        let element = type_at(inout place, src, pieces, words, inout types, inout s, count);
+        var size = 0_u64;
+        place.at = place.at + 1;
+        while at(src, place.at) != ']' {
+            size = size * 10 + u64(u32(at(src, place.at)) - 48);
+            place.at = place.at + 1;
+        };
+        place.at = place.at + 1;
+        return made(inout types, inout s, Form::Array, element, 0, size);
+    };
+    if begins(src, place.at, "fn(") {
+        place.at = place.at + 3;
+        let list = list_at(inout place, src, pieces, words, inout types, inout s, count, ')');
+        // Behind `->`.
+        place.at = place.at + 2;
+        let result = type_at(inout place, src, pieces, words, inout types, inout s, count);
+        var effects = 0_u64;
+        place.at = place.at + 1;
+        loop {
+            let effect: u64 = match at(src, place.at) { 'a' => 1, 'i' => 2, 'p' => 4, _ => { break; }, };
+            effects = effects + effect;
+            place.at = place.at + 1;
+        };
+        return made(inout types, inout s, Form::Function, result, list, effects);
+    };
+    let name = piece(src, place.at, name_end(src, place.at));
+    for i in 1..19_u32 { if basic_name(i) == name { place.at = place.at + text::byte_len(name); return i; }; };
+    for i in 22..26_u32 {
+        if known_type(i) == name {
+            place.at = place.at + text::byte_len(name);
+            let given = arguments_at(inout place, src, pieces, words, inout types, inout s, count);
+            return made(inout types, inout s, Form::Known, i, given, 0);
+        };
+    };
+    let owned = first == '~';
+    if owned { place.at = place.at + 1; };
+    let start = place.at;
+    let declared = item_at(inout place, src, pieces, words, count, false);
+    if declared == NONE {
+        // With its own types, it is one name.
+        if at(src, place.at) == '<' {
+            var depth = 0_usize;
+            loop {
+                if at(src, place.at) == '<' { depth = depth + 1; };
+                if at(src, place.at) == '>' { depth = depth - 1; };
+                place.at = place.at + 1;
+                if depth == 0 { break; };
+            };
+        };
+        let named = first_place(src, place.start, start, place.at);
+        return entry(inout types, inout s, Form::Hidden, u32(named), 0, if owned { 2 } else { 1 });
+    };
+    let given = arguments_at(inout place, src, pieces, words, inout types, inout s, count);
+    made(inout types, inout s, Form::Declared, declared, given, 0)
+}
+
+fn arguments_at(
+    inout place: Reading, src: text, pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    count: usize
+) -> u32 !{alloc, panic} {
+    if at(src, place.at) != '<' { return 0; };
+    place.at = place.at + 1;
+    list_at(inout place, src, pieces, words, inout types, inout s, count, '>')
+}
+
+// The types up to `end`. A `&` or `^` before one says how a function gets it.
+fn list_at(
+    inout place: Reading, src: text, pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    count: usize, end: char
+) -> u32 !{alloc, panic} {
+    if at(src, place.at) == end { place.at = place.at + 1; return 0; };
+    let mode = match at(src, place.at) { '&' => 1, '^' => 2, _ => 0_u64, };
+    if mode != 0 { place.at = place.at + 1; };
+    let ty = type_at(inout place, src, pieces, words, inout types, inout s, count);
+    if at(src, place.at) == ',' { place.at = place.at + 1; };
+    let rest = list_at(inout place, src, pieces, words, inout types, inout s, count, end);
+    entry(inout types, inout s, Form::Part, ty, rest, mode)
+}
+
+fn name_end(src: text, from: usize) -> usize !{panic} {
+    var i = from;
+    loop {
+        let c = at(src, i);
+        if c == '<' || c == '>' || c == '(' || c == ')' || c == ',' || c == ';' || c == ']' || c == '!' || c == '\n'
+            || c == '\0' { return i; };
+        i = i + 1;
+    }
+}
+
+// Where the name from `start` up to `end` comes first. So every place with it means one type.
+fn first_place(src: text, from: usize, start: usize, end: usize) -> usize !{panic} {
+    for i in from..start {
+        var same = !is_part(at(src, i - 1)) && !is_part(at(src, i + end - start));
+        for k in 0..end - start { same = same && at(src, i + k) == at(src, start + k); };
+        if same { return i; };
+    };
+    start
+}
+
+fn is_part(c: char) -> bool {
+    c != '<' && c != '>' && c != '(' && c != ')' && c != ',' && c != ';' && c != '[' && c != ']' && c != '~' && c != '&'
+        && c != '^' && c != ' ' && c != '\n' && c != '!'
+}
+
+// The name of a type that is only known by its name. The types in it can have marks as well.
+pub fn hidden_name(src: text, from: u32, marks: bool) -> text !{alloc, panic} {
+    var name = "";
+    var start = usize(from);
+    var end = start;
+    var depth = 0_usize;
+    while depth != 0 || is_part(at(src, end)) || at(src, end) == '<' {
+        let c = at(src, end);
+        if c == '<' { depth = depth + 1; };
+        if c == '>' { depth = depth - 1; };
+        if c == '~' && !marks {
+            name = text::concat(name, piece(src, start, end));
+            start = end + 1;
+        };
+        end = end + 1;
+    };
+    text::concat(name, piece(src, start, end))
+}
+
+// The token with the name of a function or a type, as in `main::Pair`.
+fn item_at(
+    inout place: Reading, src: text, pieces: Pieces, words: Words, count: usize, function: bool
+) -> u32 !{alloc, panic} {
+    let end = name_end(src, place.at);
+    var last = end;
+    while at(src, last - 1) != ':' { last = last - 1; };
+    let path = piece(src, place.at, last - 2);
+    let name = piece(src, last, end);
+    place.at = end;
+    var rest = count;
+    while rest != 0 {
+        let file = rest - 1;
+        rest = rest - usize(pieces[file].size);
+        if module_path(src, words, pieces[file].first) == path {
+            var item = pieces[file].part;
+            while item != NONE {
+                let this = pieces[usize(item)];
+                item = this.after;
+                if this.kind != Syntax::Item { continue; };
+                let kind = pieces[usize(this.part)].kind;
+                let fits = if function { kind == Syntax::FunctionDecl }
+                    else { kind == Syntax::StructDecl || kind == Syntax::EnumDecl };
+                if !fits { continue; };
+                let found = pieces[usize(this.part)].first + 1;
+                if spelled(src, words, found) == name { return found; };
+            };
+        };
+    };
+    NONE
+}
+
+pub fn spelled(src: text, words: Words, token: u32) -> text !{alloc, panic} {
+    nfc(src, usize(words[usize(token)].from), usize(words[usize(token)].to))
+}
+
+// The name of the file that a token is in. Without the line for it, that is `main`.
+pub fn module_path(src: text, words: Words, token: u32) -> text !{alloc, panic} {
+    var first = token;
+    while first != 0 && words[usize(first)].kind != Kind::KwModule { first = first - 1; };
+    if words[usize(first)].kind != Kind::KwModule { return "main"; };
+    var path = "";
+    first = first + 1;
+    while words[usize(first)].kind != Kind::Semicolon {
+        if words[usize(first)].kind == Kind::Identifier {
+            let part = spelled(src, words, first);
+            path = if path == "" { take part } else { text::concat(text::concat(path, "::"), part) };
+        };
+        first = first + 1;
+    };
+    take path
+}
+
+pub fn known_type(name: u32) -> text !{} {
+    match name { 22 => "Option", 23 => "Result", 24 => "AllocError", _ => "Box", }
+}
+
+pub fn basic_name(ty: u32) -> text !{} {
+    match ty {
+        1 => "u8", 2 => "u16", 3 => "u32", 4 => "u64", 5 => "u128",
+        6 => "i8", 7 => "i16", 8 => "i32", 9 => "i64", 10 => "i128",
+        11 => "usize", 12 => "f32", 13 => "f64", 14 => "char", 15 => "bool",
+        16 => "text", 17 => "unit", _ => "never",
+    }
+}

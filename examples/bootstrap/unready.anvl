@@ -1,0 +1,163 @@
+use contents::{Use, allows};
+use lexer::Kind;
+use members::called_name;
+use flow::closed;
+use wholes::case_number;
+use names::Meaning;
+use numbers::inside;
+use parser::Syntax;
+use tables::{F32, F64, Form, NONE, Pieces, State, TEXT, Types, UNKNOWN, Words, last_part};
+
+// What a right program can have that the steps after the checker cannot build yet. The Rust
+// compiler refuses the same.
+pub enum Unready { Nothing, Elements, Changed, OneName, NoLoop, Function, Taken, Compared, Lent, Memory, Main, }
+
+// The first of them in the source. If two start together, the outer one counts.
+pub struct Found { pub node: u32, pub why: Unready, }
+
+// Look through a function, with the types `given` for its type parameters.
+pub fn unready(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize, given: u32
+) -> Found !{panic} {
+    var found = Found { node: NONE, why: Unready::Nothing };
+    // The bodies of the loops around a piece: where each of them starts.
+    var loops = [0_usize; 1024];
+    var depth = 0_usize;
+    // A piece comes after its parts, so this goes from the outside in.
+    var i = node + 1;
+    let first = node + 1 - usize(pieces[node].size);
+    while i > first {
+        i = i - 1;
+        while depth != 0 && i < loops[depth - 1] { depth = depth - 1; };
+        let piece = pieces[i];
+        var why = Unready::Nothing;
+        var place = i;
+        match piece.kind {
+            Syntax::AssignmentStatement => {
+                let root = usize(pieces[usize(piece.part)].part);
+                let changed = pieces[root].after != NONE;
+                if changed && !copied(pieces, words, inout types, inout s, variable_type(words, root, pieces), given) {
+                    why = Unready::Changed;
+                };
+            },
+            Syntax::LetStatement => {
+                if !names_one(pieces, piece.part) { why = Unready::OneName; place = usize(piece.part); };
+            },
+            Syntax::VarStatement => {
+                if !names_one(pieces, piece.part) { why = Unready::OneName; place = usize(piece.part); };
+            },
+            Syntax::BreakStatement => { if depth == 0 { why = Unready::NoLoop; }; },
+            Syntax::ContinueStatement => { if depth == 0 { why = Unready::NoLoop; }; },
+            Syntax::Literal => {
+                // In a pattern, the checker keeps its type in `given`.
+                if piece.given == TEXT || piece.given == F32 || piece.given == F64 { why = Unready::Compared; };
+            },
+            Syntax::Argument => {
+                let value = usize(piece.part);
+                if words[usize(piece.first)].kind == Kind::KwInout && !is_name(pieces, words, value) {
+                    why = Unready::Lent;
+                    place = value;
+                };
+            },
+            _ => {},
+        };
+        if piece.kind == Syntax::LoopExpression || piece.kind == Syntax::WhileExpression
+            || piece.kind == Syntax::ForExpression {
+            let body = usize(last_part(pieces, i));
+            if depth == 1024 { panic("too many loops inside each other"); };
+            loops[depth] = body + 1 - usize(pieces[body].size);
+            depth = depth + 1;
+        };
+        // The type of an expression is where it was asked for, and what it is can be further in.
+        if why == Unready::Nothing && piece.ty != UNKNOWN {
+            place = inside(pieces, words, i);
+            why = in_expression(pieces, words, inout types, inout s, place, piece.ty, given);
+        };
+        if why != Unready::Nothing && (found.node == NONE || before(pieces, place, usize(found.node))) {
+            found = Found { node: u32(place), why: why };
+        };
+    };
+    found
+}
+
+fn before(pieces: Pieces, one: usize, other: usize) -> bool !{panic} {
+    let a = pieces[one];
+    let b = pieces[other];
+    a.first < b.first || (a.first == b.first && a.end > b.end)
+}
+
+fn in_expression(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize, ty: u32, given: u32
+) -> Unready !{panic} {
+    let piece = pieces[node];
+    match piece.kind {
+        Syntax::ArrayRepeatExpression => {
+            if copied(pieces, words, inout types, inout s, ty, given) { Unready::Nothing } else { Unready::Elements }
+        },
+        Syntax::ArrayExpression => {
+            let functions = types[usize(types[usize(ty)].of)].form == Form::Function;
+            if functions || copied(pieces, words, inout types, inout s, ty, given) { Unready::Nothing }
+            else { Unready::Elements }
+        },
+        Syntax::PathPrimary => {
+            let path = usize(piece.part);
+            let name = usize(pieces[path].end) - 1;
+            let word = words[name];
+            if pieces[path].after != NONE { return Unready::Nothing; };
+            let builtin = word.meaning == Meaning::BuiltIn && word.known <= 3;
+            let texts = word.meaning == Meaning::Member && word.known > 31 && word.known < 38
+                && case_number(pieces, words, name) == NONE;
+            if builtin || texts { Unready::Function } else { Unready::Nothing }
+        },
+        Syntax::Unary => {
+            // The signs before a value.
+            let value = usize(piece.part);
+            var takes = false;
+            for i in usize(piece.first)..usize(pieces[value].first) {
+                takes = takes || words[i].kind == Kind::KwTake;
+            };
+            if takes && !is_name(pieces, words, value) { Unready::Taken } else { Unready::Nothing }
+        },
+        Syntax::Postfix => {
+            let name = called_name(pieces, usize(piece.part));
+            if name == NONE { return Unready::Nothing; };
+            let word = words[usize(name)];
+            // `try_box`, `text::try_clone` and `text::try_concat`.
+            let asks = (word.meaning == Meaning::BuiltIn && word.known == 2)
+                || (word.meaning == Meaning::Member && (word.known == 33 || word.known == 35));
+            if asks { Unready::Memory } else { Unready::Nothing }
+        },
+        _ => Unready::Nothing,
+    }
+}
+
+fn copied(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, ty: u32, given: u32
+) -> bool !{panic} {
+    let real = closed(pieces, words, inout types, inout s, ty, given);
+    allows(pieces, words, inout types, inout s, real, Use::Copy)
+}
+
+// A `let` takes one name or `_`.
+fn names_one(pieces: Pieces, pattern: u32) -> bool !{panic} {
+    let part = pieces[usize(pattern)].part;
+    part == NONE || pieces[usize(part)].kind == Syntax::Identifier
+}
+
+fn variable_type(words: Words, node: usize, pieces: Pieces) -> u32 !{panic} {
+    match words[usize(pieces[node].first)].meaning {
+        Meaning::Named(name) => words[usize(name)].ty,
+        _ => UNKNOWN,
+    }
+}
+
+// Whether an expression is only the name of a variable.
+fn is_name(pieces: Pieces, words: Words, expression: usize) -> bool !{panic} {
+    let node = inside(pieces, words, expression);
+    let piece = pieces[node];
+    if piece.kind != Syntax::PathPrimary || pieces[usize(piece.part)].after != NONE { return false; };
+    match words[usize(piece.end) - 1].meaning {
+        Meaning::Named(name) => words[usize(name)].node == NONE,
+        _ => false,
+    }
+}

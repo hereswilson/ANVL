@@ -382,6 +382,27 @@ const WRONG: &[(&str, &str)] = &[
          fn main(d: Delim) -> bool !{} { match d { Event::End => true, _ => false, } }",
         "T3001 Event::End",
     ),
+    // A pattern has the shape of its case: a name, parentheses or braces.
+    (
+        "enum E { A(), B, } fn main() -> u8 !{} { match E::B { E::A => 1, E::B => 2, } }",
+        "T3001 E::A",
+    ),
+    (
+        "enum E { A, B, } fn main() -> u8 !{} { match E::B { E::A() => 1, E::B => 2, } }",
+        "T3001 E::A()",
+    ),
+    (
+        "enum E { A { n: u8, }, B, } fn main() -> u8 !{} { match E::B { E::A => 1, E::B => 2, } }",
+        "T3001 E::A",
+    ),
+    (
+        "enum E { A { }, B, } fn main() -> u8 !{} { match E::B { E::A() => 1, E::B => 2, } }",
+        "T3001 E::A()",
+    ),
+    (
+        "fn main() -> u8 !{} { match Option::Some(1_u8) { Option::None() => 1, Option::Some(n) => n, } }",
+        "T3001 Option::None()",
+    ),
     (
         "enum Delim { Open, Close, } fn main() -> Delim !{} { Delim::Middle }",
         "N2001 Delim::Middle",

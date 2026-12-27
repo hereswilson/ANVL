@@ -21,6 +21,7 @@ pub fn allows(
         Form::Basic => { return if way == Use::Copy { ty != TEXT } else { ty != NEVER }; },
         Form::Function => { return false; },
         Form::Parameter => { return false; },
+        Form::Hidden => { return way == Use::Copy && whole.size == 1; },
         Form::Array => { return allows(pieces, words, inout types, inout s, whole.of, way); },
         Form::Known => { if whole.of == BOX { return false; }; },
         Form::Part => { if !allows(pieces, words, inout types, inout s, whole.of, way) { return false; }; },

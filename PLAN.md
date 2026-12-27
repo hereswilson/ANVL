@@ -25,7 +25,11 @@ every file of this compiler, itself included. It also follows who owns each valu
 each function may do, and computes every constant, with the same result. A
 [fifth](examples/bootstrap/README.md#check-a-whole-program) checks a whole program, file by
 file, and this compiler with it. It shows the same mistake first as Rust, and after an edit
-only the files that can see it are checked again. Next lower a checked program.
+only the files that can see it are checked again. A
+[sixth](examples/bootstrap/README.md#lower-a-program-into-steps) lowers a checked program into
+steps that the Rust verifier accepts. It lowers itself, and compiled from those steps it gives
+the same ones again. Next make code from the steps in ANVL. Agree with the owner first how
+that shares the work with the native backend in Rust.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

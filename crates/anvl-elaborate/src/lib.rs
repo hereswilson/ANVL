@@ -1088,14 +1088,17 @@ impl Lowerer<'_> {
                         if target.owner() != &self.owner {
                             return Err(ElaborationError::InvalidInput);
                         }
-                        let value = self.lower_expression(
-                            &child(&binding_node, SyntaxKind::Expression)
-                                .ok_or(ElaborationError::InvalidInput)?,
-                            depth + 1,
-                        )?;
-                        if !self.supports_copy(&value.ty)? {
-                            return Err(ElaborationError::Unsupported("assignment_type"));
+                        let value = child(&binding_node, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?;
+                        let ty = self
+                            .checked
+                            .source_expression(&source_expression_id(self.module, &value))
+                            .ok_or(ElaborationError::MissingFact("assigned_type"))?
+                            .ty();
+                        if !self.supports_copy(ty)? {
+                            return Err(self.rejected(&binding_node, PART_OF_OWNED));
                         }
+                        let value = self.lower_expression(&value, depth + 1)?;
                         let place = child(&binding_node, SyntaxKind::Place)
                             .ok_or(ElaborationError::InvalidInput)?;
                         let index = self.lower_expression(

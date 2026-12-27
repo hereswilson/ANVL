@@ -224,6 +224,10 @@ impl Explained<'_> {
                 }
                 format!("`{ty}` has no field {}", guess(name))
             }
+            // A pattern with braces for a case that has none.
+            M::NoCase(name) if name.near.as_ref() == Some(&name.name) => {
+                self.mistake(&M::CaseHasNoFields)?
+            }
             M::NoCase(name) => format!("`{}` has no case {}", actual()?, guess(name)),
             M::MissingFields { fields, pattern } => {
                 let fields = list(fields.iter().map(|field| &**field));

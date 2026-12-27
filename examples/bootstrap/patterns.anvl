@@ -125,6 +125,8 @@ pub fn check_pattern(
         Syntax::Literal => {
             let core = if pieces[part].part == NONE { part } else { usize(pieces[part].part) };
             check_core(inout pieces, inout words, inout types, inout s, core, ty);
+            // The next step needs its type.
+            pieces[part].given = ty;
         },
         Syntax::TuplePattern => {
             let first = pieces[part].part;
@@ -173,6 +175,8 @@ fn case_values(
         return 0;
     };
     var values = 0_u32;
+    // How the case is declared: with its values in parentheses, in braces or without any.
+    var shape = Kind::Comma;
     match owner.meaning {
         Meaning::BuiltIn => {
             if ty == UNKNOWN { return 0; };
@@ -183,6 +187,7 @@ fn case_values(
             };
             if owner.known != OPTION && owner.known != RESULT { return 0; };
             values = known_values(inout types, inout s, owner.known, words[name].known);
+            if values != 0 { shape = Kind::LeftParen; };
         },
         Meaning::Named(declared) => {
             let item = words[usize(declared)].node;
@@ -198,12 +203,14 @@ fn case_values(
             let found = find_member(words, declared, name);
             let case = found != NONE && pieces[usize(item)].kind == Syntax::EnumDecl;
             values = if case { words[usize(found)].ty } else { NONE };
+            if case { shape = words[usize(found) + 1].kind; };
         },
         _ => {},
     };
     if values == NONE { report(inout pieces, node, Mistake::NoCase, NONE, ty); return 0; };
     let given = count_parts(pieces, node, Syntax::Pattern);
-    if list_length(types, values) != given {
+    let written = words[name + 1].kind == Kind::LeftParen;
+    if shape == Kind::LeftBrace || written != (shape == Kind::LeftParen) || list_length(types, values) != given {
         report(inout pieces, node, Mistake::Count, list_length(types, values), given);
         return 0;
     };

@@ -443,6 +443,10 @@ fn records_and_cases_say_which_part_is_wrong() {
             "T3001: This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`.",
         ),
         (
+            "fn f(e: E) -> i64 { match e { ^E::Busy { w } => 1, _ => 2, } }",
+            "N2001: This case has no named fields. Write its values in parentheses, as in `Shape::Round(1)`, or nothing if it has none.",
+        ),
+        (
             "fn f(e: E) -> i64 { match e { ^E::Box(w) => 1, _ => 2, } }",
             "T3001: This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`.",
         ),

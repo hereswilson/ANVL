@@ -1,0 +1,265 @@
+use compute::lower;
+use flow::{
+    Cells, Code, Low, Slots, TOKEN, clear, closed, end_value, first_with, is_owned, leave, make_cell, make_step, meet,
+    never, pop, push, settle, split, with_end,
+};
+use lexer::Kind;
+use names::Meaning;
+use parser::Syntax;
+use tables::{BOOL, NONE, Pieces, State, Types, UNIT, Words, find_member};
+use wholes::{place_among, record_owner};
+
+// Lower a match: test each pattern, and give its names their parts of the value.
+
+// Try one arm after the other. The checker knows that one of them fits. So the last one only
+// needs a test if it looks into a case, which has to be the right one.
+pub fn lower_match(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    let subject = usize(pieces[node].part);
+    lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, subject);
+    // The value is in this slot, and what it looks into can be below.
+    let slot = low.slots - 1;
+    let count = low.slots;
+    var ends = NONE;
+    var arm = pieces[subject].after;
+    while arm != NONE && low.here != NONE {
+        let pattern = usize(pieces[usize(arm)].part);
+        let guarded = words[usize(pieces[pattern].end)].kind == Kind::KwIf;
+        arm = pieces[usize(arm)].after;
+        // The ways on which this arm does not fit.
+        var others = NONE;
+        if !fits_all(pieces, words, pattern) && (arm != NONE || has_names(pieces, pattern)) {
+            let value = slots[usize(slot)].value;
+            let test = make_step(inout low, inout cells, types, Code::Test, value, u32(pattern), NONE, BOOL);
+            others = split(inout low, inout cells, inout slots, types, test, true);
+        };
+        var body = usize(pieces[pattern].after);
+        if guarded {
+            // Until the condition is true, the names only read.
+            bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, false);
+            let inner = low.slots;
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
+            settle(inout low, inout cells, inout slots, inner);
+            let test = pop(inout low, slots);
+            clear(inout low, inout cells, inout slots, count, NONE);
+            low.slots = count;
+            let no = split(inout low, inout cells, inout slots, types, test, true);
+            others = with_end(inout cells, others, no);
+            body = usize(pieces[body].after);
+        };
+        bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, true);
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
+        let result = pop(inout low, slots);
+        let end = leave(inout low, inout cells, inout slots, base, result);
+        ends = with_end(inout cells, ends, end);
+        meet(inout low, inout cells, inout slots, others, count);
+        low.slots = count;
+    };
+    if low.here != NONE { never(inout low, inout cells, inout slots, types); };
+    meet(inout low, inout cells, inout slots, ends, base);
+}
+
+// Whether a pattern fits every value.
+pub fn fits_all(pieces: Pieces, words: Words, node: usize) -> bool !{panic} {
+    if pieces[node].part == NONE { return true; };
+    let part = usize(pieces[node].part);
+    match pieces[part].kind {
+        Syntax::Identifier => true,
+        Syntax::TuplePattern => {
+            var inner = pieces[part].part;
+            while inner != NONE {
+                if !fits_all(pieces, words, usize(inner)) { return false; };
+                inner = pieces[usize(inner)].after;
+            };
+            true
+        },
+        Syntax::RecordPattern => {
+            let named = usize(pieces[part].part);
+            if words[usize(pieces[named].end) - 1].meaning == Meaning::Member { return false; };
+            var field = pieces[named].after;
+            while field != NONE {
+                let piece = pieces[usize(field)];
+                field = piece.after;
+                if piece.kind != Syntax::FieldPattern { continue; };
+                let inner = pieces[usize(piece.part)].after;
+                if inner != NONE && !fits_all(pieces, words, usize(inner)) { return false; };
+            };
+            true
+        },
+        _ => false,
+    }
+}
+
+// Where the names of a pattern get their values from. With a `token`, they look into the value
+// in the slot `slot` for as long as they are there. With the step `unpack`, it is taken apart.
+// Otherwise its parts are copied. NONE stands for no such step.
+pub struct Source { pub value: u32, pub slot: u32, pub token: u32, pub unpack: u32, }
+
+// Give each name of a pattern its part of the value in this slot. If it `takes`, a new value is
+// taken apart.
+fn bind(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, slot: u32, takes: bool
+) !{panic} {
+    if low.here == NONE { return; };
+    let value = slots[usize(slot)].value;
+    let whole = cells[usize(value)];
+    var source = Source { value: value, slot: slot, token: NONE, unpack: NONE };
+    if whole.owned && !whole.view && takes && first_with(slots, value) == slot {
+        slots[usize(slot)].value = NONE;
+        if pieces[node].part != NONE && pieces[usize(pieces[node].part)].kind == Syntax::Identifier {
+            // One name for all of it.
+            words[usize(pieces[node].first)].asked = low.slots;
+            push(inout low, inout slots, value);
+            return;
+        };
+        source.unpack = make_step(inout low, inout cells, types, Code::Unpack, value, NONE, NONE, UNIT);
+    } else if whole.owned && has_owned(pieces, words, inout types, inout s, node, low.given) {
+        source.token = make_step(inout low, inout cells, types, Code::Lend, value, NONE, NONE, TOKEN);
+        push(inout low, inout slots, source.token);
+    };
+    bind_parts(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, source, NONE);
+    // Without a name that looks into it, nothing needs the value any more. The arm can change
+    // the variable that has it.
+    if takes && source.token == NONE && whole.owned && slots[usize(slot)].value == value {
+        slots[usize(slot)].value = NONE;
+        if whole.view {
+            var there = false;
+            for i in 0..low.slots { there = there || slots[usize(i)].value == value; };
+            let here = low.here;
+            if !there { end_value(inout low, inout cells, here, value); };
+        };
+    };
+}
+
+fn has_names(pieces: Pieces, node: usize) -> bool !{panic} {
+    for i in node + 1 - usize(pieces[node].size)..node + 1 { if names_part(pieces, i) { return true; }; };
+    false
+}
+
+// Whether a name in this pattern gets something that is owned.
+fn has_owned(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, node: usize, given: u32
+) -> bool !{panic} {
+    for i in node + 1 - usize(pieces[node].size)..node + 1 {
+        if names_part(pieces, i) {
+            let ty = closed(pieces, words, inout types, inout s, words[usize(pieces[i].first)].ty, given);
+            if is_owned(types, ty) { return true; };
+        };
+    };
+    false
+}
+
+// Whether this piece of a pattern is a name for a part, or a field that gives its name to one.
+fn names_part(pieces: Pieces, node: usize) -> bool !{panic} {
+    let piece = pieces[node];
+    if piece.part == NONE { return false; };
+    let part = pieces[usize(piece.part)];
+    (piece.kind == Syntax::FieldPattern && part.after == NONE)
+        || (piece.kind == Syntax::Pattern && part.kind == Syntax::Identifier)
+}
+
+// `path` leads to the part for this pattern: a list of steps, the last one first. Each has 0 for
+// a tuple, 1 for a record, 2 for what a case holds and 3 for an element in `a`, and the place
+// in `b`.
+fn bind_parts(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, source: Source, path: u32
+) !{panic} {
+    if pieces[node].part == NONE { return; };
+    let part = usize(pieces[node].part);
+    match pieces[part].kind {
+        Syntax::Identifier => {
+            let name = pieces[part].first;
+            bind_name(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, name, source, path);
+        },
+        Syntax::TuplePattern => {
+            let first = pieces[part].part;
+            bind_list(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, first, source, path, true
+            );
+        },
+        Syntax::VariantPattern => {
+            let first = pieces[usize(pieces[part].part)].after;
+            if first == NONE { return; };
+            let held = make_cell(inout low, inout cells, Code::Item, 2, 0, path, 0);
+            let several = pieces[usize(first)].after != NONE;
+            bind_list(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, first, source, held, several
+            );
+        },
+        Syntax::RecordPattern => {
+            let named = usize(pieces[part].part);
+            let name = usize(pieces[named].end) - 1;
+            let member = words[name].meaning == Meaning::Member;
+            let owner = record_owner(words, name);
+            let item = usize(words[usize(owner)].node);
+            let start = if member { make_cell(inout low, inout cells, Code::Item, 2, 0, path, 0) } else { path };
+            var field = pieces[named].after;
+            while field != NONE {
+                let piece = pieces[usize(field)];
+                field = piece.after;
+                if piece.kind != Syntax::FieldPattern { continue; };
+                let place = place_among(pieces, words, item, find_member(words, owner, usize(piece.first)));
+                let here = make_cell(inout low, inout cells, Code::Item, if member { 0 } else { 1 }, place, start, 0);
+                let inner = pieces[usize(piece.part)].after;
+                if inner == NONE {
+                    bind_name(
+                        pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, piece.first, source,
+                        here
+                    );
+                } else {
+                    bind_parts(
+                        pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(inner), source,
+                        here
+                    );
+                };
+            };
+        },
+        _ => {},
+    };
+}
+
+fn bind_list(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, first: u32, source: Source, path: u32, several: bool
+) !{panic} {
+    var part = first;
+    var place = 0_u32;
+    while part != NONE {
+        let here = if several { make_cell(inout low, inout cells, Code::Item, 0, place, path, 0) } else { path };
+        bind_parts(
+            pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(part), source, here
+        );
+        place = place + 1;
+        part = pieces[usize(part)].after;
+    };
+}
+
+fn bind_name(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, name: u32, source: Source, path: u32
+) !{panic} {
+    let ty = closed(pieces, words, inout types, inout s, words[usize(name)].ty, low.given);
+    let new = part_step(inout low, inout cells, types, source, path, ty);
+    words[usize(name)].asked = low.slots;
+    push(inout low, inout slots, new);
+}
+
+pub fn part_step(inout low: Low, inout cells: Cells, types: Types, source: Source, path: u32, ty: u32) -> u32 !{panic} {
+    // `More` belongs to the step before it, which gives several values.
+    if source.unpack != NONE {
+        return make_step(inout low, inout cells, types, Code::More, source.unpack, path, NONE, ty);
+    };
+    if source.token != NONE && is_owned(types, ty) {
+        let new = make_step(inout low, inout cells, types, Code::Borrow, source.value, path, source.token, ty);
+        cells[usize(new)].view = true;
+        cells[usize(new)].owner = source.slot;
+        return new;
+    };
+    if path == NONE { return source.value; };
+    make_step(inout low, inout cells, types, Code::Part, source.value, path, NONE, ty)
+}

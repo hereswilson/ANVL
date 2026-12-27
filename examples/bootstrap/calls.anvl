@@ -1,0 +1,394 @@
+use arms::{Source, part_step};
+use compute::{copy_of, lower};
+use contents::{Use, allows};
+use flow::{
+    Cells, Code, ERROR, Low, NOTHING, SOME, Slots, TOKEN, append, clear, closed, first_with, forget, give, look_into,
+    make_cell, make_step, meet, never, pop, push, push_part, restore, save, set, settle, split, succeed,
+};
+use lexer::Kind;
+use lower::give_result;
+use members::{argument_list, argument_value, called_name, wrapped};
+use names::Meaning;
+use numbers::{conversion, conversion_way, is_partial, known};
+use parser::Syntax;
+use tables::{
+    BOOL, BOX, CHAR, CHECKED_FROM, Form, NEVER, NONE, OPTION, Pieces, State, TEXT, Types, UNIT, UNKNOWN, USIZE, Words,
+    entry,
+};
+use wholes::{case_number, gather, make_case, part_of};
+
+// Lower calls and what else can follow a value.
+
+// A value and what follows it: calls, fields, elements and `?`.
+pub fn lower_postfix(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, ty: u32
+) !{panic} {
+    let first = usize(pieces[node].part);
+    var link = pieces[first].after;
+    let name = called_name(pieces, first);
+    let calls = pieces[usize(link)].kind == Syntax::CallSuffix && name != NONE && !is_variable(pieces, words, usize(name));
+    if calls {
+        let whole = if pieces[usize(link)].after == NONE { ty } else { NONE };
+        lower_call(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, usize(link), whole);
+        link = pieces[usize(link)].after;
+    } else { lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, first); };
+    while link != NONE {
+        let suffix = usize(link);
+        link = pieces[suffix].after;
+        if low.here == NONE { continue; };
+        match pieces[suffix].kind {
+            Syntax::FieldSuffix => {
+                let whole = slots[usize(low.slots) - 1].value;
+                let field = usize(pieces[suffix].part);
+                let value = part_of(
+                    pieces, words, inout types, inout s, inout low, inout cells, inout slots, whole, field, NONE
+                );
+                push_part(inout low, inout slots, value);
+            },
+            Syntax::IndexSuffix => {
+                let below = low.slots;
+                lower(
+                    pieces, inout words, inout types, inout s, inout low, inout cells, inout slots,
+                    usize(pieces[suffix].part)
+                );
+                settle(inout low, inout cells, inout slots, below);
+                let index = pop(inout low, slots);
+                let whole = slots[usize(low.slots) - 1].value;
+                let value = part_of(
+                    pieces, words, inout types, inout s, inout low, inout cells, inout slots, whole, suffix, index
+                );
+                push_part(inout low, inout slots, value);
+            },
+            Syntax::CallSuffix => {
+                // The function itself is in the slot on top.
+                let base = low.slots - 1;
+                let given = low.given;
+                let signature = closed(pieces, words, inout types, inout s, pieces[suffix].wanted, given);
+                lower_arguments(
+                    pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, suffix, base, NONE, 0,
+                    signature
+                );
+            },
+            _ => { lower_try(pieces, words, inout types, inout s, inout low, inout cells, inout slots); },
+        };
+    };
+}
+
+fn is_variable(pieces: Pieces, words: Words, name: usize) -> bool !{panic} {
+    match words[name].meaning {
+        Meaning::Named(declared) => {
+            let item = words[usize(declared)].node;
+            if item == NONE { return true; };
+            let kind = pieces[usize(item)].kind;
+            kind != Syntax::FunctionDecl && kind != Syntax::TypeAlias
+        },
+        Meaning::Result => true,
+        _ => false,
+    }
+}
+
+// Call what has a name: a function, a case, or a type that converts numbers. `ty` is the type
+// of the result, or NONE if something follows.
+fn lower_call(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, call: usize, ty: u32
+) !{panic} {
+    let base = low.slots;
+    let target = conversion(pieces, words, node);
+    if target != UNKNOWN {
+        let value = argument_value(pieces, argument_list(pieces, call));
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+        settle(inout low, inout cells, inout slots, base);
+        let source = pop(inout low, slots);
+        let way = conversion_way(pieces, words, node);
+        if low.here == NONE { push(inout low, inout slots, NONE); return; };
+        // A checked one gives an Option.
+        let result = if way == CHECKED_FROM { wrapped(inout types, inout s, OPTION, target, 0) } else { target };
+        let tries = way != CHECKED_FROM && is_partial(cells[usize(source)].ty, target, way);
+        let code = if tries { Code::TryConvert } else { Code::Convert };
+        let new = make_step(inout low, inout cells, types, code, source, way, NONE, result);
+        let value_ = if tries { succeed(inout low, inout cells, inout slots, types, new) } else { new };
+        push(inout low, inout slots, value_);
+        return;
+    };
+    let name = usize(called_name(pieces, usize(pieces[node].part)));
+    if words[name].meaning == Meaning::Member && case_number(pieces, words, name) != NONE {
+        var part = argument_list(pieces, call);
+        while part != NONE {
+            let here = low.slots;
+            let value = argument_value(pieces, part);
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+            settle(inout low, inout cells, inout slots, here);
+            part = pieces[usize(part)].after;
+        };
+        // Several values are a tuple, and so are none in parentheses.
+        if low.slots != base + 1 {
+            let held = gather(inout low, inout cells, inout slots, types, base, Code::Tuple, NONE, NONE);
+            push(inout low, inout slots, held);
+        };
+        let whole = if ty != NONE { ty } else {
+            let around = low.given;
+            let given = closed(pieces, words, inout types, inout s, pieces[node].given, around);
+            let owner = words[name - 2].meaning;
+            let found = match owner {
+                Meaning::Named(declared) => entry(inout types, inout s, Form::Declared, declared, given, 0),
+                _ => entry(inout types, inout s, Form::Known, words[name - 2].known, given, 0),
+            };
+            closed(pieces, words, inout types, inout s, found, 0)
+        };
+        make_case(pieces, words, inout low, inout cells, inout slots, types, base, name, whole);
+        return;
+    };
+    let meaning = words[name].meaning;
+    match meaning {
+        Meaning::Named(function) => {
+            let around = low.given;
+            let given = closed(pieces, words, inout types, inout s, pieces[node].given, around);
+            // The type of a function has what it does only after all of them were checked.
+            let signature = closed(pieces, words, inout types, inout s, words[usize(function)].ty, given);
+            copy_of(inout types, inout s, function, given);
+            lower_arguments(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, call, base, function, given,
+                signature
+            );
+        },
+        _ => {
+            let known_ = words[name].known;
+            lower_known(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, call, known_);
+        },
+    };
+}
+
+// What a call needs: where each argument is, and the slot of the variable that it lends. Below
+// an argument can be what it looks into.
+struct Arguments { places: [u32; 64], lent: [u32; 64], count: usize, }
+
+fn arguments_of(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, call: usize
+) -> Arguments !{panic} {
+    var found = Arguments { places: [NONE; 64], lent: [NONE; 64], count: 0 };
+    var part = argument_list(pieces, call);
+    while part != NONE {
+        let value = argument_value(pieces, part);
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+        if found.count == 64 { panic("too many arguments"); };
+        found.places[found.count] = low.slots - 1;
+        let start = usize(pieces[usize(part)].first);
+        if words[start].kind == Kind::KwInout {
+            let variable = match words[start + 1].meaning { Meaning::Named(declared) => declared, _ => NONE, };
+            found.lent[found.count] = words[usize(variable)].asked;
+        };
+        found.count = found.count + 1;
+        part = pieces[usize(part)].after;
+    };
+    found
+}
+
+// Call a function with these arguments: the one with the token `function`, or the value in the
+// slot `base` if that is NONE. The result takes the place of all slots from `base` on.
+fn lower_arguments(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, call: usize, base: u32, function: u32, given: u32, ty: u32
+) !{panic} {
+    let found = arguments_of(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, call);
+    if low.here == NONE { low.slots = base; push(inout low, inout slots, NONE); return; };
+    let signature = types[usize(ty)];
+    let tries = signature.size & 4 != 0;
+    let list = make_cell(inout low, inout cells, Code::Item, NONE, NONE, NONE, 0);
+    if function == NONE { give(inout low, inout cells, list, slots[usize(base)].value, 0); };
+    // An argument that the function changes is lent to it, and its variable gets the new value.
+    // What it takes leaves its slots.
+    let refills = make_cell(inout low, inout cells, Code::Item, NONE, NONE, NONE, 0);
+    var tokens = [NONE; 64];
+    var parameter = signature.parts;
+    for i in 0..found.count {
+        let taken = types[usize(parameter)];
+        parameter = taken.parts;
+        let place = found.places[i];
+        var value = slots[usize(place)].value;
+        if taken.size == 1 {
+            let slot = found.lent[i];
+            value = alone(inout low, inout cells, inout slots, types, slot, place);
+            tokens[i] = make_step(inout low, inout cells, types, Code::Change, value, NONE, NONE, TOKEN);
+            let refill = make_cell(inout low, inout cells, Code::Item, slot, taken.of, NONE, 0);
+            append(inout cells, refills, refill);
+        };
+        let item = make_cell(inout low, inout cells, Code::Item, value, 0, tokens[i], 0);
+        append(inout cells, list, item);
+    };
+    let first = cells[usize(list)].b;
+    let code = if function == NONE { if tries { Code::TryCallBy } else { Code::CallBy } }
+        else if tries { Code::TryCall } else { Code::Call };
+    let new = make_step(
+        inout low, inout cells, types, code, if function == NONE { ty } else { function }, first, given, signature.of
+    );
+    parameter = signature.parts;
+    for i in 0..found.count {
+        let taken = types[usize(parameter)];
+        parameter = taken.parts;
+        let place = usize(found.places[i]);
+        let value = slots[place].value;
+        if taken.size == 1 {
+            slots[usize(found.lent[i])].value = NONE;
+            slots[place].value = NONE;
+        } else if taken.size == 2 && cells[usize(value)].owned { forget(low, inout slots, value); };
+    };
+    for i in 0..found.count { if tokens[i] != NONE { push(inout low, inout slots, tokens[i]); }; };
+    var refill = cells[usize(refills)].b;
+    var result = new;
+    if tries {
+        low.refills = refill;
+        result = succeed(inout low, inout cells, inout slots, types, new);
+    } else {
+        // All values of the call come right behind it.
+        while refill != NONE {
+            let changed = cells[usize(refill)];
+            let value = make_step(inout low, inout cells, types, Code::More, new, NONE, NONE, changed.b);
+            cells[usize(refill)].c = value;
+            refill = changed.next;
+        };
+        refill = cells[usize(refills)].b;
+        while refill != NONE {
+            let changed = cells[usize(refill)];
+            set(inout low, inout cells, inout slots, changed.a, changed.c);
+            refill = changed.next;
+        };
+    };
+    clear(inout low, inout cells, inout slots, base, NONE);
+    low.slots = base;
+    // Such a call does not come back.
+    if signature.of == NEVER { never(inout low, inout cells, inout slots, types); };
+    push(inout low, inout slots, result);
+}
+
+// `?` after an Option or a Result: go on with what it holds, or return from here.
+fn lower_try(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots
+) !{panic} {
+    let slot = low.slots - 1;
+    let ty = cells[usize(slots[usize(slot)].value)].ty;
+    let whole = types[usize(ty)];
+    let content = types[usize(whole.parts)];
+    let other = split_case(inout low, inout cells, inout slots, types, slot, SOME);
+    let held = what_it_holds(inout low, inout cells, inout slots, types, slot, content.of);
+    slots[usize(slot)].value = held;
+    let way = save(low, slots);
+    meet(inout low, inout cells, inout slots, other, slot + 1);
+    low.slots = slot + 1;
+    if ty == low.result {
+        let same = slots[usize(slot)].value;
+        give_result(inout low, inout cells, inout slots, same);
+    } else if whole.of == OPTION {
+        let empty = slots[usize(slot)].value;
+        if cells[usize(empty)].owned {
+            make_step(inout low, inout cells, types, Code::Unpack, empty, NONE, NONE, UNIT);
+            slots[usize(slot)].value = NONE;
+        };
+        let promised = low.result;
+        let nothing = make_step(inout low, inout cells, types, Code::Case, NONE, NONE, NOTHING, promised);
+        give_result(inout low, inout cells, inout slots, nothing);
+    } else {
+        // The same error in another Result.
+        let neither = split_case(inout low, inout cells, inout slots, types, slot, ERROR);
+        let why = what_it_holds(inout low, inout cells, inout slots, types, slot, types[usize(content.parts)].of);
+        slots[usize(slot)].value = why;
+        let promised = low.result;
+        let failed = gather(inout low, inout cells, inout slots, types, slot, Code::Case, ERROR, promised);
+        give_result(inout low, inout cells, inout slots, failed);
+        meet(inout low, inout cells, inout slots, neither, slot + 1);
+        never(inout low, inout cells, inout slots, types);
+    };
+    restore(way, inout low, inout slots);
+}
+
+// Go on if the value in this slot is the case with this number.
+fn split_case(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, slot: u32, number: u32
+) -> u32 !{panic} {
+    let value = slots[usize(slot)].value;
+    let test = make_step(inout low, inout cells, types, Code::TestCase, value, number, NONE, BOOL);
+    split(inout low, inout cells, inout slots, types, test, true)
+}
+
+// Take out what a case holds. The value in this slot is gone then, if it was owned.
+fn what_it_holds(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, slot: u32, ty: u32
+) -> u32 !{panic} {
+    let value = slots[usize(slot)].value;
+    var source = Source { value: value, slot: slot, token: NONE, unpack: NONE };
+    if cells[usize(value)].owned {
+        source.unpack = make_step(inout low, inout cells, types, Code::Unpack, value, NONE, NONE, UNIT);
+        slots[usize(slot)].value = NONE;
+    };
+    let path = make_cell(inout low, inout cells, Code::Item, 2, 0, NONE, 0);
+    part_step(inout low, inout cells, types, source, path, ty)
+}
+
+// The value of the variable in `slot`, for a call that changes it. The argument is in the slot
+// `place`. If the value is also in use elsewhere, make a copy: its storage is about to change.
+fn alone(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, slot: u32, place: u32
+) -> u32 !{panic} {
+    let value = slots[usize(slot)].value;
+    var others = false;
+    for i in 0..low.slots { others = others || (i != slot && i != place && slots[usize(i)].value == value); };
+    if !others { return value; };
+    let ty = cells[usize(value)].ty;
+    let new = make_step(inout low, inout cells, types, Code::Copy, value, NONE, NONE, ty);
+    slots[usize(slot)].value = new;
+    slots[usize(place)].value = new;
+    new
+}
+
+// The functions that every program has.
+fn lower_known(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, call: usize, name: u32
+) !{panic} {
+    let base = low.slots;
+    let found = arguments_of(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, call);
+    if low.here == NONE { low.slots = base; push(inout low, inout slots, NONE); return; };
+    let place = found.places[0];
+    let a = slots[usize(place)].value;
+    let held = cells[usize(a)].ty;
+    if name == 1 {
+        let ty = wrapped(inout types, inout s, BOX, held, 0);
+        let new = make_step(inout low, inout cells, types, Code::Boxed, a, NONE, NONE, ty);
+        slots[usize(place)].value = new;
+        settle(inout low, inout cells, inout slots, base);
+        return;
+    };
+    if name == 3 {
+        // A box in a variable is only looked into, unless it was taken out of there.
+        let content = types[usize(types[usize(held)].parts)].of;
+        allows(pieces, words, inout types, inout s, content, Use::Copy);
+        let looks = cells[usize(a)].view || first_with(slots, a) != place;
+        let new = make_step(
+            inout low, inout cells, types, if looks { Code::Contents } else { Code::Unboxed }, a, NONE, NONE, content
+        );
+        if looks {
+            look_into(inout cells, slots, new, a);
+            push_part(inout low, inout slots, new);
+        } else {
+            slots[usize(place)].value = new;
+            settle(inout low, inout cells, inout slots, base);
+        };
+        return;
+    };
+    let code = match name {
+        32 => Code::Clone, 34 => Code::Concat, 36 => Code::Slice, 37 => Code::FromChar, 38 => Code::Bytes,
+        39 => Code::Scalars, 40 => Code::ScalarAt, _ => panic("not yet: a function that can run out of memory"),
+    };
+    let ty = if name == 38 || name == 39 { USIZE } else if name == 36 || name == 40 {
+        wrapped(inout types, inout s, OPTION, if name == 36 { TEXT } else { CHAR }, 0)
+    } else { TEXT };
+    let b = if found.count > 1 { slots[usize(found.places[1])].value } else { NONE };
+    let c = if found.count > 2 { slots[usize(found.places[2])].value } else { NONE };
+    let new = make_step(inout low, inout cells, types, code, a, b, c, ty);
+    clear(inout low, inout cells, inout slots, base, NONE);
+    low.slots = base;
+    push(inout low, inout slots, new);
+}

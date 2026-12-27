@@ -6,8 +6,8 @@ share a scanner and can run alongside it. Each file is a
 needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
 For scanning, values, parsing and recovery, the Rust example provides
 independent expected outputs. It also joins their files into one source for
-`anvl build`, which takes a single file. The last four sections of programs, for
-imports, names, types and whole programs, are compared with Rust in their tests.
+`anvl build`, which takes a single file. The last five sections of programs, for
+imports, names, types, whole programs and steps, are compared with Rust in their tests.
 
 ## Run a program
 
@@ -304,7 +304,7 @@ target/release/examples/bootstrap check examples/bootstrap/program.anvl
 ```
 
 This runs the three steps as compiled code. The example checks this compiler with itself:
-30 files in about 2.5 seconds on the development laptop, most of it to start a process for
+30 files in about 3 seconds on the development laptop, most of it to start a process for
 each step. A file that is not given as `PATH=FILE` is looked for beside the main file and in
 the library.
 
@@ -324,10 +324,92 @@ value, a type, a list of effects, a `take`, a `pub`. All of them get the same fi
 once, file by file and from Rust. Then thirteen edits must have exactly those files checked
 again that they concern, with the answer that Rust gives. At last the compiler checks itself.
 
+## Lower a program into steps
+
+[steps.anvl](steps.anvl) turns a program that has been checked into steps that a processor
+could take, one after the other. This is the form from which the Rust compiler makes code,
+[Core SSA](../../crates/anvl-ssa/src/lib.rs). The function
+
+```anvl
+fn part(n: u32) -> u32 !{panic} { 100 / n }
+```
+
+becomes
+
+```text
+fn main::part
+takes read copy u32
+gives u32
+does panic
+block 0
+in 1 copy u32
+let 2 copy number 100 : u32
+let 3 copy try_binary divide 2 1 : u32
+try 3 9 ok / 4 bad
+block 4
+in 7 copy reason
+raise 7
+block 9
+in 11 copy u32
+return 11
+```
+
+Each value has a number, is made once and never changes. A block ends by going on to another
+one, and hands over what differs from way to way. A division can fail, so it ends its block.
+Then block 9 gets the result, or block 4 the reason why there is none.
+
+```sh
+target/release/examples/bootstrap steps examples/basics/programs/01_gcd_lcm.anvl
+target/release/examples/bootstrap run examples/basics/programs/12_json_value.anvl
+target/release/examples/bootstrap itself
+```
+
+`steps` checks a program, lowers it in ANVL and shows the steps. `run` runs them as compiled
+code. The Rust compiler still makes that code. Before it does, it verifies every step and
+compares it with the types that the program declares. `itself` does this with the program that
+lowers programs, 40 files with 13,500 lines. Compiled from the steps that it gives for itself,
+about 160,000 lines for 733 functions, it gives the same steps again. Each round takes about 9
+seconds on the development laptop.
+
+| File | What it lowers |
+|---|---|
+| [flow.anvl](flow.anvl) | Keeps the steps and what each variable has now, and joins ways |
+| [lower.anvl](lower.anvl) | Functions, statements and loops |
+| [compute.anvl](compute.anvl) | Operators, names, `if` and blocks |
+| [wholes.anvl](wholes.anvl) | Records, cases, arrays, and changes of a part |
+| [arms.anvl](arms.anvl) | `match` |
+| [calls.anvl](calls.anvl) | Calls, conversions, `?` and the functions that are built in |
+| [unready.anvl](unready.anvl) | Refuses what the later steps cannot build yet |
+| [copies.anvl](copies.anvl) | Reads what other files ask for |
+
+A text, a box or anything that holds one has an owner. On every way it is given away, handed
+on or dropped, once. If only one of two ways used it up, the other one drops it before they
+meet. If a loop uses up a value that it needs again, the function is lowered once more, and
+the value is dropped before the loop. A failure drops everything that is there, and the caller
+gets back what it lent.
+
+A generic function is lowered once for each list of types that it is called with, with the
+file that declares it. Another file asks for it with a line such as
+`want map::map_put<text,~resolve::Import>`. The function never looks into a value of these
+types. So it does not matter that its file cannot see them. The `~` says that one is owned.
+
+What the Rust compiler cannot build yet is refused here too, with the same place: an array of
+texts, a text in a pattern, or `inout` for a field.
+
+The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 55
+programs and the exact steps of six functions, worked out by hand. Every example gets the same
+result as from Rust, in the interpreter for steps and as compiled code. Programs of several
+files give the same steps at once and one by one. If a line that hands on or drops a value is
+missing or there twice, the verifier refuses the steps. At last the program lowers itself.
+While this was written, about 10,000 small programs from earlier tests and 1,000 random ones
+with three files went through both compilers. That found two kinds of programs that only this
+lowering can build, item 54 of [these findings](../basics/app_feedback/README.md).
+
 ## Verify correctness and measure performance
 
 ```sh
 cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_lexer -- --include-ignored
+cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_steps
 cargo test --locked -p anvl-syntax --example lexer_xid --example lexer_nfc
 ```
 

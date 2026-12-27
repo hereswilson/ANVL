@@ -34,7 +34,7 @@ pub const BOX: u32 = 25;
 pub const CHECKED_FROM: u32 = 41;
 pub const RESULT_NAME: u32 = 50;
 
-pub enum Form { Unknown, Blank, Circle, Basic, Declared, Known, Parameter, Tuple, Array, Function, Part, }
+pub enum Form { Unknown, Blank, Circle, Basic, Declared, Known, Parameter, Tuple, Array, Function, Part, Copy, Hidden, }
 
 // Every type is in the table once, so two types are equal when their places are.
 //
@@ -43,6 +43,10 @@ pub enum Form { Unknown, Blank, Circle, Basic, Declared, Known, Parameter, Tuple
 //   Array              `of` is the type of the elements, and `size` counts them
 //   Function           `of` is what it returns, and `size` has a bit for each effect
 //   Part               one entry of a list: `of` is its type, and `parts` the rest of it
+//   Copy               a generic function for certain types, no type itself: `of` is the token
+//                      that names the function, and `parts` lists what it is called with
+//   Hidden             a type of another file, about which only its name is known and that its
+//                      values are copied (`size` is 1) or owned (2). copies.anvl makes these
 //
 // `parts` is a list: the arguments of a type, the parts of a tuple or the parameters of a
 // function. There, `size` is how a parameter is passed.

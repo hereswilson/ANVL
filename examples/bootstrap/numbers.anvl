@@ -321,17 +321,20 @@ fn can_fail_to_convert(pieces: Pieces, words: Words, node: usize) -> bool !{pani
         return false;
     };
     let source = pieces[converted(pieces, node)].ty;
-    let way = conversion_way(pieces, words, node);
-    if source == UNKNOWN || source == NEVER || (way >= CHECKED_FROM && way <= SATURATING) { return false; };
-    if way == 0 {
-        // A character has 21 bits.
-        let bits = if is_integer(source) { width(source) } else { 21 };
-        let room = if is_signed(target) { width(target) - 1 } else { width(target) };
-        let sign = is_integer(source) && is_signed(source);
-        let fits_always = if sign { is_signed(target) && bits <= room + 1 } else { bits <= room };
-        if fits_always && !narrow(source, target) { return false; };
-    };
+    if !is_partial(source, target, conversion_way(pieces, words, node)) { return false; };
     match known_conversion(pieces, words, node, target) { Option::Some(_) => false, Option::None => true, }
+}
+
+// Whether this conversion fails for some values of the first type.
+pub fn is_partial(source: u32, target: u32, way: u32) -> bool !{panic} {
+    if !is_integer(target) || source == UNKNOWN || source == NEVER { return false; };
+    if way != 0 { return way < CHECKED_FROM || way > SATURATING; };
+    // A character has 21 bits.
+    let bits = if is_integer(source) { width(source) } else { 21 };
+    let room = if is_signed(target) { width(target) - 1 } else { width(target) };
+    let sign = is_integer(source) && is_signed(source);
+    let fits_always = if sign { is_signed(target) && bits <= room + 1 } else { bits <= room };
+    !fits_always || narrow(source, target)
 }
 
 // The size of a `usize` depends on the computer. A program must work with 32 bits and

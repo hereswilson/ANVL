@@ -1,0 +1,515 @@
+use compute::lower;
+use flow::{
+    Around, Cells, Code, Low, Slots, clear, closed, drop_slots, end_value, finish, first_with, forget, give, input_like,
+    leave, make_block, make_cell, make_edge, make_input, make_step, meet, pop, push, set, settle, split, succeed,
+    with_end,
+};
+use lexer::Kind;
+use names::Meaning;
+use numbers::{inside, is_constant};
+use parser::Syntax;
+use tables::{BOOL, Form, NONE, Pieces, State, Types, UNIT, Words, find_part, last_part};
+use wholes::lower_update;
+
+// Lower functions and what is in them: statements and loops. flow.anvl says what comes out.
+
+// ---- Functions and statements ----
+
+// `bits` has what owners.anvl knows about a variable, and this one.
+const CHANGED_BY_CALL: u32 = 2147483648;
+
+// A loop can use up a value that it has when it starts and not when it starts again. That is
+// only known at its end. Then start once more, and drop the value before the loop.
+pub fn lower_function(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout cells: Cells, inout slots: Slots, node: usize, given: u32
+) -> Low !{panic} {
+    let none = Around { node: NONE, head: NONE, slots: 0, breaks: NONE, counter: NONE };
+    // The entries for what loops use up stay at the start of the cells.
+    var used = 0_u32;
+    loop {
+        var low = Low {
+            cells: used, slots: 0, here: NONE, first: NONE, last: NONE, failed: NONE, result: UNIT, gives_back: false,
+            refills: NONE, used: used, spent: NONE, around: none, given: given, promises: false, returns: NONE, kept: 0,
+            out: NONE, constants: NONE
+        };
+        lower_all(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+        if low.spent == NONE { return low; };
+        // Put the new entries behind those from before.
+        var found = [cells[0]; 64];
+        var count = 0_usize;
+        var old = low.spent;
+        while old != NONE {
+            if count == 64 { panic("too many loops that use up a value"); };
+            found[count] = cells[usize(old)];
+            count = count + 1;
+            old = cells[usize(old)].next;
+        };
+        for i in 0..count {
+            cells[usize(used)] = found[i];
+            used = used + 1;
+        };
+    }
+}
+
+fn lower_all(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let start = make_block(inout low, inout cells);
+    low.here = start;
+    let open = words[usize(pieces[node].first) + 1].ty;
+    let own = closed(pieces, words, inout types, inout s, open, low.given);
+    let signature = types[usize(own)];
+    low.result = signature.of;
+    var taken = signature.parts;
+    let list = find_part(pieces, node, Syntax::ParameterList);
+    var parameter = if list == NONE { NONE } else { pieces[usize(list)].part };
+    while parameter != NONE {
+        let name = usize(pieces[usize(find_part(pieces, usize(parameter), Syntax::Identifier))].first);
+        let entry_ = types[usize(taken)];
+        words[name].asked = low.slots;
+        let value = make_input(inout low, inout cells, types, start, entry_.of);
+        cells[usize(value)].view = entry_.size == 0;
+        push(inout low, inout slots, value);
+        if entry_.size == 1 {
+            slots[usize(low.slots) - 1].back = entry_.of;
+            slots[usize(low.slots) - 1].lent = true;
+            low.gives_back = true;
+        };
+        parameter = pieces[usize(parameter)].after;
+        taken = entry_.parts;
+    };
+    low.kept = low.slots;
+    // Which variables a call can change.
+    for i in node + 1 - usize(pieces[node].size)..node {
+        let first = usize(pieces[i].first);
+        if pieces[i].kind == Syntax::Argument && words[first].kind == Kind::KwInout {
+            let meaning = words[first + 1].meaning;
+            match meaning {
+                Meaning::Named(name) => { words[usize(name)].bits = words[usize(name)].bits | CHANGED_BY_CALL; },
+                _ => {},
+            };
+        };
+    };
+    let promises = lower_clauses(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, false);
+    low.promises = promises;
+    let body = usize(find_part(pieces, node, Syntax::Block));
+    build_constants(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
+    lower_block(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
+    let result = pop(inout low, slots);
+    give_result(inout low, inout cells, inout slots, result);
+    if !promises { return; };
+    // All ways out meet here.
+    let returns = low.returns;
+    let count = low.kept;
+    meet(inout low, inout cells, inout slots, returns, count);
+    low.promises = false;
+    low.constants = NONE;
+    low.out = count;
+    lower_clauses(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, true);
+    let promised = pop(inout low, slots);
+    finish(inout low, inout cells, inout slots, Code::Return, promised);
+}
+
+// Build each constant that the function uses, unless it is only a number, `true` or `false`.
+// That happens once, because a loop can use it again and again.
+fn build_constants(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, body: usize
+) !{panic} {
+    for i in usize(pieces[body].first)..usize(pieces[body].end) {
+        let meaning = words[i].meaning;
+        match meaning {
+            Meaning::Named(name) => {
+                if !is_constant(pieces, words, name) || types[usize(words[usize(name)].ty)].form == Form::Basic { continue; };
+                if constant_slot(low, cells, name) != NONE { continue; };
+                let base = low.slots;
+                let value = usize(find_part(pieces, usize(words[usize(name)].node), Syntax::Expression));
+                lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+                let rest = low.constants;
+                let new = make_cell(inout low, inout cells, Code::Item, name, base, NONE, 0);
+                cells[usize(new)].next = rest;
+                low.constants = new;
+            },
+            _ => {},
+        };
+    };
+}
+
+pub fn constant_slot(low: Low, cells: Cells, name: u32) -> u32 !{panic} {
+    var known_ = low.constants;
+    while known_ != NONE {
+        let constant = cells[usize(known_)];
+        if constant.a == name { return constant.b; };
+        known_ = constant.next;
+    };
+    NONE
+}
+
+// Look at each `requires`, or at each `ensures`. The result says whether there are others.
+fn lower_clauses(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, promised: bool
+) -> bool !{panic} {
+    var others = false;
+    var place = 0_u32;
+    var part = pieces[node].part;
+    while part != NONE {
+        let clause = usize(part);
+        part = pieces[clause].after;
+        if pieces[clause].kind != Syntax::ContractClause { continue; };
+        if (words[usize(pieces[clause].first)].kind == Kind::KwEnsures) != promised { others = true; continue; };
+        let base = low.slots;
+        lower(
+            pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(pieces[clause].part)
+        );
+        settle(inout low, inout cells, inout slots, base);
+        let test = pop(inout low, slots);
+        let tried = make_step(
+            inout low, inout cells, types, Code::TryClause, test, if promised { 1 } else { 0 }, place, UNIT
+        );
+        succeed(inout low, inout cells, inout slots, types, tried);
+        place = place + 1;
+    };
+    others
+}
+
+// The function has its result.
+pub fn give_result(inout low: Low, inout cells: Cells, inout slots: Slots, result: u32) !{panic} {
+    if !low.promises {
+        finish(inout low, inout cells, inout slots, Code::Return, result);
+        return;
+    };
+    let count = low.kept;
+    let end = leave(inout low, inout cells, inout slots, count, result);
+    let returns = low.returns;
+    low.returns = with_end(inout cells, returns, end);
+}
+
+// Every expression leaves its value in the slot on top. Below that can be what it looks into.
+pub fn lower_block(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    var locals = base;
+    var given = false;
+    var part = pieces[node].part;
+    while part != NONE {
+        let piece = pieces[usize(part)];
+        if piece.kind == Syntax::Statement {
+            lower_statement(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(piece.part)
+            );
+        } else {
+            locals = low.slots;
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(part));
+            given = true;
+        };
+        part = piece.after;
+    };
+    if !given {
+        let nothing = make_step(inout low, inout cells, types, Code::Unit, NONE, NONE, NONE, UNIT);
+        push(inout low, inout slots, nothing);
+    };
+    let result = slots[usize(low.slots) - 1].value;
+    if low.here != NONE && result != NONE && cells[usize(result)].view {
+        let owner = cells[usize(result)].owner;
+        if owner != NONE && owner >= locals {
+            // It looks into something without a name, which stays below it. The variables go.
+            drop_slots(inout low, inout cells, inout slots, base, locals, NONE);
+            return;
+        };
+        if owner != NONE && owner >= base {
+            // What it looks into goes away with the block. So nobody uses it.
+            clear(inout low, inout cells, inout slots, base, NONE);
+            low.slots = base;
+            push(inout low, inout slots, NONE);
+            return;
+        };
+    };
+    settle(inout low, inout cells, inout slots, base);
+}
+
+fn lower_statement(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let base = low.slots;
+    let piece = pieces[node];
+    match piece.kind {
+        Syntax::AssignmentStatement => {
+            let place = usize(piece.part);
+            let value = usize(pieces[place].after);
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+            settle(inout low, inout cells, inout slots, base);
+            let root = usize(pieces[place].part);
+            if pieces[root].after != NONE {
+                lower_update(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, root);
+                return;
+            };
+            let result = pop(inout low, slots);
+            let meaning = words[usize(pieces[root].first)].meaning;
+            match meaning {
+                Meaning::Named(name) => {
+                    let slot = words[usize(name)].asked;
+                    let lent = slots[usize(slot)].lent;
+                    let own = apart(pieces, words, inout low, inout cells, slots, types, value, result, slot, lent);
+                    let old = slots[usize(slot)].value;
+                    let here = low.here;
+                    if here != NONE && old != NONE && cells[usize(old)].owned {
+                        end_value(inout low, inout cells, here, old);
+                    };
+                    set(inout low, inout cells, inout slots, slot, own);
+                },
+                _ => {},
+            };
+        },
+        Syntax::ExpressionStatement => {
+            lower(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(piece.part)
+            );
+            clear(inout low, inout cells, inout slots, base, NONE);
+            low.slots = base;
+        },
+        Syntax::ReturnStatement => {
+            let result = result_of(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+            give_result(inout low, inout cells, inout slots, result);
+        },
+        Syntax::BreakStatement => {
+            let result = result_of(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node);
+            let count = low.around.slots;
+            let end = leave(inout low, inout cells, inout slots, count, result);
+            let breaks = low.around.breaks;
+            low.around.breaks = with_end(inout cells, breaks, end);
+        },
+        Syntax::ContinueStatement => { go_back(inout low, inout cells, inout slots, types); },
+        _ => {
+            // `let` and `var`: the slot of the value becomes that of the variable.
+            let value = usize(last_part(pieces, node));
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+            settle(inout low, inout cells, inout slots, base);
+            let pattern = usize(piece.part);
+            if pieces[pattern].part != NONE {
+                let name = usize(pieces[pattern].first);
+                let lent = words[name].bits & CHANGED_BY_CALL != 0;
+                let given = slots[usize(base)].value;
+                let own = apart(pieces, words, inout low, inout cells, slots, types, value, given, base, lent);
+                slots[usize(base)].value = own;
+                slots[usize(base)].lent = lent;
+                words[name].asked = base;
+            } else {
+                clear(inout low, inout cells, inout slots, base, NONE);
+                low.slots = base;
+            };
+        },
+    };
+}
+
+// What the variable in `slot` gets when it is given this value. If another variable has the same
+// one, and a call can change one of them, they cannot share it: the call changes its storage.
+// So this one gets a copy. A branch or a block can also end by reading another variable.
+fn apart(
+    pieces: Pieces, words: Words, inout low: Low, inout cells: Cells, slots: Slots, types: Types, node: usize,
+    value: u32, slot: u32, lent: bool
+) -> u32 !{panic} {
+    if low.here == NONE || value == NONE || cells[usize(value)].owned { return value; };
+    var shared = false;
+    for i in 0..low.slots {
+        let other = slots[usize(i)];
+        shared = shared || (i != slot && other.value == value && (lent || other.lent));
+    };
+    let kind = pieces[inside(pieces, words, node)].kind;
+    let joined = kind == Syntax::IfExpression || kind == Syntax::MatchExpression || kind == Syntax::LoopExpression
+        || kind == Syntax::Block;
+    if !shared && !(lent && joined) { return value; };
+    let ty = cells[usize(value)].ty;
+    make_step(inout low, inout cells, types, Code::Copy, value, NONE, NONE, ty)
+}
+
+fn result_of(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) -> u32 !{panic} {
+    if pieces[node].part == NONE {
+        return make_step(inout low, inout cells, types, Code::Unit, NONE, NONE, NONE, UNIT);
+    };
+    let base = low.slots;
+    let value = usize(pieces[node].part);
+    lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+    settle(inout low, inout cells, inout slots, base);
+    pop(inout low, slots)
+}
+
+// ---- Loops ----
+
+// Start the innermost loop again, with a value for each slot that changes in it.
+fn go_back(inout low: Low, inout cells: Cells, inout slots: Slots, types: Types) !{panic} {
+    if low.here == NONE { return; };
+    let count = low.around.slots;
+    clear(inout low, inout cells, inout slots, count, NONE);
+    let head = low.around.head;
+    let back = make_edge(inout low, inout cells, head);
+    for i in 0..count {
+        let slot = slots[usize(i)];
+        var value = slot.value;
+        if slot.changes {
+            if value == NONE {
+                // The loop used it up.
+                let loop_ = low.around.node;
+                let rest = low.spent;
+                let item = make_cell(inout low, inout cells, Code::Item, loop_, i, NONE, 0);
+                cells[usize(item)].next = rest;
+                low.spent = item;
+                low.here = NONE;
+                return;
+            };
+            if i == low.around.counter {
+                let ty = cells[usize(value)].ty;
+                value = make_step(inout low, inout cells, types, Code::Next, value, NONE, NONE, ty);
+            };
+            give(inout low, inout cells, back, value, 0);
+        } else if value != NONE && cells[usize(value)].owned && first_with(slots, value) == i {
+            // It got a value that the start of the loop does not have.
+            let here = low.here;
+            end_value(inout low, inout cells, here, value);
+        };
+    };
+    make_step(inout low, inout cells, types, Code::Jump, back, NONE, NONE, 0);
+    low.here = NONE;
+}
+
+fn is_spent(low: Low, cells: Cells, node: usize, slot: u32) -> bool !{panic} {
+    for i in 0..low.used { if cells[usize(i)].a == u32(node) && cells[usize(i)].b == slot { return true; }; };
+    false
+}
+
+pub fn lower_loop(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
+) !{panic} {
+    let kind = pieces[node].kind;
+    let base = low.slots;
+    var part = usize(pieces[node].part);
+    if kind == Syntax::ForExpression {
+        // The counter, and behind it the end of the range.
+        let named = pieces[part].kind == Syntax::Identifier;
+        let start = if named { usize(pieces[part].after) } else { part };
+        let end = usize(pieces[start].after);
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, start);
+        settle(inout low, inout cells, inout slots, base);
+        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, end);
+        settle(inout low, inout cells, inout slots, base + 1);
+        if named { words[usize(pieces[part].first)].asked = base; };
+        part = usize(pieces[end].after);
+    };
+    if low.here == NONE {
+        low.slots = base;
+        push(inout low, inout slots, NONE);
+        return;
+    };
+    let count = low.slots;
+    let counter = if kind == Syntax::ForExpression { base } else { NONE };
+    // What changes in the loop around this one.
+    var before = [false; 4096];
+    for i in 0..count {
+        before[usize(i)] = slots[usize(i)].changes;
+        let value = slots[usize(i)].value;
+        if value != NONE && is_spent(low, cells, node, i) {
+            let here = low.here;
+            end_value(inout low, inout cells, here, value);
+            forget(low, inout slots, value);
+        };
+    };
+    // What is owned or changes in the loop gets a new value each time around.
+    for i in 0..count {
+        let value = slots[usize(i)].value;
+        slots[usize(i)].changes = value != NONE && cells[usize(value)].owned && first_with(slots, value) == i;
+    };
+    for i in node + 1 - usize(pieces[node].size)..node {
+        let assigns = pieces[i].kind == Syntax::AssignmentStatement;
+        let lends = pieces[i].kind == Syntax::Argument && words[usize(pieces[i].first)].kind == Kind::KwInout;
+        if assigns || lends {
+            let meaning = words[usize(pieces[i].first) + (if lends { 1 } else { 0 })].meaning;
+            match meaning {
+                Meaning::Named(name) => { note_change(words, count, inout slots, name); },
+                _ => {},
+            };
+        };
+    };
+    if kind == Syntax::ForExpression { slots[usize(base)].changes = true; };
+    let head = make_block(inout low, inout cells);
+    var own = Around { node: u32(node), head: head, slots: count, breaks: NONE, counter: counter };
+    let enter = make_edge(inout low, inout cells, head);
+    for i in 0..count {
+        if slots[usize(i)].changes {
+            let value = slots[usize(i)].value;
+            let new = input_like(inout low, inout cells, head, value);
+            give(inout low, inout cells, enter, value, 0);
+            // Another slot can have the same number, and keeps it. An owned value is one for all.
+            if cells[usize(value)].owned {
+                for j in i..count { if slots[usize(j)].value == value { slots[usize(j)].value = new; }; };
+            } else { slots[usize(i)].value = new; };
+        };
+    };
+    make_step(inout low, inout cells, types, Code::Jump, enter, NONE, NONE, 0);
+    low.here = head;
+    var around = low.around;
+    if kind != Syntax::LoopExpression {
+        if kind == Syntax::WhileExpression {
+            // A `break` in the condition leaves the loop around this one.
+            swap_changes(count, inout before, inout slots);
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+            settle(inout low, inout cells, inout slots, count);
+            swap_changes(count, inout before, inout slots);
+            around = low.around;
+            part = usize(pieces[part].after);
+        } else {
+            let less = make_step(
+                inout low, inout cells, types, Code::Binary, slots[usize(base)].value, slots[usize(base) + 1].value, NONE,
+                BOOL
+            );
+            cells[usize(less)].sign = Kind::Less;
+            push(inout low, inout slots, less);
+        };
+        let condition = pop(inout low, slots);
+        let out = split(inout low, inout cells, inout slots, types, condition, true);
+        low.around = own;
+        lower_block(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+        go_back(inout low, inout cells, inout slots, types);
+        own = low.around;
+        // The condition was false.
+        meet(inout low, inout cells, inout slots, out, count);
+        low.slots = count;
+        let nothing = make_step(inout low, inout cells, types, Code::Unit, NONE, NONE, NONE, UNIT);
+        let end = leave(inout low, inout cells, inout slots, count, nothing);
+        own.breaks = with_end(inout cells, own.breaks, end);
+    } else {
+        low.around = own;
+        lower_block(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+        go_back(inout low, inout cells, inout slots, types);
+        own = low.around;
+    };
+    low.around = around;
+    meet(inout low, inout cells, inout slots, own.breaks, count);
+    // Without the counter and its end.
+    let result = pop(inout low, slots);
+    low.slots = base;
+    push(inout low, inout slots, result);
+    for i in 0..base { slots[usize(i)].changes = before[usize(i)]; };
+}
+
+fn swap_changes(count: u32, inout other: [bool; 4096], inout slots: Slots) !{panic} {
+    for i in 0..usize(count) {
+        let changes = slots[i].changes;
+        slots[i].changes = other[i];
+        other[i] = changes;
+    };
+}
+
+fn note_change(words: Words, count: u32, inout slots: Slots, name: u32) !{panic} {
+    let slot = words[usize(name)].asked;
+    // A variable of the loop itself is not there before it. Its slot can be an old one.
+    if slot < count && slots[usize(slot)].value != NONE { slots[usize(slot)].changes = true; };
+}

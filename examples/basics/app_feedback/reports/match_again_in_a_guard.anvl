@@ -1,0 +1,14 @@
+module main;
+
+// The guard looks at the value again and always returns from its own `Err`, so no value is left
+// for `e`. The check that a case is only opened after a test for it does not see that, and this
+// stops with the raw error `Link(Admission(TypeMismatch))`. The answer is 74.
+fn f(r: Result<u8, u16>) -> u16 {
+    match r {
+        Result::Err(e) if { match r { Result::Ok(_) => (), Result::Err(_) => { return 7; }, }; true } => e,
+        Result::Err(e) => e,
+        Result::Ok(n) => u16(n),
+    }
+}
+
+fn main() -> u16 { f(Result::Err(4)) * 10 + f(Result::Ok(4)) }

@@ -7739,6 +7739,37 @@ pub fn link_program_with_admission(
     })
 }
 
+/// Verify and link functions that another compiler made for this checked source. They
+/// pass the same checks as lowered ones, and every step is compared with the declarations.
+#[doc(hidden)]
+pub fn link_foreign_program(
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: impl IntoIterator<Item = Function>,
+    context: Arc<anvl_semantic::CheckedNominalContext>,
+    limits: SsaLimits,
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<VerifiedProgram, LoweringError> {
+    let functions = functions.into_iter().map(|function| {
+        let proof = verify_with_context(function, limits, &mut || Some(&*context))?;
+        let nominal_context = Some(context.clone());
+        Ok::<_, LoweringError>(VerifiedFunction {
+            nominal_context,
+            proof,
+        })
+    });
+    let functions = functions.collect::<Result<Vec<_>, _>>()?;
+    link_program_with_admission(
+        entry,
+        target_pointer_width,
+        runtime_nominals,
+        functions,
+        context,
+        budget,
+    )
+}
+
 pub fn link_program_with_context(
     entry: DigestDescriptor,
     target_pointer_width: TargetPointerWidth,

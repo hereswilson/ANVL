@@ -1,0 +1,974 @@
+//! Programs that the compiler parts written in ANVL turn into steps. The verifier of the Rust
+//! compiler has to accept the steps, and running them has to give the right result: in the
+//! interpreter for steps, and as compiled code.
+#![cfg(all(feature = "cli", anvl_native_sdk))]
+
+#[path = "../examples/support/bootstrap_program.rs"]
+mod bootstrap_program;
+#[path = "../examples/support/bootstrap_steps.rs"]
+mod bootstrap_steps;
+
+use anvl_elaborate::{
+    Compilation, CompilationDiagnostic, ModuleSource, compile_modules_for_check_with_workers,
+};
+use anvl_native::shared::native::Optimization;
+use anvl_runtime::TargetPointerWidth;
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use anvl_ssa::{SsaInterpreter, VerifiedProgram};
+use bootstrap_program::{Checker, Lowerer, Native, skip_blanks};
+use bootstrap_steps::{Declared, no_input, read, run, shown};
+use std::{
+    collections::{BTreeMap, HashMap},
+    fs,
+    num::NonZeroUsize,
+    path::Path,
+    sync::{
+        LazyLock, Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
+};
+
+/// The files of a program, as their names and sources. The main one comes first.
+type Files = Vec<(String, String)>;
+
+static LOWERER: LazyLock<Lowerer> = LazyLock::new(Lowerer::new);
+static CHECKER: LazyLock<Mutex<Checker>> = LazyLock::new(|| Mutex::new(Checker::new()));
+
+/// Several programs run at once, and each start changes who may read the executable. The
+/// copies belong to one test at a time.
+static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+fn one(source: &str) -> Files {
+    vec![("main".into(), source.into())]
+}
+
+fn borrowed(files: &Files) -> Vec<(&str, &str)> {
+    let files = files.iter();
+    files
+        .map(|(path, source)| (path.as_str(), source.as_str()))
+        .collect()
+}
+
+/// The steps for each program, with all of its files at once.
+fn lowered(programs: &[Files]) -> Vec<String> {
+    let _alone = ONE_AT_A_TIME
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    let programs: Vec<_> = programs.iter().map(borrowed).collect();
+    let programs: Vec<_> = programs.iter().map(Vec::as_slice).collect();
+    LOWERER.together(&programs)
+}
+
+fn compiled(files: &Files) -> Result<Compilation<()>, Option<CompilationDiagnostic>> {
+    let modules = files[1..].iter().map(|(path, source)| ModuleSource {
+        path,
+        bytes: source.as_bytes(),
+    });
+    let most = AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap();
+    let mut issue = None;
+    let compiled = compile_modules_for_check_with_workers(
+        files[0].1.as_bytes(),
+        &modules.collect::<Vec<_>>(),
+        TargetPointerWidth::W64,
+        &mut AdmissionBudget::new(most),
+        &mut issue,
+        NonZeroUsize::MIN,
+    );
+    compiled.map_err(|_| issue)
+}
+
+/// Do something for each of these on several threads.
+fn each<Input: Sync, Output: Send>(
+    inputs: &[Input],
+    work: impl Fn(&Input) -> Output + Sync,
+) -> Vec<Output> {
+    let next = AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism().map_or(1, NonZeroUsize::get);
+    let mut found = std::thread::scope(|scope| {
+        let runs = (0..workers.min(12)).map(|_| {
+            scope.spawn(|| {
+                let mut found = Vec::new();
+                while let at = next.fetch_add(1, Ordering::Relaxed)
+                    && let Some(input) = inputs.get(at)
+                {
+                    found.push((at, work(input)));
+                }
+                found
+            })
+        });
+        let runs: Vec<_> = runs.collect();
+        let found = runs.into_iter().flat_map(|run| run.join().unwrap());
+        found.collect::<Vec<_>>()
+    });
+    found.sort_by_key(|(at, _)| *at);
+    found.into_iter().map(|(_, output)| output).collect()
+}
+
+fn interpreted(program: &VerifiedProgram) -> String {
+    let seen = SsaInterpreter::new(program, no_input()).run();
+    seen.outcome().map_or_else(|| format!("{seen:?}"), shown)
+}
+
+/// The result of the steps, in the interpreter and as compiled code.
+fn result(steps: &str, files: &Files, compiled: &Compilation<()>) -> Result<String, String> {
+    let declared = Declared::of(compiled, &borrowed(files));
+    let program = read(steps, &declared)?;
+    let result = interpreted(&program);
+    let natively = shown(&run(&program, Optimization::None)?);
+    if natively == result {
+        Ok(result)
+    } else {
+        Err(format!(
+            "{result} in the interpreter, but {natively} natively"
+        ))
+    }
+}
+
+/// Programs with their results. These were worked out by hand.
+const RESULTS: &[(&str, &str)] = &[
+    // Numbers. What is certain is only a number in the end.
+    ("fn main() -> u32 !{} { 2 + 3 * 4 }", "14"),
+    ("fn main() -> i8 !{panic} { let low = i8::MIN; low / 1 }", "-128"),
+    ("fn main() -> i8 !{panic} { let low = i8::MIN; -low }", "panicked: Overflow"),
+    ("fn main() -> u8 !{panic} { let n: u8 = 200; n + 56 }", "panicked: Overflow"),
+    ("fn main() -> i32 !{panic} { let n = 0; 7 / n }", "panicked: DivideByZero"),
+    ("fn main() -> i32 !{panic} { let n = -7; n % 4 }", "-3"),
+    ("fn main() -> u32 !{panic} { let by = 32; 1_u32 << by }", "panicked: InvalidShift"),
+    ("fn main() -> u8 !{panic} { let n: u8 = 0b1010; (n | 1) ^ (n & 2) ^ ~n }", "252"),
+    ("fn main() -> f64 !{} { let half = 0.5; -half * 3.0 }", "-1.5"),
+    ("fn main() -> u8 !{} { let n = 300_u32; u8::wrapping_from(n) }", "44"),
+    ("fn main() -> u8 !{} { let n = 300_u32; u8::saturating_from(n) }", "255"),
+    ("fn main() -> Option<u8> !{} { let n = 300_u32; u8::checked_from(n) }", "#1"),
+    ("fn main() -> Option<u8> !{} { let n = 30_u32; u8::checked_from(n) }", "#0(30)"),
+    ("fn main() -> i32 !{panic} { let n = -2.5; i32::floor_from(n) }", "-3"),
+    ("fn main() -> u8 !{panic} { let n = 256_u32; u8(n) }", "panicked: Overflow"),
+    ("fn main() -> char !{} { let c = 'a'; c }", "'a'"),
+    // The right side only runs if it has to.
+    (
+        "fn zero() -> bool !{panic} { let n = 0; 1 / n == 1 }
+        fn main() -> (bool, bool) !{panic} { (false && zero(), true || zero()) }",
+        "(false, true)",
+    ),
+    (
+        "fn main() -> bool !{panic} { let n = 0; n == 0 && 1 / n == 1 }",
+        "panicked: DivideByZero",
+    ),
+    // Ways that meet.
+    (
+        "fn sign(n: i32) -> i32 !{} { if n < 0 { -1 } else if n == 0 { 0 } else { 1 } }
+        fn main() -> [i32; 3] !{} { [sign(-5), sign(0), sign(9)] }",
+        "[-1, 0, 1]",
+    ),
+    (
+        "fn main() -> u32 !{panic} { var a = 1_u32; var b = 2_u32; if a < b { a = 5; } else { b = 7; }; a * 10 + b }",
+        "52",
+    ),
+    (
+        "fn pick(n: u32) -> u32 !{} { let x: u32 = if n == 0 { return 9; } else { 4 }; x }
+        fn main() -> (u32, u32) !{} { (pick(0), pick(1)) }",
+        "(9, 4)",
+    ),
+    // Loops.
+    (
+        "fn main() -> u32 !{panic} { var sum = 0_u32; for i in 0..5_u32 { if i == 3 { continue; }; sum = sum + i; }; sum }",
+        "7",
+    ),
+    (
+        "fn main() -> (u32, u32) !{panic} {
+            var a = 0_u32; var b = 1_u32;
+            for _ in 0..10_u32 { let next = a + b; a = b; b = next; };
+            (a, b)
+        }",
+        "(55, 89)",
+    ),
+    (
+        "fn main() -> u32 !{panic} { var n = 27_u32; var steps = 0_u32;
+            while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; steps = steps + 1; };
+            steps
+        }",
+        "111",
+    ),
+    (
+        "fn main() -> u32 !{panic} { var n = 0_u32; let found = loop { n = n + 7; if n % 5 == 0 { break n * 2; }; }; found + n }",
+        "105",
+    ),
+    (
+        "fn main() -> u8 !{} { let last = 255_u8; var count = 0_u8; for i in 253..last { count = i; }; count }",
+        "254",
+    ),
+    (
+        "fn main() -> u32 !{panic} {
+            var count = 0_u32; var outer = 0_u32;
+            loop {
+                outer = outer + 1;
+                while { if outer == 3 { break; }; count < outer * 10 } { count = count + 1; };
+            };
+            count
+        }",
+        "20",
+    ),
+    // Variables that share a number, before a call changes one of them.
+    (
+        "fn up(inout n: u32) !{panic} { n = n + 1; }
+        fn main() -> (u32, u32) !{panic} { var a = 5_u32; var b = a; up(inout b); up(inout b); (a, b) }",
+        "(5, 7)",
+    ),
+    (
+        "fn swap(inout a: u32, inout b: u32) !{} { let held = a; a = b; b = held; }
+        fn main() -> (u32, u32) !{} { var x = 1_u32; var y = 2_u32; swap(inout x, inout y); (x, y) }",
+        "(2, 1)",
+    ),
+    (
+        "fn first(inout row: [u8; 40]) -> u8 !{} { let before = row; row[0] = 9; before[0] }
+        fn main() -> (u8, u8) !{} { var row = [3_u8; 40]; let old = first(inout row); (old, row[0]) }",
+        "(3, 9)",
+    ),
+    (
+        "fn fail(inout n: u32) !{panic} { n = 2; assert(n == 3); }
+        fn main() -> u32 !{panic} { var n = 1_u32; fail(inout n); n }",
+        "panicked: AssertionFailed",
+    ),
+    // Parts of a value.
+    (
+        "struct P { x: u32, y: [u32; 3], }
+        fn main() -> P !{panic} { var p = P { y: [1, 2, 3], x: 0 }; let i = 1_usize; p.y[i] = 8; p.x = p.y[i] + p.y[2]; p }",
+        "{11, [1, 8, 3]}",
+    ),
+    (
+        "fn at(n: usize) -> usize !{panic} { panic(\"asked\") }
+        fn main() -> u8 !{panic} { var grid = [[0_u8; 2]; 2]; let i = 2_usize; grid[i][at(1)] = 1; 0 }",
+        "panicked: Bounds",
+    ),
+    (
+        "const GRID: [[u8; 3]; 2] = [[1, 2, 3], [4, 5, 6]];
+        fn main() -> u32 !{panic} { var sum = 0_u32; for i in 0..2_usize { for k in 0..3_usize { sum = sum + u32(GRID[i][k]); }; }; sum }",
+        "21",
+    ),
+    // Owned values: each way gives them away or drops them.
+    (
+        "fn main() -> text !{alloc, panic} { var word = \"a\"; for i in 0..3_u32 { word = text::concat(word, \"b\"); }; take word }",
+        "\"abbb\"",
+    ),
+    (
+        "fn eat(take word: text) -> usize !{} { text::byte_len(word) }
+        fn main() -> usize !{alloc, panic} {
+            var word = text::from_char('é'); var sum = 0_usize;
+            loop { sum = sum + eat(take word); if sum > 5 { break; }; word = text::concat(\"xy\", \"z\"); };
+            sum
+        }",
+        "8",
+    ),
+    (
+        "fn eat(take word: text) -> usize !{} { text::byte_len(word) }
+        fn some(n: u32) -> usize !{alloc} { let word = text::clone(\"abc\"); if n == 0 { eat(take word) } else { 7 } }
+        fn main() -> (usize, usize) !{alloc} { (some(0), some(1)) }",
+        "(3, 7)",
+    ),
+    (
+        "fn risky(take word: text, n: u32) -> text !{panic} { let part = 6 / n; take word }
+        fn main() -> text !{alloc, panic} { let a = text::clone(\"a\"); let b = risky(text::clone(\"b\"), 0); text::concat(a, b) }",
+        "panicked: DivideByZero",
+    ),
+    (
+        "struct P { name: text, n: u32, }
+        fn main() -> usize !{alloc} { let p = P { name: text::clone(\"four\"), n: 1 }; { let q = text::clone(\"x\"); text::byte_len(p.name) } }",
+        "4",
+    ),
+    (
+        "fn main() -> text !{alloc} { let word = text::clone(\"end\"); match 1_u8 { 0 => { word }, _ => text::clone(\"\"), }; take word }",
+        "\"end\"",
+    ),
+    // Patterns.
+    (
+        "enum Shape { Dot, Line(u32), Box { w: u32, h: u32, }, None(), }
+        fn size(s: Shape) -> u32 !{panic} {
+            match s { Shape::Dot => 0, Shape::Line(n) if n > 9 => 9, Shape::Line(n) => n, Shape::Box { h, w: 2 } => h, Shape::Box { w, h } => w * h, Shape::None() => 100, }
+        }
+        fn main() -> [u32; 6] !{panic} {
+            [size(Shape::Dot), size(Shape::Line(12)), size(Shape::Line(4)), size(Shape::Box { h: 7, w: 2 }), size(Shape::Box { w: 3, h: 5 }), size(Shape::None())]
+        }",
+        "[0, 9, 4, 7, 15, 100]",
+    ),
+    (
+        "enum Tree { Leaf(text), Fork(Box<Tree>, Box<Tree>), }
+        fn join(take tree: Tree) -> text !{alloc} {
+            match take tree { Tree::Leaf(word) => take word, Tree::Fork(a, b) => text::concat(join(unbox(take a)), join(unbox(take b))), }
+        }
+        fn main() -> text !{alloc} {
+            let left = Tree::Fork(box(Tree::Leaf(\"a\")), box(Tree::Leaf(\"b\")));
+            join(Tree::Fork(box(take left), box(Tree::Leaf(\"c\"))))
+        }",
+        "\"abc\"",
+    ),
+    (
+        "fn main() -> u32 !{alloc, panic} {
+            let pair = (text::clone(\"ab\"), Option::Some(5_u32));
+            let size = match pair { (word, Option::Some(n)) => u32(text::byte_len(word)) * n, (_, Option::None) => 0, };
+            size + (match take pair { (word, _) => u32(text::byte_len(word)), })
+        }",
+        "12",
+    ),
+    (
+        "struct Row { note: Option<text>, n: u32, }
+        fn main() -> u32 !{alloc} {
+            var row = Row { note: Option::Some(text::clone(\"old\")), n: 1 };
+            match row.note { Option::Some(_) => { row = Row { note: Option::None, n: 2 }; row.n }, Option::None => 0, }
+        }",
+        "2",
+    ),
+    // What the caller gets back, also from a function that fails or says what it does.
+    (
+        "fn half(n: Option<u32>) -> Option<u32> !{panic} { let m = n?; if m % 2 == 0 { Option::Some(m / 2) } else { Option::None } }
+        fn main() -> [Option<u32>; 3] !{panic} { [half(Option::Some(8)), half(Option::Some(3)), half(Option::None)] }",
+        "[#0(4), #1, #1]",
+    ),
+    (
+        "fn word_if(ok: bool) -> Result<text, text> !{alloc} { if ok { Result::Ok(text::clone(\"yes\")) } else { Result::Err(text::clone(\"no\")) } }
+        fn size(ok: bool) -> Result<usize, text> !{alloc} { let word = word_if(ok)?; Result::Ok(text::byte_len(word)) }
+        fn main() -> (Result<usize, text>, Result<usize, text>) !{alloc} { (size(true), size(false)) }",
+        "(#0(3), #1(\"no\"))",
+    ),
+    (
+        "fn add(inout sum: u32, n: u32) -> u32 !{panic}
+            requires n < 10; requires sum < 100; ensures sum > n; ensures result == n; { if n == 5 { sum = 0; return n; }; sum = sum + n; n }
+        fn main() -> u32 !{panic} { var sum = 1_u32; add(inout sum, 9); add(inout sum, 5); sum }",
+        "panicked: ContractViolation { phase: Ensures, ordinal: 0 }",
+    ),
+    (
+        "fn add(n: u32) -> u32 !{panic} requires n > 0; requires n < 10; { n }
+        fn main() -> u32 !{panic} { add(3) + add(10) }",
+        "panicked: ContractViolation { phase: Requires, ordinal: 1 }",
+    ),
+    // Functions as values, and generic ones with several types.
+    (
+        "fn twice(n: u32) -> u32 !{panic} { n * 2 } fn same(n: u32) -> u32 !{} { n }
+        fn apply(step: fn(u32) -> u32 !{panic}, n: u32) -> u32 !{panic} { step(step(n)) }
+        fn main() -> (u32, u32) !{panic} { let plain = same; (apply(twice, 3), apply(plain, 3)) }",
+        "(12, 3)",
+    ),
+    (
+        "fn size(count: fn(text) -> usize !{}, word: text) -> usize !{} { count(word) }
+        fn main() -> (usize, usize) !{} { (size(text::byte_len, \"é\"), size(text::scalar_count, \"é\")) }",
+        "(2, 1)",
+    ),
+    (
+        "struct Pair<A, B> { a: A, b: B, }
+        fn turn<A, B>(take p: Pair<A, B>) -> Pair<B, A> !{} { match take p { Pair { a, b } => Pair { a: take b, b: take a }, } }
+        fn main() -> Pair<text, u8> !{} { turn(turn(turn(Pair { a: 1_u8, b: \"x\" }))) }",
+        "{\"x\", 1}",
+    ),
+    (
+        "fn last<T>(take list: List<T>) -> Option<T> !{} {
+            match take list { List::End => Option::None, List::More(item, rest) => match unbox(take rest) { List::End => Option::Some(take item), more => last(take more), }, }
+        }
+        enum List<T> { End, More(T, Box<List<T>>), }
+        fn main() -> (Option<text>, Option<u8>) !{alloc} {
+            (last(List::More(\"a\", box(List::More(\"b\", box(List::End))))), last(List::End))
+        }",
+        "(#0(\"b\"), #1)",
+    ),
+    // Texts.
+    (
+        "fn main() -> (Option<char>, Option<char>, Option<text>, Option<text>) !{alloc} {
+            let word = \"aé水\"; (text::scalar_at(word, 1), text::scalar_at(word, 3), text::slice(word, 1, 3), text::slice(word, 2, 1))
+        }",
+        "(#0('é'), #1, #0(\"é水\"), #1)",
+    ),
+    ("fn main() -> text !{} { \"a\\\"\\n\\u{6c34}\" }", "\"a\\\"\\n水\""),
+    ("fn main() -> u32 !{panic} { panic(\"stop\") }", "panicked: Explicit(\"stop\")"),
+];
+
+/// Right programs that the Rust compiler cannot build yet, and their results. The last text is
+/// a program with the same declarations, which only says what they are.
+const GAPS: &[(&str, &str, &str)] = &[
+    (
+        "struct P { name: text, } fn make() -> P !{} { P { name: \"abc\" } } fn size(word: text) -> usize !{} { text::byte_len(word) }
+        fn main() -> usize !{} { size({ let n = 1; make().name }) }",
+        "3",
+        "struct P { name: text, } fn make() -> P !{} { P { name: \"abc\" } } fn size(word: text) -> usize !{} { 1 }
+        fn main() -> usize !{} { 1 }",
+    ),
+    (
+        "fn f(n: u8) -> u8 !{} { if n == 1 { return 5; }; if loop { let m: u8 = loop { continue; break 1; }; break m == 1; } { 1 } else { 2 } }
+        fn main() -> u8 !{} { f(1) }",
+        "5",
+        "fn f(n: u8) -> u8 !{} { 1 } fn main() -> u8 !{} { 1 }",
+    ),
+];
+
+#[test]
+fn some_programs_can_only_be_lowered_in_anvl() {
+    let programs: Vec<_> = GAPS.iter().map(|(source, ..)| one(source)).collect();
+    for ((files, steps), (_, expected, stubs)) in programs.iter().zip(lowered(&programs)).zip(GAPS)
+    {
+        // If the Rust compiler learns to build one, it belongs to the programs above.
+        assert!(compiled(files).is_err(), "{files:?}");
+        let stubs = one(stubs);
+        let mine = result(&steps, &stubs, &compiled(&stubs).unwrap());
+        assert_eq!(mine.as_deref(), Ok(*expected), "{files:?}");
+    }
+}
+
+#[test]
+fn programs_give_the_right_results() {
+    let programs: Vec<_> = RESULTS.iter().map(|(source, _)| one(source)).collect();
+    let steps = lowered(&programs);
+    let cases: Vec<_> = programs.iter().zip(&steps).zip(RESULTS).collect();
+    let wrong = each(&cases, |((files, steps), (source, expected))| {
+        let compiled = compiled(files).unwrap_or_else(|issue| panic!("{source}\n{issue:?}"));
+        let theirs = interpreted(&compiled.program);
+        let mine = result(steps, files, &compiled);
+        let right = theirs == *expected && mine.as_deref() == Ok(*expected);
+        (!right).then(|| format!("expected {expected}, found {mine:?}, Rust {theirs}: {source}"))
+    });
+    let wrong: Vec<_> = wrong.into_iter().flatten().collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Functions with their steps, also worked out by hand. Values and blocks have the numbers in
+/// which they come.
+const STEPS: &[(&str, &str)] = &[
+    // An operator that can fail ends its block. Then the function fails for the same reason.
+    (
+        "fn part(n: u32) -> u32 !{panic} { 100 / n }",
+        "fn main::part
+        takes read copy u32
+        gives u32
+        does panic
+        block 1
+        in 1 copy u32
+        let 2 copy number 100 : u32
+        let 3 copy try_binary divide 2 1 : u32
+        try 3 3 ok / 2 bad
+        block 2
+        in 4 copy reason
+        raise 4
+        block 3
+        in 5 copy u32
+        return 5",
+    ),
+    // The two ways meet with a number of their own. The word is dropped where they do.
+    (
+        "fn size(take word: text, short: bool) -> usize !{} { if short { 1 } else { text::byte_len(word) } }",
+        "fn main::size
+        takes take owned text
+        takes read copy bool
+        gives usize
+        does
+        block 1
+        in 1 owned text
+        in 2 copy bool
+        branch 2 2 1 / 3 1
+        block 2
+        in 3 owned text
+        let 4 copy number 1 : usize
+        jump 4 3 4
+        block 3
+        in 5 owned text
+        let 6 copy bytes 5 : usize
+        jump 4 5 6
+        block 4
+        in 7 owned text
+        in 8 copy usize
+        do drop 7
+        return 8",
+    ),
+    // One way gives the word away. So the other one drops it before they meet.
+    (
+        "fn keep(take word: text, all: bool) -> text !{} { if all { take word } else { \"\" } }",
+        "fn main::keep
+        takes take owned text
+        takes read copy bool
+        gives text
+        does
+        block 1
+        in 1 owned text
+        in 2 copy bool
+        branch 2 2 1 / 3 1
+        block 2
+        in 3 owned text
+        jump 4 3
+        block 3
+        in 4 owned text
+        let 5 owned text : text
+        do drop 4
+        jump 4 5
+        block 4
+        in 6 owned text
+        return 6",
+    ),
+    // A loop starts with a new value for what changes in it.
+    (
+        "fn count(most: u32) -> u32 !{} { var n = 0_u32; for i in 0..most { n = i; }; n }",
+        "fn main::count
+        takes read copy u32
+        gives u32
+        does
+        block 1
+        in 1 copy u32
+        let 2 copy number 0 : u32
+        let 3 copy number 0 : u32
+        jump 2 2 3
+        block 2
+        in 4 copy u32
+        in 5 copy u32
+        let 6 copy binary less 5 1 : bool
+        branch 6 3 / 4
+        block 3
+        let 7 copy unit : unit
+        let 8 copy next 5 : u32
+        jump 2 5 8
+        block 4
+        let 9 copy unit : unit
+        return 4",
+    ),
+    // The caller sees each new value of what it lends, also if the call fails.
+    (
+        "fn grow(inout word: text) !{alloc} { word = text::concat(word, \"!\"); }",
+        "fn main::grow
+        takes inout owned text
+        gives unit
+        does alloc
+        block 1
+        in 1 owned text
+        let 2 owned text 33 : text
+        let 3 owned concat 1 2 : text
+        do drop 2
+        do drop 1
+        do commit 0 3
+        let 4 copy unit : unit
+        return 4 3",
+    ),
+    // What a name of a pattern looks into cannot go away before it.
+    (
+        "fn length(word: Option<text>) -> usize !{} { match word { Option::Some(w) => text::byte_len(w), Option::None => 0, } }",
+        "fn main::length
+        takes read owned Option<text>
+        gives usize
+        does
+        block 1
+        in 1 owned Option<text>
+        let 2 copy test 1 case Option 0 one any : bool
+        branch 2 2 1 / 3 1
+        block 2
+        in 3 owned Option<text>
+        let 4 owned lend 3 : token
+        let 5 owned borrow 3 4 p : text
+        let 6 copy bytes 5 : usize
+        do drop 5
+        do back 4
+        jump 4 3 6
+        block 3
+        in 7 owned Option<text>
+        let 8 copy number 0 : usize
+        jump 4 7 8
+        block 4
+        in 9 owned Option<text>
+        in 10 copy usize
+        do drop 9
+        return 10",
+    ),
+];
+
+/// The same steps, with values and blocks numbered as they come.
+fn renumbered(steps: &str) -> String {
+    let mut values = HashMap::new();
+    let mut blocks = HashMap::new();
+    for line in steps.lines() {
+        let words: Vec<_> = line.split(' ').collect();
+        match words[0] {
+            "in" | "let" | "more" => values.insert(words[1], values.len() + 1),
+            "block" => blocks.insert(words[1], blocks.len() + 1),
+            _ => None,
+        };
+    }
+    let lines = steps.lines().map(|line| {
+        let words: Vec<_> = line.split(' ').collect();
+        // Only some of the numbers are values. After the name of a step, that depends on it.
+        let is_value = |at: usize| match (words[0], words.get(3).copied()) {
+            ("let", Some("number" | "text")) => at == 1,
+            ("let", Some("test")) => at == 1 || at == 4,
+            ("do", _) if words[1] == "commit" => at == 3,
+            _ => true,
+        };
+        let start = |at: usize| match words[0] {
+            "block" => at == 1,
+            "jump" => at == 1,
+            "branch" | "try" => at == 2 || words[at - 1] == "/",
+            _ => false,
+        };
+        let words = words.iter().enumerate().map(|(at, word)| {
+            let known = if at > 0 && start(at) {
+                blocks.get(word)
+            } else if at > 0 && is_value(at) {
+                values.get(word)
+            } else {
+                None
+            };
+            known.map_or(word.to_string(), usize::to_string)
+        });
+        words.collect::<Vec<_>>().join(" ")
+    });
+    lines.collect::<Vec<_>>().join("\n")
+}
+
+#[test]
+fn functions_become_these_steps() {
+    let main = "\nfn main() -> unit !{} {}";
+    let programs = STEPS
+        .iter()
+        .map(|(source, _)| one(&format!("{source}{main}")));
+    let programs: Vec<_> = programs.collect();
+    let mut wrong = String::new();
+    for ((source, expected), steps) in STEPS.iter().zip(lowered(&programs)) {
+        let first = steps.split("fn main::main\n").next().unwrap();
+        let found = renumbered(first.trim_end());
+        let expected: Vec<_> = expected.lines().map(str::trim_start).collect();
+        if found != expected.join("\n") {
+            wrong += &format!("{source}\n{found}\n\n");
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong}");
+}
+
+/// What cannot be built yet, with the reason and the part of the source that it is about.
+const NOT_READY: &[(&str, &str)] = &[
+    (
+        "fn main() -> usize !{} { let words = [\"a\", \"b\"]; 1 }",
+        "elements [\"a\", \"b\"]",
+    ),
+    (
+        "fn row<T>(take a: T) -> [T; 1] !{} { [take a] } fn main() -> u8 !{} { row(1_u8)[0] }",
+        "",
+    ),
+    (
+        "fn row<T>(take a: T) -> [T; 1] !{} { [take a] } fn main() -> u8 !{} { row(\"a\"); 1 }",
+        "elements [take a]",
+    ),
+    (
+        "struct P { a: text, n: u8, } fn main() -> u8 !{} { var p = P { a: \"x\", n: 1 }; p.n = 2; p.n }",
+        "changed p.n = 2;",
+    ),
+    (
+        "fn set(inout words: [text; 2]) !{} { words[1] = \"b\"; } fn main() -> u8 !{} { 1 }",
+        "changed words[1] = \"b\";",
+    ),
+    ("fn main() -> u8 !{} { break; 1 }", "no loop break;"),
+    (
+        "fn main() -> u8 !{} { while { continue; true } {}; 1 }",
+        "no loop continue;",
+    ),
+    (
+        "fn main() -> u8 !{alloc} { let f: fn(take u8) -> Box<u8> !{alloc} = box; 1 }",
+        "function box",
+    ),
+    (
+        "fn one() -> text !{} { \"1\" } fn main() -> text !{} { take one() }",
+        "taken take one()",
+    ),
+    (
+        "fn main() -> u8 !{} { match \"b\" { \"a\" => 1, _ => 2, } }",
+        "compared \"a\"",
+    ),
+    (
+        "fn main() -> u8 !{} { match (1_u8, 0.5) { (1, 0.5) => 1, _ => 2, } }",
+        "compared 0.5",
+    ),
+    (
+        "struct P { n: u8, } fn set(inout n: u8) !{} { n = 1; } fn main() -> u8 !{} { var p = P { n: 0 }; set(inout p.n); p.n }",
+        "lent p.n",
+    ),
+    ("fn main<T>() -> u8 !{} { 1 }", "main main"),
+    // The first one counts. If two start together, the outer one does.
+    (
+        "fn main() -> u8 !{} { let a = [[\"a\"]]; break; 1 }",
+        "elements [[\"a\"]]",
+    ),
+];
+
+/// The place in a line `refused MODULE START END WHY`, as the user sees it.
+fn refused<'a>(files: &'a Files, steps: &'a str) -> Option<(&'a str, &'a str, usize, &'a str)> {
+    let rest = steps.trim_end().strip_prefix("refused ")?;
+    let words: Vec<_> = rest.splitn(4, ' ').collect();
+    let source = &files.iter().find(|(path, _)| path == words[0]).unwrap().1;
+    let start = skip_blanks(source, words[1].parse().unwrap());
+    let end: usize = words[2].parse().unwrap();
+    Some((words[3], words[0], start, &source[start..end]))
+}
+
+/// Where the Rust compiler says that it cannot build something yet. A module that nobody gave
+/// it has the same code.
+fn not_ready(files: &Files, issue: &CompilationDiagnostic) -> Option<(String, usize)> {
+    let (path, source) = &files[issue.file];
+    (issue.code == "CLI0001" && !issue.message.contains("--module"))
+        .then(|| (path.clone(), skip_blanks(source, issue.offset)))
+}
+
+#[test]
+fn what_cannot_be_built_yet_is_refused_in_both() {
+    let programs: Vec<_> = NOT_READY.iter().map(|(source, _)| one(source)).collect();
+    let mut wrong = Vec::new();
+    for ((files, steps), (source, expected)) in
+        programs.iter().zip(lowered(&programs)).zip(NOT_READY)
+    {
+        let mine = refused(files, &steps);
+        let said = mine.map_or(String::new(), |(why, _, _, text)| format!("{why} {text}"));
+        let mine = mine.map(|(_, path, start, _)| (path.to_string(), start));
+        let theirs = match compiled(files) {
+            Ok(_) => None,
+            Err(issue) => not_ready(files, &issue.expect("a place")),
+        };
+        if said != *expected || mine != theirs {
+            wrong.push(format!(
+                "expected {expected:?}, found {said:?}, Rust {theirs:?}: {source}"
+            ));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Every example whose main function has no parameters, with the modules that go with it.
+fn examples() -> Vec<Files> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/basics");
+    let mut found = Vec::new();
+    let mut folders = vec![root.clone()];
+    while let Some(folder) = folders.pop() {
+        let entries = fs::read_dir(&folder)
+            .unwrap()
+            .map(|entry| entry.unwrap().path());
+        let (more, files): (Vec<_>, Vec<_>) = entries.partition(|path| path.is_dir());
+        folders.extend(more);
+        let list = folder.join("expected.json");
+        if !list.exists() {
+            continue;
+        }
+        let read = |file: &str| fs::read_to_string(folder.join(file)).unwrap();
+        let cases: serde_json::Value = serde_json::from_str(&read("expected.json")).unwrap();
+        for case in cases.as_array().into_iter().flatten() {
+            let Some(file) = case["file"].as_str() else {
+                continue;
+            };
+            let no_arguments = case["args"].as_array().is_none_or(Vec::is_empty);
+            if !no_arguments || !files.contains(&folder.join(file)) {
+                continue;
+            }
+            let mut program = one(&read(file));
+            for (path, file) in case["modules"].as_object().into_iter().flatten() {
+                program.push((path.clone(), read(file.as_str().unwrap())));
+            }
+            found.push(program);
+        }
+    }
+    found
+}
+
+#[test]
+fn examples_give_the_same_results() {
+    let programs = examples();
+    // The other tests look at programs that the checker refuses.
+    let theirs = each(&programs, compiled);
+    let right = programs
+        .into_iter()
+        .zip(theirs)
+        .filter_map(|(files, theirs)| match theirs {
+            Ok(compiled) => Some((files, Ok(compiled))),
+            Err(issue) => {
+                let place = not_ready(&files, &issue?)?;
+                Some((files, Err(place)))
+            }
+        });
+    let (programs, theirs): (Vec<_>, Vec<_>) = right.unzip();
+    let steps = lowered(&programs);
+    let cases: Vec<_> = programs.iter().zip(&theirs).zip(&steps).collect();
+    let wrong = each(&cases, |((files, theirs), steps)| {
+        let (mine, theirs) = match theirs {
+            Ok(compiled) => {
+                let mine = result(steps, files, compiled);
+                (mine, interpreted(&compiled.program))
+            }
+            Err((path, start)) => {
+                let mine = refused(files, steps);
+                let mine = mine.map(|(_, path, start, _)| format!("refused {path} {start}"));
+                (
+                    Ok(mine.unwrap_or_default()),
+                    format!("refused {path} {start}"),
+                )
+            }
+        };
+        (mine.as_ref() != Ok(&theirs)).then(|| format!("{mine:?} but Rust {theirs}: {files:?}"))
+    });
+    assert!(cases.len() > 130, "{}", cases.len());
+    let wrong: Vec<_> = wrong.into_iter().flatten().collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Generic functions that ask for each other over three files, with types that only one of
+/// them knows.
+const SEVERAL: &str = "module main;
+use list::{List, empty, more, each_size, last};
+use words::{Word, loud, plain, size_of, text_of};
+struct Mark { n: u32, }
+fn main() -> (usize, u32, text) !{alloc, panic} {
+    let words = more(more(empty(), plain(\"ab\")), loud(\"c\"));
+    let marks = more(empty(), Mark { n: 7 });
+    let size = each_size(words, size_of);
+    let mark = match last(take marks) { Option::Some(mark) => mark.n, Option::None => 0, };
+    (size, mark, match last(take words) { Option::Some(word) => text_of(take word), Option::None => \"\", })
+}
+module list;
+use pair::{Pair, pair, left};
+pub enum List<T> { End, More(Pair<T, Box<List<T>>>), }
+pub fn empty<T>() -> List<T> !{} { List::End }
+pub fn more<T>(take list: List<T>, take item: T) -> List<T> !{alloc} { List::More(pair(take item, box(take list))) }
+pub fn last<T>(take list: List<T>) -> Option<T> !{} {
+    match take list { List::End => Option::None, List::More(both) => Option::Some(left(take both)), }
+}
+pub fn each_size<T>(list: List<T>, size: fn(T) -> usize !{}) -> usize !{panic} {
+    match list { List::End => 0, List::More(both) => size(both.a) + each_size(unbox(both.b), size), }
+}
+module pair;
+pub struct Pair<A, B> { pub a: A, pub b: B, }
+pub fn pair<A, B>(take a: A, take b: B) -> Pair<A, B> !{} { Pair { a: take a, b: take b } }
+pub fn left<A, B>(take both: Pair<A, B>) -> A !{} { match take both { Pair { a, b: _ } => take a, } }
+module words;
+pub struct Word { chars: text, kind: Kind, }
+enum Kind { Plain, Loud(u32), }
+pub fn plain(chars: text) -> Word !{alloc} { Word { chars: text::clone(chars), kind: Kind::Plain } }
+pub fn loud(chars: text) -> Word !{alloc} { Word { chars: text::concat(chars, \"!\"), kind: Kind::Loud(2) } }
+pub fn size_of(word: Word) -> usize !{} { text::byte_len(word.chars) }
+pub fn text_of(take word: Word) -> text !{} { match take word { Word { chars, kind: _ } => take chars, } }
+";
+
+/// Each file starts with a line `module` and its name.
+fn files(program: &str) -> Files {
+    let mut found: Files = Vec::new();
+    for line in program.split_inclusive('\n') {
+        let name = line.strip_prefix("module ");
+        if let Some((name, _)) = name.and_then(|rest| rest.split_once(';')) {
+            found.push((name.into(), String::new()));
+        }
+        found.last_mut().unwrap().1.push_str(line);
+    }
+    found
+}
+
+/// The functions among these steps, in the order of their names.
+fn functions(steps: &str) -> BTreeMap<&str, &str> {
+    let functions = steps.split("fn ").skip(1);
+    functions
+        .map(|function| function.split_once('\n').unwrap())
+        .collect()
+}
+
+#[test]
+fn files_can_be_lowered_one_by_one() {
+    let mut programs = vec![files(SEVERAL)];
+    programs.extend(examples().into_iter().filter(|files| files.len() > 1));
+    let right = programs.into_iter().filter_map(|files| {
+        let compiled = compiled(&files).ok()?;
+        Some((files, compiled))
+    });
+    let (programs, theirs): (Vec<_>, Vec<_>) = right.unzip();
+    assert!(programs.len() > 5, "{}", programs.len());
+    let together = lowered(&programs);
+    let mut wrong = Vec::new();
+    for ((files, compiled), together) in programs.iter().zip(&theirs).zip(&together) {
+        let files_ = borrowed(files);
+        let inputs = CHECKER.lock().unwrap().inputs(&files_);
+        let alone = ONE_AT_A_TIME
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        let apart = LOWERER.apart(&files_, &inputs);
+        drop(alone);
+        let mine = result(&apart, files, compiled);
+        let theirs = interpreted(&compiled.program);
+        if functions(&apart) != functions(together) || mine != Ok(theirs) {
+            wrong.push(format!("{mine:?}: {files:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    let first = result(&together[0], &programs[0], &theirs[0]);
+    assert_eq!(first.as_deref(), Ok("(4, 7, \"c!\")"));
+}
+
+/// The verifier finds a missing step, a value that is passed on twice or not at all, and one
+/// that is dropped twice. So steps that it accepts are not right by chance.
+#[test]
+fn broken_steps_are_refused() {
+    let source = "struct P { name: text, n: u32, }
+        fn more(inout word: text, by: text) -> usize !{alloc, panic} { word = text::concat(word, by); text::byte_len(word) }
+        fn main() -> u32 !{alloc, panic} {
+            var word = text::clone(\"a\"); var sum = 0_u32;
+            for i in 0..3_u32 {
+                let p = P { name: text::clone(word), n: i };
+                sum = sum + u32(more(inout word, p.name)) + match p { P { name, n } => if name == \"a\" { n + 10 } else { n }, };
+            };
+            sum
+        }";
+    let source = source.replace(
+        "+ match p { P { name, n } => if name == \"a\" { n + 10 } else { n }, };",
+        "+ (match p { P { name, n } => if name == \"a\" { n + 10 } else { n }, });",
+    );
+    let files = one(&source);
+    let compiled = compiled(&files).unwrap();
+    let declared = Declared::of(&compiled, &borrowed(&files));
+    let steps = lowered(std::slice::from_ref(&files)).remove(0);
+    let lines: Vec<_> = steps.lines().collect();
+    // 2, 4 and 8 letters, then 0 + 1 + 2 and once 10.
+    assert_eq!(result(&steps, &files, &compiled).as_deref(), Ok("27"));
+    let mut broken = Vec::new();
+    for (at, line) in lines.iter().enumerate() {
+        let mut change = |new: &[&str]| {
+            let before = lines[..at].iter().chain(new).chain(&lines[at + 1..]);
+            broken.push(before.copied().collect::<Vec<_>>().join("\n"));
+        };
+        let words: Vec<_> = line.split(' ').collect();
+        match words[0] {
+            "do" if words[1] != "commit" => {
+                change(&[]);
+                change(&[line, line]);
+            }
+            "let" if words[2] == "owned" => change(&[]),
+            "jump" | "branch" | "try" | "return" | "raise" => {
+                change(&[]);
+                if words.len() > 3 {
+                    change(&[&words[..words.len() - 1].join(" ")]);
+                    let twice = format!("{line} {}", words[words.len() - 1]);
+                    change(&[&twice]);
+                }
+            }
+            _ => {}
+        }
+    }
+    assert!(broken.len() > 90, "{}", broken.len());
+    let accepted = each(&broken, |steps| read(steps, &declared).is_ok());
+    let accepted = broken
+        .iter()
+        .zip(accepted)
+        .filter(|(_, accepted)| *accepted);
+    let accepted: Vec<_> = accepted.map(|(steps, _)| steps.as_str()).collect();
+    assert!(accepted.is_empty(), "{}", accepted.join("\n\n"));
+}
+
+/// The part that lowers programs lowers itself. Compiled from these steps, it has to give the
+/// same ones again. So nothing in them depends on how the Rust compiler lowers a program.
+#[test]
+fn the_compiler_lowers_itself() {
+    let files = Lowerer::files();
+    let borrowed = borrowed(&files);
+    let inputs = CHECKER.lock().unwrap().inputs(&borrowed);
+    let alone = ONE_AT_A_TIME
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    let steps = LOWERER.apart(&borrowed, &inputs);
+    drop(alone);
+    let compiled = compiled(&files).unwrap();
+    let program = read(&steps, &Declared::of(&compiled, &borrowed)).unwrap();
+    let second = Lowerer::of(Native::of(compiled, Some(&program)));
+    let again = second.apart(&borrowed, &inputs);
+    assert!(functions(&steps).len() > 600);
+    assert!(
+        again == steps,
+        "compiled from its own steps, it gives other ones"
+    );
+}
