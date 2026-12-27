@@ -25,7 +25,7 @@ every file of this compiler, itself included. It also follows who owns each valu
 each function may do, and computes every constant, with the same result. A
 [fifth](examples/bootstrap/README.md#check-a-whole-program) checks a whole program, file by
 file, and this compiler with it. It shows the same mistake first as Rust, and after an edit
-only the files that can see it are checked again. A
+only the files that need what changed are checked again. A
 [sixth](examples/bootstrap/README.md#lower-a-program-into-steps) lowers a checked program into
 steps that the Rust verifier accepts. A
 [seventh](examples/bootstrap/README.md#turn-the-steps-into-code) turns these steps into code for
@@ -35,10 +35,10 @@ the steps and stays the reference, and its tools, runtime and sandbox serve both
 cannot open files yet, so a small driver in Rust reads them and starts each step as a process.
 With [`--self-hosted`](README.md#build-with-the-compiler-written-in-anvl), `anvl` lets this
 compiler build a program for one run. The Rust verifier has to accept its steps, and Rust still
-builds what it cannot. Next make room in it for longer functions and files, and make starting a
-program [cheaper](examples/basics/app_feedback/README.md) (item 56). The switch does not use the
-code that this compiler writes for LLVM. Nothing verifies that code, so running it from `anvl`
-needs its own agreement with the owner.
+builds what it cannot. A program can have thousands of functions, and a file 65 KB with what it
+needs of others. Next make starting a program [cheaper](examples/basics/app_feedback/README.md)
+(item 56). The switch does not use the code that this compiler writes for LLVM. Nothing verifies
+that code, so running it from `anvl` needs its own agreement with the owner.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

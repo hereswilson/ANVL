@@ -32,6 +32,7 @@ TESTS = {
     "boxes": "-p anvl-elaborate --test source_boxes",
     "counted": "-p anvl-native --features native-dev --lib ordinary",
     "code": "--release -p anvl-elaborate --features cli --test bootstrap_steps bootstrap_llvm",
+    "files": "--release -p anvl-elaborate --features cli --test bootstrap_lexer bootstrap_program",
     "random": "tools/random_arrays.py --first 70000 --count 400",
 }
 
@@ -45,7 +46,7 @@ WORKER = "crates/anvl-native/src/shared/native/process.rs"
 CODE = "crates/anvl-native/src/shared/native/codegen.rs"
 PROOF = "crates/anvl-native/src/shared/native/codegen/inout.rs"
 LENT = "crates/anvl-native/src/shared/native/codegen/arrays.rs"
-# The parts of the compiler in ANVL that write code for LLVM.
+# The compiler in ANVL.
 ANVL = "examples/bootstrap/"
 DRIVER = "crates/anvl-elaborate/examples/support/bootstrap_program.rs"
 SHORT = "crates/anvl-elaborate/examples/support/bootstrap_short.rs"
@@ -155,15 +156,20 @@ MISTAKES = [
      "in_the_way = in_the_way || moves", "in_the_way = in_the_way && moves"),
     ("code: a function takes any room", "code", ANVL + "llvm.anvl",
      "if room > MOST_ROOM { return false; };", ""),
-    ("code: a part of a long text is lost", "code", ANVL + "llvm.anvl",
-     "let next = page.count;", "let next = page.count + 1;"),
+    ("code: a part of a long text is lost", "code", ANVL + "page.anvl",
+     "inout shown, page.count);", "inout shown, page.count + 1);"),
     ("code: a function keeps what the one before knew", "code", ANVL + "llvm.anvl",
      "        for i in 0..f.values { o[usize(i)] = Operand::Own; };\n", ""),
     ("code: what a call has changed is only its result", "code", SHORT,
      "**given == \"ok\").count() > 1;\n            let value", "**given == \"ok\").count() > 9;\n            let value"),
     ("code: two arguments of one type count once", "code", DRIVER,
-     """if line.starts_with("; takes ") || (line.starts_with("; ") && facts.insert(line)) {""",
-     """if line.starts_with("; ") && facts.insert(line) {"""),
+     """} else if line.starts_with("takes ")\n                || """, "} else if "),
+    ("code: the steps of later functions count from zero again", "code", DRIVER,
+     "places.push((steps, String::new()));", "places.push((0, String::new()));"),
+    ("files: a declaration needs only those before it", "files", ANVL + "interface.anvl",
+     "(declared < first || declared >= end)", "declared < first"),
+    ("files: a name that a file passes on is its own", "files", ANVL + "outline.anvl",
+     '"\\npub use "', '"\\nuse "'),
 ]
 
 

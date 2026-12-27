@@ -4,7 +4,7 @@
 #[path = "open_types.rs"]
 mod open_types;
 use super::bootstrap_names::checker::{self, Checked};
-use super::bootstrap_program::driver::Native;
+use super::bootstrap_program::driver::{Compiler, Native};
 use super::{
     BUILDER, LEXER, NAMES, NFC, PARSER, PLACES, RECOVER, TARGET, budget, measure, run,
     whole_source_limits,
@@ -1639,70 +1639,53 @@ module app::sizes;
 use other::{Unit, scale as grow};
 
 /// A size.
-pub struct Size { pub wide: u32, high: Hidden, } // in pixels
+pub struct Size { pub wide: Unit, high: Hidden, again: Hidden, } // in pixels
 struct Hidden { value: u32, }
 enum Kind { Small, Large(u8), }
 type Pair = (Size, Size);
-pub const MOST: u32 = 5;
+pub const MOST: u32 = LEAST + 5;
 const LEAST: u32 = 1;
 pub fn area(take size: Size, inout count: u32) -> u32 !{alloc, panic}
     requires count > LEAST;
 { size.wide * size.high.value }
-pub fn plain<T>(x: T) -> (T, { u32 }) { x }
-fn helper() -> u32 !{} { 1 }
+pub fn plain<T>(x: T) -> (T, Unit) { x }
+fn helper() -> u32 !{} { grow(1) }
 ";
-    let source = source.replace(", { u32 })", ", u32)");
-    let expected = "module app::sizes;
-pub struct Size { pub wide: u32, high: Hidden, }
+    let expected = "--
+needs Size Unit Hidden
+pub struct Size { pub wide: Unit, high: Hidden, again: Hidden, }
+--
+needs Hidden
 struct Hidden { value: u32, }
-fn Kind() { }
-fn Pair() { }
-pub const MOST: u32 = 5;
-fn LEAST() { }
+--
+needs Kind
+enum Kind { Small, Large(u8), }
+--
+needs Pair Size
+type Pair = (Size, Size);
+--
+needs MOST LEAST
+pub const MOST: u32 = LEAST + 5;
+--
+needs LEAST
+const LEAST: u32 = 1;
+--
+needs area Size
 pub fn area(take size: Size, inout count: u32) -> u32 !{alloc, panic} { }
-pub fn plain<T>(x: T) -> (T, u32) { }
-fn helper() { }
+--
+needs plain Unit
+pub fn plain<T>(x: T) -> (T, Unit) { }
+--
+needs helper
+fn helper() -> u32 !{} { }
 ";
-    assert_eq!(run(&compiled, &source, 0), expected);
-    assert_eq!(run(&compiled, "fn main( {", 0), "error 10");
-    // What no other file can use, and no public part needs, is only a name.
-    let source = "module app;
-use a::{b, c as d};
-use e::f;
-pub use g::h;
-use i::{j, k};
-pub fn one(x: j) -> u8 !{} { helper(b(x)) }
-fn helper(x: f) -> u8 !{} { 1 }
-struct Left { a: Hidden, }
-struct Hidden { a: u8, }
-pub struct Shown { a: Kept, b: u8, }
-struct Kept { a: Alias, }
-type Alias = Option<Late>;
-pub const SIZE: usize = HALF + HALF;
-const OTHER: u8 = 1;
-enum Late { Case, }
-const HALF: usize = 2;
-";
-    let expected = "module app;
-pub use g::h;
-use i::{j, k};
-pub fn one(x: j) -> u8 !{} { }
-fn helper() { }
-fn Left() { }
-fn Hidden() { }
-pub struct Shown { a: Kept, b: u8, }
-struct Kept { a: Alias, }
-type Alias = Option<Late>;
-pub const SIZE: usize = HALF + HALF;
-fn OTHER() { }
-enum Late { Case, }
-const HALF: usize = 2;
-";
-    assert_eq!(run(&compiled, source, 0), expected);
+    let shown = |source| run(&compiled, source, 0).replace('\u{1}', "--");
+    assert_eq!(shown(source), expected);
+    assert_eq!(shown("fn main( {"), "error 10");
 }
 
-/// Each file of the ANVL compiler and of its library, with the interfaces of the files that
-/// it uses. Rust gets the files themselves.
+/// Each file of the ANVL compiler and of its library, with what the driver gives it of the files
+/// that it uses. Rust gets the files themselves.
 #[test]
 #[cfg_attr(
     not(anvl_native_sdk),
@@ -1733,15 +1716,21 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
         if named { text.into() } else { first + text }
     };
     let sources: Vec<String> = files.iter().map(named).collect();
-    let interface = Native::new(&many("interface", "interface_of"));
-    let interfaces = in_groups(&interface, &sources, 25_000);
-    // What a file uses, and what those files use. Their interfaces need less than they do.
-    let reached = |first: usize, others: &[String]| {
+    let paths = files.iter().map(|file| file.path);
+    let named: Vec<_> = paths.zip(sources.iter().map(String::as_str)).collect();
+    let inputs = Compiler::new().inputs(&named);
+    let inputs = inputs.iter().map(|input| {
+        // Without the line that says what each part is.
+        let parts = input.split_terminator("\u{1}\n");
+        let parts = parts.map(|part| part.split_once('\n').unwrap().1);
+        parts.collect::<Vec<_>>().join("\n")
+    });
+    // The files that one file uses, and those that these use.
+    let reached = |first: usize| {
         let mut found = vec![first];
         let mut next = 0;
         while let Some(&file) = found.get(next) {
-            let text = if next == 0 { &sources } else { others };
-            for line in text[file].lines() {
+            for line in sources[file].lines() {
                 let path = line
                     .strip_prefix("use ")
                     .and_then(|path| path.split("::").next());
@@ -1753,18 +1742,10 @@ fn every_file_of_the_compiler_has_the_types_of_the_checker() {
         }
         found
     };
-    let inputs = (0..files.len()).map(|first| {
-        let rest = reached(first, &interfaces).into_iter().skip(1);
-        let rest: Vec<_> = rest.map(|file| interfaces[file].as_str()).collect();
-        format!("{}\n{}", sources[first], rest.join("\n"))
-    });
     let answers = compiled_answers(&inputs.collect::<Vec<_>>());
     let numbered: Vec<_> = answers.iter().enumerate().collect();
-    let paths: Vec<_> = files.iter().map(|file| file.path).collect();
     let compared = each(&numbered, |&(first, answer)| {
-        let files = reached(first, &sources).into_iter();
-        let files = files.map(|file| (paths[file], sources[file].as_str()));
-        let files: Vec<_> = files.collect();
+        let files: Vec<_> = reached(first).into_iter().map(|file| named[file]).collect();
         Some(format!("{}: {}", files[0].0, differs(&files, answer)?))
     });
     let wrong: Vec<_> = compared.into_iter().flatten().collect();
@@ -1824,7 +1805,7 @@ fn types_cost_grows_with_the_file() {
 
 /// A program that gives many inputs to a function of a module, with the character U+0002
 /// after each of them.
-fn many(module: &str, function: &str) -> String {
+pub(super) fn many(module: &str, function: &str) -> String {
     format!(
         "use lexer::at;
 use string_builder::{{builder_append, builder_append_owned, builder_finish, builder_new}};

@@ -2,43 +2,61 @@ use declare::facts_of;
 use interface::interface_of;
 use lexer::at;
 use lines::{begins, is_refusal, line_end, piece, word_end};
-use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_finish, builder_new};
+use string_builder::{builder_append, builder_append_owned, builder_finish, builder_new};
 
-// What to know about each file before a program can be checked one file at a time:
+// What to know about each file before a program can be checked one file at a time. The first
+// line has the names that it imports:
 //
-//   imports MODULE...      the files that it uses
-//   needs MODULE...        those that its interface uses
+//   imports MODULE::NAME...
 //
-// and then the interface. If the parser refuses the file, the result only says why.
-// To check a file, program.anvl takes it with the interfaces of the files that it imports,
-// and of those that these need.
+// Then come the parts that other files can need, as in interface.anvl. An import has one too.
+// The first part is called `module` and has the name of the file, if it says its name. If the
+// parser refuses the file, the result only says why.
+//
+// To check a file, program.anvl takes it with the parts that it imports, and with those that
+// these need.
 fn main(src: text) -> text !{alloc, panic} { outline_of(src) }
 
 pub fn outline_of(src: text) -> text !{alloc, panic} {
     let shown = interface_of(src);
     if is_refusal(shown) { return take shown; };
+    let facts = facts_of(src);
     var out = builder_new();
-    list_modules(inout out, "imports", facts_of(src));
-    list_modules(inout out, "needs", facts_of(shown));
-    builder_append_owned(inout out, take shown);
-    builder_finish(take out)
-}
-
-// The files in the lines `use MODULE NAME ...`. One `use` can have many names of one file.
-fn list_modules(inout out: StringBuilder, label: text, facts: text) !{alloc, panic} {
-    builder_append(inout out, label);
-    var last = "-";
+    var parts = builder_new();
+    builder_append(inout out, "imports");
+    builder_append(inout parts, "\nneeds module\n");
     var from = 0_usize;
     while at(facts, from) != '\u{0}' {
-        if begins(facts, from, "use ") {
-            let module_ = piece(facts, from + 4, word_end(facts, from + 4));
-            if module_ != last && module_ != "-" {
-                builder_append(inout out, " ");
-                builder_append(inout out, module_);
-                last = take module_;
+        let first = word_end(facts, from) + 1;
+        let end = word_end(facts, first);
+        if begins(facts, from, "module ") {
+            builder_append(inout parts, "module ");
+            builder_append_owned(inout parts, piece(facts, first, end));
+            builder_append(inout parts, ";\n");
+        };
+        // `use MODULE NAME LOCAL pub|priv ...`, where one without a module has a dash.
+        if begins(facts, from, "use ") && !begins(facts, first, "- ") {
+            let last = word_end(facts, end + 1);
+            let access = word_end(facts, last + 1);
+            let name = text::concat(text::concat(piece(facts, first, end), "::"), piece(facts, end + 1, last));
+            let local = piece(facts, last + 1, access);
+            builder_append(inout out, " ");
+            builder_append(inout out, name);
+            builder_append(inout parts, "\u{1}\nneeds ");
+            builder_append(inout parts, local);
+            builder_append(inout parts, " ");
+            builder_append(inout parts, name);
+            builder_append(inout parts, if begins(facts, access, " pub ") { "\npub use " } else { "\nuse " });
+            builder_append_owned(inout parts, take name);
+            if piece(facts, end + 1, last) != local {
+                builder_append(inout parts, " as ");
+                builder_append_owned(inout parts, take local);
             };
+            builder_append(inout parts, ";\n");
         };
         from = line_end(facts, from) + 1;
     };
-    builder_append(inout out, "\n");
+    builder_append_owned(inout out, builder_finish(take parts));
+    builder_append_owned(inout out, take shown);
+    builder_finish(take out)
 }

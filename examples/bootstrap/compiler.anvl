@@ -4,7 +4,7 @@ use lines::{begins, line_end, number_at, piece};
 use llvm::code_of;
 use outline::outline_of;
 use program::check_program;
-use start::start_of;
+use start::{places_of, start_of};
 use steps::steps_of;
 use string_builder::{
     builder_append, builder_append_owned, builder_append_usize, builder_decimal, builder_finish, builder_new,
@@ -19,10 +19,12 @@ use string_builder::{
 //   steps N              turn a file into steps, and say what its types hold (steps.anvl)
 //   code N               turn steps into code for LLVM (llvm.anvl)
 //   start N TARGET       write the start of a program for this code (start.anvl)
+//   places N FIRST       number the steps of all functions (start.anvl)
 fn main(src: text) -> text !{alloc, panic} {
     if begins(src, 0, "steps ") { return steps_of(src); };
     if begins(src, 0, "code ") { return code_of(src); };
     if begins(src, 0, "start ") { return start_of(src); };
+    if begins(src, 0, "places ") { return places_of(src); };
     if begins(src, 0, "batch ") { return batch(src); };
     let input = piece(src, line_end(src, 0) + 1, text::scalar_count(src));
     match at(src, 0) { 'o' => outline_of(input), 'c' => check_program(input), _ => answer(input), }

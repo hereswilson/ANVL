@@ -14,13 +14,13 @@ use operands::{
     Notes, Operand, Operands, Thing, begin, change_new, change_typed, copy, new_step, no_notes, numbered, range, say_name,
     say_operand, say_own, say_type, thing,
 };
-use page::{Page, page_from, say, say_number, say_part};
+use page::{Page, page_end, page_from, say, say_number, say_part};
 use read_steps::{
     Act, Blocks, Function, Gaps, Line, Lines, Numbers, Samples, Seen, Storage, Values, Words, no_blocks, no_function, no_gaps,
     no_lines, no_numbers, no_samples, no_values, no_words, read_function,
 };
 use storage::{find_storage, is_call, no_needs};
-use string_builder::{StringBuilder, builder_finish, builder_new};
+use string_builder::{StringBuilder, builder_new};
 
 // Turn the steps of functions into code for LLVM. That is a language for processors of all kinds,
 // and other programs make a real one of it.
@@ -61,14 +61,7 @@ pub fn code_of(src: text) -> text !{alloc, panic} {
     if at(src, end) != '\0' && !page.full {
         return text::concat("refused stack ", piece(src, end + 3, line_end(src, end)));
     };
-    if page.full {
-        let next = page.count;
-        page = page_from(0);
-        say(inout out, inout page, "\nnext ");
-        say_number(inout out, inout page, u64(next));
-        say(inout out, inout page, "\n");
-    };
-    builder_finish(take out)
+    page_end(take out, page)
 }
 
 // Write the functions from the place `from` on. The result is where the first one starts that needs

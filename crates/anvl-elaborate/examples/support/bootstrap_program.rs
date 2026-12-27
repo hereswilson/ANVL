@@ -1,8 +1,8 @@
 //! The compiler that is written in ANVL, as compiled code. It checks a program of any size and
 //! turns it into steps, and these into code for LLVM. Each file is looked at on its own, with an
-//! interface in the place of every other file that it needs. An answer about a file depends on
-//! nothing but its input. So it is kept, and used again until the file or one of these
-//! interfaces changes.
+//! interface in the place of every other file: just what this one needs of it. An answer about a
+//! file depends on nothing but its input. So it is kept, and used again until the file or one of
+//! these interfaces changes.
 #![allow(dead_code)] // The tests and the example each need a part of this.
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
 use anvl_native::shared::{
@@ -70,13 +70,21 @@ pub struct Answer {
     pub checked: BTreeSet<String>,
 }
 
-/// What outline.anvl says about a file: the files that it imports, those that its interface
-/// needs, and the interface.
+/// What outline.anvl says about a file: the names that it imports, and the declarations that other
+/// files can need.
 struct Outline<'a> {
-    imports: Vec<&'a str>,
-    needs: Vec<&'a str>,
-    interface: &'a str,
+    imports: Vec<Name<'a>>,
+    parts: Vec<Part<'a>>,
 }
+
+struct Part<'a> {
+    name: &'a str,
+    needs: Vec<Name<'a>>,
+    code: &'a str,
+}
+
+/// A name behind its module.
+type Name<'a> = (&'a str, &'a str);
 
 fn budget() -> AdmissionBudget {
     AdmissionBudget::new(AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap())
@@ -494,7 +502,7 @@ impl Compiler {
                 if refusal(&said).is_some() {
                     continue;
                 }
-                for path in Outline::read(&said).imports {
+                for (path, _) in Outline::read("", &said).imports {
                     if files.iter().all(|(known, _)| known != path)
                         && let Some(source) = find(path)
                     {
@@ -774,26 +782,52 @@ impl Compiler {
         if let Some(refused) = codes.iter().find(ends) {
             return Err(refused.clone());
         }
-        // The start has to know some things about each function. Several functions can need the
-        // same type. But two arguments of one type are not the same argument.
+        // The start has to know some things about the functions. Several of them can need the same
+        // type. But two arguments of one type are not the same argument. Those that are used as
+        // values have to be in their order in the program.
+        let lines = codes.iter().flat_map(|code| code.lines());
+        let lines: Vec<_> = lines.filter_map(|line| line.strip_prefix("; ")).collect();
+        let values = lines.iter().filter_map(|line| line.strip_prefix("value "));
+        let values: BTreeSet<_> = values.collect();
         let mut facts = BTreeSet::new();
         let mut input = types.to_string();
-        for line in codes.iter().flat_map(|code| code.lines()) {
-            if line.starts_with("; takes ") || (line.starts_with("; ") && facts.insert(line)) {
-                input += &format!("{line}\n");
+        // How many steps each function has, in parts that fit into an input. Each part comes with
+        // the number of its first step in the program.
+        let mut places = vec![(0, String::new())];
+        let mut steps = 0;
+        for line in lines {
+            if let Some((name, count)) = line.strip_prefix("steps ").and_then(|f| f.split_once(' '))
+            {
+                if places.last().unwrap().1.len() + line.len() > LONGEST {
+                    places.push((steps, String::new()));
+                }
+                writeln!(places.last_mut().unwrap().1, "{name} {count}").unwrap();
+                steps += count.parse::<u64>().expect("a number of steps");
+                if values.contains(name) {
+                    writeln!(input, "; value {name}").unwrap();
+                }
+            } else if line.starts_with("takes ")
+                || (!line.starts_with("value ") && facts.insert(line))
+            {
+                writeln!(input, "; {line}").unwrap();
             }
         }
         if input.len() > LONGEST {
-            return Err("refused functions".into());
+            return Err("refused types".into());
         }
-        let starts = self.parts.each(&[input], |copy, input| {
-            whole(copy, "start", &format!(" {target}"), input)
+        let mut jobs = vec![("start", format!(" {target}"), input)];
+        jobs.extend(
+            places
+                .into_iter()
+                .map(|(first, functions)| ("places", format!(" {first}"), functions)),
+        );
+        let start = self.parts.each(&jobs, |copy, (command, rest, input)| {
+            whole(copy, command, rest, input)
         });
-        let start = starts.concat();
-        if ends(&&start) {
-            return Err(start);
+        if let Some(stopped) = start.iter().find(ends) {
+            return Err(stopped.clone());
         }
-        Ok([start, helpers()].concat() + "\n" + &codes.concat())
+        Ok([start.concat(), helpers()].concat() + "\n" + &codes.concat())
     }
 }
 
@@ -823,26 +857,32 @@ pub fn not_yet(why: &str) -> &'static str {
     }
 }
 
-fn with_interfaces(files: &[(&str, &str)], outlines: &[String]) -> Vec<String> {
-    let outlines = outlines.iter().map(|outline| Outline::read(outline));
-    let paths = files.iter().map(|(path, _)| *path);
-    let outlines: BTreeMap<_, _> = paths.zip(outlines).collect();
+/// Each file with what it needs of the others, from what outline.anvl says about all of them.
+pub fn with_interfaces(files: &[(&str, &str)], outlines: &[String]) -> Vec<String> {
+    let outlines = files.iter().zip(outlines);
+    let outlines = outlines.map(|((path, _), said)| (*path, Outline::read(path, said)));
+    let outlines: BTreeMap<_, _> = outlines.collect();
     let inputs = files.iter().map(|(path, source)| {
-        let mut needed = BTreeSet::new();
+        // The places of the parts that this file needs, by their module.
+        let mut needed = BTreeMap::<&str, BTreeSet<usize>>::new();
         let mut next = outlines[path].imports.clone();
-        while let Some(module) = next.pop() {
+        while let Some((module, name)) = next.pop() {
             // A file that is not there leads to a mistake at the import.
-            if let Some(outline) = outlines.get(module)
-                && module != *path
-                && needed.insert(module)
-            {
-                next.extend(&outline.needs);
+            let outline = outlines.get(module).filter(|_| module != *path);
+            let parts = outline.iter().flat_map(|outline| &outline.parts);
+            for (at, part) in parts.enumerate() {
+                if (part.name == name || part.name == "module")
+                    && needed.entry(module).or_default().insert(at)
+                {
+                    next.extend(&part.needs);
+                }
             }
         }
         let mut input = format!("part {path}\n{source}\u{1}\n");
-        for module in needed {
-            let interface = outlines[module].interface;
-            write!(input, "interface {module}\n{interface}\u{1}\n").unwrap();
+        for (module, places) in needed {
+            writeln!(input, "interface {module}").unwrap();
+            input.extend(places.iter().map(|&at| outlines[module].parts[at].code));
+            input.push_str("\u{1}\n");
         }
         input
     });
@@ -876,18 +916,25 @@ fn whole(copy: &Copy, command: &str, rest: &str, input: &str) -> String {
 }
 
 impl<'a> Outline<'a> {
-    fn read(said: &'a str) -> Self {
-        let (imports, rest) = said
+    fn read(path: &'a str, said: &'a str) -> Self {
+        // A name without a module belongs to the file itself.
+        let names = |line: &'a str| {
+            let words = line.split(' ').skip(1);
+            words.map(|name| name.rsplit_once("::").unwrap_or((path, name)))
+        };
+        let (imports, parts) = said
             .split_once('\n')
             .expect("the first line has the imports");
-        let (needs, interface) = rest
-            .split_once('\n')
-            .expect("the second line has the needs");
-        let modules = |line: &'a str| line.split(' ').skip(1).collect();
+        let parts = parts.split("\u{1}\n").map(|part| {
+            let (needs, code) = part.split_once('\n').expect("a part says what it needs");
+            let mut needs = names(needs);
+            let (_, name) = needs.next().unwrap_or_default();
+            let needs = needs.collect();
+            Part { name, needs, code }
+        });
         Self {
-            imports: modules(imports),
-            needs: modules(needs),
-            interface,
+            imports: names(imports).collect(),
+            parts: parts.collect(),
         }
     }
 }

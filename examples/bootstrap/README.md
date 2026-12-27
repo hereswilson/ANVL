@@ -250,19 +250,18 @@ then skips the rest. All constants together may hold 262,144 values and take 1,0
 
 The files that it imports, and those that they import, come after the file in the same text,
 in any order. Each starts with its `module` line, and so does the file itself if one of them
-uses it. Of such a file only what others can use counts: its public types and constants, the
-first line of each public function, and what these need. [interface.anvl](interface.anvl)
-keeps just that. Of anything else it keeps the name, because a private name that someone
-imports is another mistake than one that is not there. The parser shrinks from 42 KB to
-3.2 KB that way, so each file of the compiler fits into the 64 KB together with all that it
-needs.
+uses it. Of such a file only the declarations count, and of a function only its first line.
 
 ```sh
-shared="--module names=examples/bootstrap/names.anvl --module nfc=examples/bootstrap/nfc.anvl --module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
-target/release/anvl run examples/bootstrap/interface.anvl $shared --input examples/basics/modules/shapes.anvl > target/shapes.anvl
-cat examples/basics/modules/01_shapes.anvl target/shapes.anvl > target/joined.anvl
+cat examples/basics/modules/01_shapes.anvl examples/basics/modules/shapes.anvl > target/joined.anvl
 target/release/anvl run examples/bootstrap/types.anvl $modules --input target/joined.anvl
 ```
+
+One input has room for 64 KB, and the parser alone has 46 KB. So
+[interface.anvl](interface.anvl) gives each declaration of a file on its own, without what a
+function does, and with the names that it uses. A file only gets what it needs of the others:
+the declarations that it imports, those that these use, and so on. Most files of the compiler
+get 1.3 KB of the parser. With all that it needs, none has more than 51 KB.
 
 An import that leads nowhere is left to the next section. So is a circle of ever larger
 copies that goes through the functions of several files, because an interface does not say
@@ -294,16 +293,14 @@ file and place.
 
 All files have to fit into one input of 64 KB for that. A larger program goes file by file:
 
-1. [outline.anvl](outline.anvl) lists the files that one file imports, and gives its
-   interface.
-2. program.anvl checks one file, with the interfaces of the files that it imports and of
-   those that these need.
+1. [outline.anvl](outline.anvl) lists the names that one file imports, and its declarations
+   with the names that they use.
+2. program.anvl checks one file, with the declarations of others that it needs.
 3. [join.anvl](join.anvl) makes one answer of all results.
 
-An answer depends on nothing but its input. So it stays right until the file or one of
-these interfaces changes. A change inside a function concerns only its own file. A change
-to the first line of a public function, to a type or to a constant concerns every file that
-can see it.
+An answer depends on nothing but its input. So it stays right until the file or something that
+it needs changes. A change inside a function concerns only its own file. A change to the first
+line of a function, to a type or to a constant concerns every file that needs it.
 
 ```sh
 target/release/examples/bootstrap check examples/bootstrap/program.anvl
@@ -327,7 +324,7 @@ The [tests](../../crates/anvl-elaborate/tests/support/bootstrap_program.rs) have
 with a mistake that takes several files, worked out by hand. Every example with modules is
 checked too, and more than 300 versions of a program of four files with one change each: a
 value, a type, a list of effects, a `take`, a `pub`. All of them get the same first mistake at
-once, file by file and from Rust. Then thirteen edits must have exactly those files checked
+once, file by file and from Rust. Then fourteen edits must have exactly those files checked
 again that they concern, with the answer that Rust gives. At last the compiler checks itself.
 
 ## Lower a program into steps
@@ -493,11 +490,13 @@ driver gives them to it in a [short form](../../crates/anvl-elaborate/examples/s
 each kind of line is there once, and after that only its number and what is different. What only
 cleans up after a failure is left out, and so are other names for the same value. A function can
 have about 4,000 plain statements, 1,000 `if`s, or 512 `if`s next to two texts. That is about ten
-times as much as with the steps as they are written, and the code is the same.
+times as much as with the steps as they are written, and the code is the same. The driver also
+adds up how many steps the functions have, so there can be any number of functions. What all
+types of a program hold has to fit into one input.
 
-The compiler has 56 files with 18,800 lines, which become 1,009 functions with 100,200 lines of
-code. Clang takes half a second for that, or five with optimization. A round starts 234
-processes, eight at a time. On the development laptop, it takes 12 seconds on Windows and 1.0 on
+The compiler has 56 files with 18,800 lines, which become 1,003 functions with 99,900 lines of
+code. Clang takes half a second for that, or five with optimization. A round starts 217
+processes, eight at a time. On the development laptop, it takes 9 seconds on Windows and 0.9 on
 Linux, because a process starts so slowly on Windows (item 56 of
 [these findings](../basics/app_feedback/README.md)). Without the start, the programs take this
 time to work on 12 inputs each on Windows:
@@ -531,7 +530,7 @@ A wrong place in memory gives a wrong answer without an error. While this was wr
 tests, 3,100 about arrays and 8,200 about parts of values. Only the last kind had found such a
 mistake before, in values that are built from their own parts.
 [random_parts.py](../../tools/random_parts.py) makes these programs, and
-[break_checks.py](../../tools/break_checks.py) puts 20 mistakes into the files above, one at a
+[break_checks.py](../../tools/break_checks.py) puts 21 mistakes into the files above, one at a
 time, which the tests have to notice.
 
 ## Verify correctness and measure performance

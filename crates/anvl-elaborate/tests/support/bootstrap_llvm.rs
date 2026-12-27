@@ -1,5 +1,8 @@
 //! The code for LLVM that the ANVL parts write: its text, and what programs made from it do.
-use super::{COMPILER, Way, borrowed, compiled, each, lowered, one, right_results};
+use super::{
+    COMPILER, Way, borrowed, compiled, each, files, functions, interpreted, lowered, one, result,
+    right_results,
+};
 use crate::bootstrap_program::Compiler;
 use crate::{
     bootstrap_native::{Program, TARGET, outcome},
@@ -1102,6 +1105,55 @@ fn what_cannot_be_built_is_refused() {
         let source: String = source.chars().take(100).collect();
         assert_eq!(found.trim_end(), *expected, "{source}");
     }
+}
+
+/// The names of all functions are longer than one input has room for. So the numbers of their
+/// steps come in several parts. A failure in the last file has to have the right place.
+#[test]
+fn a_program_can_have_thousands_of_functions() {
+    let name = |file: &str, i: usize| format!("one_of_many_things_that_{file}_does_{i}");
+    let part = |file: &str| {
+        let own = (0..700).map(|i| {
+            let name = name(file, i);
+            format!("pub fn {name}(n: u32) -> u32 !{{panic}} {{ n + {i} }}\n")
+        });
+        format!("module {file};\n{}", own.collect::<String>())
+    };
+    let used = [("c", 699), ("a", 3), ("b", 5)];
+    let uses = used.map(|(file, i)| format!("use {file}::{};\n", name(file, i)));
+    let calls = used.map(|(file, i)| name(file, i));
+    let run = |numbers: [u32; 3]| {
+        let calls = std::iter::zip(&calls, numbers);
+        let calls = calls.map(|(name, n)| format!("call({name}, {n})"));
+        let main = format!(
+            "module main;\n{}fn call(f: fn(u32) -> u32 !{{panic}}, n: u32) -> u32 !{{panic}} {{ f(n) }}
+            fn main() -> u32 !{{panic}} {{ {} }}\n",
+            uses.concat(),
+            calls.collect::<Vec<_>>().join(" + ")
+        );
+        let files = files(&(main + &part("a") + &part("b") + &part("c")));
+        let compiled = compiled(&files).unwrap();
+        let borrowed = borrowed(&files);
+        let steps = COMPILER.apart(&borrowed, &COMPILER.inputs(&borrowed));
+        assert_eq!(functions(&steps).len(), 2102);
+        let mine = result(&steps, &files, &compiled, &[Way::Rust, Way::Plain]);
+        assert_eq!(mine, Ok(interpreted(&compiled.program)));
+        (steps, mine.unwrap())
+    };
+    let (steps, right) = run([1, 2, 3]);
+    assert_eq!(right, "713");
+    let (_, failed) = run([u32::MAX, 2, 3]);
+    assert_eq!(failed, "panicked: Overflow");
+    // The runtime can look for a function by its address. So their table has the order of the
+    // code, not the one in which the program names them.
+    let code = COMPILER.code(&steps, TARGET).unwrap();
+    let (_, table) = code
+        .split_once("@anvl_native_functions = constant [3 x ptr] [\n")
+        .unwrap();
+    let table: Vec<_> = table.lines().take(3).collect();
+    let expected = [("a", 3), ("b", 5), ("c", 699)];
+    let expected = expected.map(|(file, i)| format!("  ptr @\"{file}::{}\"", name(file, i)));
+    assert_eq!(table.join("\n"), expected.join(",\n") + "]");
 }
 
 /// The runtime notices if something is not given back, or twice. So the results of the other

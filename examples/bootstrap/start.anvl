@@ -5,15 +5,16 @@ use layouts::{
 use lexer::at;
 use lines::{begins, line_end, number_at, word_end};
 use operands::{numbered, say_type};
-use page::{Page, page_from, say, say_number, say_part};
-use string_builder::{StringBuilder, builder_finish, builder_new};
+use page::{Page, page_end, page_from, say, say_number, say_part};
+use string_builder::{StringBuilder, builder_new};
 
 // Write the start of a program for LLVM: what the runtime has to know about its types and
 // functions, and the function that it calls first.
 //
 // The input starts with a line `start N TARGET`. Then come the lines that say what each type
-// holds, and all lines with `;` that llvm.anvl gives for the functions, in the order in which these
-// are in the program. The result is a part of the text, as there.
+// holds, and lines with `;` that llvm.anvl gives for the functions: the types that the runtime has
+// to know, the functions that are used as values, in the order in which they are in the program,
+// and what the main function takes and gives. The result is a part of the text, as there.
 fn main(src: text) -> text !{alloc, panic} { start_of(src) }
 
 pub fn start_of(src: text) -> text !{alloc, panic} {
@@ -39,17 +40,11 @@ pub fn start_of(src: text) -> text !{alloc, panic} {
     say(inout out, inout page, "}\n");
     let types = find_types(src, inout layouts, inout parts, inout known, facts);
     say_types(inout out, inout page, src, layouts, parts, types);
-    say_functions(inout out, inout page, src, facts);
+    say_values(inout out, inout page, src, facts);
     if !say_entry(inout out, inout page, src, inout layouts, inout parts, inout known, facts) {
         return "refused main";
     };
-    if page.full {
-        let next = page.count;
-        page = page_from(0);
-        numbered(inout out, inout page, "\nnext ", u32(next));
-        say(inout out, inout page, "\n");
-    };
-    builder_finish(take out)
+    page_end(take out, page)
 }
 
 // ---- Types ----
@@ -187,72 +182,53 @@ fn say_types(
 
 // ---- Functions ----
 
-// Each function gets the number of its first step in the program, and those that are used as
-// values are in a table, in the order in which they are in the program.
-fn say_functions(inout out: StringBuilder, inout page: Page, src: text, facts: usize) !{alloc, panic} {
-    let used = used_functions(src, facts);
-    var steps = 0_u64;
+// The functions that are used as values, in the order in which they are in the program.
+fn say_values(inout out: StringBuilder, inout page: Page, src: text, facts: usize) !{alloc, panic} {
     var count = 0_u32;
     var line = facts;
     while at(src, line) != '\0' {
-        if begins(src, line, "; steps ") {
-            let end = word_end(src, line + 8);
-            say(inout out, inout page, "@\"at ");
-            say_part(inout out, inout page, src, u32(line) + 8, u32(end));
-            say(inout out, inout page, "\" = private constant i64 ");
-            say_number(inout out, inout page, steps);
-            say(inout out, inout page, "\n");
-            steps = steps + u64(number_at(src, end + 1));
-            if is_used(src, used, line + 8, end) { count = count + 1; };
-        };
+        if begins(src, line, "; value ") { count = count + 1; };
         line = line_end(src, line) + 1;
     };
     numbered(inout out, inout page, "@anvl_native_function_count = constant i64 ", count);
     numbered(inout out, inout page, "\n@anvl_native_functions = constant [", count);
     say(inout out, inout page, " x ptr] [");
-    count = 0;
+    var more = false;
     line = facts;
     while at(src, line) != '\0' {
-        if begins(src, line, "; steps ") {
-            let end = word_end(src, line + 8);
-            if is_used(src, used, line + 8, end) {
-                say(inout out, inout page, if count == 0 { "\n  ptr @\"" } else { ",\n  ptr @\"" });
-                say_part(inout out, inout page, src, u32(line) + 8, u32(end));
-                say(inout out, inout page, "\"");
-                count = count + 1;
-            };
+        let end = line_end(src, line);
+        if begins(src, line, "; value ") {
+            say(inout out, inout page, if more { ",\n  ptr @\"" } else { "\n  ptr @\"" });
+            say_part(inout out, inout page, src, u32(line) + 8, u32(end));
+            say(inout out, inout page, "\"");
+            more = true;
         };
-        line = line_end(src, line) + 1;
+        line = end + 1;
     };
     say(inout out, inout page, "]\n");
 }
 
-// Where the names of the functions are that are used as values.
-struct Used { count: u32, names: [u32; 1024], }
-
-fn used_functions(src: text, facts: usize) -> Used !{panic} {
-    var names = [0_u32; 1024];
-    var count = 0_u32;
-    var line = facts;
+// Say for some functions, one behind the other in the program, which number their first step has
+// among all steps. A program that fails says the number of the step. The input starts with a line
+// `places N FIRST`, with the number for the first function. Then there is a line `NAME COUNT` for
+// each of them, with how many steps it has. The result is a part of the text, as for the start.
+pub fn places_of(src: text) -> text !{alloc, panic} {
+    let number = word_end(src, 0) + 1;
+    var page = page_from(number_at(src, number));
+    var out = builder_new();
+    var step = u64(number_at(src, word_end(src, number) + 1));
+    var line = line_end(src, 0) + 1;
     while at(src, line) != '\0' {
-        if begins(src, line, "; value ") {
-            names[usize(count)] = u32(line) + 8;
-            count = count + 1;
-        };
+        let end = word_end(src, line);
+        say(inout out, inout page, "@\"at ");
+        say_part(inout out, inout page, src, u32(line), u32(end));
+        say(inout out, inout page, "\" = private constant i64 ");
+        say_number(inout out, inout page, step);
+        say(inout out, inout page, "\n");
+        step = step + u64(number_at(src, end + 1));
         line = line_end(src, line) + 1;
     };
-    Used { count: count, names: names }
-}
-
-// Whether the function with the name from `from` up to `to` is one of them.
-fn is_used(src: text, used: Used, from: usize, to: usize) -> bool !{panic} {
-    for k in 0..used.count {
-        let name = usize(used.names[usize(k)]);
-        var i = 0_usize;
-        while from + i < to && at(src, name + i) == at(src, from + i) { i = i + 1; };
-        if from + i == to && at(src, name + i) == '\n' { return true; };
-    };
-    false
+    page_end(take out, page)
 }
 
 // ---- The entry ----

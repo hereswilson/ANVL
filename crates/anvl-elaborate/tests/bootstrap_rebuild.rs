@@ -98,7 +98,8 @@ fn edits_rebuild_only_changed_step_requests() {
     };
     let first = "module a; pub fn value() -> u32 !{} { 7 }";
     let edit = "module a; pub fn value() -> u32 !{} { 8 }";
-    let public = "module a; pub fn value() -> u32 !{} { 8 } pub fn extra() -> u32 !{} { 3 }";
+    let extra = "module a; pub fn value() -> u32 !{} { 8 } pub fn extra() -> u32 !{} { 3 }";
+    let public = "module a; pub type Number = u32; pub fn value() -> Number !{} { 8 }";
     let build = |name, source, expected, answer| {
         let files = files(source);
         let (text, count) = runs.lower(name, &files);
@@ -111,6 +112,7 @@ fn edits_rebuild_only_changed_step_requests() {
     build("cold", first, 3, "7");
     build("repeat", first, 0, "7");
     build("body", edit, 1, "8");
+    build("a name that no other file uses", extra, 1, "8");
     build("interface", public, 2, "8");
     let bad = files("module a; pub fn value() -> bool !{} { true }");
     let error = runs.compiler.check(&bad).lines;
@@ -498,7 +500,7 @@ fn stopped_later_page_wins_over_comparison_and_retires_the_generation() {
 
 #[test]
 fn stopped_code_and_start_pages_discard_the_prefix() {
-    for phase in ["code", "start"] {
+    for phase in ["code", "start", "places"] {
         let driver = Compiler::of(Native::from_copies(vec![Box::new(move |request| {
             if request.starts_with(&format!("{phase} 0")) {
                 return "prefix\nnext 9\n".into();
@@ -506,7 +508,8 @@ fn stopped_code_and_start_pages_discard_the_prefix() {
             if request.starts_with(&format!("{phase} 9")) {
                 return format!("stopped {phase}");
             }
-            assert!(phase == "start" && request.starts_with("code 0\n"));
+            let whole = ["code 0\n", "start 0 target\n", "places 0 0\n"];
+            assert!(phase != "code" && whole.iter().any(|first| request.starts_with(first)));
             "body\n".into()
         })]));
         assert_eq!(

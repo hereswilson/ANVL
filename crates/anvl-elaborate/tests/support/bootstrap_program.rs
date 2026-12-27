@@ -1,76 +1,22 @@
-//! Whole programs. program.anvl gets all files at once, and then one file at a time with the
-//! interfaces of the others. Both have to say what the Rust compiler shows its user first.
+//! Whole programs. program.anvl gets all files at once, and then one file at a time with what
+//! the driver gives it of the others. Both have to say what the Rust compiler shows its user
+//! first.
 #[path = "../../examples/support/bootstrap_program.rs"]
 pub(super) mod driver;
 use super::{
     TARGET,
     bootstrap_names::checker::{Checked, types},
-    bootstrap_types::{each, in_groups, shown},
+    bootstrap_types::{each, in_groups, many, shown},
     budget,
 };
 use anvl_elaborate::{
     CheckedCompilationError, ModuleSource, compile_modules_for_check_with_workers,
 };
 use driver::{Compiler, Native};
-use std::{fs, num::NonZeroUsize, path::Path};
+use std::{collections::BTreeSet, fs, num::NonZeroUsize, path::Path};
 
 /// The files of a program, as their names and sources. The main one comes first.
 type Files = Vec<(String, String)>;
-
-/// Check each program at once, and then one file after the other as the driver does it. The
-/// programs end with U+0002. A program has the line `file NAME` before each file, and U+0001
-/// after it.
-const BOTH: &str = "use interface::interface_of;
-use join::answer;
-use lexer::at;
-use lines::{begins, line_end, piece};
-use program::check_program;
-use string_builder::{builder_append, builder_append_owned, builder_finish, builder_new};
-
-fn main(src: text) -> text !{alloc, panic} {
-    var out = builder_new();
-    var from = 0_usize;
-    for i in 0..text::scalar_count(src) {
-        if at(src, i) == '\\u{2}' {
-            let program = piece(src, from, i);
-            let together = check_program(program);
-            builder_append(inout out, together);
-            builder_append(inout out, \"\\u{3}\");
-            // The driver finds a file that does not parse before it checks any.
-            if begins(together, 0, \"error \") { builder_append(inout out, together); }
-            else { builder_append_owned(inout out, check_apart(program)); };
-            builder_append(inout out, \"\\u{2}\");
-            from = i + 1;
-        };
-    };
-    builder_finish(take out)
-}
-
-fn check_apart(program: text) -> text !{alloc, panic} {
-    var from = [0_usize; 9];
-    var count = 0_usize;
-    for i in 0..text::scalar_count(program) {
-        if at(program, i) == '\\u{1}' { count = count + 1; from[count] = i + 1; };
-    };
-    var results = builder_new();
-    for file in 0..count {
-        var input = builder_new();
-        builder_append(inout input, \"part\");
-        builder_append_owned(inout input, piece(program, from[file] + 4, from[file + 1]));
-        for other in 0..count {
-            if other != file {
-                let first = line_end(program, from[other]) + 1;
-                builder_append(inout input, \"interface\");
-                builder_append_owned(inout input, piece(program, from[other] + 4, first));
-                builder_append_owned(inout input, interface_of(piece(program, first, from[other + 1] - 1)));
-                builder_append(inout input, \"\\u{1}\");
-            };
-        };
-        builder_append_owned(inout results, check_program(builder_finish(take input)));
-    };
-    answer(builder_finish(take results))
-}
-";
 
 /// Each file starts with a line `module` and its name.
 fn files(program: &str) -> Files {
@@ -123,20 +69,49 @@ fn rust(files: &Files) -> String {
     }
 }
 
-/// What the ANVL programs say first about each program: at once, and one file at a time.
+/// What the ANVL programs say first about each program: at once, and one file at a time with
+/// what the driver gives it of the others. The driver starts the compiler for every question.
+/// Here, each start answers many.
 fn answers(programs: &[Files]) -> Vec<[String; 2]> {
-    let inputs = programs.iter().map(|files| {
+    let ask = |module, function, inputs: Vec<String>| -> Vec<String> {
+        let new: BTreeSet<_> = inputs.iter().cloned().collect();
+        let new: Vec<_> = new.into_iter().collect();
+        let said = in_groups(&Native::new(&many(module, function)), &new, 8_000);
+        let answer = |input| said[new.binary_search(input).unwrap()].clone();
+        inputs.iter().map(answer).collect()
+    };
+    let whole = programs.iter().map(|files| {
         let files = files.iter();
         let files = files.map(|(name, source)| format!("file {name}\n{source}\u{1}"));
         files.collect::<String>()
     });
-    let answers = in_groups(&Native::new(BOTH), &inputs.collect::<Vec<_>>(), 5_000);
-    let first = |answer: &str| answer.lines().next().unwrap().to_string();
-    let answers = answers.iter().map(|answer| {
-        let (together, apart) = answer.split_once('\u{3}').unwrap();
-        [first(together), first(apart)]
+    let together = ask("program", "check_program", whole.collect());
+    let sources = programs.iter().flatten().map(|(_, source)| source.clone());
+    let mut outlines = ask("outline", "outline_of", sources.collect()).into_iter();
+    // A file that does not parse is found before any is checked.
+    let inputs = programs.iter().map(|files| {
+        let outlines: Vec<_> = outlines.by_ref().take(files.len()).collect();
+        let mut said = files.iter().zip(&outlines);
+        match said.find(|(_, outline)| outline.starts_with("error ")) {
+            Some(((path, _), error)) => Err(error.replacen(' ', &format!(" {path} "), 1)),
+            None => Ok(driver::with_interfaces(&borrowed(files), &outlines)),
+        }
     });
-    answers.collect()
+    let inputs: Vec<_> = inputs.collect();
+    let checks = inputs.iter().flatten().flatten().cloned();
+    let mut checks = ask("program", "check_program", checks.collect()).into_iter();
+    let files = inputs
+        .iter()
+        .map(|inputs| inputs.as_ref().map_or(0, Vec::len));
+    let results = files.map(|count| checks.by_ref().take(count).collect());
+    let joined = ask("join", "answer", results.collect());
+    let apart = std::iter::zip(inputs, joined);
+    let apart = apart.map(|(inputs, joined)| inputs.err().unwrap_or(joined));
+    let first = |answer: &str| answer.lines().next().unwrap().to_string();
+    let answers = std::iter::zip(&together, apart);
+    answers
+        .map(|(together, apart)| [first(together), first(&apart)])
+        .collect()
 }
 
 /// The code, the file and the text of a mistake, as in `T3001 main 7_u32`.
@@ -735,6 +710,111 @@ fn the_constants_of_all_files_count_together() {
     assert!(rust(&wrong).starts_with("K6104 "));
 }
 
+/// A file gets just what it needs of the others: the names that it imports, those that these
+/// use, and so on through all files. It is the same if two files write a name in two ways.
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host"
+)]
+fn a_file_gets_what_it_needs_of_the_others() {
+    let shelf = "// The first comment.
+module shelf;
+use sizes::{Unit, scale as grow};
+pub use words::cafe\u{301};
+use words::Word;
+
+/// A size.
+pub struct Size { pub wide: Unit, high: Hidden, } // in pixels
+struct Hidden { value: Alias<u8>, }
+type Alias<T> = Option<(T, u32)>;
+enum Kind { Small, Large(u8), }
+pub const MOST: u32 = LEAST + 5;
+const LEAST: u32 = 1;
+pub fn area<T>(take size: Size, inout count: T) -> u32 !{alloc, panic}
+    requires MOST > LEAST;
+{ grow(size.wide, helper()) }
+pub fn named(word: Word) -> u32 !{} { 1 }
+fn helper() -> u32 !{} { 1 }
+";
+    let sizes = "use words::Word;
+pub type Unit = u32;
+pub fn scale(by: Unit, other: u32) -> u32 !{} { by }
+pub fn look(word: Word) -> Unit !{} { 1 }
+";
+    let words = "pub type Word = text;\npub const caf\u{e9}: u32 = 3;\n";
+    let compiler = Compiler::new();
+    let gets = |uses: &str| {
+        let main = format!("{uses}\nfn main() -> u32 !{{}} {{ 1 }}\n");
+        let files = [("shelf", shelf), ("sizes", sizes), ("words", words)];
+        let files: Vec<_> = std::iter::once(("main", main.as_str()))
+            .chain(files)
+            .collect();
+        let input = compiler.inputs(&files).remove(0);
+        let own = format!("part main\n{main}\u{1}\n");
+        input.strip_prefix(&own).unwrap().replace("\u{1}\n", "--\n")
+    };
+    assert_eq!(gets(""), "");
+    assert_eq!(gets("use nowhere::nothing;"), "");
+    assert_eq!(
+        gets("use shelf::nothing;"),
+        "interface shelf\nmodule shelf;\n--\n"
+    );
+    // What a function does is not here, and neither is what only that needs. Its own `T` is no
+    // name for others.
+    assert_eq!(
+        gets("use shelf::{area, helper};"),
+        "interface shelf
+module shelf;
+use sizes::Unit;
+pub struct Size { pub wide: Unit, high: Hidden, }
+struct Hidden { value: Alias<u8>, }
+type Alias<T> = Option<(T, u32)>;
+pub fn area<T>(take size: Size, inout count: T) -> u32 !{alloc, panic} { }
+fn helper() -> u32 !{} { }
+--
+interface sizes
+pub type Unit = u32;
+--
+"
+    );
+    assert_eq!(
+        gets("use shelf::{MOST, named}; use sizes::scale;"),
+        "interface shelf
+module shelf;
+use words::Word;
+pub const MOST: u32 = LEAST + 5;
+const LEAST: u32 = 1;
+pub fn named(word: Word) -> u32 !{} { }
+--
+interface sizes
+pub type Unit = u32;
+pub fn scale(by: Unit, other: u32) -> u32 !{} { }
+--
+interface words
+pub type Word = text;
+--
+"
+    );
+    // The name that shelf passes on, and one that it keeps to itself.
+    assert_eq!(
+        gets("use shelf::{caf\u{e9}, grow};"),
+        "interface shelf
+module shelf;
+use sizes::scale as grow;
+pub use words::caf\u{e9};
+--
+interface sizes
+pub type Unit = u32;
+pub fn scale(by: Unit, other: u32) -> u32 !{} { }
+--
+interface words
+pub const caf\u{e9}: u32 = 3;
+--
+"
+    );
+}
+
 /// An answer is used again until something that it depends on changes.
 #[test]
 #[cfg_attr(
@@ -793,7 +873,7 @@ fn only_what_changed_is_checked_again() {
             "words",
             "a: text, b: text) -> Word !{alloc}",
             "a: text, b: text) -> Word !{alloc, panic}",
-            "main sizes words",
+            "main words",
             "checked",
         ),
         (
@@ -807,7 +887,7 @@ fn only_what_changed_is_checked_again() {
             "words",
             "(word: Word) -> usize",
             "(word: Word, more: u8) -> usize",
-            "main sizes words",
+            "main words",
             "T3001 main length(name)",
         ),
         // A field and a case, which another file builds or takes apart.
@@ -825,12 +905,20 @@ fn only_what_changed_is_checked_again() {
             "main",
             "T3020 main match step {",
         ),
-        // A name that others may use, although nothing in this program does.
+        // A type that the main file does not name. It needs it for one that it names.
+        (
+            "bag",
+            "Box<List<T>>), }",
+            "Box<List<T>>), Gone, }",
+            "bag main",
+            "T3020 bag match list { List::End => 0, List::More(_, rest) => 1 + count(unbox(rest)), }",
+        ),
+        // A function that nothing else in this program names.
         (
             "bag",
             "fn count<T>",
-            "fn count2<T>(n: T) -> u8 { 1 } fn count<T>",
-            "bag main",
+            "pub fn count2<T>(n: T) -> u8 !{} { 1 } fn count<T>",
+            "bag",
             "checked",
         ),
     ];

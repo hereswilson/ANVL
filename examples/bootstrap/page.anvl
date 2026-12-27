@@ -1,5 +1,5 @@
 use lines::piece;
-use string_builder::{StringBuilder, builder_append_owned};
+use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_append_usize, builder_finish};
 
 // Write a text that can get too long for one run: a program can ask for 65,536 pieces of memory.
 // It is made again each time, and only one part of it is kept.
@@ -15,6 +15,17 @@ const ENOUGH: usize = 44000;
 
 pub fn page_from(first: usize) -> Page !{} {
     Page { first: first, count: 0, full: false, silent: false, from: 0, to: 0 }
+}
+
+// The text of a page. If there is more, a last line `next N` says where that starts.
+pub fn page_end(take out: StringBuilder, page: Page) -> text !{alloc, panic} {
+    var shown = take out;
+    if page.full {
+        builder_append(inout shown, "\nnext ");
+        builder_append_usize(inout shown, page.count);
+        builder_append(inout shown, "\n");
+    };
+    builder_finish(take shown)
 }
 
 // Count one more piece, which needs one or two of memory. The result is whether this page shows it.
