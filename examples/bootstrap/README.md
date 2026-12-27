@@ -512,8 +512,8 @@ a failure and the same requests for memory. They cover
 - the compiler, which makes itself again: the same steps, the same code and the same executable
 
 A wrong place in memory gives a wrong answer without an error. While this was written, about
-14,000 random programs went through it and gave the same as in the interpreter: 5,800 from earlier
-tests, 3,100 about arrays and 5,200 about parts of values. Only the last kind had found such a
+17,000 random programs went through it and gave the same as in the interpreter: 5,800 from earlier
+tests, 3,100 about arrays and 8,200 about parts of values. Only the last kind had found such a
 mistake before, in values that are built from their own parts.
 [random_parts.py](../../tools/random_parts.py) makes these programs, and
 [break_checks.py](../../tools/break_checks.py) puts 18 mistakes into the files above, one at a

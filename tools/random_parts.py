@@ -3,8 +3,9 @@
 The compiler in ANVL lets a new value take the place of an old one in memory, also if it is
 built from parts of that one, as in `p = P { a: p.b, n: 1, b: p.a };`. If a part is overwritten
 before it is read, the program gives a wrong answer without an error. These programs build
-records, tuples, cases and arrays from parts of each other, mostly of the value whose place
-they take. They change parts, keep old versions and hand all of that to functions.
+records, tuples, cases, arrays and boxes from parts of each other, mostly of the value whose
+place they take. They change parts, keep old versions, end loops with a value and hand all of
+that to functions.
 
     python tools/random_parts.py --bootstrap target/release/examples/bootstrap --count 500
     python tools/random_parts.py --bootstrap target/release/examples/bootstrap --arrays
@@ -26,10 +27,12 @@ import random_arrays
 
 TYPES = {
     "A": "[u32; 3]", "E": "E", "P": "P", "Q": "Q", "L": "[E; 3]", "G": "[P; 2]",
-    "T": "([u32; 3], E, [u32; 3])", "S": "S", "W": "W", "u": "u32",
+    "T": "([u32; 3], E, [u32; 3])", "S": "S", "N": "[[u32; 3]; 2]", "B": "Box<P>", "W": "W", "u": "u32",
 }
 # How often a value has each of these types.
-KINDS = "AAEEPPPQQLLTTSSGG"
+KINDS = "AAEEPPPQQLLTTSSGGNN"
+# What has an owner is given on or dropped as a whole.
+OWNED = "BW"
 
 HEAD = """struct E { x: u32, y: u32, }
 struct P { a: [u32; 3], n: u32, b: [u32; 3], }
@@ -43,6 +46,8 @@ fn seeP(p: P) -> u32 !{panic} { mix(mix(mix(13, seeA(p.a)), p.n), seeA(p.b)) }
 fn seeQ(q: Q) -> u32 !{panic} { mix(mix(mix(mix(17, u32(q.n)), seeP(q.p)), seeE(q.e)), seeP(q.r)) }
 fn seeL(l: [E; 3]) -> u32 !{panic} { mix(mix(mix(19, seeE(l[0])), seeE(l[1])), seeE(l[2])) }
 fn seeG(g: [P; 2]) -> u32 !{panic} { mix(mix(47, seeP(g[0])), seeP(g[1])) }
+fn seeN(n: [[u32; 3]; 2]) -> u32 !{panic} { mix(mix(59, seeA(n[0])), seeA(n[1])) }
+fn seeB(b: Box<P>) -> u32 !{panic} { mix(61, seeP(unbox(b))) }
 fn seeT(t: ([u32; 3], E, [u32; 3])) -> u32 !{panic} {
     match t { (a, e, b) => mix(mix(mix(23, seeA(a)), seeE(e)), seeA(b)), }
 }
@@ -102,8 +107,10 @@ class Program:
                 go(path + step, part)
             if here == "L":
                 go(f"{path}[{self.index(3)}]", "E")
-            if here == "G":
-                go(f"{path}[{self.index(2)}]", "P")
+            if here in "GN":
+                go(f"{path}[{self.index(2)}]", "P" if here == "G" else "A")
+            if here == "B":
+                go(f"unbox({path})", "P")
 
         for variable in scope:
             if variable.kind not in "uW" and (not only or variable.name in only):
@@ -125,7 +132,8 @@ class Program:
     def value(self, scope, kind, like=None, depth=0):
         """A value of this type, mostly from parts of the variables in `like`."""
         some = like if like and self.chance(0.75) else None
-        places = self.places(scope, kind, some) or self.places(scope, kind)
+        # Another name for a box would take it away.
+        places = [] if kind == "B" else self.places(scope, kind, some) or self.places(scope, kind)
         if places and (depth > 2 or self.chance(0.62 if depth else 0.2)):
             return self.random.choice(places)
 
@@ -147,8 +155,10 @@ class Program:
         if kind == "Q":
             number = self.random.randrange(200)
             return f"Q {{ n: {number}, p: {part('P')}, e: {part('E')}, r: {part('P')} }}"
-        if kind in "LG":
-            inner, count = ("E", 3) if kind == "L" else ("P", 2)
+        if kind == "B":
+            return f"box({part('P')})"
+        if kind in "LGN":
+            inner, count = {"L": ("E", 3), "G": ("P", 2), "N": ("A", 2)}[kind]
             if self.chance(0.2):
                 return f"[{part(inner)}; {count}]"
             return f"[{', '.join(part(inner) for _ in range(count))}]"
@@ -203,6 +213,7 @@ class Program:
                 "P": [(".a", "A"), (".b", "A"), (".n", "u")], "Q": [(".p", "P"), (".r", "P"), (".e", "E")],
                 "L": [(f"[{self.index(3)}]", "E")], "G": [(f"[{self.index(2)}]", "P")],
                 "A": [(f"[{self.index(3)}]", "u")], "E": [(".x", "u"), (".y", "u")],
+                "N": [(f"[{self.index(2)}]", "A")],
             }.get(kind)
             if not steps:
                 break
@@ -253,18 +264,21 @@ class Program:
     def statement(self, scope, depth):
         choice = self.random.random()
         mutable = [variable for variable in scope if variable.mutable and variable.kind not in "uW"]
+        parts = [variable for variable in mutable if variable.kind not in OWNED]
         texts = [variable.name for variable in scope if variable.kind == "W" and variable.mutable]
         if texts and choice < 0.12:
             return [self.texts_again(self.random.choice(texts))]
         if mutable and choice < 0.42:
             variable = self.random.choice(mutable)
             return [f"{variable.name} = {self.value(scope, variable.kind, [variable.name])};"]
-        if mutable and choice < 0.62:
-            variable, path, kind = self.target(mutable)
+        if parts and choice < 0.62:
+            variable, path, kind = self.target(parts)
             new = self.number(scope) if kind == "u" else self.value(scope, kind, [variable.name])
             return [f"{path} = {new};"]
         if choice < 0.72:
-            kind = self.random.choice(KINDS)
+            kind = self.random.choice(KINDS + "B")
+            if depth < 2 and kind not in OWNED and self.chance(0.25):
+                return self.ends_with_value(scope, kind, depth)
             return self.declare(scope, kind, self.value(scope, kind))
         if choice < 0.84:
             return self.call(scope) or [self.see(self.random.choice(scope))]
@@ -281,6 +295,20 @@ class Program:
             return [test, *body, *(["} else {", *other] if other else []), "};"]
         return [self.see(self.random.choice(scope))]
 
+    def ends_with_value(self, scope, kind, depth):
+        """A loop that changes something until it gives a value."""
+        count, name = self.name("n"), self.name("v")
+        inner = [*scope, Variable(count, "u", False)]
+        early = self.value(inner, kind)
+        body = self.block(inner, depth + 1, self.random.randrange(1, 4))
+        lines = [
+            f"var {count} = 0_u32;", f"var {name} = loop {{", f"    {count} = {count} + 1;",
+            f"    if acc % 3 == 0 {{ break {early}; }};", *body,
+            f"    if {count} > 3 {{ break {self.value(scope, kind)}; }};", "};",
+        ]
+        scope.append(Variable(name, kind, True))
+        return lines
+
     def block(self, scope, depth, count):
         return ["    " + line for _ in range(count) for line in self.statement(scope, depth)]
 
@@ -288,8 +316,8 @@ class Program:
         """One that changes something also changes `acc`. Another one gives a value."""
         parameters, scope, heads = [], [], []
         for _ in range(self.random.randrange(1, 4)):
-            kind = self.random.choice(KINDS + "uW")
-            mode = "inout " if kind == "W" or kind != "u" and self.chance(0.5) else ""
+            kind = self.random.choice(KINDS + "uWB")
+            mode = "inout " if kind in OWNED or kind != "u" and self.chance(0.5) else ""
             name = self.name("a")
             parameters.append((mode, kind))
             scope.append(Variable(name, kind, bool(mode)))
@@ -315,7 +343,7 @@ class Program:
         for _ in range(self.random.randrange(4, 9)):
             self.function()
         seed, scope, body = Variable("seed", "u", False), [], ["    var acc = seed;"]
-        for kind in self.random.sample("AEPQLTSGW", 6) + ["P", "S"]:
+        for kind in self.random.sample("AEPQLTSGWNB", 7) + ["P", "S"]:
             name = self.name("v")
             value = "newW(seed)" if kind == "W" else self.value([*scope, seed], kind)
             body.append(f"    var {name} = {value};")
