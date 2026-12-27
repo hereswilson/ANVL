@@ -75,11 +75,16 @@ pub(super) fn compile(main: &[u8], modules: &[ModuleSource]) -> Compilation<()> 
     .unwrap()
 }
 
-/// Do this for each item, with a few threads. The results keep the order.
+/// Do this for each item, with a few threads that have as much stack as the program `anvl`. The
+/// results keep the order.
 pub(super) fn each<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
     std::thread::scope(|scope| {
         let parts = items.chunks(items.len().div_ceil(8));
-        let runs = parts.map(|part| scope.spawn(|| part.iter().map(&work).collect::<Vec<_>>()));
+        let runs = parts.map(|part| {
+            let run = || part.iter().map(&work).collect::<Vec<_>>();
+            let thread = std::thread::Builder::new().stack_size(8 << 20);
+            thread.spawn_scoped(scope, run).unwrap()
+        });
         let runs: Vec<_> = runs.collect();
         let results = runs.into_iter().flat_map(|run| run.join().unwrap());
         results.collect()
