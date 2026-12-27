@@ -115,7 +115,7 @@ every list and finds the declaration behind each imported name.
 run="target/release/anvl run"
 shared="--module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
 declare="$run examples/bootstrap/declare.anvl $shared --module parser=examples/bootstrap/parser.anvl --module nfc=examples/bootstrap/nfc.anvl --input"
-resolve="$run examples/bootstrap/resolve.anvl $shared --module lines=examples/bootstrap/lines.anvl --module map=library/map.anvl --module vec=library/vec.anvl --input"
+resolve="$run examples/bootstrap/resolve.anvl $shared --module lines=examples/bootstrap/lines.anvl --module map=library/map.anvl --input"
 {
   echo "file app main"; $declare examples/basics/modules/01_shapes.anvl
   echo "file app shapes"; $declare examples/basics/modules/shapes.anvl
@@ -392,15 +392,16 @@ gets back what it lent.
 
 A generic function is lowered once for each list of types that it is called with, with the
 file that declares it. Another file asks for it with a line such as
-`want map::map_put<text,~resolve::Import>`. The function never looks into a value of these
+`want map::map_put<text,~main::Order>`. The function never looks into a value of these
 types. So it does not matter that its file cannot see them. The `~` says that one is owned.
 
 What the Rust compiler cannot build yet is refused here too, with the same place: an array of
 texts, a text in a pattern, or `inout` for a field.
 
 The tables have room for programs that a person writes: 256 parameters, 64 type parameters,
-2,048 variables that own something, a table of 12,000 numbers, and a text or 1,000 functions
-as long as an input can be. If something does not fit, the compiler stops and says what.
+2,048 variables that own something and a table of 12,000 numbers. A text can be as long as an
+input, and a file can have as many functions, types and imports as fit into one. If something
+does not fit, the compiler stops and says what.
 
 The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 60
 programs and the exact steps of seven functions, worked out by hand, and the results of six
@@ -494,7 +495,7 @@ times as much as with the steps as they are written, and the code is the same. T
 adds up how many steps the functions have, so there can be any number of functions. What all
 types of a program hold has to fit into one input.
 
-The compiler has 56 files with 18,800 lines, which become 1,003 functions with 99,900 lines of
+The compiler has 55 files with 18,700 lines, which become 961 functions with 97,500 lines of
 code. Clang takes half a second for that, or five with optimization. A round starts 217
 processes, eight at a time. On the development laptop, it takes 9 seconds on Windows and 0.9 on
 Linux, because a process starts so slowly on Windows (item 56 of

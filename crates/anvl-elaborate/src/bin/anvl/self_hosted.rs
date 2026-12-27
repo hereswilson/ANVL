@@ -41,7 +41,7 @@ const OWN: &[(&str, &str)] = sources!("examples/bootstrap":
     "parser" "patterns" "program" "read_steps" "resolve" "shapes" "start" "steps" "storage"
     "tables" "types" "unready" "wholes" "written"
 );
-const LIBRARY: &[(&str, &str)] = sources!("library": "map" "string_builder" "vec");
+const LIBRARY: &[(&str, &str)] = sources!("library": "map" "string_builder");
 
 /// A file of the program that is built.
 struct Source<'a> {

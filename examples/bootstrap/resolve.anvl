@@ -1,8 +1,7 @@
 use lexer::at;
-use lines::piece;
-use map::{Map, map_copy_text, map_first, map_get, map_new, map_put, map_remove, map_text_order, map_usize_order};
-use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
-use vec::{Vec, vec_new, vec_pop, vec_push};
+use lines::{add_sorted, begins, line_end, number_at, piece, word_end};
+use map::{Map, map_first, map_new, map_put, map_text_order};
+use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_finish, builder_new};
 
 // Connect the imports of several files to the declarations they name. For
 // each file, in any order, the input has the line `file PACKAGE PATH`, then
@@ -18,329 +17,310 @@ use vec::{Vec, vec_new, vec_pop, vec_push};
 // contain spaces here, and module paths.
 fn main(facts: text) -> text !{alloc, panic} { resolved(facts, "") }
 
+// A file has its package and its path at these places in the facts.
+struct File { package: usize, path: usize, }
+
+type Files = [File; 1024];
+
+// A name that a file declares or imports, or the name of a case. `name` says where it is in the
+// facts, and `line` where the line about it starts. If a file imports a name more than once, the
+// first two of these lines count, and `second` is the other one. Otherwise, that is 0.
+//
+// An import leads to a declaration, by its place in this table. While others are on the way there,
+// `back` is the import that led to this one.
+struct Name { owner: u32, name: u32, line: u32, second: u32, leads: u32, back: u32, }
+
+type Names = [Name; 16384];
+
+// The place of each name in that table plus one, at a place that depends on its characters.
+type Slots = [u32; 32768];
+
+// The owner of a declaration is its file. The imports of a file have a number of their own, and so
+// have the cases of each enum.
+const IMPORTS: u32 = 100000;
+const CASES: u32 = 200000;
+
+const NONE: u32 = 4294967295;
+const WAITING: u32 = 4294967294;
+const FOLLOWED: u32 = 4294967293;
+const NOWHERE: u32 = 4294967292;
+
 // With a name as `PACKAGE PATH NAME`, the result has only the line for that one, if it is there. In a
 // large program, all of them take much memory.
 pub fn resolved(facts: text, only: text) -> text !{alloc, panic} {
-    var homes: Map<text, text> = map_new();
-    var names: Map<text, Name> = map_new();
-    var imports: Map<Import, ()> = map_new();
-    var reports: Map<Report, ()> = map_new();
-    var variants: Map<text, ()> = map_new();
-    var package = "";
-    var path = "";
-    var kept = false;
-    var pos = 0_usize;
-    while at(facts, pos) != '\u{0}' {
+    var files = [File { package: 0, path: 0 }; 1024];
+    var count = 0_u32;
+    var names = [Name { owner: 0, name: 0, line: 0, second: 0, leads: NONE, back: NONE }; 16384];
+    var slots = [0_u32; 32768];
+    var known = 0_u32;
+    var reports: Map<text, text> = map_new();
+    // The enum whose cases come next. Those of one that is dropped are not checked.
+    var cases = NONE;
+    var line = 0_usize;
+    while at(facts, line) != '\u{0}' {
         // The command line prints a blank line after each file's facts.
-        if at(facts, pos) == '\n' { pos = pos + 1_usize; continue; };
-        let kind = word(facts, inout pos, ' ');
-        if kind == "file" {
-            package = word(facts, inout pos, ' ');
-            path = word(facts, inout pos, '\n');
-            let home = join(package, path);
-            match map_get(homes, home, map_text_order, map_copy_text) {
-                Option::None => {},
-                Option::Some(_) => { return text::concat("duplicate ", home); },
-            };
-            map_put(inout homes, text::clone(home), text::clone(home), map_text_order);
-            // A path alone selects its module only if one package has it.
-            let chosen = match map_get(homes, path, map_text_order, map_copy_text) {
-                Option::None => take home,
-                Option::Some(_) => "",
-            };
-            map_put(inout homes, text::clone(path), take chosen, map_text_order);
-        } else if kind == "error" {
-            return text::concat("rejected ", join(package, path));
-        } else if kind == "module" {
-            let declared = word(facts, inout pos, ' ');
-            let place = span(facts, inout pos);
-            if declared != path { report(inout reports, "N2004", package, path, place); };
-        } else if kind == "use" {
-            let source = word(facts, inout pos, ' ');
-            let name = word(facts, inout pos, ' ');
-            let local = word(facts, inout pos, ' ');
-            let public = word(facts, inout pos, ' ') == "pub";
-            let found = Import {
-                package: text::clone(package), path: text::clone(path), local: take local,
-                source: take source, name: take name, public: public, place: span(facts, inout pos),
-            };
-            map_put(inout imports, take found, (), import_order);
-        } else if kind == "variant" {
-            let name = word(facts, inout pos, ' ');
-            let place = span(facts, inout pos);
-            if kept {
-                match map_get(variants, name, map_text_order, copy_unit) {
-                    Option::None => { map_put(inout variants, take name, (), map_text_order); },
-                    Option::Some(_) => { report(inout reports, "N2002", package, path, place); },
+        if at(facts, line) == '\n' { line = line + 1; continue; };
+        let first = word_end(facts, line) + 1;
+        if begins(facts, line, "file ") {
+            let new = File { package: first, path: word_end(facts, first) + 1 };
+            for i in 0..count {
+                let other = files[usize(i)];
+                if same(facts, other.package, new.package) && same(facts, other.path, new.path) {
+                    return text::concat("duplicate ", file_name(facts, new));
                 };
+            };
+            files[usize(count)] = new;
+            count = count + 1;
+        } else if begins(facts, line, "error ") {
+            return text::concat("rejected ", file_name(facts, files[usize(count - 1)]));
+        } else if begins(facts, line, "module ") {
+            let file = files[usize(count - 1)];
+            if !same(facts, first, file.path) { report(inout reports, facts, "N2004", file, line); };
+        } else if begins(facts, line, "use ") {
+            let local = word_end(facts, word_end(facts, first) + 1) + 1;
+            let slot = slot_of(facts, names, slots, count - 1 + IMPORTS, local);
+            if slots[slot] == 0 {
+                enter(inout names, inout slots, inout known, slot, count - 1 + IMPORTS, local, line);
+            } else {
+                let one = usize(slots[slot] - 1);
+                let before = usize(names[one].line);
+                let second = usize(names[one].second);
+                if comes_first(facts, line, before) {
+                    names[one].line = u32(line);
+                    names[one].second = u32(before);
+                } else if second == 0 || comes_first(facts, line, second) { names[one].second = u32(line); };
             };
         } else {
-            let key = join(join(package, path), word(facts, inout pos, ' '));
-            let public = word(facts, inout pos, ' ') == "pub";
-            word(facts, inout pos, ' ');
-            let place = span(facts, inout pos);
-            variants = map_new();
-            // The first declaration keeps the name. Variants of a dropped enum are not checked.
-            match map_get(names, key, map_text_order, copy_name) {
-                Option::None => {
-                    let name = Name { target: text::clone(key), own: true, public: public, open: public, place: place };
-                    map_put(inout names, take key, take name, map_text_order);
-                    kept = true;
-                },
-                Option::Some(_) => {
-                    report(inout reports, "N2002", package, path, place);
-                    kept = false;
-                },
+            let is_case = begins(facts, line, "variant ");
+            if !is_case || cases != NONE {
+                let owner = if is_case { cases + CASES } else { count - 1 };
+                let slot = slot_of(facts, names, slots, owner, first);
+                // The first declaration keeps the name.
+                let taken = slots[slot] != 0;
+                if taken { report(inout reports, facts, "N2002", files[usize(count - 1)], line); }
+                else { enter(inout names, inout slots, inout known, slot, owner, first, line); };
+                if !is_case { cases = if taken { NONE } else { known - 1 }; };
             };
         };
+        line = line_end(facts, line) + 1;
     };
-    let waiting = unique(take imports, take homes, inout names, inout reports);
-    settle(take waiting, inout names, inout reports);
-    print(take names, take reports, only)
+    // Drop imports whose local name another import or a declaration also uses.
+    for i in 0..known {
+        let one = names[usize(i)];
+        if one.owner < IMPORTS || one.owner >= CASES { continue; };
+        let own = one.owner - IMPORTS;
+        if one.second != 0 { report(inout reports, facts, "N2003", files[usize(own)], usize(one.second)); };
+        let declared = slots[slot_of(facts, names, slots, own, usize(one.name))];
+        if declared != 0 {
+            report(inout reports, facts, "N2002", files[usize(own)], usize(names[usize(declared - 1)].line));
+        } else if one.second == 0 && one.leads == WAITING {
+            follow(facts, files, count, slots, i, inout names, inout reports);
+        };
+    };
+    var out = builder_new();
+    show(inout out, take reports);
+    var shown: Map<text, text> = map_new();
+    for i in 0..known {
+        let one = names[usize(i)];
+        if one.owner >= CASES || one.leads >= NOWHERE { continue; };
+        let file = files[usize(one.owner % IMPORTS)];
+        if only != "" && !is_called(facts, file, one, only) { continue; };
+        let declared = names[usize(one.leads)];
+        let name = full_name(facts, file, one);
+        var said = text::concat("name ", name);
+        said = text::concat(said, if is_public(facts, one) { " pub " } else { " priv " });
+        said = text::concat(said, full_name(facts, files[usize(declared.owner)], declared));
+        map_put(inout shown, take name, text::concat(said, "\n"), map_text_order);
+    };
+    show(inout out, take shown);
+    builder_finish(take out)
 }
 
-struct Span { start: usize, end: usize, }
-
-// `own` marks a declaration and `public` lets other modules see the name.
-// `open` says the declaration behind it is public, which a re-export needs.
-struct Name { target: text, own: bool, public: bool, open: bool, place: Span, }
-
-struct Import { package: text, path: text, local: text, source: text, name: text, public: bool, place: Span, }
-
-struct Report { path: text, place: Span, code: text, package: text, }
-
-// An import to bind at `key` once `target` is known. No name starts with a
-// space, so a target whose module was not found never matches.
-struct Waiting { package: text, path: text, key: text, target: text, inside: bool, public: bool, place: Span, }
-
-fn copy_unit(x: ()) -> () !{alloc, panic} { x }
-
-fn copy_name(n: Name) -> Name !{alloc, panic} {
-    Name { target: text::clone(n.target), own: n.own, public: n.public, open: n.open, place: n.place }
-}
-
-fn join(a: text, b: text) -> text !{alloc} { text::concat(text::concat(a, " "), b) }
-
-fn word(src: text, inout pos: usize, stop: char) -> text !{alloc, panic} {
-    let start = pos;
+// The lines in the order of their keys.
+fn show(inout out: StringBuilder, take lines: Map<text, text>) !{alloc, panic} {
+    var left = take lines;
     loop {
-        let c = at(src, pos);
-        pos = pos + 1_usize;
-        if c == stop { return piece(src, start, pos - 1); };
-        if c == ' ' || c == '\n' || c == '\u{0}' { panic("malformed fact"); };
-    }
-}
-
-fn number(src: text, inout pos: usize, stop: char) -> usize !{panic} {
-    var value = 0_usize;
-    loop {
-        let c = at(src, pos);
-        pos = pos + 1_usize;
-        if c == stop { return value; };
-        if c < '0' || c > '9' { panic("malformed fact"); };
-        value = value * 10_usize + usize(u32(c) - u32('0'));
-    }
-}
-
-fn span(src: text, inout pos: usize) -> Span !{panic} {
-    let start = number(src, inout pos, ' ');
-    Span { start: start, end: number(src, inout pos, '\n') }
-}
-
-fn import_order(a: Import, b: Import) -> i64 !{panic} {
-    let package = map_text_order(a.package, b.package);
-    if package != 0_i64 { return package; };
-    let path = map_text_order(a.path, b.path);
-    if path != 0_i64 { return path; };
-    let local = map_text_order(a.local, b.local);
-    if local != 0_i64 { return local; };
-    let source = map_text_order(a.source, b.source);
-    if source != 0_i64 { return source; };
-    let name = map_text_order(a.name, b.name);
-    if name != 0_i64 { return name; };
-    map_usize_order(a.place.start, b.place.start)
-}
-
-fn report_order(a: Report, b: Report) -> i64 !{panic} {
-    let path = map_text_order(a.path, b.path);
-    if path != 0_i64 { return path; };
-    let start = map_usize_order(a.place.start, b.place.start);
-    if start != 0_i64 { return start; };
-    let code = map_text_order(a.code, b.code);
-    if code != 0_i64 { return code; };
-    let end = map_usize_order(a.place.end, b.place.end);
-    if end != 0_i64 { return end; };
-    map_text_order(a.package, b.package)
-}
-
-fn report(inout all: Map<Report, ()>, code: text, package: text, path: text, place: Span) !{alloc, panic} {
-    let one = Report { path: text::clone(path), place: place, code: text::clone(code), package: text::clone(package) };
-    map_put(inout all, take one, (), report_order);
-}
-
-// Drop imports whose local name another import or a declaration also uses.
-// Sorted order puts imports of one local name next to each other.
-fn unique(
-    take sorted: Map<Import, ()>, take homes: Map<text, text>,
-    inout names: Map<text, Name>, inout reports: Map<Report, ()>
-) -> Vec<Waiting> !{alloc, panic} {
-    var imports = take sorted;
-    var modules = take homes;
-    var waiting: Vec<Waiting> = vec_new();
-    var last = "";
-    var count = 0_usize;
-    var queued = false;
-    loop {
-        match map_first(inout imports) {
-            Option::None => { return take waiting; },
-            Option::Some((one, _)) => {
-                let home = join(one.package, one.path);
-                let key = join(home, one.local);
-                if key == last {
-                    count = count + 1_usize;
-                    if count == 2_usize {
-                        report(inout reports, "N2003", one.package, one.path, one.place);
-                        if queued { vec_pop(inout waiting); };
-                    };
-                } else {
-                    count = 1_usize;
-                    match map_get(names, key, map_text_order, copy_name) {
-                        Option::Some(name) => {
-                            queued = false;
-                            report(inout reports, "N2002", one.package, one.path, name.place);
-                        },
-                        Option::None => {
-                            queued = true;
-                            let target = module_of(inout modules, one.package, one.source);
-                            vec_push(inout waiting, Waiting {
-                                package: text::clone(one.package), path: text::clone(one.path),
-                                key: text::clone(key), target: join(target, one.name),
-                                inside: target == home, public: one.public, place: one.place,
-                            });
-                        },
-                    };
-                    last = take key;
-                };
-            },
+        match map_first(inout left) {
+            Option::None => { return; },
+            Option::Some((_, line)) => { builder_append_owned(inout out, take line); },
         };
     }
+}
+
+// ---- Names ----
+
+fn is_end(c: char) -> bool !{} { c == ' ' || c == '\n' || c == '\u{0}' }
+
+// Whether the same word starts at both places.
+fn same(facts: text, a: usize, b: usize) -> bool !{panic} { word_order(facts, a, b) == 0 }
+
+fn word_order(facts: text, a: usize, b: usize) -> i32 !{panic} {
+    var i = 0_usize;
+    loop {
+        let x = at(facts, a + i);
+        let y = at(facts, b + i);
+        if is_end(x) { return if is_end(y) { 0 } else { -1 }; };
+        if is_end(y) || x > y { return 1; };
+        if x < y { return -1; };
+        i = i + 1;
+    }
+}
+
+// Whether the import in one line comes before that in another, by its module, its name and its place.
+fn comes_first(facts: text, a: usize, b: usize) -> bool !{panic} {
+    let modules = word_order(facts, a + 4, b + 4);
+    if modules != 0 { return modules < 0; };
+    let names = word_order(facts, word_end(facts, a + 4) + 1, word_end(facts, b + 4) + 1);
+    if names != 0 { return names < 0; };
+    number_at(facts, place_in(facts, a)) < number_at(facts, place_in(facts, b))
+}
+
+// The slot of a name of this owner. If it is new, this is the free slot where it belongs.
+fn slot_of(facts: text, names: Names, slots: Slots, owner: u32, name: usize) -> usize !{panic} {
+    var hash = 2166136261_u32 ^ owner;
+    var i = name;
+    while !is_end(at(facts, i)) {
+        hash = u32::wrapping_from(u64(hash ^ u32(at(facts, i))) * 16777619);
+        i = i + 1;
+    };
+    var slot = usize(hash % 32768);
+    while slots[slot] != 0 {
+        let other = names[usize(slots[slot] - 1)];
+        if other.owner == owner && same(facts, usize(other.name), name) { return slot; };
+        slot = (slot + 1) % 32768;
+    };
+    slot
+}
+
+fn enter(
+    inout names: Names, inout slots: Slots, inout known: u32, slot: usize, owner: u32, name: usize, line: usize
+) !{panic} {
+    if known == 16384 { panic("there are too many names"); };
+    // A declaration leads to itself.
+    let leads = if owner >= IMPORTS && owner < CASES { WAITING } else { known };
+    names[usize(known)] = Name { owner: owner, name: u32(name), line: u32(line), second: 0, leads: leads, back: NONE };
+    known = known + 1;
+    slots[slot] = known;
+}
+
+// In the lines about declarations and about imports, `pub` or `priv` follows the name.
+fn is_public(facts: text, one: Name) -> bool !{panic} { begins(facts, word_end(facts, usize(one.name)), " pub ") }
+
+fn file_name(facts: text, file: File) -> text !{alloc, panic} {
+    piece(facts, file.package, word_end(facts, file.path))
+}
+
+fn full_name(facts: text, file: File, one: Name) -> text !{alloc, panic} {
+    let name = piece(facts, usize(one.name), word_end(facts, usize(one.name)));
+    text::concat(text::concat(file_name(facts, file), " "), name)
+}
+
+// Whether the full name is this one.
+fn is_called(facts: text, file: File, one: Name, full: text) -> bool !{panic} {
+    var i = 0_usize;
+    for part in 0..3_u8 {
+        var from = match part { 0 => file.package, 1 => file.path, _ => usize(one.name), };
+        while !is_end(at(facts, from)) {
+            if at(facts, from) != at(full, i) { return false; };
+            from = from + 1;
+            i = i + 1;
+        };
+        if at(full, i) != (if part == 2 { '\u{0}' } else { ' ' }) { return false; };
+        i = i + 1;
+    };
+    true
+}
+
+// ---- Imports ----
+
+// Bind an import to the declaration behind its target. That can be another import, so go on until
+// something is known. Then each one on the way gets what the one behind it leads to. None is
+// followed twice. A name that is not there or a circle leads nowhere.
+fn follow(
+    facts: text, files: Files, count: u32, slots: Slots, first: u32, inout names: Names, inout reports: Map<text, text>
+) !{alloc, panic} {
+    var last = NONE;
+    var next = first;
+    while next != NONE && names[usize(next)].leads == WAITING {
+        names[usize(next)].leads = FOLLOWED;
+        names[usize(next)].back = last;
+        last = next;
+        next = target_of(facts, files, count, slots, names, next);
+    };
+    if next != NONE && names[usize(next)].leads >= NOWHERE { next = NONE; };
+    while last != NONE {
+        let one = names[usize(last)];
+        let file = one.owner - IMPORTS;
+        var code = "N2001";
+        var leads = NOWHERE;
+        if next != NONE {
+            let target = names[usize(next)];
+            let own = target.owner < IMPORTS;
+            let inside = target.owner % IMPORTS == file;
+            let public = is_public(facts, one);
+            // The declaration behind it is public, which a re-export needs.
+            let open = is_public(facts, names[usize(target.leads)]);
+            if (inside || is_public(facts, target)) && (!public || open) { leads = target.leads; }
+            else if own || (public && !open) { code = "N2005"; };
+        };
+        names[usize(last)].leads = leads;
+        if leads == NOWHERE { report(inout reports, facts, take code, files[usize(file)], usize(one.line)); };
+        next = if leads == NOWHERE { NONE } else { last };
+        last = one.back;
+    };
+}
+
+// What an import names, in `use MODULE NAME ...`. Of an import that is there twice, nothing is known.
+fn target_of(facts: text, files: Files, count: u32, slots: Slots, names: Names, one: u32) -> u32 !{panic} {
+    let import = names[usize(one)];
+    let path = usize(import.line) + 4;
+    let name = word_end(facts, path) + 1;
+    let home = home_of(facts, files, count, files[usize(import.owner - IMPORTS)], path);
+    if home == NONE { return NONE; };
+    let declared = slots[slot_of(facts, names, slots, home, name)];
+    if declared != 0 { return declared - 1; };
+    let passed = slots[slot_of(facts, names, slots, home + IMPORTS, name)];
+    if passed == 0 || names[usize(passed - 1)].second != 0 { NONE } else { passed - 1 }
 }
 
 // The importing package's own module comes first. Another package's module
 // is used only when no other package has one with that path.
-fn module_of(inout homes: Map<text, text>, package: text, path: text) -> text !{alloc, panic} {
-    match map_get(homes, join(package, path), map_text_order, map_copy_text) {
-        Option::Some(home) => take home,
-        Option::None => match map_get(homes, path, map_text_order, map_copy_text) {
-            Option::Some(home) => take home,
-            Option::None => "",
-        },
-    }
-}
-
-// Bind each import to the declaration behind its target. An import whose
-// target is not known yet waits under that name until it is bound, so no
-// import is visited more than twice. Whatever still waits at the end leads to
-// a missing name or a cycle.
-fn settle(
-    take first: Vec<Waiting>, inout names: Map<text, Name>, inout reports: Map<Report, ()>
-) !{alloc, panic} {
-    var ready = take first;
-    var blocked: Map<text, Vec<Waiting>> = map_new();
-    loop {
-        match vec_pop(inout ready) {
-            Option::Some(one) => {
-                match map_get(names, one.target, map_text_order, copy_name) {
-                    Option::None => {
-                        let target = text::clone(one.target);
-                        var queue = match map_remove(inout blocked, target, map_text_order) {
-                            Option::Some(others) => take others,
-                            Option::None => vec_new(),
-                        };
-                        vec_push(inout queue, take one);
-                        map_put(inout blocked, take target, take queue, map_text_order);
-                    },
-                    Option::Some(name) => {
-                        if (one.inside || name.public) && (!one.public || name.open) {
-                            let bound = Name {
-                                target: text::clone(name.target), own: false,
-                                public: one.public, open: name.open, place: one.place,
-                            };
-                            map_put(inout names, text::clone(one.key), take bound, map_text_order);
-                            match map_remove(inout blocked, one.key, map_text_order) {
-                                Option::Some(freed) => { vec_append(inout ready, take freed); },
-                                Option::None => {},
-                            };
-                        } else {
-                            let private = name.own || one.public && !name.open;
-                            let code = if private { "N2005" } else { "N2001" };
-                            report(inout reports, code, one.package, one.path, one.place);
-                        };
-                    },
-                };
-            },
-            Option::None => match map_first(inout blocked) {
-                Option::None => { return; },
-                Option::Some((_, queue)) => { missing(take queue, inout reports); },
-            },
-        };
-    }
-}
-
-fn vec_append(inout v: Vec<Waiting>, take more: Vec<Waiting>) !{alloc, panic} {
-    var left = take more;
-    loop {
-        match vec_pop(inout left) {
-            Option::None => { return; },
-            Option::Some(one) => { vec_push(inout v, take one); },
-        };
-    }
-}
-
-fn missing(take queue: Vec<Waiting>, inout reports: Map<Report, ()>) !{alloc, panic} {
-    var left = take queue;
-    loop {
-        match vec_pop(inout left) {
-            Option::None => { return; },
-            Option::Some(one) => { report(inout reports, "N2001", one.package, one.path, one.place); },
-        };
-    }
-}
-
-fn print(take settled: Map<text, Name>, take found: Map<Report, ()>, only: text) -> text !{alloc, panic} {
-    var names = take settled;
-    var reports = take found;
-    var out = builder_new();
-    loop {
-        match map_first(inout reports) {
-            Option::None => { break; },
-            Option::Some((one, _)) => {
-                let place = join(builder_decimal(u64(one.place.start)), builder_decimal(u64(one.place.end)));
-                line(inout out, join(one.code, one.package), join(one.path, place));
-            },
+fn home_of(facts: text, files: Files, count: u32, own: File, path: usize) -> u32 !{panic} {
+    var found = NONE;
+    var others = 0_u32;
+    for i in 0..count {
+        if same(facts, files[usize(i)].path, path) {
+            if same(facts, files[usize(i)].package, own.package) { return i; };
+            found = i;
+            others = others + 1;
         };
     };
-    if only != "" {
-        match map_get(names, only, map_text_order, copy_name) {
-            Option::None => {},
-            Option::Some(name) => { name_line(inout out, only, name); },
-        };
-        return builder_finish(take out);
+    if others == 1 { found } else { NONE }
+}
+
+// ---- Mistakes ----
+
+// Where the last two words of a line start, which are the bytes that it is about.
+fn place_in(facts: text, line: usize) -> usize !{panic} {
+    var i = line_end(facts, line);
+    for _ in 0..2 {
+        i = i - 1;
+        while at(facts, i) != ' ' { i = i - 1; };
     };
-    loop {
-        match map_first(inout names) {
-            Option::None => { return builder_finish(take out); },
-            Option::Some((key, name)) => { name_line(inout out, key, name); },
-        };
-    }
+    i + 1
 }
 
-fn name_line(inout out: StringBuilder, key: text, name: Name) !{alloc, panic} {
-    let access = if name.public { "pub" } else { "priv" };
-    line(inout out, join("name", key), join(access, name.target));
-}
-
-fn line(inout out: StringBuilder, left: text, right: text) !{alloc, panic} {
-    builder_append_owned(inout out, join(left, right));
-    builder_append_owned(inout out, "\n");
+// What is wrong with the name in a line. The order is by path, start, code, end and package.
+fn report(inout all: Map<text, text>, facts: text, code: text, file: File, line: usize) !{alloc, panic} {
+    let place = place_in(facts, line);
+    var order = builder_new();
+    builder_append_owned(inout order, piece(facts, file.path, word_end(facts, file.path)));
+    builder_append(inout order, " ");
+    add_sorted(inout order, number_at(facts, place));
+    builder_append(inout order, code);
+    add_sorted(inout order, number_at(facts, word_end(facts, place) + 1));
+    builder_append_owned(inout order, piece(facts, file.package, word_end(facts, file.package)));
+    var said = text::concat(text::concat(code, " "), file_name(facts, file));
+    said = text::concat(text::concat(said, " "), piece(facts, place, line_end(facts, line) + 1));
+    map_put(inout all, builder_finish(take order), take said, map_text_order);
 }

@@ -50,7 +50,7 @@ impl Resolver {
         };
         Self {
             declare: compile(DECLARE, &[LEXER, PARSER, NFC, BUILDER]),
-            resolve: compile(RESOLVE, &[LEXER, LINES, MAP, VEC, BUILDER]),
+            resolve: compile(RESOLVE, &[LEXER, LINES, MAP, BUILDER]),
         }
     }
 
@@ -886,7 +886,7 @@ fn a_long_import_chain_is_not_rescanned() {
         assert_eq!(split(&output), (Vec::new(), names));
         costs.transitions
     });
-    // Twice the imports may cost a little more than twice, for deeper maps.
+    // Twice the imports may cost a little more than twice, because the names come out sorted.
     for pair in costs.windows(2) {
         assert!(pair[1] * 10 <= pair[0] * 26, "{costs:?}");
     }
@@ -935,7 +935,7 @@ fn resolver_connects_every_file_of_its_own_program() {
     for name in [
         "name anvl parser parse_file pub anvl parser parse_file",
         "name anvl declare parse_file priv anvl parser parse_file",
-        "name anvl resolve Waiting priv anvl resolve Waiting",
+        "name anvl resolve Slots priv anvl resolve Slots",
         "name anvl resolve Map priv anvl map Map",
     ] {
         assert!(names.contains(name), "{name}");

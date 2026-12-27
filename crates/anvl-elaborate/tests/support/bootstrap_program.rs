@@ -686,6 +686,36 @@ fn a_change_in_any_file_gets_the_same_answer() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// A file can declare and import as many names as an input has room for.
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host"
+)]
+fn a_file_can_have_all_names_that_fit() {
+    let functions = (0..1800).map(|i| format!("pub fn go{i}() -> u8 !{{}} {{ 1 }}\n"));
+    let names = |count: usize| {
+        let names: Vec<_> = (0..count).map(|i| format!("go{i}")).collect();
+        names.join(", ")
+    };
+    let program = |last: &str| {
+        let main = format!(
+            "module main; use many::{{{}, {last}}};\nfn main() -> u8 !{{}} {{ go1299() }}\n",
+            names(1300)
+        );
+        let many = format!("module many;\n{}", functions.clone().collect::<String>());
+        vec![("main".to_string(), main), ("many".to_string(), many)]
+    };
+    let compiler = Compiler::new();
+    for last in ["go1799", "go1800"] {
+        let files = program(last);
+        let answer = compiler.check(&borrowed(&files)).lines;
+        let first = answer.lines().next().unwrap();
+        assert_eq!(placed(&files, first), rust(&files), "{last}");
+        assert_eq!(first == "checked", last == "go1799", "{answer}");
+    }
+}
+
 /// All constants of a program share one limit. No file goes over it alone.
 #[test]
 #[cfg_attr(
