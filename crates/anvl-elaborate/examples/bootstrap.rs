@@ -4,6 +4,9 @@ mod bootstrap;
 #[path = "support/bootstrap_checker.rs"]
 mod bootstrap_checker;
 #[cfg(feature = "cli")]
+#[path = "support/bootstrap_native.rs"]
+mod bootstrap_native;
+#[cfg(feature = "cli")]
 #[path = "support/bootstrap_program.rs"]
 mod bootstrap_program;
 #[cfg(feature = "cli")]
@@ -11,15 +14,23 @@ mod bootstrap_program;
 mod bootstrap_steps;
 
 use bootstrap_checker::Checked;
-
 #[cfg(feature = "cli")]
-use std::time::Instant;
+use bootstrap_program::Compiler;
+
 use std::{
     collections::BTreeMap,
     env, fs,
     io::{self, Write},
     path::{Path, PathBuf},
     process::ExitCode,
+};
+#[cfg(feature = "cli")]
+use std::{
+    sync::{
+        Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
+    time::Instant,
 };
 
 /// The Rust side of names.anvl and types.anvl. Each module is given as PATH=FILE, and so
@@ -82,7 +93,7 @@ struct Program {
 impl Program {
     /// Find all files. One that is not given as PATH=FILE is next to the main file or in the
     /// library.
-    fn find(checker: &mut bootstrap_program::Checker, main: &str, modules: &[String]) -> Self {
+    fn find(compiler: &Compiler, main: &str, modules: &[String]) -> Self {
         let folder = Path::new(main)
             .parent()
             .unwrap_or(Path::new(""))
@@ -98,7 +109,7 @@ impl Program {
             let (path, _) = module.split_once('=').expect("this was looked at before");
             given.push((path.into(), read(&paths[path])));
         }
-        let files = checker.with_imports(given, |path| {
+        let files = compiler.with_imports(given, |path| {
             let name = format!("{}.anvl", path.replace("::", "/"));
             let places = [folder.join(&name), Path::new("library").join(&name)];
             let file = places.into_iter().find(|file| file.is_file())?;
@@ -166,14 +177,14 @@ impl Program {
 #[cfg(feature = "cli")]
 fn check(main: &str, modules: &[String]) -> ExitCode {
     let start = Instant::now();
-    let mut checker = bootstrap_program::Checker::new();
+    let compiler = Compiler::new();
     let compiled = start.elapsed();
-    let program = Program::find(&mut checker, main, modules);
-    let answer = checker.check(&program.files());
+    let program = Program::find(&compiler, main, modules);
+    let answer = compiler.check(&program.files());
     let first = answer.lines.lines().next().unwrap_or("");
     if first == "checked" {
         println!(
-            "checked: {} files in {:.1?}, after {compiled:.0?} to compile the checker",
+            "checked: {} files in {:.1?}, after {compiled:.0?} to compile the compiler",
             answer.checked.len(),
             start.elapsed() - compiled
         );
@@ -183,19 +194,18 @@ fn check(main: &str, modules: &[String]) -> ExitCode {
     ExitCode::FAILURE
 }
 
-/// Check a program and turn it into steps, both in ANVL.
+/// Check a program and turn it into steps, both in ANVL. What its types hold comes behind them.
 #[cfg(feature = "cli")]
-fn lowered(main: &str, modules: &[String]) -> Option<(Program, String)> {
-    let mut checker = bootstrap_program::Checker::new();
-    let program = Program::find(&mut checker, main, modules);
+fn lowered(compiler: &Compiler, main: &str, modules: &[String]) -> Option<(Program, String)> {
+    let program = Program::find(compiler, main, modules);
     let files = program.files();
-    let answer = checker.check(&files);
+    let answer = compiler.check(&files);
     let first = answer.lines.lines().next().unwrap_or("");
     if first != "checked" {
         program.show(first);
         return None;
     }
-    let steps = bootstrap_program::Lowerer::new().apart(&files, &checker.inputs(&files));
+    let steps = compiler.apart(&files, &compiler.inputs(&files));
     if steps.starts_with("refused ") {
         program.show(steps.trim_end());
         return None;
@@ -205,18 +215,47 @@ fn lowered(main: &str, modules: &[String]) -> Option<(Program, String)> {
 
 #[cfg(feature = "cli")]
 fn steps(main: &str, modules: &[String]) -> ExitCode {
-    let Some((_, steps)) = lowered(main, modules) else {
+    let Some((_, steps)) = lowered(&Compiler::new(), main, modules) else {
         return ExitCode::FAILURE;
     };
     print!("{steps}");
     ExitCode::SUCCESS
 }
 
-/// Run the steps of a program without parameters as compiled code. The Rust compiler only says
-/// which types and functions the program declares, verifies the steps and makes code from them.
+/// The code of a program for LLVM. The steps for it are not verified here.
+#[cfg(feature = "cli")]
+fn code(main: &str, modules: &[String]) -> ExitCode {
+    let compiler = Compiler::new();
+    let Some((_, steps)) = lowered(&compiler, main, modules) else {
+        return ExitCode::FAILURE;
+    };
+    match compiler.code(&steps, bootstrap_native::TARGET) {
+        Ok(code) => print!("{code}"),
+        Err(refused) => {
+            eprintln!("{}", not_built(&refused));
+            return ExitCode::FAILURE;
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+/// Why there is no code for a program that is right.
+#[cfg(feature = "cli")]
+fn not_built(refused: &str) -> String {
+    match refused.split_whitespace().collect::<Vec<_>>()[1..] {
+        ["stack", function] => format!("{function} needs more than 16 MiB for its values"),
+        ["size", function] => format!("{function} has more steps than one run can take"),
+        ["functions"] => "the program has more functions than one run can take".into(),
+        _ => "the main function can only take one text, or numbers".into(),
+    }
+}
+
+/// Run a program without parameters. ANVL writes its code, and the Rust compiler only says which
+/// types and functions the program declares and verifies the steps for this code.
 #[cfg(feature = "cli")]
 fn run(main: &str, modules: &[String]) -> ExitCode {
-    let Some((program, steps)) = lowered(main, modules) else {
+    let compiler = Compiler::new();
+    let Some((program, steps)) = lowered(&compiler, main, modules) else {
         return ExitCode::FAILURE;
     };
     let files = program.files();
@@ -227,11 +266,11 @@ fn run(main: &str, modules: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let steps = bootstrap_steps::read(&steps, &bootstrap_steps::Declared::of(&compiled, &files));
-    let steps = steps.expect("the steps are right");
+    let declared = bootstrap_steps::Declared::of(&compiled, &files);
+    let verified = bootstrap_steps::read(&steps, &declared).expect("the steps are right");
     let entry =
-        |function: &&anvl_ssa::VerifiedFunction| function.function().subject() == steps.entry();
-    let entry = steps
+        |function: &&anvl_ssa::VerifiedFunction| function.function().subject() == verified.entry();
+    let entry = verified
         .functions()
         .iter()
         .find(entry)
@@ -240,7 +279,17 @@ fn run(main: &str, modules: &[String]) -> ExitCode {
         eprintln!("the main function takes arguments, so only `anvl run` can start this");
         return ExitCode::FAILURE;
     }
-    let outcome = bootstrap_steps::run(&steps, anvl_native::shared::native::Optimization::None);
+    let code = match compiler.code(&steps, bootstrap_native::TARGET) {
+        Ok(code) => code,
+        Err(refused) => {
+            eprintln!("{}", not_built(&refused));
+            return ExitCode::FAILURE;
+        }
+    };
+    let outcome = bootstrap_native::Program::new(&[&code], false, 1).and_then(|program| {
+        let run = program.run(0, &bootstrap_steps::no_input(), false)?;
+        bootstrap_native::outcome(&run.ended, &steps, &declared)
+    });
     println!(
         "{}",
         bootstrap_steps::shown(&outcome.expect("the program ends"))
@@ -268,47 +317,159 @@ fn declared(files: &[(&str, &str)]) -> Result<anvl_elaborate::Compilation<()>, S
     compiled.map_err(|error| issue.map_or_else(|| format!("{error:?}"), |issue| issue.message))
 }
 
-/// The part that lowers programs, lowered by itself. Compiled from these steps, it has to give
-/// the same steps again.
+/// Run each program in a folder with the code that ANVL writes, optimized, and in the interpreter
+/// with the steps of the Rust compiler. Each one is a file whose main function takes a `u32`.
+#[cfg(feature = "cli")]
+fn compare(folder: &str) -> ExitCode {
+    let files = fs::read_dir(folder).expect("a folder");
+    let mut files: Vec<_> = files.map(|file| file.unwrap().path()).collect();
+    files.sort();
+    let compiler = Compiler::new();
+    let next = AtomicUsize::new(0);
+    let found = Mutex::new([Vec::new(), Vec::new(), Vec::new()]);
+    std::thread::scope(|scope| {
+        for _ in 0..12 {
+            scope.spawn(|| {
+                while let Some(file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let source = fs::read_to_string(file).expect("a UTF-8 source file");
+                    let (kind, what) = compared(&compiler, &source);
+                    let line = format!("{}: {what}", file.display());
+                    found.lock().unwrap()[kind].push(line);
+                }
+            });
+        }
+    });
+    let [same, refused, mut different] = found.into_inner().unwrap();
+    different.sort();
+    for line in &different {
+        println!("{line}");
+    }
+    println!(
+        "{} same, {} refused, {} different",
+        same.len(),
+        refused.len(),
+        different.len()
+    );
+    // Too many refused programs would make this an empty comparison.
+    if different.is_empty() && same.len() > refused.len() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
+/// Whether both give the same result (0), nobody can build this (1), or they differ (2).
+#[cfg(feature = "cli")]
+fn compared(compiler: &Compiler, source: &str) -> (usize, String) {
+    let files = [("main", source)];
+    let compiled = match declared(&files) {
+        Ok(compiled) => compiled,
+        Err(why) => return (1, why),
+    };
+    let argument = anvl_runtime::RuntimeValue::Unsigned {
+        width: anvl_runtime::IntegerWidth::W32,
+        value: 3,
+    };
+    let limits = anvl_runtime::MachineLimits::development();
+    let input = anvl_runtime::MachineInput::new([argument], [], [], limits);
+    let input = input.unwrap().with_sufficient_resources();
+    let theirs = anvl_ssa::SsaInterpreter::new(&compiled.program, input.clone()).run();
+    let theirs = theirs.outcome().map_or_else(
+        || "the interpreter takes too long".into(),
+        bootstrap_steps::shown,
+    );
+    let steps = compiler.together(&[&files]).remove(0);
+    let code = match compiler.code(&steps, bootstrap_native::TARGET) {
+        Ok(code) => code,
+        Err(refused) => return (1, not_built(&refused)),
+    };
+    let declared = bootstrap_steps::Declared::of(&compiled, &files);
+    let mine = bootstrap_steps::read(&steps, &declared).and_then(|_| {
+        let program = bootstrap_native::Program::new(&[&code], true, 1)?;
+        let run = program.run(0, &input, false)?;
+        let outcome = bootstrap_native::outcome(&run.ended, &steps, &declared)?;
+        Ok(bootstrap_steps::shown(&outcome))
+    });
+    match mine {
+        Ok(mine) if mine == theirs => (0, mine),
+        mine => (2, format!("{theirs} in the interpreter, but {mine:?}")),
+    }
+}
+
+/// The compiler compiles itself: it checks its own files, turns them into steps and writes the
+/// code. Compiled from this code, it has to do all of it again, with the same result.
 #[cfg(feature = "cli")]
 fn itself() -> ExitCode {
-    let files = bootstrap_program::Lowerer::files();
+    let files = Compiler::files();
     let files = files.iter();
     let files: Vec<_> = files
         .map(|(path, source)| (path.as_str(), source.as_str()))
         .collect();
-    let mut checker = bootstrap_program::Checker::new();
-    let answer = checker.check(&files);
-    if !answer.lines.starts_with("checked") {
-        eprintln!("{}", answer.lines);
+    let lines: usize = files.iter().map(|(_, source)| source.lines().count()).sum();
+    println!("the compiler has {} files with {lines} lines", files.len());
+    let start = Instant::now();
+    let compiler = Compiler::new();
+    println!("made by the Rust compiler in {:.1?}:", start.elapsed());
+    let Some((steps, code)) = compile(&compiler, &files) else {
+        return ExitCode::FAILURE;
+    };
+    let compiled = declared(&files).expect("the parts of the compiler are right");
+    let declared = bootstrap_steps::Declared::of(&compiled, &files);
+    let start = Instant::now();
+    bootstrap_steps::read(&steps, &declared).expect("the steps are right");
+    println!(
+        "  the Rust compiler verified its steps in {:.1?}",
+        start.elapsed()
+    );
+    let program = bootstrap_native::Program::new(&[&code], false, 8).expect("the code is right");
+    println!(
+        "made from its own code in {:.1?}:",
+        program.compiling + program.linking
+    );
+    let second = bootstrap_program::Native::from_copies(program.each_copy());
+    let Some(again) = compile(&Compiler::of(second), &files) else {
+        return ExitCode::FAILURE;
+    };
+    if again != (steps, code) {
+        eprintln!("this time, it gives another result");
         return ExitCode::FAILURE;
     }
-    let inputs = checker.inputs(&files);
+    println!("both times, the steps and the code are the same");
+    ExitCode::SUCCESS
+}
+
+/// Check a program, turn it into steps and write its code, and say how long each of it takes.
+#[cfg(feature = "cli")]
+fn compile(compiler: &Compiler, files: &[(&str, &str)]) -> Option<(String, String)> {
     let start = Instant::now();
-    let steps = bootstrap_program::Lowerer::new().apart(&files, &inputs);
-    let functions = steps.lines().filter(|line| line.starts_with("fn ")).count();
-    let lines: usize = files.iter().map(|(_, source)| source.lines().count()).sum();
+    let answer = compiler.check(files);
+    if !answer.lines.starts_with("checked") {
+        eprintln!("{}", answer.lines);
+        return None;
+    }
+    println!("  checked in {:.1?}", start.elapsed());
+    let start = Instant::now();
+    let steps = compiler.apart(files, &compiler.inputs(files));
     println!(
-        "{} files with {lines} lines: {functions} functions with {} lines of steps in {:.1?}",
-        files.len(),
+        "  {} functions with {} lines of steps in {:.1?}",
+        steps.lines().filter(|line| line.starts_with("fn ")).count(),
         steps.lines().count(),
         start.elapsed()
     );
-    let compiled = declared(&files).expect("the parts of the compiler are right");
-    let program = bootstrap_steps::Declared::of(&compiled, &files);
-    let program = bootstrap_steps::read(&steps, &program).expect("the steps are right");
-    let second = bootstrap_program::Native::of(compiled, Some(&program));
     let start = Instant::now();
-    let again = bootstrap_program::Lowerer::of(second).apart(&files, &inputs);
-    if again != steps {
-        eprintln!("compiled from them, it gives other steps");
-        return ExitCode::FAILURE;
-    }
+    let code = match compiler.code(&steps, bootstrap_native::TARGET) {
+        Ok(code) => code,
+        Err(refused) => {
+            eprintln!("{}", not_built(&refused));
+            return None;
+        }
+    };
     println!(
-        "compiled from them, it gives the same steps in {:.1?}",
+        "  {} lines of code in {:.1?}",
+        code.lines().count(),
         start.elapsed()
     );
-    ExitCode::SUCCESS
+    Some((steps, code))
 }
 
 #[cfg(not(feature = "cli"))]
@@ -323,6 +484,11 @@ fn steps(main: &str, modules: &[String]) -> ExitCode {
 }
 
 #[cfg(not(feature = "cli"))]
+fn code(main: &str, modules: &[String]) -> ExitCode {
+    check(main, modules)
+}
+
+#[cfg(not(feature = "cli"))]
 fn run(main: &str, modules: &[String]) -> ExitCode {
     check(main, modules)
 }
@@ -332,13 +498,20 @@ fn itself() -> ExitCode {
     check("", &[])
 }
 
+#[cfg(not(feature = "cli"))]
+fn compare(folder: &str) -> ExitCode {
+    check(folder, &[])
+}
+
 fn main() -> ExitCode {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
         [mode, main, modules @ ..] if mode == "check" => return check(main, modules),
         [mode, main, modules @ ..] if mode == "steps" => return steps(main, modules),
+        [mode, main, modules @ ..] if mode == "code" => return code(main, modules),
         [mode, main, modules @ ..] if mode == "run" => return run(main, modules),
         [mode] if mode == "itself" => return itself(),
+        [mode, folder] if mode == "compare" => return compare(folder),
         _ => {}
     }
     let output = match args.as_slice() {
@@ -357,8 +530,9 @@ fn main() -> ExitCode {
         _ => {
             eprintln!("usage: bootstrap scan|values|parse|parse_places|recover [input.anvl]");
             eprintln!("       bootstrap names|types [PATH=]input.anvl [PATH=module.anvl...]");
-            eprintln!("       bootstrap check|steps|run main.anvl [PATH=module.anvl...]");
+            eprintln!("       bootstrap check|steps|code|run main.anvl [PATH=module.anvl...]");
             eprintln!("       bootstrap itself");
+            eprintln!("       bootstrap compare FOLDER");
             return ExitCode::FAILURE;
         }
     };

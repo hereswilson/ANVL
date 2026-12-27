@@ -1,0 +1,668 @@
+use follow::{real, stop};
+use layouts::{Held, Known, Layouts, NONE, Parts};
+use lexer::at;
+use read_steps::{Act, Blocks, Function, Line, Lines, Storage, Value, Values, Way, Word, Words};
+
+// Find a place in memory for each value that does not fit into a register. A value never changes.
+// But if nothing needs an old value any more, a new one can take its place. So a table that a
+// function changes is not copied each time.
+//
+// Two values cannot share their storage if both are needed at some point. It helps if they do
+// where one of them is the other one with a change, where ways meet, and at the end, where the
+// caller wants something in a certain place.
+//
+// A part of a value is not copied either, unless something is written to that place before the
+// part is used for the last time. That can also be the step that uses it: a value that is built
+// from parts of another one can take the place of that.
+
+// The values of one type that are looked at together, by their `spot`.
+type Set = [u128; 8];
+
+const MOST: u32 = 1024;
+
+// What each block needs when it starts. A set has eight numbers behind each other.
+type Needs = [u128; 65536];
+
+// A set for each spot. A group of spots that share a place has one for its members, and one for
+// those with which they clash. The first member has these.
+type Rows = [u128; 8192];
+
+// For each spot another one of its group, up to the first member, or the value that owns its
+// place.
+type Spots = [u32; 1024];
+
+fn has(set: Set, spot: u32) -> bool !{panic} { set[usize(spot / 128)] >> (spot % 128) & 1 == 1 }
+
+fn add(inout set: Set, spot: u32) !{panic} {
+    if spot != NONE { set[usize(spot / 128)] = set[usize(spot / 128)] | 1 << (spot % 128); };
+}
+
+fn remove(inout set: Set, spot: u32) !{panic} {
+    if spot != NONE { set[usize(spot / 128)] = set[usize(spot / 128)] & ~(1 << (spot % 128)); };
+}
+
+// Whether two sets have something in common.
+fn meets_any(rows: Rows, row: u32, others: Rows, other: u32) -> bool !{panic} {
+    for i in 0..8_usize { if rows[usize(row) * 8 + i] & others[usize(other) * 8 + i] != 0 { return true; }; };
+    false
+}
+
+fn add_row(inout rows: Rows, row: u32, others: Set) !{panic} {
+    for i in 0..8_usize { rows[usize(row) * 8 + i] = rows[usize(row) * 8 + i] | others[i]; };
+}
+
+fn add_rows(inout rows: Rows, row: u32, other: u32) !{panic} {
+    for i in 0..8_usize { rows[usize(row) * 8 + i] = rows[usize(row) * 8 + i] | rows[usize(other) * 8 + i]; };
+}
+
+fn in_memory(layouts: Layouts, values: Values, value: u32) -> bool !{panic} {
+    value != NONE && layouts[usize(values[usize(value)].ty)].held == Held::Memory
+}
+
+// The value that has the storage in which this one is.
+pub fn home(values: Values, value: u32) -> u32 !{panic} {
+    var found = value;
+    while values[usize(found)].within != NONE { found = values[usize(found)].within; };
+    found
+}
+
+// ---- Where a part is ----
+
+// Where a way to a part leads: how far behind the start of the whole, and to which type.
+pub struct Place { pub offset: u64, pub ty: u32, }
+
+// The number in a step of a way, as in `t1`.
+pub fn place_in(src: text, word: Word) -> u32 !{panic} {
+    var place = 0_u32;
+    for i in usize(word.from) + 1..usize(word.to) { place = place * 10 + (u32(at(src, i)) - 48); };
+    place
+}
+
+pub fn go(src: text, layouts: Layouts, parts: Parts, from: Place, word: Word) -> Place !{panic} {
+    let layout = layouts[usize(from.ty)];
+    let part = parts[usize(layout.parts + place_in(src, word))];
+    // `p1` leads into a case.
+    let inner = if at(src, usize(word.from)) == 'p' { layout.stride } else { part.offset };
+    Place { offset: from.offset + inner, ty: part.ty }
+}
+
+// How far the part that a step gives is behind the start of a whole of this type.
+pub fn part_offset(src: text, words: Words, layouts: Layouts, parts: Parts, ty: u32, step: Line) -> u64 !{panic} {
+    if step.act == Act::Field {
+        return parts[usize(layouts[usize(ty)].parts + words[usize(step.from) + 1].number)].offset;
+    };
+    let first = match step.act { Act::More => 0, Act::Borrow => 2, _ => 1_u32, };
+    var place = Place { offset: 0, ty: ty };
+    for i in step.from + first..step.to { place = go(src, layouts, parts, place, words[usize(i)]); };
+    place.offset
+}
+
+// How far a new value has the part that a step gets in this word.
+pub fn new_offset(layouts: Layouts, parts: Parts, ty: u32, step: Line, word: u32) -> u64 !{panic} {
+    let layout = layouts[usize(ty)];
+    if step.act == Act::Case { return layout.stride; };
+    if step.act == Act::List { return u64(word - step.from) * layout.stride; };
+    parts[usize(layout.parts + (word - step.from))].offset
+}
+
+// Whether a new value takes the place of the one that has this part, and has it where it is.
+pub fn is_there(
+    src: text, lines: Lines, words: Words, layouts: Layouts, parts: Parts, values: Values, step: Line, word: u32
+) -> bool !{panic} {
+    var part = real(values, words[usize(word)].value);
+    if values[usize(part)].within == NONE
+        || values[usize(home(values, part))].root != values[usize(step.value)].root { return false; };
+    var offset = 0_u64;
+    while values[usize(part)].within != NONE {
+        let whole = values[usize(part)].within;
+        let gives = lines[usize(values[usize(part)].line)];
+        // Only the program knows which element this is.
+        if gives.act == Act::TryIndex { return false; };
+        offset = offset + part_offset(src, words, layouts, parts, values[usize(whole)].ty, gives);
+        part = whole;
+    };
+    offset == new_offset(layouts, parts, values[usize(step.value)].ty, step, word)
+}
+
+// ---- The storage of each value ----
+
+// Behind the last value, there is one for the result of the function.
+pub fn find_storage(
+    src: text, f: Function, lines: Lines, words: Words, layouts: Layouts, parts: Parts, known: Known, inout values: Values,
+    blocks: Blocks
+) !{panic} {
+    let result = f.values;
+    values[usize(result)] = Value {
+        number: NONE, ty: f.gives, line: NONE, block: NONE, same: NONE, meets: false, looks: false, within: NONE,
+        root: result, spot: NONE, storage: Storage::Result
+    };
+    for i in 0..f.takes { values[usize(i)].storage = if f.modes[usize(i)] == 1 { Storage::Lent } else { Storage::Read }; };
+    var used = [false; 2048];
+    var deepest = 0_u32;
+    for i in 0..f.values + 1 {
+        values[usize(i)].root = i;
+        let ty = usize(values[usize(i)].ty);
+        used[ty] = true;
+        if layouts[ty].depth > deepest { deepest = layouts[ty].depth; };
+    };
+    find_fixed(f, lines, words, layouts, inout values, blocks);
+    // A type can only be in one that is deeper. So first look at the whole, then at its parts.
+    while deepest != 0 {
+        for ty in 0..known.types {
+            let layout = layouts[usize(ty)];
+            if used[usize(ty)] && layout.depth == deepest && layout.held == Held::Memory {
+                share(f, lines, words, inout values, blocks, ty);
+                settle(src, f, lines, words, layouts, parts, inout values, blocks, ty);
+            };
+        };
+        deepest = deepest - 1;
+    };
+}
+
+// What is known when the program is built is a part of it. A part of a value is in that value.
+fn find_fixed(
+    f: Function, lines: Lines, words: Words, layouts: Layouts, inout values: Values, blocks: Blocks
+) !{panic} {
+    var count = 0_u32;
+    for block in 0..f.blocks {
+        if !blocks[usize(block)].reached { continue; };
+        for line in blocks[usize(block)].from..stop(blocks, block) {
+            let step = lines[usize(line)];
+            let whole = if step.from == step.to { NONE } else { words[usize(step.from)].value };
+            match step.act {
+                Act::Text => {
+                    count = count + 1;
+                    values[usize(step.value)].storage = Storage::Fixed(count);
+                },
+                Act::Field => { stay_within(inout values, layouts, step.value, whole); },
+                Act::Part => { stay_within(inout values, layouts, step.value, whole); },
+                Act::Borrow => { stay_within(inout values, layouts, step.value, whole); },
+                Act::TryIndex => { stay_within(inout values, layouts, step.value, whole); },
+                Act::Unpack => {
+                    var next = line + 1;
+                    while lines[usize(next)].act == Act::More {
+                        let part = lines[usize(next)].value;
+                        stay_within(inout values, layouts, part, whole);
+                        next = next + 1;
+                    };
+                },
+                _ => {
+                    let builds = step.act == Act::List || step.act == Act::Tuple || step.act == Act::Record
+                        || step.act == Act::Case;
+                    if builds && in_memory(layouts, values, step.value)
+                        && is_fixed(lines, words, layouts, values, step.value) {
+                        count = count + 1;
+                        values[usize(step.value)].storage = Storage::Fixed(count);
+                    };
+                },
+            };
+        };
+    };
+}
+
+fn stay_within(inout values: Values, layouts: Layouts, part: u32, whole: u32) !{panic} {
+    let from = real(values, whole);
+    if in_memory(layouts, values, part) && in_memory(layouts, values, from) { values[usize(part)].within = from; };
+}
+
+// Whether all of a value is written down in the program.
+fn is_fixed(lines: Lines, words: Words, layouts: Layouts, values: Values, value: u32) -> bool !{panic} {
+    let this = values[usize(value)];
+    if this.meets || this.line == NONE { return false; };
+    let step = lines[usize(this.line)];
+    let held = layouts[usize(this.ty)].held;
+    if held == Held::Nowhere { return step.act != Act::In && step.act != Act::More; };
+    var from = step.from;
+    match step.act {
+        Act::Number => { return true; }, Act::Truth => { return true; }, Act::Fraction => { return true; },
+        Act::Case => {
+            if held == Held::Register { return true; };
+            from = from + 1;
+        },
+        Act::List => {}, Act::Tuple => {}, Act::Record => {},
+        _ => { return false; },
+    };
+    for i in from..step.to {
+        if !is_fixed(lines, words, layouts, values, real(values, words[usize(i)].value)) { return false; };
+    };
+    true
+}
+
+// ---- What a step does with values in memory ----
+
+// The words of a step that are values which it needs.
+pub fn needed(step: Line, values: Values, words: Words) -> Way !{panic} {
+    var from = step.from;
+    var end = step.to;
+    match step.act {
+        Act::In => { end = from; }, Act::More => { end = from; }, Act::Number => { end = from; },
+        Act::Fraction => { end = from; }, Act::Truth => { end = from; }, Act::Unit => { end = from; },
+        Act::Text => { end = from; }, Act::Nothing => { end = from; }, Act::Function => { end = from; },
+        Act::GiveBack => { end = from; }, Act::Commit => { end = from; }, Act::Lend => { end = from; },
+        Act::Change => { end = from; },
+        Act::Call => { from = from + 1; }, Act::TryCall => { from = from + 1; }, Act::Binary => { from = from + 1; },
+        Act::TryBinary => { from = from + 1; }, Act::Case => { from = from + 1; },
+        Act::Convert => { from = from + 2; }, Act::TryConvert => { from = from + 2; },
+        Act::Field => { end = from + 1; }, Act::Repeat => { end = from + 1; }, Act::Test => { end = from + 1; },
+        Act::Part => { end = from + 1; }, Act::Borrow => { end = from + 1; }, Act::TryClause => { end = from + 1; },
+        // What something else owns is not dropped here.
+        Act::Drop => { if values[usize(real(values, words[usize(from)].value))].looks { end = from; }; },
+        _ => {},
+    };
+    Way { to: NONE, from: from, end: end }
+}
+
+pub fn is_call(act: Act) -> bool !{} {
+    act == Act::Call || act == Act::TryCall || act == Act::CallBy || act == Act::TryCallBy
+}
+
+// The value that a step makes, and behind it those that it gives as well: the parts of another
+// one, or what a call has changed. If the call can fail, the next block gets these. It is NONE
+// behind the last one.
+pub fn made(lines: Lines, words: Words, blocks: Blocks, block: u32, line: u32, count: u32) -> u32 !{panic} {
+    let step = lines[usize(line)];
+    if step.act == Act::TryCall || step.act == Act::TryCallBy {
+        if count == 0 { return step.value; };
+        let way = blocks[usize(block)].one;
+        if way.from + count >= way.end || words[usize(way.from + count)].number != NONE { return NONE; };
+        return lines[usize(blocks[usize(way.to)].from + count)].value;
+    };
+    let first = if step.value == NONE { 1 } else { 0_u32 };
+    if count == 0 && first == 0 { return if step.act == Act::Copy || step.act == Act::View { NONE } else { step.value }; };
+    let more = lines[usize(line + count + first)];
+    if more.act == Act::More { more.value } else { NONE }
+}
+
+// How often `made` has something to say.
+fn makes(lines: Lines, words: Words, blocks: Blocks, block: u32, line: u32) -> u32 !{panic} {
+    var count = 0_u32;
+    while made(lines, words, blocks, block, line, count) != NONE { count = count + 1; };
+    count
+}
+
+// The value that the argument `word` of a call has afterwards. It is NONE if the call does not
+// change it.
+pub fn changed(lines: Lines, words: Words, blocks: Blocks, block: u32, line: u32, word: u32) -> u32 !{panic} {
+    if !words[usize(word)].lent { return NONE; };
+    var count = 1_u32;
+    for i in lines[usize(line)].from..word { if words[usize(i)].lent { count = count + 1; }; };
+    let new = made(lines, words, blocks, block, line, count);
+    if new == NONE { panic("a value that a call has changed is lost"); };
+    new
+}
+
+// ---- Which values are needed ----
+
+// The spots of what is needed at the end of a block.
+fn needed_after(
+    f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks, needs: Needs, block: u32
+) -> Set !{panic} {
+    let this = blocks[usize(block)];
+    var now = [0_u128; 8];
+    if this.cut != NONE {
+        let step = lines[usize(this.cut)];
+        if step.act == Act::Panic { add(inout now, values[usize(real(values, words[usize(step.from)].value))].spot); };
+        return now;
+    };
+    let end = lines[usize(this.end)];
+    if end.act == Act::Return {
+        for i in end.from..end.to { add(inout now, values[usize(real(values, words[usize(i)].value))].spot); };
+    };
+    for second in 0..2_u32 {
+        let way = if second == 0 { this.one } else { this.two };
+        if way.to == NONE { continue; };
+        for i in 0..8_usize { now[i] = now[i] | needs[usize(way.to) * 8 + i]; };
+        for i in way.from..way.end {
+            let input = lines[usize(blocks[usize(way.to)].from + (i - way.from))].value;
+            if values[usize(input)].meets { add(inout now, values[usize(real(values, words[usize(i)].value))].spot); };
+        };
+    };
+    now
+}
+
+// Go back over a step: what it makes is not needed before it, and what it needs is.
+fn go_back(
+    lines: Lines, words: Words, values: Values, blocks: Blocks, block: u32, line: u32, inout now: Set
+) !{panic} {
+    for i in 0..makes(lines, words, blocks, block, line) {
+        remove(inout now, values[usize(made(lines, words, blocks, block, line, i))].spot);
+    };
+    let way = needed(lines[usize(line)], values, words);
+    for i in way.from..way.end {
+        let value = words[usize(i)].value;
+        if value != NONE { add(inout now, values[usize(real(values, value))].spot); };
+    };
+}
+
+fn is_step(act: Act) -> bool !{} { act != Act::In && act != Act::More }
+
+// Whether a block gets this value when it starts, and it is no other name for something.
+fn comes_in(values: Values, block: u32, input: u32) -> bool !{panic} { block == 0 || values[usize(input)].meets }
+
+// Find out for each block which spots it needs, until nothing changes any more.
+fn find_needs(f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks) -> Needs !{panic} {
+    var needs = [0_u128; 65536];
+    loop {
+        var again = false;
+        var block = f.blocks;
+        while block != 0 {
+            block = block - 1;
+            if !blocks[usize(block)].reached { continue; };
+            var now = needed_after(f, lines, words, values, blocks, needs, block);
+            let from = blocks[usize(block)].from;
+            var line = stop(blocks, block);
+            while line != from {
+                line = line - 1;
+                let act = lines[usize(line)].act;
+                if is_step(act) { go_back(lines, words, values, blocks, block, line, inout now); }
+                else if act == Act::In && comes_in(values, block, lines[usize(line)].value) {
+                    remove(inout now, values[usize(lines[usize(line)].value)].spot);
+                };
+            };
+            for i in 0..8_usize {
+                let place = usize(block) * 8 + i;
+                if now[i] != needs[place] {
+                    needs[place] = now[i];
+                    again = true;
+                };
+            };
+        };
+        if !again { return needs; };
+    }
+}
+
+// ---- Which values share a place ----
+
+fn is_owner(values: Values, value: u32) -> bool !{panic} {
+    let this = values[usize(value)];
+    let fixed = match this.storage { Storage::Fixed(_) => true, _ => false, };
+    this.same == NONE && this.within == NONE && !fixed
+}
+
+fn share(f: Function, lines: Lines, words: Words, inout values: Values, blocks: Blocks, ty: u32) !{panic} {
+    var count = 0_u32;
+    for i in 0..f.values + 1 {
+        values[usize(i)].spot = NONE;
+        if values[usize(i)].ty == ty && is_owner(values, i) {
+            // Of very many values, each one gets its own place.
+            if count == MOST { forget_spots(f, inout values); return; };
+            values[usize(i)].spot = count;
+            count = count + 1;
+        };
+    };
+    if count < 2 { forget_spots(f, inout values); return; };
+    var firsts = [0_u32; 1024];
+    var owners = [NONE; 1024];
+    var members = [0_u128; 8192];
+    for i in 0..f.values + 1 {
+        let spot = values[usize(i)].spot;
+        if spot == NONE { continue; };
+        firsts[usize(spot)] = spot;
+        members[usize(spot) * 8 + usize(spot / 128)] = 1_u128 << (spot % 128);
+        if i < f.takes || i == f.values { owners[usize(spot)] = i; };
+    };
+    var clashes = find_clashes(f, lines, words, values, blocks);
+    // First where a value is another one with a change, then at the end, then where ways meet.
+    for block in 0..f.blocks {
+        if !blocks[usize(block)].reached { continue; };
+        for line in blocks[usize(block)].from..stop(blocks, block) {
+            let step = lines[usize(line)];
+            if step.act == Act::TryUpdate || step.act == Act::TryPlace {
+                join(inout firsts, inout owners, inout members, inout clashes, values, real(values, words[usize(step.from)].value), step.value);
+            };
+            if !is_call(step.act) { continue; };
+            for i in step.from..step.to {
+                if words[usize(i)].lent {
+                    let new = changed(lines, words, blocks, block, line, i);
+                    join(inout firsts, inout owners, inout members, inout clashes, values, real(values, words[usize(i)].value), new);
+                };
+            };
+        };
+    };
+    for block in 0..f.blocks {
+        let end = lines[usize(blocks[usize(block)].end)];
+        if !blocks[usize(block)].reached || blocks[usize(block)].cut != NONE || end.act != Act::Return { continue; };
+        join(inout firsts, inout owners, inout members, inout clashes, values, real(values, words[usize(end.from)].value), f.values);
+        var back = end.from + 1;
+        for i in 0..f.takes {
+            if f.modes[usize(i)] == 1 {
+                join(inout firsts, inout owners, inout members, inout clashes, values, real(values, words[usize(back)].value), i);
+                back = back + 1;
+            };
+        };
+    };
+    for i in 0..f.values {
+        let value = values[usize(i)];
+        if !value.meets || value.spot == NONE { continue; };
+        var before = blocks[usize(value.block)].before;
+        while before != NONE {
+            let given = words[usize(blocks[usize(before)].one.from + value.line)].value;
+            join(inout firsts, inout owners, inout members, inout clashes, values, real(values, given), i);
+            before = blocks[usize(before)].other;
+        };
+    };
+    for i in 0..f.values + 1 {
+        let spot = values[usize(i)].spot;
+        if spot == NONE { continue; };
+        let first = first_of(firsts, spot);
+        let owner = owners[usize(first)];
+        // The first one of a group stands for it.
+        if owner != NONE { values[usize(i)].root = owner; } else {
+            for k in 0..f.values { if values[usize(k)].spot == first { values[usize(i)].root = k; }; };
+        };
+    };
+    forget_spots(f, inout values);
+}
+
+fn forget_spots(f: Function, inout values: Values) !{panic} {
+    for i in 0..f.values + 1 { values[usize(i)].spot = NONE; };
+}
+
+fn first_of(firsts: Spots, spot: u32) -> u32 !{panic} {
+    var found = spot;
+    while firsts[usize(found)] != found { found = firsts[usize(found)]; };
+    found
+}
+
+// Two values want to be in one place. That works if they do not clash, and if at most one of
+// them belongs to somebody. What the function can only read is not changed.
+fn join(
+    inout firsts: Spots, inout owners: Spots, inout members: Rows, inout clashes: Rows, values: Values, one: u32, other: u32
+) !{panic} {
+    let a = values[usize(one)].spot;
+    let b = values[usize(other)].spot;
+    if a == NONE || b == NONE { return; };
+    let first = first_of(firsts, a);
+    let second = first_of(firsts, b);
+    if first == second || meets_any(clashes, first, members, second) || meets_any(clashes, second, members, first) { return; };
+    let own = owners[usize(first)];
+    let owner = if own == NONE { owners[usize(second)] } else { own };
+    if own != NONE && owners[usize(second)] != NONE { return; };
+    if owner != NONE && values[usize(owner)].storage == Storage::Read { return; };
+    firsts[usize(second)] = first;
+    owners[usize(first)] = owner;
+    add_rows(inout members, first, second);
+    add_rows(inout clashes, first, second);
+}
+
+fn note_clash(inout clashes: Rows, spot: u32, others: Set) !{panic} {
+    if spot == NONE { return; };
+    var rest = others;
+    remove(inout rest, spot);
+    add_row(inout clashes, spot, rest);
+}
+
+// A new value clashes with everything that is still needed when it is there.
+fn find_clashes(f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks) -> Rows !{panic} {
+    var clashes = [0_u128; 8192];
+    let needs = find_needs(f, lines, words, values, blocks);
+    for block in 0..f.blocks {
+        if !blocks[usize(block)].reached { continue; };
+        var now = needed_after(f, lines, words, values, blocks, needs, block);
+        let from = blocks[usize(block)].from;
+        var line = stop(blocks, block);
+        while line != from {
+            line = line - 1;
+            let step = lines[usize(line)];
+            if !is_step(step.act) { continue; };
+            // What a step makes together is there at the same time.
+            let count = makes(lines, words, blocks, block, line);
+            var together = now;
+            for i in 0..count { add(inout together, values[usize(made(lines, words, blocks, block, line, i))].spot); };
+            for i in 0..count {
+                let new = made(lines, words, blocks, block, line, i);
+                note_clash(inout clashes, values[usize(new)].spot, together);
+                if !is_call(step.act) { continue; };
+                // The function can still read every other argument while it writes this one.
+                var others = [0_u128; 8];
+                for word in step.from..step.to {
+                    let argument = words[usize(word)].value;
+                    if argument == NONE || (words[usize(word)].lent
+                        && changed(lines, words, blocks, block, line, word) == new) { continue; };
+                    add(inout others, values[usize(real(values, argument))].spot);
+                };
+                note_clash(inout clashes, values[usize(new)].spot, others);
+            };
+            go_back(lines, words, values, blocks, block, line, inout now);
+        };
+        // The same goes for what a block gets.
+        var together = now;
+        var input = from;
+        while lines[usize(input)].act == Act::In {
+            if comes_in(values, block, lines[usize(input)].value) {
+                add(inout together, values[usize(lines[usize(input)].value)].spot);
+            };
+            input = input + 1;
+        };
+        input = from;
+        while lines[usize(input)].act == Act::In {
+            if comes_in(values, block, lines[usize(input)].value) {
+                note_clash(inout clashes, values[usize(lines[usize(input)].value)].spot, together);
+            };
+            input = input + 1;
+        };
+    };
+    clashes
+}
+
+// ---- Parts of a value ----
+
+// Whether nobody can write to this storage.
+fn stays(values: Values, value: u32) -> bool !{panic} {
+    match values[usize(values[usize(value)].root)].storage {
+        Storage::Read => true, Storage::Fixed(_) => true, _ => false,
+    }
+}
+
+// Whether a step can still need this word of it when it has begun to write its new value over the
+// old one. An update only writes one element, and needs nothing after that.
+fn needs_late(
+    src: text, lines: Lines, words: Words, layouts: Layouts, parts: Parts, values: Values, step: Line, word: u32
+) -> bool !{panic} {
+    let act = step.act;
+    if act == Act::TryUpdate || act == Act::TryPlace {
+        let old = real(values, words[usize(step.from)].value);
+        return !is_owner(values, old) || values[usize(old)].root != values[usize(step.value)].root;
+    };
+    let builds = act == Act::Record || act == Act::Tuple || act == Act::List || act == Act::Case;
+    !builds || !is_there(src, lines, words, layouts, parts, values, step, word)
+}
+
+// A part of a value of this type gets its own storage if something is written to that of the
+// whole before its last use.
+fn settle(
+    src: text, f: Function, lines: Lines, words: Words, layouts: Layouts, all: Parts, inout values: Values, blocks: Blocks,
+    ty: u32
+) !{panic} {
+    var parts = [NONE; 1024];
+    var count = 0_u32;
+    for i in 0..f.values {
+        if values[usize(i)].within == NONE { continue; };
+        let whole = home(values, i);
+        if values[usize(whole)].ty != ty || stays(values, whole) { continue; };
+        if count == MOST { values[usize(i)].within = NONE; continue; };
+        values[usize(i)].spot = count;
+        parts[usize(count)] = i;
+        count = count + 1;
+    };
+    if count == 0 { return; };
+    let needs = find_needs(f, lines, words, values, blocks);
+    var leave = [0_u128; 8];
+    for block in 0..f.blocks {
+        if !blocks[usize(block)].reached { continue; };
+        if blocks[usize(block)].cut == NONE { settle_end(f, lines[usize(blocks[usize(block)].end)], words, values, parts, count, ty, inout leave); };
+        var now = needed_after(f, lines, words, values, blocks, needs, block);
+        let from = blocks[usize(block)].from;
+        var line = stop(blocks, block);
+        while line != from {
+            line = line - 1;
+            let step = lines[usize(line)];
+            if !is_step(step.act) { continue; };
+            let way = needed(step, values, words);
+            for i in 0..makes(lines, words, blocks, block, line) {
+                let new = made(lines, words, blocks, block, line, i);
+                if values[usize(new)].ty != ty || !is_owner(values, new) { continue; };
+                var busy = now;
+                for word in way.from..way.end {
+                    let value = words[usize(word)].value;
+                    if value != NONE && needs_late(src, lines, words, layouts, all, values, step, word) {
+                        add(inout busy, values[usize(real(values, value))].spot);
+                    };
+                };
+                write_to(values, parts, count, values[usize(new)].root, busy, inout leave);
+            };
+            go_back(lines, words, values, blocks, block, line, inout now);
+        };
+        var input = from;
+        while lines[usize(input)].act == Act::In {
+            let value = lines[usize(input)].value;
+            input = input + 1;
+            if !values[usize(value)].meets || values[usize(value)].ty != ty { continue; };
+            // The blocks before write it at their end, if it is not there already.
+            var busy = now;
+            var writes = false;
+            var before = blocks[usize(block)].before;
+            while before != NONE {
+                let way = blocks[usize(before)].one;
+                for word in way.from..way.end { add(inout busy, values[usize(real(values, words[usize(word)].value))].spot); };
+                let given = real(values, words[usize(way.from + values[usize(value)].line)].value);
+                writes = writes || !is_owner(values, given) || values[usize(given)].root != values[usize(value)].root;
+                before = blocks[usize(before)].other;
+            };
+            if writes { write_to(values, parts, count, values[usize(value)].root, busy, inout leave); };
+        };
+    };
+    for i in 0..count {
+        let part = usize(parts[usize(i)]);
+        values[part].spot = NONE;
+        if has(leave, i) { values[part].within = NONE; };
+    };
+}
+
+// At the end, the result and what the caller gets back move to their places, if they are not
+// there yet. Each of them is needed until all are.
+fn settle_end(
+    f: Function, end: Line, words: Words, values: Values, parts: [u32; 1024], count: u32, ty: u32, inout leave: Set
+) !{panic} {
+    if end.act != Act::Return { return; };
+    var busy = [0_u128; 8];
+    for i in end.from..end.to { add(inout busy, values[usize(real(values, words[usize(i)].value))].spot); };
+    var word = end.from;
+    for i in 0..f.takes + 1 {
+        if i != 0 && f.modes[usize(i) - 1] != 1 { continue; };
+        let to = if i == 0 { f.values } else { i - 1 };
+        let given = real(values, words[usize(word)].value);
+        word = word + 1;
+        let there = is_owner(values, given) && values[usize(given)].root == values[usize(to)].root;
+        if values[usize(to)].ty == ty && !there { write_to(values, parts, count, values[usize(to)].root, busy, inout leave); };
+    };
+}
+
+// Of the parts that are still needed, those in this storage have to leave it.
+fn write_to(
+    values: Values, parts: [u32; 1024], count: u32, root: u32, busy: Set, inout leave: Set
+) !{panic} {
+    for i in 0..count {
+        if has(busy, i) && values[usize(home(values, parts[usize(i)]))].root == root { add(inout leave, i); };
+    };
+}

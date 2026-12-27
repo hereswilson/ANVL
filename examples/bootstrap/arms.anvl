@@ -7,7 +7,7 @@ use lexer::Kind;
 use names::Meaning;
 use parser::Syntax;
 use tables::{BOOL, NONE, Pieces, State, Types, UNIT, Words, find_member};
-use wholes::{place_among, record_owner};
+use wholes::{case_number, place_among, record_owner};
 
 // Lower a match: test each pattern, and give its names their parts of the value.
 
@@ -163,8 +163,8 @@ fn names_part(pieces: Pieces, node: usize) -> bool !{panic} {
 }
 
 // `path` leads to the part for this pattern: a list of steps, the last one first. Each has 0 for
-// a tuple, 1 for a record, 2 for what a case holds and 3 for an element in `a`, and the place
-// in `b`.
+// a tuple, 1 for a record, 2 for what a case holds and 3 for an element in `a`, and the place or
+// the number of the case in `b`.
 fn bind_parts(
     pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
     inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, source: Source, path: u32
@@ -183,9 +183,11 @@ fn bind_parts(
             );
         },
         Syntax::VariantPattern => {
-            let first = pieces[usize(pieces[part].part)].after;
+            let named = usize(pieces[part].part);
+            let first = pieces[named].after;
             if first == NONE { return; };
-            let held = make_cell(inout low, inout cells, Code::Item, 2, 0, path, 0);
+            let case = case_number(pieces, words, usize(pieces[named].end) - 1);
+            let held = make_cell(inout low, inout cells, Code::Item, 2, case, path, 0);
             let several = pieces[usize(first)].after != NONE;
             bind_list(
                 pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, first, source, held, several
@@ -197,7 +199,8 @@ fn bind_parts(
             let member = words[name].meaning == Meaning::Member;
             let owner = record_owner(words, name);
             let item = usize(words[usize(owner)].node);
-            let start = if member { make_cell(inout low, inout cells, Code::Item, 2, 0, path, 0) } else { path };
+            let case = if member { case_number(pieces, words, name) } else { 0 };
+            let start = if member { make_cell(inout low, inout cells, Code::Item, 2, case, path, 0) } else { path };
             var field = pieces[named].after;
             while field != NONE {
                 let piece = pieces[usize(field)];

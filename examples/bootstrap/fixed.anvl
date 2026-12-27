@@ -1,0 +1,197 @@
+use follow::real;
+use layouts::{Family, Held, Layouts, Parts};
+use lexer::at;
+use operands::{Operand, numbered, say_operand, say_own};
+use page::{Page, say, say_bits, say_number, say_part};
+use read_steps::{Act, Line, Lines, Storage, Values, Word, Words};
+use string_builder::StringBuilder;
+
+// Values that are written down in the program: texts, and tables whose parts are all known.
+
+// A number in the text, as the bits that it has in memory.
+fn number_bits(src: text, word: Word) -> u128 !{panic} {
+    var from = usize(word.from);
+    let negative = at(src, from) == '-';
+    if negative { from = from + 1; };
+    var number = 0_u128;
+    for i in from..usize(word.to) { number = number * 10 + u128(u32(at(src, i)) - 48); };
+    if negative { ~(number - 1) } else { number }
+}
+
+// The bits of a fraction in the notation of steps.anvl: a sign, `0/DIGITS` and POWER. The value is
+// DIGITS times two to the power of POWER minus 1200. A `short` one has only 24 digits, and is
+// written here as the long one with the same value.
+pub fn fraction_bits(src: text, words: Words, step: Line, short: bool) -> u64 !{panic} {
+    let sign = at(src, usize(words[usize(step.from)].from));
+    let word = words[usize(step.from) + 1];
+    if sign == 'n' { return 0x7ff8000000000000; };
+    let negative: u64 = if sign == '-' { 0x8000000000000000 } else { 0 };
+    // `inf`
+    if at(src, usize(word.from)) == 'i' { return negative | 0x7ff0000000000000; };
+    var digits = 0_u64;
+    for i in usize(word.from) + 2..usize(word.to) { digits = digits * 10 + u64(u32(at(src, i)) - 48); };
+    if digits == 0 { return negative; };
+    // The power is always positive with 2400 more.
+    var power = 1200 + words[usize(step.from) + 2].number;
+    while digits < 0x10000000000000 {
+        digits = digits * 2;
+        power = power - 1;
+    };
+    if short {
+        // Keep 24 of the 53 digits, or fewer of a very small number. Halfway, the last one is even.
+        let least = 2400_u32 - 149;
+        let gone = if least > power + 29 { least - power } else { 29 };
+        if gone > 54 { return negative; };
+        let unit = 1_u64 << gone;
+        let rest = digits % unit;
+        var kept = digits / unit;
+        if rest > unit / 2 || (rest == unit / 2 && kept % 2 == 1) { kept = kept + 1; };
+        if kept == 0 { return negative; };
+        digits = kept;
+        power = power + gone;
+        while digits < 0x10000000000000 {
+            digits = digits * 2;
+            power = power - 1;
+        };
+        while digits >= 0x20000000000000 {
+            digits = digits / 2;
+            power = power + 1;
+        };
+        // The largest short one is below two to the power of 128.
+        if power > 2400 + 128 - 53 { return negative | 0x7ff0000000000000; };
+    };
+    // The lowest digit of the smallest number stands for two to the power of -1074.
+    while power < 2400 - 1074 {
+        digits = digits / 2;
+        power = power + 1;
+    };
+    if digits < 0x10000000000000 { return negative | digits; };
+    negative | u64(power + 1075 - 2400) << 52 | digits % 0x10000000000000
+}
+
+// The bits of a short fraction, from those of the long one with the same value.
+fn short_bits(bits: u64) -> u64 !{panic} {
+    let negative = bits >> 63 << 31;
+    let power = bits >> 52 & 2047;
+    let digits = bits % 0x10000000000000;
+    if power == 2047 { return if digits == 0 { negative | 0x7f800000 } else { 0x7fc00000 }; };
+    if power == 0 { return negative; };
+    if power > 896 { return negative | power - 896 << 23 | digits >> 29; };
+    negative | (digits | 0x10000000000000) >> u32(926 - power)
+}
+
+fn say_byte(inout out: StringBuilder, inout page: Page, byte: u64) !{alloc, panic} {
+    say(inout out, inout page, "\\");
+    say_bits(inout out, inout page, byte, 2);
+}
+
+// The bytes of a value, the lowest ones first.
+fn say_value(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, layouts: Layouts,
+    parts: Parts, value: u32
+) !{alloc, panic} {
+    let own = usize(real(values, value));
+    let layout = layouts[usize(values[own].ty)];
+    if layout.held == Held::Nowhere { return; };
+    let step = lines[usize(values[own].line)];
+    let first = words[usize(step.from)];
+    let case = step.act == Act::Case;
+    if layout.held == Held::Register {
+        var bits = if step.act == Act::Fraction {
+            let long = fraction_bits(src, words, step, layout.size == 4);
+            u128(if layout.size == 4 { short_bits(long) } else { long })
+        } else { number_bits(src, first) };
+        for _ in 0..layout.size {
+            say_byte(inout out, inout page, u64(bits % 256));
+            bits = bits / 256;
+        };
+        return;
+    };
+    var end = 0_u64;
+    if case {
+        var number = first.number;
+        for _ in 0..4_u32 {
+            say_byte(inout out, inout page, u64(number % 256));
+            number = number / 256;
+        };
+        end = 4;
+    };
+    let from = if case { step.from + 1 } else { step.from };
+    for i in from..step.to {
+        let part = words[usize(i)].value;
+        let offset = if case { layout.stride } else if step.act == Act::List { u64(i - from) * layout.stride }
+            else { parts[usize(layout.parts + (i - from))].offset };
+        for _ in end..offset { say_byte(inout out, inout page, 0); };
+        say_value(inout out, inout page, src, lines, words, values, layouts, parts, part);
+        end = offset + layouts[usize(values[usize(real(values, part))].ty)].size;
+    };
+    for _ in end..layout.size { say_byte(inout out, inout page, 0); };
+}
+
+// The characters of a text are numbers in the steps. Write or count its bytes.
+fn text_bytes(inout out: StringBuilder, inout page: Page, words: Words, step: Line, counts: bool) -> u64 !{alloc, panic} {
+    var count = 0_u64;
+    for i in step.from..step.to {
+        let c = words[usize(i)].number;
+        let bytes = if c < 128 { 1 } else if c < 2048 { 2 } else if c < 65536 { 3 } else { 4_u64 };
+        count = count + bytes;
+        if counts { continue; };
+        if c >= 32 && c < 127 && c != 34 && c != 92 { say_plain(inout out, inout page, c); continue; };
+        let bits = u64(c);
+        if bytes == 1 { say_byte(inout out, inout page, bits); continue; };
+        say_byte(inout out, inout page, match bytes { 2 => 192 | bits >> 6, 3 => 224 | bits >> 12, _ => 240 | bits >> 18, });
+        if bytes == 4 { say_byte(inout out, inout page, 128 | bits >> 12 & 63); };
+        if bytes > 2 { say_byte(inout out, inout page, 128 | bits >> 6 & 63); };
+        say_byte(inout out, inout page, 128 | bits & 63);
+    };
+    count
+}
+
+fn say_plain(inout out: StringBuilder, inout page: Page, c: u32) !{alloc, panic} {
+    let all = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+    say_part(inout out, inout page, all, c - 32, c - 31);
+}
+
+// Write the value of a step that is a part of the program.
+pub fn say_constant(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, layouts: Layouts,
+    parts: Parts, value: u32
+) !{alloc, panic} {
+    let this = values[usize(value)];
+    let step = lines[usize(this.line)];
+    let number = match this.storage { Storage::Fixed(count) => count, _ => { return; }, };
+    let layout = layouts[usize(this.ty)];
+    if layout.family != Family::Text {
+        say_operand(inout out, inout page, src, Operand::Fixed(number));
+        say(inout out, inout page, " = private constant [");
+        say_number(inout out, inout page, layout.size);
+        say(inout out, inout page, " x i8] c\"");
+        say_value(inout out, inout page, src, lines, words, values, layouts, parts, value);
+        say(inout out, inout page, "\", align ");
+        say_number(inout out, inout page, layout.align);
+        say(inout out, inout page, "\n");
+        return;
+    };
+    // Its bytes have the same name with a point.
+    let size = text_bytes(inout out, inout page, words, step, true);
+    if size != 0 {
+        say_bytes_name(inout out, inout page, src, number);
+        say(inout out, inout page, " = private constant [");
+        say_number(inout out, inout page, size);
+        say(inout out, inout page, " x i8] c\"");
+        text_bytes(inout out, inout page, words, step, false);
+        say(inout out, inout page, "\"\n");
+    };
+    say_operand(inout out, inout page, src, Operand::Fixed(number));
+    say(inout out, inout page, " = private constant { ptr, i64, i64 } { ptr ");
+    if size == 0 { say(inout out, inout page, "@empty"); } else { say_bytes_name(inout out, inout page, src, number); };
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, size);
+    say(inout out, inout page, ", i64 0 }\n");
+}
+
+fn say_bytes_name(inout out: StringBuilder, inout page: Page, src: text, number: u32) !{alloc, panic} {
+    say_own(inout out, inout page, src, "@\"", " ");
+    numbered(inout out, inout page, "", number);
+    say(inout out, inout page, ".\"");
+}

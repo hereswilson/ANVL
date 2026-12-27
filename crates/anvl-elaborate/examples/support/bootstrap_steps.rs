@@ -2,10 +2,6 @@
 //! Rust compiler decides whether they are right, and compares every step with the types that
 //! the program declares. It knows nothing about who made them.
 use anvl_elaborate::Compilation;
-use anvl_native::shared::{
-    self,
-    native::{Optimization, Options},
-};
 use anvl_resolve::{ModuleInput, ResolveLimits, normalize_identifier, resolve_graph};
 use anvl_runtime::{
     AllocationOperation, BinaryOperator, ContractPhase, MachineInput, MachineLimits, NodeSubject,
@@ -21,8 +17,11 @@ use anvl_ssa::{
     VerifiedProgram, link_foreign_program,
 };
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
-use anvl_type::{CanonicalType, ConversionPolicy, Effect, FunctionParameter, PrimitiveType};
-use std::{collections::HashMap, num::NonZeroUsize, sync::Arc};
+use anvl_type::{
+    CanonicalType, CheckedDeclarationPayload, CheckedDeclarationShape, ConversionPolicy, Effect,
+    FunctionParameter, PrimitiveType,
+};
+use std::{collections::HashMap, sync::Arc};
 
 type Error = String;
 const TARGET: TargetPointerWidth = TargetPointerWidth::W64;
@@ -34,6 +33,13 @@ pub struct Declared {
     functions: HashMap<String, DigestDescriptor>,
     context: Arc<CheckedNominalContext>,
     runtime: Option<anvl_runtime::RuntimeNominalSubjects>,
+}
+
+/// What the values of a struct or an enum hold. A case that holds several values holds a tuple.
+#[derive(Debug, PartialEq)]
+pub enum Holds {
+    Fields(Vec<CanonicalType>),
+    Cases(Vec<Option<CanonicalType>>),
 }
 
 impl Declared {
@@ -99,7 +105,7 @@ impl Declared {
     }
 
     /// A function by its name. A generic one has the types in it that it is called with.
-    fn function(&self, name: &str) -> Result<DigestDescriptor, Error> {
+    pub fn function(&self, name: &str) -> Result<DigestDescriptor, Error> {
         let (plain, types) = name.split_at(name.find('<').unwrap_or(name.len()));
         let found = self.functions.get(plain);
         let found = found.ok_or_else(|| format!("no such function: {name}"))?;
@@ -216,6 +222,233 @@ impl Declared {
         let found = symbol.and_then(|symbol| self.context.declaration(symbol));
         let found = found.ok_or_else(|| format!("no such type: {name}"))?;
         Ok(found.subject().clone())
+    }
+
+    /// What a struct or an enum holds, as the Rust compiler knows it.
+    pub fn holds(&self, ty: &CanonicalType) -> Result<Holds, Error> {
+        let wrong = || format!("{ty:?} is no struct and no enum");
+        let CanonicalType::Nominal { symbol, arguments } = ty else {
+            return Err(wrong());
+        };
+        let declared = self.context.declaration(symbol).ok_or_else(wrong)?;
+        let limit = AdmissionLimits::new(1_000_000, 1_000_000, 256).unwrap();
+        let budget = &mut AdmissionBudget::new(limit);
+        let mut closed = |ty: &CanonicalType| {
+            let ty = self
+                .context
+                .instantiate_closed_type(ty, arguments, 64, budget);
+            ty.map_err(|error| format!("{error:?}"))
+        };
+        Ok(match declared.shape() {
+            CheckedDeclarationShape::Record(fields) => {
+                let fields = fields.iter().map(|(_, ty)| closed(ty));
+                Holds::Fields(fields.collect::<Result<_, _>>()?)
+            }
+            CheckedDeclarationShape::Enum(cases) => {
+                let cases = cases.iter().map(|(_, held)| {
+                    let parts: Vec<_> = match held {
+                        CheckedDeclarationPayload::Unit => return Ok(None),
+                        CheckedDeclarationPayload::Tuple(parts) => parts.iter().collect(),
+                        CheckedDeclarationPayload::Record(fields) => {
+                            fields.iter().map(|(_, ty)| ty).collect()
+                        }
+                    };
+                    let mut parts = parts
+                        .into_iter()
+                        .map(&mut closed)
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let one = parts.len() == 1;
+                    let one = one && matches!(held, CheckedDeclarationPayload::Tuple(_));
+                    Ok(Some(match one {
+                        true => parts.remove(0),
+                        false => CanonicalType::Tuple(parts.into()),
+                    }))
+                });
+                Holds::Cases(cases.collect::<Result<_, Error>>()?)
+            }
+            CheckedDeclarationShape::Opaque => return Err(wrong()),
+        })
+    }
+
+    /// The number of a plain type in the native runtime.
+    pub fn plain_number(&self, name: &str) -> Result<u32, Error> {
+        use PrimitiveType as P;
+        let CanonicalType::Primitive(ty) = self.ty(name)? else {
+            return Err(format!("{name} is no plain type"));
+        };
+        Ok(match ty {
+            P::Unit | P::Never => 0,
+            P::U8 => 8,
+            P::U16 => 16,
+            P::U32 => 32,
+            P::U64 => 64,
+            P::U128 => 128,
+            P::I8 => 0x108,
+            P::I16 => 0x110,
+            P::I32 => 0x120,
+            P::I64 => 0x140,
+            P::I128 => 0x180,
+            P::Usize => 0x240,
+            P::Bool => 0x308,
+            P::Char => 0x420,
+            P::F32 => 0x520,
+            P::F64 => 0x540,
+            _ => return Err(format!("{name} is no plain type")),
+        })
+    }
+
+    /// A value from the parts that the native runtime gives: numbers from their lowest byte on,
+    /// the number of a case, and how long a text is or how many boxes there were before. `more`
+    /// says whether something can come behind it.
+    pub fn value(&self, name: &str, bytes: &[u8], more: bool) -> Result<RuntimeValue, Error> {
+        let mut rest = bytes;
+        let value = self.value_at(&self.ty(name)?, &mut rest)?;
+        if !more && !rest.is_empty() {
+            return Err(format!("{} bytes behind the value", rest.len()));
+        }
+        Ok(value)
+    }
+
+    fn value_at(&self, ty: &CanonicalType, rest: &mut &[u8]) -> Result<RuntimeValue, Error> {
+        use PrimitiveType as P;
+        use RuntimeValue as V;
+        fn take<'a>(rest: &mut &'a [u8], size: usize) -> Result<&'a [u8], Error> {
+            let (taken, more) = rest.split_at_checked(size).ok_or("a value ends too soon")?;
+            *rest = more;
+            Ok(taken)
+        }
+        let number = |rest: &mut &[u8], size| {
+            let bytes = take(rest, size)?.iter().rev();
+            Ok::<_, Error>(bytes.fold(0_u128, |all, byte| all << 8 | u128::from(*byte)))
+        };
+        let unsigned = |rest: &mut &[u8], width: anvl_runtime::IntegerWidth| {
+            let value = number(rest, usize::from(width.bits() / 8))?;
+            Ok::<_, Error>(V::Unsigned { width, value })
+        };
+        let signed = |rest: &mut &[u8], width: anvl_runtime::IntegerWidth| {
+            let unused = 128 - u32::from(width.bits());
+            let bits = number(rest, usize::from(width.bits() / 8))?;
+            let value = (bits << unused) as i128 >> unused;
+            Ok::<_, Error>(V::Signed { width, value })
+        };
+        use anvl_runtime::IntegerWidth as W;
+        let all = |types: &[CanonicalType], rest: &mut &[u8]| {
+            let values = types.iter().map(|ty| self.value_at(ty, rest));
+            values.collect::<Result<Box<[_]>, Error>>()
+        };
+        Ok(match ty {
+            CanonicalType::Primitive(ty) => match ty {
+                P::Unit => V::Unit,
+                P::Bool => match number(rest, 1)? {
+                    0 => V::Bool(false),
+                    1 => V::Bool(true),
+                    other => return Err(format!("{other} is no truth")),
+                },
+                P::Char => {
+                    let value = char::from_u32(number(rest, 4)? as u32);
+                    V::Character(value.ok_or("no such character")?)
+                }
+                P::Text => {
+                    let size = number(rest, 8)? as usize;
+                    let text = std::str::from_utf8(take(rest, size)?);
+                    V::Text(text.map_err(|error| error.to_string())?.into())
+                }
+                P::F32 => V::Float32(number(rest, 4)? as u32),
+                P::F64 => V::Float64(number(rest, 8)? as u64),
+                P::U8 => unsigned(rest, W::W8)?,
+                P::U16 => unsigned(rest, W::W16)?,
+                P::U32 => unsigned(rest, W::W32)?,
+                P::U64 => unsigned(rest, W::W64)?,
+                P::U128 => unsigned(rest, W::W128)?,
+                P::Usize => unsigned(rest, W::Pointer64)?,
+                P::I8 => signed(rest, W::W8)?,
+                P::I16 => signed(rest, W::W16)?,
+                P::I32 => signed(rest, W::W32)?,
+                P::I64 => signed(rest, W::W64)?,
+                P::I128 => signed(rest, W::W128)?,
+                _ => return Err(format!("no value has the type {ty:?}")),
+            },
+            CanonicalType::Tuple(parts) => V::Tuple(all(parts, rest)?),
+            CanonicalType::Array { element, length } => {
+                let values = (0..*length).map(|_| self.value_at(element, rest));
+                V::Array(values.collect::<Result<_, _>>()?)
+            }
+            CanonicalType::Nominal { symbol, arguments } => {
+                if self.types.get("Box") == Some(symbol) {
+                    let allocation_ordinal = number(rest, 8)? as u64;
+                    let value = self.value_at(&arguments[0], rest)?;
+                    let value = anvl_runtime::Boxed::new(value);
+                    return Ok(V::LogicalBox {
+                        allocation_ordinal,
+                        value,
+                    });
+                }
+                let definition = self.nominal(&SsaType::Language(ty.clone()))?;
+                match self.holds(ty)? {
+                    Holds::Fields(fields) => V::Record {
+                        definition,
+                        fields: all(&fields, rest)?,
+                    },
+                    Holds::Cases(cases) => {
+                        let variant_ordinal = number(rest, 4)? as u32;
+                        let held = cases.get(variant_ordinal as usize).ok_or("no such case")?;
+                        let held = held.as_ref().map(|ty| self.value_at(ty, rest));
+                        V::Variant {
+                            definition,
+                            variant_ordinal,
+                            payload: held.transpose()?.map(Box::new),
+                        }
+                    }
+                }
+            }
+            _ => return Err(format!("nobody can look at a value of the type {ty:?}")),
+        })
+    }
+
+    /// The line `type NAME record TYPE...` or `type NAME cases -|TYPE...` is right.
+    fn check_shape(&self, line: &str) -> Result<(), Error> {
+        let words: Vec<_> = line.split(' ').collect();
+        let [name, kind, held @ ..] = words.as_slice() else {
+            return Err(format!("no such line: type {line}"));
+        };
+        let types = held.iter().map(|word| match *word {
+            "-" => Ok(None),
+            word => self.ty(word).map(Some),
+        });
+        let types = types.collect::<Result<Vec<_>, _>>()?;
+        let right = match self.holds(&self.ty(name)?)? {
+            Holds::Fields(fields) => {
+                *kind == "record" && types == fields.into_iter().map(Some).collect::<Vec<_>>()
+            }
+            Holds::Cases(cases) => *kind == "cases" && types == cases,
+        };
+        right
+            .then_some(())
+            .ok_or_else(|| format!("{name} does not hold this: {line}"))
+    }
+
+    /// The type of the part that this way leads to. The verifier finds out which case it goes
+    /// into, and does not look at the number of the case.
+    fn part_type(&self, whole: &CanonicalType, path: &[&str]) -> Result<CanonicalType, Error> {
+        let Some((step, rest)) = path.split_first() else {
+            return Ok(whole.clone());
+        };
+        let wrong = || format!("{whole:?} has no part {step}");
+        let (kind, place) = step.split_at(1);
+        let place: usize = if kind == "i" { 0 } else { number(place)? };
+        let part = match (kind, whole) {
+            ("t", CanonicalType::Tuple(parts)) => parts.get(place).cloned(),
+            ("i", CanonicalType::Array { element, .. }) => Some(element.as_ref().clone()),
+            ("f" | "p", _) => match (kind, self.holds(whole)?) {
+                ("f", Holds::Fields(mut fields)) if place < fields.len() => {
+                    Some(fields.swap_remove(place))
+                }
+                ("p", Holds::Cases(mut cases)) if place < cases.len() => cases.swap_remove(place),
+                _ => None,
+            },
+            _ => None,
+        };
+        self.part_type(&part.ok_or_else(wrong)?, rest)
     }
 
     fn nominal(&self, ty: &SsaType) -> Result<DigestDescriptor, Error> {
@@ -402,7 +635,8 @@ fn pattern_path(words: &[&str]) -> Result<Box<[PatternStep]>, Error> {
         Ok(match word.split_at(1) {
             ("t", place) => PatternStep::Tuple(number(place)?),
             ("f", place) => PatternStep::Field(number(place)?),
-            ("p", "") => PatternStep::VariantPayload,
+            // The verifier finds out itself which case this is.
+            ("p", _) => PatternStep::VariantPayload,
             _ => return Err(format!("no such step: {word}")),
         })
     });
@@ -425,6 +659,23 @@ fn place_path<'a, 'b>(
         })
     });
     Ok((path.collect::<Result<_, _>>()?, rest))
+}
+
+/// The way to a part of the value `whole` leads to a value of this type.
+fn check_part(
+    declared: &Declared,
+    types: &HashMap<&str, SsaType>,
+    whole: &str,
+    path: &[&str],
+    ty: &SsaType,
+) -> Result<(), Error> {
+    let Some(SsaType::Language(whole)) = types.get(whole) else {
+        return Err(format!("no value {whole}"));
+    };
+    let part = declared.part_type(whole, path)?;
+    (*ty == SsaType::Language(part.clone()))
+        .then_some(())
+        .ok_or_else(|| format!("{} leads to {part:?}, not to {ty:?}", path.join(" ")))
 }
 
 fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error> {
@@ -467,6 +718,10 @@ fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error
     };
     for line in text.lines() {
         let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
+        if word == "type" {
+            declared.check_shape(rest)?;
+            continue;
+        }
         if word == "fn" {
             types.clear();
             found.push(Lines {
@@ -521,6 +776,12 @@ fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error
                     "let" => {
                         let made = value(rest, &types, &mut words)?;
                         types.insert(made.name, made.ty.clone());
+                        match words.as_slice() {
+                            ["part", whole, path @ ..] | ["borrow", whole, _, path @ ..] => {
+                                check_part(declared, &types, whole, path, &made.ty)?;
+                            }
+                            _ => {}
+                        }
                         let values = vec![made];
                         let by_value = words[0].ends_with("call_by");
                         let called = match words.get(1).and_then(|name| types.get(name)) {
@@ -538,6 +799,9 @@ fn lines<'a>(text: &'a str, declared: &Declared) -> Result<Vec<Lines<'a>>, Error
                         types.insert(made.name, made.ty.clone());
                         made.path = words;
                         let step = block.steps.last_mut().ok_or("no step before this")?;
+                        if let ["unpack", whole] = step.words.as_slice() {
+                            check_part(declared, &types, whole, &made.path, &made.ty)?;
+                        }
                         step.values.push(made);
                     }
                     "do" => {
@@ -1170,32 +1434,6 @@ impl Reader<'_> {
         };
         Ok((operation, Some(outcome)))
     }
-}
-
-/// Run the steps as compiled code. The program has no parameters.
-pub fn run(program: &VerifiedProgram, optimization: Optimization) -> Result<Outcome, String> {
-    let one = NonZeroUsize::MIN;
-    let target = if cfg!(windows) {
-        shared::Target::WindowsX64V2
-    } else {
-        shared::Target::LinuxX64V2
-    };
-    let wrong = |error: &dyn std::fmt::Debug| format!("{error:?}");
-    let limits = shared::Limits::default();
-    let lowered = shared::lower_and_verify(program, target, limits, one);
-    let lowered = lowered.map_err(|error| wrong(&error))?;
-    let options = Options {
-        workers: one,
-        optimization,
-        ..Options::default()
-    };
-    let artifact = shared::native::compile(&lowered, &options).map_err(|error| wrong(&error))?;
-    let linked = artifact.link(one).map_err(|error| wrong(&error))?;
-    let seen = linked
-        .execute_ordinary(&no_input())
-        .map_err(|error| wrong(&error))?;
-    let outcome = seen.observation.outcome().cloned();
-    outcome.ok_or_else(|| wrong(&seen.observation))
 }
 
 /// What a program without parameters gets, with the limits of `anvl run`.

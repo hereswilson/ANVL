@@ -1,0 +1,302 @@
+use follow::real;
+use layouts::{Family, Held, Layout, Layouts, NONE, Parts, register};
+use page::{Page, say, say_bits, say_number, say_part};
+use read_steps::{Storage, Values};
+use string_builder::StringBuilder;
+
+// The names of values in LLVM code, and how they get into memory and out of it.
+
+// What an instruction works with: a value with its number, a result on the way there, a number in
+// the text or another one, the bits of a fraction, or a function with its name in the text.
+//
+// The others are addresses: room for a value with this number, a part of the program, room for
+// something that has to move, where the caller wants the result, and fixed names.
+pub enum Operand {
+    Own, Value(u32), Step(u32), Digits(u64), Small(u32), Truth(bool), Bits(u64), Function(u64),
+    Room(u32), Fixed(u32), Moved(u32), Result, Boxed, First, Second, FirstPart, SecondPart,
+}
+
+// How the code calls each value, if that is not by its own number.
+pub type Operands = [Operand; 8192];
+
+// A value that a step works with. `what` is the value in a register, or its address in memory. It
+// is `inside` if that is the address of a part of another one.
+pub struct Thing { pub value: u32, pub number: u32, pub ty: u32, pub layout: Layout, pub what: Operand, pub inside: bool, }
+
+// What the steps have to remember: how many results on the way there are, and which types a
+// function compares and needs for the runtime. `boxes` says whether something without an address
+// goes into a box.
+//
+// If the last step can fail, it did if `failed` is true. Then `why` has the number of the step
+// and the reason. It is a result on the way if it `asks` which reason that is.
+//
+// The code is in the block `here`. Until now, it has so many `exits` to a failure, `clauses` of a
+// contract among them, and so many values that had to get out of the way.
+pub struct Notes {
+    pub steps: u32, pub boxes: bool, pub failed: Operand, pub why: u32, pub asks: bool,
+    pub here: u32, pub exits: u32, pub clauses: u32, pub moves: u32,
+    pub compares: u32, pub compared: [u32; 128], pub used: [u128; 16],
+}
+
+pub fn no_notes() -> Notes !{} {
+    Notes {
+        steps: 0, boxes: false, failed: Operand::Own, why: 0, asks: false, here: 0, exits: 0, clauses: 0, moves: 0,
+        compares: 0, compared: [NONE; 128], used: [0; 16]
+    }
+}
+
+// ---- Names ----
+
+// Where something is in the text, as one number.
+pub fn range(from: u32, to: u32) -> u64 !{panic} { u64(from) << 32 | u64(to) }
+
+// The address of a value in memory.
+fn place_of(values: Values, o: Operands, value: u32) -> Operand !{panic} {
+    if values[usize(value)].within != NONE { return o[usize(value)]; };
+    let root = values[usize(values[usize(value)].root)];
+    match root.storage {
+        Storage::Fixed(count) => Operand::Fixed(count), Storage::Result => Operand::Result,
+        Storage::Own => Operand::Room(root.number), _ => Operand::Value(root.number),
+    }
+}
+
+pub fn thing(values: Values, layouts: Layouts, o: Operands, value: u32) -> Thing !{panic} {
+    let own = real(values, value);
+    let this = values[usize(own)];
+    let layout = layouts[usize(this.ty)];
+    let what = if layout.held == Held::Memory { place_of(values, o, own) } else {
+        match o[usize(own)] { Operand::Own => Operand::Value(this.number), other => other, }
+    };
+    Thing { value: own, number: this.number, ty: this.ty, layout: layout, what: what, inside: this.within != NONE }
+}
+
+pub fn say_operand(inout out: StringBuilder, inout page: Page, src: text, what: Operand) !{alloc, panic} {
+    match what {
+        Operand::Own => { panic("a value has a name"); },
+        Operand::Value(number) => { numbered(inout out, inout page, "%v", number); },
+        Operand::Step(number) => { numbered(inout out, inout page, "%t", number); },
+        Operand::Digits(place) => { say_part(inout out, inout page, src, u32(place >> 32), u32::wrapping_from(place)); },
+        Operand::Small(number) => { say_number(inout out, inout page, u64(number)); },
+        Operand::Truth(is_true) => { say(inout out, inout page, if is_true { "true" } else { "false" }); },
+        Operand::Bits(bits) => {
+            say(inout out, inout page, "0x");
+            say_bits(inout out, inout page, bits, 16);
+        },
+        Operand::Function(place) => { say_name(inout out, inout page, src, u32(place >> 32), u32::wrapping_from(place)); },
+        Operand::Room(number) => { numbered(inout out, inout page, "%s", number); },
+        Operand::Fixed(number) => {
+            say_own(inout out, inout page, src, "@\"", " ");
+            numbered(inout out, inout page, "", number);
+            say(inout out, inout page, "\"");
+        },
+        Operand::Moved(number) => { numbered(inout out, inout page, "%m", number); },
+        Operand::Result => { say(inout out, inout page, "%out"); }, Operand::Boxed => { say(inout out, inout page, "%boxed"); },
+        Operand::First => { say(inout out, inout page, "%a"); }, Operand::Second => { say(inout out, inout page, "%b"); },
+        Operand::FirstPart => { say(inout out, inout page, "%p"); },
+        Operand::SecondPart => { say(inout out, inout page, "%q"); },
+    };
+}
+
+pub fn numbered(inout out: StringBuilder, inout page: Page, take name: text, number: u32) !{alloc, panic} {
+    say(inout out, inout page, take name);
+    say_number(inout out, inout page, u64(number));
+}
+
+// The name of the function that is written now, between two texts.
+pub fn say_own(inout out: StringBuilder, inout page: Page, src: text, take before: text, take rest: text) !{alloc, panic} {
+    let from = page.from;
+    let to = page.to;
+    say(inout out, inout page, take before);
+    say_part(inout out, inout page, src, from, to);
+    say(inout out, inout page, take rest);
+}
+
+// The name of a function, as the steps have it.
+pub fn say_name(inout out: StringBuilder, inout page: Page, src: text, from: u32, to: u32) !{alloc, panic} {
+    say(inout out, inout page, "@\"");
+    say_part(inout out, inout page, src, from, to);
+    say(inout out, inout page, "\"");
+}
+
+// The name of a type. For several values in a case, it is made of theirs.
+pub fn say_type(inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, ty: u32) !{alloc, panic} {
+    let this = layouts[usize(ty)];
+    if this.from != this.to { say_part(inout out, inout page, src, this.from, this.to); return; };
+    say(inout out, inout page, "(");
+    for i in 0..this.count {
+        if i != 0 { say(inout out, inout page, ","); };
+        say_type(inout out, inout page, src, layouts, parts, parts[usize(this.parts + i)].ty);
+    };
+    say(inout out, inout page, ")");
+}
+
+// Where the program has the number of a type.
+pub fn say_id(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32
+) !{alloc, panic} {
+    n.used[usize(ty / 128)] = n.used[usize(ty / 128)] | 1 << (ty % 128);
+    say(inout out, inout page, "ptr @\"id ");
+    say_type(inout out, inout page, src, layouts, parts, ty);
+    say(inout out, inout page, "\"");
+}
+
+// ---- Lines ----
+
+pub fn new_step(inout n: Notes) -> Operand !{panic} {
+    n.steps = n.steps + 1;
+    Operand::Step(n.steps)
+}
+
+// A line that gives its result this name.
+pub fn begin(inout out: StringBuilder, inout page: Page, src: text, name: Operand) !{alloc, panic} {
+    say(inout out, inout page, "  ");
+    say_operand(inout out, inout page, src, name);
+    say(inout out, inout page, " = ");
+}
+
+// Words, an operand and more words, as a line of its own.
+pub fn change(
+    inout out: StringBuilder, inout page: Page, src: text, name: Operand, take words: text, a: Operand, take rest: text
+) !{alloc, panic} {
+    begin(inout out, inout page, src, name);
+    say(inout out, inout page, take words);
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, take rest);
+    say(inout out, inout page, "\n");
+}
+
+pub fn change_new(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, take words: text, a: Operand, take rest: text
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    change(inout out, inout page, src, new, take words, a, take rest);
+    new
+}
+
+// The same with the type of the operand before it.
+pub fn change_typed(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, take words: text, layout: Layout, a: Operand,
+    take rest: text
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, take words);
+    say(inout out, inout page, register(layout));
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, take rest);
+    say(inout out, inout page, "\n");
+    new
+}
+
+// An instruction with two operands of one type.
+pub fn compute(
+    inout out: StringBuilder, inout page: Page, src: text, name: Operand, take words: text, take ty: text, a: Operand, b: Operand
+) !{alloc, panic} {
+    begin(inout out, inout page, src, name);
+    say(inout out, inout page, take words);
+    say(inout out, inout page, " ");
+    say(inout out, inout page, take ty);
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", ");
+    say_operand(inout out, inout page, src, b);
+    say(inout out, inout page, "\n");
+}
+
+pub fn compute_new(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, take words: text, take ty: text, a: Operand,
+    b: Operand
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    compute(inout out, inout page, src, new, take words, take ty, a, b);
+    new
+}
+
+// ---- Memory ----
+
+// The address that is `offset` bytes behind another one.
+pub fn behind(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, base: Operand, offset: u64
+) -> Operand !{alloc, panic} {
+    if offset == 0 { return base; };
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, "getelementptr i8, ptr ");
+    say_operand(inout out, inout page, src, base);
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, offset);
+    say(inout out, inout page, "\n");
+    new
+}
+
+// Give the name to what is there in memory. A truth is a whole byte there.
+pub fn load(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, from: Operand, name: Operand
+) !{alloc, panic} {
+    let truth = layout.family == Family::Truth;
+    let got = if truth { new_step(inout n) } else { name };
+    begin(inout out, inout page, src, got);
+    say(inout out, inout page, "load ");
+    say(inout out, inout page, if truth { "i8" } else { register(layout) });
+    say(inout out, inout page, ", ptr ");
+    say_operand(inout out, inout page, src, from);
+    say(inout out, inout page, if layout.size == 16 { ", align 16\n" } else { "\n" });
+    if truth { change(inout out, inout page, src, name, "icmp ne i8 ", got, ", 0"); };
+}
+
+pub fn load_new(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, from: Operand
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    load(inout out, inout page, src, inout n, layout, from, new);
+    new
+}
+
+pub fn store(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, what: Operand, to: Operand
+) !{alloc, panic} {
+    let truth = layout.family == Family::Truth;
+    let value = if truth { change_new(inout out, inout page, src, inout n, "zext i1 ", what, " to i8") } else { what };
+    say(inout out, inout page, "  store ");
+    say(inout out, inout page, if truth { "i8" } else { register(layout) });
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, value);
+    say(inout out, inout page, ", ptr ");
+    say_operand(inout out, inout page, src, to);
+    say(inout out, inout page, if layout.size == 16 { ", align 16\n" } else { "\n" });
+}
+
+pub fn copy(inout out: StringBuilder, inout page: Page, src: text, to: Operand, from: Operand, size: u64) !{alloc, panic} {
+    if to == from { return; };
+    say(inout out, inout page, "  call void @copy(ptr ");
+    say_operand(inout out, inout page, src, to);
+    say(inout out, inout page, ", ptr ");
+    say_operand(inout out, inout page, src, from);
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, size);
+    say(inout out, inout page, ")\n");
+}
+
+// Write a value to a place in memory.
+pub fn put(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, value: Thing, base: Operand, offset: u64
+) !{alloc, panic} {
+    if value.layout.held == Held::Nowhere { return; };
+    let to = behind(inout out, inout page, src, inout n, base, offset);
+    if value.layout.held == Held::Register { store(inout out, inout page, src, inout n, value.layout, value.what, to); }
+    else { copy(inout out, inout page, src, to, value.what, value.layout.size); };
+}
+
+// Give a new value what is at a place in memory. If it can stay there, that is its address.
+pub fn fetch(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout o: Operands, value: Thing, base: Operand,
+    offset: u64
+) !{alloc, panic} {
+    if value.layout.held == Held::Nowhere { return; };
+    let from = behind(inout out, inout page, src, inout n, base, offset);
+    if value.layout.held == Held::Register {
+        load(inout out, inout page, src, inout n, value.layout, from, Operand::Value(value.number));
+    } else if value.inside { o[usize(value.value)] = from; }
+    else { copy(inout out, inout page, src, value.what, from, value.layout.size); };
+}

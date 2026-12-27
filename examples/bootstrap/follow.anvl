@@ -1,0 +1,228 @@
+use layouts::{Layouts, NONE};
+use read_steps::{Act, Blocks, Function, Lines, Value, Values, Way, Words};
+
+// Where a function goes, and which of its values are only other names for the same thing.
+
+// The value that this one always is.
+pub fn real(values: Values, value: u32) -> u32 !{panic} {
+    var found = value;
+    while values[usize(found)].same != NONE { found = values[usize(found)].same; };
+    found
+}
+
+// Find out all of this for the steps of a function.
+pub fn follow(
+    f: Function, lines: Lines, words: Words, layouts: Layouts, inout values: Values, inout blocks: Blocks
+) !{panic} {
+    find_reached(f, lines, inout blocks);
+    find_same(f, lines, words, inout values, blocks);
+    find_looks(f, lines, words, layouts, inout values, blocks);
+    find_behind(f, lines, words, values, inout blocks);
+}
+
+// The end of the steps that run in a block.
+pub fn stop(blocks: Blocks, block: u32) -> u32 !{panic} {
+    let this = blocks[usize(block)];
+    if this.cut == NONE { this.end } else { this.cut }
+}
+
+// The program ends with a panic, and nothing comes behind the place that nothing gets to. What is
+// only reached from there is not either.
+fn find_reached(f: Function, lines: Lines, inout blocks: Blocks) !{panic} {
+    for i in 0..f.blocks {
+        let this = blocks[usize(i)];
+        for line in this.from..this.end {
+            let act = lines[usize(line)].act;
+            if this.cut == NONE && blocks[usize(i)].cut == NONE && (act == Act::Nothing || act == Act::Panic) {
+                blocks[usize(i)].cut = line;
+            };
+        };
+    };
+    var next = [0_u32; 8192];
+    var count = 1_u32;
+    blocks[0].reached = true;
+    while count != 0 {
+        count = count - 1;
+        let this = blocks[usize(next[usize(count)])];
+        if this.cut != NONE { continue; };
+        for way in 0..2_u32 {
+            let to = if way == 0 { this.one.to } else { this.two.to };
+            if to != NONE && !blocks[usize(to)].reached {
+                blocks[usize(to)].reached = true;
+                next[usize(count)] = to;
+                count = count + 1;
+            };
+        };
+    };
+    // From the last block on, so that the ones that lead to a block are in their order.
+    var last = f.blocks;
+    while last != 0 {
+        last = last - 1;
+        let this = blocks[usize(last)];
+        if !this.reached || this.cut != NONE { continue; };
+        if this.two.to != NONE { lead(inout blocks, last, this.two.to); };
+        if this.one.to != NONE { lead(inout blocks, last, this.one.to); };
+    };
+    if blocks[0].comes != 0 { panic("nothing goes back to the first block"); };
+    for i in 0..f.blocks {
+        let this = blocks[usize(i)];
+        if !this.reached || this.comes < 2 { continue; };
+        var before = this.before;
+        while before != NONE {
+            if lines[usize(blocks[usize(before)].end)].act != Act::Jump {
+                panic("a branch goes to a block that others go to");
+            };
+            before = blocks[usize(before)].other;
+        };
+    };
+}
+
+fn lead(inout blocks: Blocks, from: u32, to: u32) !{panic} {
+    blocks[usize(from)].other = blocks[usize(to)].before;
+    blocks[usize(to)].before = from;
+    blocks[usize(to)].comes = blocks[usize(to)].comes + 1;
+}
+
+// The way that leads from the block before to this one.
+fn way_to(blocks: Blocks, before: u32, to: u32) -> Way !{panic} {
+    let from = blocks[usize(before)];
+    if from.one.to == to { from.one } else { from.two }
+}
+
+fn find_same(f: Function, lines: Lines, words: Words, inout values: Values, blocks: Blocks) !{panic} {
+    for i in 0..f.blocks {
+        let this = blocks[usize(i)];
+        if !this.reached { continue; };
+        let way = if this.comes == 1 { way_to(blocks, this.before, i) } else { Way { to: NONE, from: 0, end: 0 } };
+        var given = false;
+        for line in this.from..stop(blocks, i) {
+            let step = lines[usize(line)];
+            if step.act == Act::Copy || step.act == Act::View {
+                let of = words[usize(step.from)].value;
+                values[usize(step.value)].same = of;
+            };
+            if step.act != Act::In || i == 0 { continue; };
+            let count = line - this.from;
+            if this.comes != 1 {
+                values[usize(step.value)].meets = true;
+                values[usize(step.value)].line = count;
+                continue;
+            };
+            let word = words[usize(way.from + count)];
+            if word.number != NONE { values[usize(step.value)].same = word.value; }
+            else if !given {
+                // What the step gives that did not fail. More of them are what a call has changed.
+                let tried = words[usize(lines[usize(blocks[usize(this.before)].end)].from)].value;
+                values[usize(step.value)].same = tried;
+                given = true;
+            };
+        };
+    };
+    // Where ways meet, a value is often the same on all of them. That can depend on others.
+    loop {
+        var again = false;
+        for i in 0..f.values {
+            let value = values[usize(i)];
+            if !value.meets { continue; };
+            var only = NONE;
+            var several = false;
+            var before = blocks[usize(value.block)].before;
+            while before != NONE {
+                let given = real(values, words[usize(blocks[usize(before)].one.from + value.line)].value);
+                if given != i {
+                    several = several || (only != NONE && only != given);
+                    only = given;
+                };
+                before = blocks[usize(before)].other;
+            };
+            if !several {
+                values[usize(i)].meets = false;
+                values[usize(i)].same = only;
+                again = true;
+            };
+        };
+        if !again { return; };
+    }
+}
+
+// A function only looks into what it was given to look at, and into parts of a value that stay
+// there. Another one drops these.
+fn find_looks(
+    f: Function, lines: Lines, words: Words, layouts: Layouts, inout values: Values, blocks: Blocks
+) !{panic} {
+    for i in 0..f.takes { if f.modes[usize(i)] == 0 { values[usize(i)].looks = true; }; };
+    for i in 0..f.blocks {
+        if !blocks[usize(i)].reached { continue; };
+        for line in blocks[usize(i)].from..stop(blocks, i) {
+            let step = lines[usize(line)];
+            if step.act == Act::Field || step.act == Act::Contents || step.act == Act::Borrow {
+                values[usize(step.value)].looks = true;
+            };
+        };
+    };
+    loop {
+        var again = false;
+        for i in 0..f.values {
+            let value = values[usize(i)];
+            if !value.meets || value.looks || !layouts[usize(value.ty)].owned { continue; };
+            if meets_looks(words, values, blocks, value, true) {
+                values[usize(i)].looks = true;
+                again = true;
+            };
+        };
+        if !again { break; };
+    };
+    for i in 0..f.values {
+        let value = values[usize(i)];
+        if value.meets && value.looks && meets_looks(words, values, blocks, value, false) {
+            panic("a value is owned on one way and not on another");
+        };
+    };
+}
+
+// Whether one of the values that meet looks, or does not.
+fn meets_looks(words: Words, values: Values, blocks: Blocks, value: Value, looks: bool) -> bool !{panic} {
+    var before = blocks[usize(value.block)].before;
+    while before != NONE {
+        let given = real(values, words[usize(blocks[usize(before)].one.from + value.line)].value);
+        if values[usize(given)].looks == looks { return true; };
+        before = blocks[usize(before)].other;
+    };
+    false
+}
+
+// Whether the program looks at something at the end of this block to see where it goes on. A call
+// that fails does not come back.
+pub fn asks(lines: Lines, words: Words, values: Values, blocks: Blocks, block: u32) -> bool !{panic} {
+    let end = blocks[usize(block)].end;
+    match lines[usize(end)].act {
+        Act::Branch => true,
+        Act::Try => {
+            let tried = values[usize(words[usize(lines[usize(end)].from)].value)].line;
+            if tried + 1 != end { panic("a step that can fail ends its block"); };
+            let act = lines[usize(tried)].act;
+            act != Act::TryCall && act != Act::TryCallBy
+        },
+        _ => false,
+    }
+}
+
+// The code of a block to which only one other leads, without a question, comes right behind that.
+fn find_behind(f: Function, lines: Lines, words: Words, values: Values, inout blocks: Blocks) !{panic} {
+    for i in 0..f.blocks {
+        let this = blocks[usize(i)];
+        if !this.reached || this.cut != NONE || this.one.to == NONE || this.two.to != NONE { continue; };
+        if blocks[usize(this.one.to)].comes == 1 && !asks(lines, words, values, blocks, i) {
+            blocks[usize(i)].follows = this.one.to;
+            blocks[usize(this.one.to)].behind = true;
+        };
+    };
+    for i in 0..f.blocks {
+        if !blocks[usize(i)].reached || blocks[usize(i)].behind { continue; };
+        var next = i;
+        while next != NONE {
+            blocks[usize(next)].label = i;
+            next = blocks[usize(next)].follows;
+        };
+    };
+}

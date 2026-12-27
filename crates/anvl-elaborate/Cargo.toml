@@ -57,3 +57,7 @@ anvl-type = { path = "../anvl-type" }
 mimalloc = { version = "=0.1.52", default-features = false, optional = true }
 serde = { version = "=1.0.230", features = ["derive"], optional = true }
 serde_json = { version = "=1.0.157", optional = true }
+
+[dev-dependencies]
+# For the pinned native tools, in examples/support/bootstrap_native.rs.
+sha2 = { version = "=0.11.3", default-features = false }

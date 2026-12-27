@@ -1,0 +1,741 @@
+use compose::{
+    build, call, check_truth, complete_element, drop_value, look, look_for, test, unpack, use_box, use_text,
+};
+use equals::{same, say_comparing};
+use fixed::{fraction_bits, say_constant};
+use follow::{follow, real};
+use layouts::{Held, Known, Layout, Layouts, NONE, Parts, enter_shapes, no_layouts, no_parts, register};
+use lexer::at;
+use lines::{begins, line_end, number_at, piece};
+use numeric::{
+    Compared, compare, compared, complete_conversion, complete_numbers, compute_numbers, convert, is_checked, negate,
+};
+use operands::{
+    Notes, Operand, Operands, Thing, begin, change_new, change_typed, copy, new_step, no_notes, numbered, range, say_name,
+    say_operand, say_own, say_type, thing,
+};
+use page::{Page, page_from, say, say_number, say_part};
+use read_steps::{
+    Act, Blocks, Function, Line, Lines, Storage, Values, Words, no_blocks, no_function, no_lines, no_values, no_words,
+    read_function,
+};
+use storage::{find_storage, is_call};
+use string_builder::{StringBuilder, builder_finish, builder_new};
+
+// Turn the steps of functions into code for LLVM. That is a language for processors of all kinds,
+// and other programs make a real one of it.
+//
+// The input starts with a line `code N`. Then come the lines that say what each type holds, and
+// the steps of some functions, as steps.anvl gives both. The result is a part of the code, from
+// the piece N on. If there is more, a line `next N` follows, as in steps.anvl.
+//
+// Each function has the name that it has in the steps. A value `%v5` has the number 5 there, a
+// result on the way to it is `%t5`, and `%s5` is where a value is in memory. A block `b5` is the
+// block 5. Behind each function there are lines for start.anvl about what else the program needs:
+//
+//   ; steps NAME COUNT      how many steps it has. Together with this, their numbers tell where
+//                           the program failed
+//   ; needs TYPE            a type that the runtime has to know
+//   ; value NAME            a function that is used as a value
+//   ; takes read|inout|take TYPE      what the main function takes and gives
+//   ; gives TYPE
+fn main(src: text) -> text !{alloc, panic} { code_of(src) }
+
+// A function cannot have more than 16 MiB for values in memory, as in the Rust compiler.
+const MOST_ROOM: u64 = 16777216;
+
+// One with more than this never becomes a part of its caller. Otherwise the caller would need all
+// of this room each time that it runs, even if it does not get to the call.
+const MUCH_ROOM: u64 = 4096;
+
+pub fn code_of(src: text) -> text !{alloc, panic} {
+    let first = number_at(src, 5);
+    var layouts = no_layouts();
+    var parts = no_parts();
+    var known = Known { types: 0, parts: 0 };
+    var out = builder_new();
+    var page = page_from(first);
+    var place = enter_shapes(src, inout layouts, inout known, line_end(src, 0) + 1);
+    while at(src, place) != '\0' && !page.full {
+        let from = place;
+        place = one_function(inout out, inout page, src, inout layouts, inout parts, inout known, from);
+        if place == from { return text::concat("refused stack ", piece(src, from + 3, line_end(src, from))); };
+    };
+    if page.full {
+        let next = page.count;
+        page = page_from(0);
+        say(inout out, inout page, "\nnext ");
+        say_number(inout out, inout page, u64(next));
+        say(inout out, inout page, "\n");
+    };
+    builder_finish(take out)
+}
+
+// Write the function that starts here. The result is where the next one starts, or the same place
+// if this one needs too much room.
+fn one_function(
+    inout out: StringBuilder, inout page: Page, src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known,
+    from: usize
+) -> usize !{alloc, panic} {
+    var lines = no_lines();
+    var words = no_words();
+    var values = no_values();
+    var blocks = no_blocks();
+    var f = no_function();
+    let end = read_function(
+        src, inout layouts, inout parts, inout known, inout f, inout lines, inout words, inout values, inout blocks, from
+    );
+    follow(f, lines, words, layouts, inout values, inout blocks);
+    find_storage(src, f, lines, words, layouts, parts, known, inout values, blocks);
+    page.from = f.from;
+    page.to = f.to;
+    if write_function(inout out, inout page, src, f, lines, words, values, blocks, layouts, parts) { end } else { from }
+}
+
+// Where the program leaves a function because a step failed, or because the contract `clause`
+// among those of its `phase` does not hold. `why` has the number of the step and the reason.
+struct Exit { block: u32, why: u32, asks: bool, contract: bool, phase: u32, clause: u32, }
+
+type Exits = [Exit; 4096];
+
+// Room for a value in memory.
+struct Room { size: u64, align: u64, }
+
+type Rooms = [Room; 512];
+
+// Go through the function twice. The first time, it only finds out what has to be said before
+// the first step: what has to move, and where the program can fail. The result is false if the
+// function needs too much room.
+fn write_function(
+    inout out: StringBuilder, inout page: Page, src: text, f: Function, lines: Lines, words: Words, values: Values,
+    blocks: Blocks, layouts: Layouts, parts: Parts
+) -> bool !{alloc, panic} {
+    var o = [Operand::Own; 8192];
+    var n = no_notes();
+    var exits = [Exit { block: 0, why: 0, asks: false, contract: false, phase: 0, clause: 0 }; 4096];
+    var rooms = [Room { size: 0, align: 0 }; 512];
+    page.silent = true;
+    write_blocks(
+        inout out, inout page, src, f, lines, words, values, blocks, layouts, parts, inout n, inout o, inout exits, inout rooms
+    );
+    page.silent = false;
+    let room = all_room(f, values, blocks, layouts, n, rooms);
+    if room > MOST_ROOM { return false; };
+    say_head(inout out, inout page, src, f, values, blocks, layouts, room > MUCH_ROOM);
+    say_rooms(inout out, inout page, f, values, blocks, layouts, n, rooms);
+    // The same results on the way get the same numbers again.
+    n.steps = 0;
+    n.exits = 0;
+    n.clauses = 0;
+    n.moves = 0;
+    write_blocks(
+        inout out, inout page, src, f, lines, words, values, blocks, layouts, parts, inout n, inout o, inout exits, inout rooms
+    );
+    write_exits(inout out, inout page, src, blocks, n, exits);
+    say(inout out, inout page, "}\n");
+    say_comparing(inout out, inout page, src, layouts, parts, inout n);
+    for i in 0..f.values {
+        match values[usize(i)].storage {
+            Storage::Fixed(_) => {
+                say_constant(inout out, inout page, src, lines, words, values, layouts, parts, i);
+            },
+            _ => {},
+        };
+    };
+    say_facts(inout out, inout page, src, f, lines, words, values, blocks, layouts, parts, n);
+    true
+}
+
+// ---- The start of a function ----
+
+fn layout_of(values: Values, layouts: Layouts, value: u32) -> Layout !{panic} {
+    layouts[usize(values[usize(real(values, value))].ty)]
+}
+
+// What goes into registers and comes back in them: the type of all that the function gives, its
+// name and what it takes.
+fn say_head(
+    inout out: StringBuilder, inout page: Page, src: text, f: Function, values: Values, blocks: Blocks, layouts: Layouts,
+    alone: bool
+) !{alloc, panic} {
+    let result = layouts[usize(f.gives)];
+    var count = if result.held == Held::Register { 1 } else { 0_u32 };
+    for i in 0..f.takes { if is_returned(f, values, layouts, i) { count = count + 1; }; };
+    say(inout out, inout page, "define internal fastcc ");
+    if count == 0 { say(inout out, inout page, "void"); };
+    if count > 1 { say(inout out, inout page, "{ "); };
+    var more = result.held == Held::Register;
+    if more { say(inout out, inout page, register(result)); };
+    for i in 0..f.takes {
+        if !is_returned(f, values, layouts, i) { continue; };
+        if more { say(inout out, inout page, ", "); };
+        more = true;
+        say(inout out, inout page, register(layout_of(values, layouts, i)));
+    };
+    if count > 1 { say(inout out, inout page, " }"); };
+    say(inout out, inout page, " ");
+    say_name(inout out, inout page, src, f.from, f.to);
+    say(inout out, inout page, "(");
+    more = result.held == Held::Memory;
+    if more { say(inout out, inout page, "ptr noalias %out"); };
+    for i in 0..f.takes {
+        let layout = layout_of(values, layouts, i);
+        if layout.held == Held::Nowhere { continue; };
+        if more { say(inout out, inout page, ", "); };
+        more = true;
+        if layout.held == Held::Register { say(inout out, inout page, register(layout)); }
+        else { say(inout out, inout page, if f.modes[usize(i)] == 1 { "ptr noalias" } else { "ptr noalias readonly" }); };
+        numbered(inout out, inout page, " %v", values[usize(i)].number);
+    };
+    say(inout out, inout page, if alone { ") #3 {\n" } else { ") #0 {\n" });
+    numbered(inout out, inout page, "b", blocks[0].number);
+    say(inout out, inout page, ":\n");
+}
+
+// Whether the caller gets a new value for this parameter in a register.
+fn is_returned(f: Function, values: Values, layouts: Layouts, parameter: u32) -> bool !{panic} {
+    f.modes[usize(parameter)] == 1 && layout_of(values, layouts, parameter).held == Held::Register
+}
+
+fn say_room(inout out: StringBuilder, inout page: Page, take name: text, number: u32, room: Room) !{alloc, panic} {
+    numbered(inout out, inout page, take name, number);
+    say(inout out, inout page, " = alloca [");
+    say_number(inout out, inout page, room.size);
+    say(inout out, inout page, " x i8], align ");
+    say_number(inout out, inout page, room.align);
+    say(inout out, inout page, "\n");
+}
+
+// Whether a value is in memory, and nowhere else than in its own room.
+fn has_room(values: Values, blocks: Blocks, layouts: Layouts, value: u32) -> bool !{panic} {
+    let this = values[usize(value)];
+    layouts[usize(this.ty)].held == Held::Memory && this.same == NONE && this.within == NONE && this.root == value
+        && this.storage == Storage::Own && is_made(values, blocks, value)
+}
+
+// How many bytes that takes. If it is too much, it does not matter how much.
+fn all_room(
+    f: Function, values: Values, blocks: Blocks, layouts: Layouts, n: Notes, rooms: Rooms
+) -> u64 !{panic} {
+    var all = 0_u64;
+    for i in 0..f.values {
+        if has_room(values, blocks, layouts, i) { all = all + (layouts[usize(values[usize(i)].ty)].size + 15) / 16 * 16; };
+        if all > MOST_ROOM { return all; };
+    };
+    for i in 0..n.moves {
+        all = all + (rooms[usize(i)].size + 15) / 16 * 16;
+        if all > MOST_ROOM { return all; };
+    };
+    all
+}
+
+fn say_rooms(
+    inout out: StringBuilder, inout page: Page, f: Function, values: Values, blocks: Blocks, layouts: Layouts, n: Notes,
+    rooms: Rooms
+) !{alloc, panic} {
+    for i in 0..f.values {
+        if !has_room(values, blocks, layouts, i) { continue; };
+        let layout = layouts[usize(values[usize(i)].ty)];
+        say_room(inout out, inout page, "  %s", values[usize(i)].number, Room { size: layout.size, align: layout.align });
+    };
+    for i in 0..n.moves { say_room(inout out, inout page, "  %m", i, rooms[usize(i)]); };
+    if n.boxes { say(inout out, inout page, "  %boxed = alloca [16 x i8], align 16\n"); };
+}
+
+// Whether the program gets to where this value comes from.
+fn is_made(values: Values, blocks: Blocks, value: u32) -> bool !{panic} {
+    let this = values[usize(value)];
+    let block = blocks[usize(this.block)];
+    block.reached && (this.meets || block.cut == NONE || this.line < block.cut)
+}
+
+// ---- Blocks ----
+
+fn write_blocks(
+    inout out: StringBuilder, inout page: Page, src: text, f: Function, lines: Lines, words: Words, values: Values,
+    blocks: Blocks, layouts: Layouts, parts: Parts, inout n: Notes, inout o: Operands, inout exits: Exits, inout rooms: Rooms
+) !{alloc, panic} {
+    for i in 0..f.blocks {
+        if !blocks[usize(i)].reached || blocks[usize(i)].behind { continue; };
+        n.here = i;
+        if i != 0 {
+            numbered(inout out, inout page, "b", blocks[usize(i)].number);
+            say(inout out, inout page, ":\n");
+        };
+        var block = i;
+        while block != NONE {
+            let runs = write_steps(
+                inout out, inout page, src, lines, words, values, blocks, layouts, parts, inout n, inout o, block
+            );
+            if runs {
+                write_end(
+                    inout out, inout page, src, f, lines, words, values, blocks, layouts, inout n, o, inout exits, inout rooms,
+                    block
+                );
+            };
+            block = blocks[usize(block)].follows;
+        };
+        if page.full { return; };
+    };
+}
+
+// Write the steps of a block. The result is false if the program does not get to its end.
+fn write_steps(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, blocks: Blocks,
+    layouts: Layouts, parts: Parts, inout n: Notes, inout o: Operands, block: u32
+) -> bool !{alloc, panic} {
+    let this = blocks[usize(block)];
+    if this.comes == 1 {
+        // What comes before did not fail.
+        let before = blocks[usize(this.before)].end;
+        if lines[usize(before)].act == Act::Try {
+            complete(
+                inout out, inout page, src, words, values, layouts, parts, inout n, inout o, lines[usize(before) - 1]
+            );
+        };
+    };
+    for line in this.from..this.end {
+        let step = lines[usize(line)];
+        if line == this.cut {
+            if step.act == Act::Panic {
+                say_own(inout out, inout page, src, "  call void @say(ptr @\"at ", "\", i64 ");
+                say_number(inout out, inout page, u64(step.step));
+                say(inout out, inout page, ", ptr ");
+                say_operand(
+                    inout out, inout page, src, thing(values, layouts, o, words[usize(step.from)].value).what
+                );
+                say(inout out, inout page, ")\n");
+            } else { say(inout out, inout page, "  call void @llvm.trap()\n"); };
+            say(inout out, inout page, "  unreachable\n");
+            return false;
+        };
+        if step.act == Act::In {
+            write_meeting(inout out, inout page, src, words, values, blocks, layouts, o, step.value);
+        } else {
+            write_step(
+                inout out, inout page, src, lines, words, values, blocks, layouts, parts, inout n, inout o, block, line
+            );
+        };
+    };
+    true
+}
+
+// A value that depends on where the program comes from.
+fn write_meeting(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, blocks: Blocks, layouts: Layouts,
+    o: Operands, value: u32
+) !{alloc, panic} {
+    let this = values[usize(value)];
+    let layout = layouts[usize(this.ty)];
+    if !this.meets || layout.held != Held::Register { return; };
+    begin(inout out, inout page, src, Operand::Value(this.number));
+    say(inout out, inout page, "phi ");
+    say(inout out, inout page, register(layout));
+    var before = blocks[usize(this.block)].before;
+    var more = false;
+    while before != NONE {
+        let from = blocks[usize(before)];
+        say(inout out, inout page, if more { ", [ " } else { " [ " });
+        more = true;
+        let given = words[usize(from.one.from + this.line)].value;
+        say_operand(inout out, inout page, src, thing(values, layouts, o, given).what);
+        numbered(inout out, inout page, ", %b", blocks[usize(from.label)].number);
+        say(inout out, inout page, " ]");
+        before = from.other;
+    };
+    say(inout out, inout page, "\n");
+}
+
+fn write_step(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, blocks: Blocks,
+    layouts: Layouts, parts: Parts, inout n: Notes, inout o: Operands, block: u32, line: u32
+) !{alloc, panic} {
+    let step = lines[usize(line)];
+    let first = if step.from == step.to { words[0] } else { words[usize(step.from)] };
+    // What is a part of the program needs no code.
+    if step.value != NONE {
+        match values[usize(step.value)].storage { Storage::Fixed(_) => { return; }, _ => {}, };
+    };
+    match step.act {
+        Act::Number => { o[usize(step.value)] = Operand::Digits(range(first.from, first.to)); },
+        Act::Truth => { o[usize(step.value)] = Operand::Truth(first.number == 1); },
+        Act::Fraction => {
+            let short = layout_of(values, layouts, step.value).size == 4;
+            o[usize(step.value)] = Operand::Bits(fraction_bits(src, words, step, short));
+        },
+        Act::Function => { o[usize(step.value)] = Operand::Function(range(first.from, first.to)); },
+        Act::Not => {
+            let truth = thing(values, layouts, o, first.value).what;
+            o[usize(step.value)] = change_new(inout out, inout page, src, inout n, "xor i1 ", truth, ", true");
+        },
+        Act::Flip => {
+            let a = thing(values, layouts, o, first.value);
+            o[usize(step.value)] = change_typed(inout out, inout page, src, inout n, "xor ", a.layout, a.what, ", -1");
+        },
+        Act::Next => {
+            let a = thing(values, layouts, o, first.value);
+            o[usize(step.value)] = change_typed(inout out, inout page, src, inout n, "add ", a.layout, a.what, ", 1");
+        },
+        Act::TryAssert => {
+            check_truth(inout out, inout page, src, inout n, step, thing(values, layouts, o, first.value).what);
+        },
+        Act::TryClause => {
+            check_truth(inout out, inout page, src, inout n, step, thing(values, layouts, o, first.value).what);
+        },
+        Act::Unpack => {
+            unpack(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, line);
+        },
+        Act::Drop => { drop_value(inout out, inout page, src, words, values, layouts, parts, inout n, o, step); },
+        _ => {
+            if is_call(step.act) {
+                call(inout out, inout page, src, lines, words, values, blocks, layouts, inout n, o, block, line);
+            } else if is_number(step.act) {
+                write_numbers(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step, false);
+            } else { write_whole(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, step); };
+        },
+    };
+}
+
+// Whether a step is about numbers and no more than two values.
+fn is_number(act: Act) -> bool !{} {
+    act == Act::Binary || act == Act::TryBinary || act == Act::Negate || act == Act::TryNegate || act == Act::Convert
+        || act == Act::TryConvert
+}
+
+// Steps with values of several parts, boxes and texts. The rest only says something about values,
+// or nothing at all.
+fn write_whole(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, layouts: Layouts,
+    parts: Parts, inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    match step.act {
+        Act::Tuple => { build(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Record => { build(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, step); },
+        Act::List => { build(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Repeat => { build(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Case => { build(inout out, inout page, src, lines, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Field => { look(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Part => { look(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Borrow => { look(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Test => { test(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Boxed => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Unboxed => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Contents => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Clone => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Concat => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::FromChar => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Slice => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Bytes => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::Scalars => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::ScalarAt => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::TryIndex => { look_for(inout out, inout page, src, words, values, layouts, parts, inout n, o, step); },
+        Act::TryUpdate => { look_for(inout out, inout page, src, words, values, layouts, parts, inout n, o, step); },
+        Act::TryIn => { look_for(inout out, inout page, src, words, values, layouts, parts, inout n, o, step); },
+        Act::TryPlace => { look_for(inout out, inout page, src, words, values, layouts, parts, inout n, o, step); },
+        _ => {},
+    };
+}
+
+// Steps with one or two numbers. They are `complete` if they did not fail.
+fn write_numbers(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line, complete_: bool
+) !{alloc, panic} {
+    let new = thing(values, layouts, o, step.value);
+    let sign = words[usize(step.from)];
+    if step.act == Act::Negate || step.act == Act::TryNegate {
+        negate(inout out, inout page, src, inout n, step.step, new, thing(values, layouts, o, sign.value), complete_);
+        return;
+    };
+    if step.act == Act::Convert || step.act == Act::TryConvert {
+        // `TYPE WAY VALUE`
+        let way = words[usize(step.from) + 1];
+        let a = thing(values, layouts, o, words[usize(step.from) + 2].value);
+        let to = if is_checked(src, way) { layouts[usize(parts[usize(new.layout.parts)].ty)] } else { new.layout };
+        if complete_ { complete_conversion(inout out, inout page, src, inout n, inout o, new, a, to); return; };
+        convert(inout out, inout page, src, inout n, inout o, way, step.step, new, a, to, step.act == Act::TryConvert);
+        return;
+    };
+    let a = thing(values, layouts, o, words[usize(step.from) + 1].value);
+    let b = thing(values, layouts, o, words[usize(step.from) + 2].value);
+    if complete_ { complete_numbers(inout out, inout page, src, inout n, inout o, sign, new, a, b); return; };
+    let which = compared(src, sign);
+    if which == Compared::Computed {
+        compute_numbers(inout out, inout page, src, inout n, inout o, sign, step.step, new, a, b);
+        return;
+    };
+    if a.layout.held != Held::Memory {
+        o[usize(step.value)] = compare(inout out, inout page, src, inout n, a.layout, which, a.what, b.what);
+        return;
+    };
+    let equal = same(inout out, inout page, src, layouts, parts, inout n, a.ty, a.what, b.what);
+    o[usize(step.value)] = if which == Compared::Equal { equal }
+        else { change_new(inout out, inout page, src, inout n, "xor i1 ", equal, ", true") };
+}
+
+// The step did not fail. Now it can give its value.
+fn complete(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    match step.act {
+        Act::TryIndex => {
+            complete_element(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step);
+        },
+        Act::TryUpdate => {
+            complete_element(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step);
+        },
+        Act::TryPlace => {
+            complete_element(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step);
+        },
+        _ => {
+            if is_number(step.act) {
+                write_numbers(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step, true);
+            };
+        },
+    };
+}
+
+// ---- The end of a block ----
+
+// Something that has to get to another place in memory.
+struct Move { to: Operand, from: Operand, size: u64, align: u64, }
+
+type Moves = [Move; 1024];
+
+fn no_moves() -> Moves !{} { [Move { to: Operand::Own, from: Operand::Own, size: 0, align: 0 }; 1024] }
+
+// All of these move at the same time. So what is where another one goes has to get out of the way
+// first.
+fn move_all(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout rooms: Rooms, moves: Moves, count: u32
+) !{alloc, panic} {
+    var from = [Operand::Own; 1024];
+    for i in 0..count {
+        let this = moves[usize(i)];
+        from[usize(i)] = this.from;
+        var in_the_way = false;
+        for k in 0..count { in_the_way = in_the_way || moves[usize(k)].to == this.from; };
+        if !in_the_way || this.to == this.from { continue; };
+        var moved = Operand::Own;
+        for k in 0..i { if moves[usize(k)].from == this.from { moved = from[usize(k)]; }; };
+        if moved == Operand::Own {
+            if n.moves == 512 { panic("too much has to move"); };
+            moved = Operand::Moved(n.moves);
+            rooms[usize(n.moves)] = Room { size: this.size, align: this.align };
+            n.moves = n.moves + 1;
+            copy(inout out, inout page, src, moved, this.from, this.size);
+        };
+        from[usize(i)] = moved;
+    };
+    for i in 0..count {
+        let this = moves[usize(i)];
+        copy(inout out, inout page, src, this.to, from[usize(i)], this.size);
+    };
+}
+
+fn write_end(
+    inout out: StringBuilder, inout page: Page, src: text, f: Function, lines: Lines, words: Words, values: Values,
+    blocks: Blocks, layouts: Layouts, inout n: Notes, o: Operands, inout exits: Exits, inout rooms: Rooms, block: u32
+) !{alloc, panic} {
+    let this = blocks[usize(block)];
+    let end = lines[usize(this.end)];
+    match end.act {
+        Act::Jump => {
+            var moves = no_moves();
+            var count = 0_u32;
+            let to = blocks[usize(this.one.to)];
+            for i in this.one.from..this.one.end {
+                let value = lines[usize(to.from + (i - this.one.from))].value;
+                if !values[usize(value)].meets { continue; };
+                let input = thing(values, layouts, o, value);
+                if input.layout.held != Held::Memory { continue; };
+                count = add_move(inout moves, count, input.what, thing(values, layouts, o, words[usize(i)].value));
+            };
+            move_all(inout out, inout page, src, inout n, inout rooms, moves, count);
+            if this.follows == NONE {
+                numbered(inout out, inout page, "  br label %b", to.number);
+                say(inout out, inout page, "\n");
+            };
+        },
+        Act::Branch => {
+            say_choice(inout out, inout page, src, thing(values, layouts, o, words[usize(end.from)].value).what);
+            numbered(inout out, inout page, "%b", blocks[usize(this.one.to)].number);
+            numbered(inout out, inout page, ", label %b", blocks[usize(this.two.to)].number);
+            say(inout out, inout page, "\n");
+        },
+        Act::Try => {
+            if this.follows != NONE { return; };
+            let tried = lines[usize(this.end) - 1];
+            let contract = tried.act == Act::TryClause;
+            if n.exits == 4096 { panic("a function has too many steps that can fail"); };
+            exits[usize(n.exits)] = Exit {
+                block: n.here, why: if contract { tried.step } else { n.why }, asks: n.asks, contract: contract,
+                phase: if contract { words[usize(tried.from) + 1].number } else { 0 },
+                clause: if contract { words[usize(tried.from) + 2].number } else { 0 }
+            };
+            n.exits = n.exits + 1;
+            say_choice(inout out, inout page, src, n.failed);
+            if contract {
+                numbered(inout out, inout page, "%b", blocks[usize(this.one.to)].number);
+                numbered(inout out, inout page, ", label %clause", n.clauses);
+                n.clauses = n.clauses + 1;
+            } else { numbered(inout out, inout page, "%fail, label %b", blocks[usize(this.one.to)].number); };
+            say(inout out, inout page, "\n");
+        },
+        Act::Return => {
+            write_return(inout out, inout page, src, f, words, values, layouts, inout n, o, inout rooms, end);
+        },
+        _ => { panic("the reason for a failure is only known where it fails"); },
+    };
+}
+
+fn say_choice(inout out: StringBuilder, inout page: Page, src: text, what: Operand) !{alloc, panic} {
+    say(inout out, inout page, "  br i1 ");
+    say_operand(inout out, inout page, src, what);
+    say(inout out, inout page, ", label ");
+}
+
+fn add_move(inout moves: Moves, count: u32, to: Operand, from: Thing) -> u32 !{panic} {
+    if to == from.what { return count; };
+    if count == 1024 { panic("too much has to move at once"); };
+    moves[usize(count)] = Move { to: to, from: from.what, size: from.layout.size, align: from.layout.align };
+    count + 1
+}
+
+// The result, and what the caller gets back. In memory, that has to be where the caller expects
+// it.
+fn write_return(
+    inout out: StringBuilder, inout page: Page, src: text, f: Function, words: Words, values: Values, layouts: Layouts,
+    inout n: Notes, o: Operands, inout rooms: Rooms, end: Line
+) !{alloc, panic} {
+    var moves = no_moves();
+    var count = 0_u32;
+    var given = [NONE; 65];
+    var givens = 0_u32;
+    var word = end.from;
+    for i in 0..f.takes + 1 {
+        if i != 0 && f.modes[usize(i) - 1] != 1 { continue; };
+        let value = thing(values, layouts, o, words[usize(word)].value);
+        word = word + 1;
+        if value.layout.held == Held::Register {
+            given[usize(givens)] = value.value;
+            givens = givens + 1;
+        };
+        if value.layout.held == Held::Memory {
+            let to = if i == 0 { Operand::Result } else { Operand::Value(values[usize(i) - 1].number) };
+            count = add_move(inout moves, count, to, value);
+        };
+    };
+    move_all(inout out, inout page, src, inout n, inout rooms, moves, count);
+    if givens == 0 { say(inout out, inout page, "  ret void\n"); return; };
+    var whole = thing(values, layouts, o, given[0]).what;
+    if givens > 1 {
+        whole = Operand::Own;
+        for i in 0..givens {
+            let part = thing(values, layouts, o, given[usize(i)]);
+            let new = new_step(inout n);
+            begin(inout out, inout page, src, new);
+            say(inout out, inout page, "insertvalue ");
+            say_given(inout out, inout page, values, layouts, given, givens);
+            say(inout out, inout page, " ");
+            if whole == Operand::Own { say(inout out, inout page, "undef"); }
+            else { say_operand(inout out, inout page, src, whole); };
+            say(inout out, inout page, ", ");
+            say(inout out, inout page, register(part.layout));
+            say(inout out, inout page, " ");
+            say_operand(inout out, inout page, src, part.what);
+            numbered(inout out, inout page, ", ", i);
+            say(inout out, inout page, "\n");
+            whole = new;
+        };
+    };
+    say(inout out, inout page, "  ret ");
+    say_given(inout out, inout page, values, layouts, given, givens);
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, whole);
+    say(inout out, inout page, "\n");
+}
+
+fn say_given(
+    inout out: StringBuilder, inout page: Page, values: Values, layouts: Layouts, given: [u32; 65], count: u32
+) !{alloc, panic} {
+    if count > 1 { say(inout out, inout page, "{ "); };
+    for i in 0..count {
+        if i != 0 { say(inout out, inout page, ", "); };
+        say(inout out, inout page, register(layout_of(values, layouts, given[usize(i)])));
+    };
+    if count > 1 { say(inout out, inout page, " }"); };
+}
+
+// ---- Behind the blocks ----
+
+// All steps that fail come here. The number says which one it was, and why.
+fn write_exits(
+    inout out: StringBuilder, inout page: Page, src: text, blocks: Blocks, n: Notes, exits: Exits
+) !{alloc, panic} {
+    if n.exits != n.clauses {
+        say(inout out, inout page, "fail:\n  %why = phi i64 ");
+        var more = false;
+        for i in 0..n.exits {
+            let this = exits[usize(i)];
+            if this.contract { continue; };
+            say(inout out, inout page, if more { ", [ " } else { "[ " });
+            more = true;
+            numbered(inout out, inout page, if this.asks { "%t" } else { "" }, this.why);
+            numbered(inout out, inout page, ", %b", blocks[usize(this.block)].number);
+            say(inout out, inout page, " ]");
+        };
+        say_own(inout out, inout page, src, "\n  call void @fail(ptr @\"at ", "\", i64 %why)\n  unreachable\n");
+    };
+    var count = 0_u32;
+    for i in 0..n.exits {
+        let this = exits[usize(i)];
+        if !this.contract { continue; };
+        numbered(inout out, inout page, "clause", count);
+        count = count + 1;
+        say_own(inout out, inout page, src, ":\n  call void @clause(ptr @\"at ", "\", i64 ");
+        say_number(inout out, inout page, u64(this.why));
+        say(inout out, inout page, ", i64 ");
+        say_number(inout out, inout page, u64(this.phase) * 4294967296 + u64(this.clause));
+        say(inout out, inout page, ")\n  unreachable\n");
+    };
+}
+
+fn say_facts(
+    inout out: StringBuilder, inout page: Page, src: text, f: Function, lines: Lines, words: Words, values: Values,
+    blocks: Blocks, layouts: Layouts, parts: Parts, n: Notes
+) !{alloc, panic} {
+    say_own(inout out, inout page, src, "; steps ", " ");
+    say_number(inout out, inout page, u64(f.steps));
+    say(inout out, inout page, "\n");
+    for ty in 0..2048_u32 {
+        if n.used[usize(ty / 128)] >> (ty % 128) & 1 == 0 { continue; };
+        say(inout out, inout page, "; needs ");
+        say_type(inout out, inout page, src, layouts, parts, ty);
+        say(inout out, inout page, "\n");
+    };
+    for i in 0..f.values {
+        let value = values[usize(i)];
+        if value.meets || lines[usize(value.line)].act != Act::Function || !is_made(values, blocks, i) { continue; };
+        let name = words[usize(lines[usize(value.line)].from)];
+        say(inout out, inout page, "; value ");
+        say_part(inout out, inout page, src, name.from, name.to);
+        say(inout out, inout page, "\n");
+    };
+    if f.to - f.from == 10 && begins(src, usize(f.from), "main::main") {
+        // Every program can make texts.
+        say(inout out, inout page, "; needs text\n");
+        for i in 0..f.takes {
+            say(inout out, inout page, match f.modes[usize(i)] {
+                0 => "; takes read ", 1 => "; takes inout ", _ => "; takes take ",
+            });
+            say_type(inout out, inout page, src, layouts, parts, values[usize(i)].ty);
+            say(inout out, inout page, "\n");
+        };
+        say(inout out, inout page, "; gives ");
+        say_type(inout out, inout page, src, layouts, parts, f.gives);
+        say(inout out, inout page, "\n");
+    };
+    say(inout out, inout page, "\n");
+}

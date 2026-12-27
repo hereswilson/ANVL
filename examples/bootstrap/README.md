@@ -1,13 +1,14 @@
-# Scanning, parsing and checking ANVL in ANVL
+# An ANVL compiler in ANVL
 
-The compiler still uses its Rust front end. These standalone ANVL programs
-share a scanner and can run alongside it. Each file is a
+`anvl` still uses its compiler in Rust. These ANVL programs can run alongside it.
+They scan, parse and check a program, turn it into steps and write code for it. As
+[one program](#turn-the-steps-into-code), they compile themselves. Each file is a
 [module](../../README.md#split-a-program-across-files) that imports what it
 needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
 For scanning, values, parsing and recovery, the Rust example provides
 independent expected outputs. It also joins their files into one source for
-`anvl build`, which takes a single file. The last five sections of programs, for
-imports, names, types, whole programs and steps, are compared with Rust in their tests.
+`anvl build`, which takes a single file. The last six sections of programs, for
+imports, names, types, whole programs, steps and code, are compared with Rust in their tests.
 
 ## Run a program
 
@@ -303,10 +304,10 @@ can see it.
 target/release/examples/bootstrap check examples/bootstrap/program.anvl
 ```
 
-This runs the three steps as compiled code. The example checks this compiler with itself:
-30 files in about 3 seconds on the development laptop, most of it to start a process for
-each step. A file that is not given as `PATH=FILE` is looked for beside the main file and in
-the library.
+This runs the three steps as compiled code. The example checks a part of this compiler with
+itself, 30 files in about 3 seconds on the development laptop. Most of that is the time to
+start a process for each step. A file that is not given as `PATH=FILE` is looked for beside the
+main file and in the library.
 
 The Rust compiler stops after a step that finds a mistake. It looks at imports first, then at
 the names in written types, at what aliases stand for, at types that have no end, and at
@@ -360,16 +361,10 @@ Then block 9 gets the result, or block 4 the reason why there is none.
 
 ```sh
 target/release/examples/bootstrap steps examples/basics/programs/01_gcd_lcm.anvl
-target/release/examples/bootstrap run examples/basics/programs/12_json_value.anvl
-target/release/examples/bootstrap itself
 ```
 
-`steps` checks a program, lowers it in ANVL and shows the steps. `run` runs them as compiled
-code. The Rust compiler still makes that code. Before it does, it verifies every step and
-compares it with the types that the program declares. `itself` does this with the program that
-lowers programs, 40 files with 13,500 lines. Compiled from the steps that it gives for itself,
-about 160,000 lines for 733 functions, it gives the same steps again. Each round takes about 9
-seconds on the development laptop.
+This checks a program, lowers it in ANVL and shows the steps. Behind them, a line such as
+`type main::Pair record text u8` says what each struct or enum holds.
 
 | File | What it lowers |
 |---|---|
@@ -381,6 +376,8 @@ seconds on the development laptop.
 | [calls.anvl](calls.anvl) | Calls, conversions, `?` and the functions that are built in |
 | [unready.anvl](unready.anvl) | Refuses what the later steps cannot build yet |
 | [copies.anvl](copies.anvl) | Reads what other files ask for |
+| [shapes.anvl](shapes.anvl) | Says what types hold |
+| [digits.anvl](digits.anvl) | Writes numbers |
 
 A text, a box or anything that holds one has an owner. On every way it is given away, handed
 on or dropped, once. If only one of two ways used it up, the other one drops it before they
@@ -396,14 +393,123 @@ types. So it does not matter that its file cannot see them. The `~` says that on
 What the Rust compiler cannot build yet is refused here too, with the same place: an array of
 texts, a text in a pattern, or `inout` for a field.
 
-The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 57
-programs and the exact steps of six functions, worked out by hand. Every example gets the same
-result as from Rust, in the interpreter for steps and as compiled code. Programs of several
-files give the same steps at once and one by one. If a line that hands on or drops a value is
-missing or there twice, the verifier refuses the steps. At last the program lowers itself.
-While this was written, about 10,000 small programs from earlier tests and 1,000 random ones
-with three files went through both compilers. That found two kinds of right programs that the
-Rust compiler could not build, item 55 of [these findings](../basics/app_feedback/README.md).
+The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 68
+programs and the exact steps of six functions, worked out by hand. The verifier of the Rust
+compiler accepts every step, and it compares them with the types that the program declares.
+Every example gets the same result as from Rust in the interpreter for steps. Programs of
+several files give the same steps at once and one by one. If a line that hands on or drops a
+value is missing or there twice, the verifier refuses the steps. At last the compiler lowers
+itself. Compiled by the Rust compiler from these steps, it gives the same ones again. While
+this was written, about 10,000 small programs from earlier tests and 1,000 random ones with
+three files went through both compilers. That found two kinds of right programs that the Rust
+compiler could not build, item 55 of [these findings](../basics/app_feedback/README.md).
+
+## Turn the steps into code
+
+[llvm.anvl](llvm.anvl) turns the steps into code for [LLVM](https://llvm.org/docs/LangRef.html).
+That is a language for processors of all kinds. The function from above becomes
+
+```llvm
+define internal fastcc i32 @"main::part"(i32 %v1) #0 {
+b0:
+  %t1 = icmp eq i32 %v1, 0
+  br i1 %t1, label %fail, label %b9
+b9:
+  %v3 = udiv i32 100, %v1
+  ret i32 %v3
+fail:
+  %why = phi i64 [ 10, %b0 ]
+  call void @fail(ptr @"at main::part", i64 %why)
+  unreachable
+}
+```
+
+`%v1` is the value 1 of the steps, and `b9` is their block 9. The program only divides if `n`
+is not 0. If it is, it ends and says where and why: 10 is the step 1 of this function times 8,
+and the reason 2, which stands for a division by zero.
+
+```sh
+target/release/examples/bootstrap code examples/basics/programs/01_gcd_lcm.anvl
+target/release/examples/bootstrap run examples/basics/programs/12_json_value.anvl
+target/release/examples/bootstrap itself
+```
+
+`code` shows the code of a whole program, and `run` runs it. For that,
+[bootstrap_native.rs](../../crates/anvl-elaborate/examples/support/bootstrap_native.rs) calls
+the same pinned Clang and linker as the Rust compiler. The program gets the same runtime and
+runs in the same sandbox with the same limits. The steps are the input of all this, and nothing
+here checks them. So `run` lets the Rust verifier do it first.
+
+`itself` lets the compiler make itself: it checks its own files, lowers them and writes the
+code. From this code, it does all of its work once more, and has to give the same steps and the
+same code. The Rust compiler is only needed for the first round.
+
+| File | What it does |
+|---|---|
+| [layouts.anvl](layouts.anvl) | Says how much room each type takes, and where its parts are |
+| [read_steps.anvl](read_steps.anvl) | Reads the steps back into tables |
+| [follow.anvl](follow.anvl) | Finds the blocks that a program can get to, and values that are only another name |
+| [storage.anvl](storage.anvl) | Decides where each value is in memory, and which ones share their room |
+| [llvm.anvl](llvm.anvl) | Functions, blocks and the ways between them |
+| [numeric.anvl](numeric.anvl) | Checked operators, comparisons and conversions |
+| [compose.anvl](compose.anvl) | Builds values and takes them apart, calls, texts and boxes |
+| [fixed.anvl](fixed.anvl) | Values that are known before the program runs |
+| [equals.anvl](equals.anvl) | Functions that compare two values |
+| [operands.anvl](operands.anvl), [page.anvl](page.anvl) | Write names and values, in parts if there is much of it |
+| [start.anvl](start.anvl) | What the runtime calls and has to know about types and functions |
+| [helpers.ll](helpers.ll) | Functions that every program can call, which use the runtime |
+| [compiler.anvl](compiler.anvl) | All parts of the compiler as one program |
+
+A number is in a register. A struct, a text or an array is in memory, and a function gets its
+address. No step changes a value: each one makes a new value. So a change of an array would
+copy all of it. The new array takes the place of the old one if no later step reads the old
+one. `let before = row; row[0] = 1;` makes a copy, and a change in a loop makes none. A caller
+says where it wants a result in memory, and an `inout` value is changed where the caller has it.
+
+A failure ends the program at once, and all that it has goes with it. If there is a result,
+everything with an owner has been dropped once. The runtime counts that, and refuses the result
+if anything is left.
+
+A function can have 16 MiB of values in memory, as in the Rust compiler. One run of a program
+reads 64 KB, and the steps of a function have to fit into that. The largest function of this
+compiler needs 59 KB. The main function takes numbers or one text.
+
+The compiler has 56 files with 18,400 lines, which become 978 functions with 98,000 lines of
+code. Clang takes half a second for that, or five with optimization. On the development laptop,
+one round takes 14 seconds. Most of that is the time to start about 400 processes, item 56 of
+[these findings](../basics/app_feedback/README.md). Without it, the programs take this time to
+work on 12 files each:
+
+| Work | Native code from Rust | Code from ANVL | Optimized |
+|---|---:|---:|---:|
+| Imports and interfaces | 424 ms | 99 ms | 83 ms |
+| Checking | 1,276 ms | 363 ms | 287 ms |
+| Steps | 1,084 ms | 294 ms | 239 ms |
+| Code | 593 ms | 130 ms | 92 ms |
+
+These are sample times of one computer. The LLVM route in Rust cannot build this compiler yet,
+because it copies the tables that a function is lent (item 36).
+
+The same [tests](../../crates/anvl-elaborate/tests/support/bootstrap_llvm.rs) run this code, as
+it is and optimized. The results have to be those from the interpreter, with the same place of
+a failure and the same requests for memory. They cover
+
+- each operator, shift and conversion at the limits of all whole numbers, with answers from the
+  checked numbers of Rust, which follow the same written rules
+- the exact code of seven functions, worked out by hand
+- values that begin as the same and then change, and values that are built from their own parts
+- all programs from above whose results were worked out by hand, and every example that has a
+  step of a new kind
+- a program with one drop less or one more, which the runtime has to notice
+- code that is too long for one run, and what is too large or cannot be given to a program
+- the compiler, which makes itself again: the same steps, the same code and the same executable
+
+A wrong place in memory gives a wrong answer without an error. While this was written, about
+3,400 random programs from earlier tests, 1,200 about arrays and 1,200 about parts of values
+went through it. Only the last kind found such a mistake, in values that are built from their own
+parts. [random_parts.py](../../tools/random_parts.py) makes these programs, and
+[break_checks.py](../../tools/break_checks.py) puts 18 mistakes into the code above, one at a
+time, which the tests have to notice.
 
 ## Verify correctness and measure performance
 

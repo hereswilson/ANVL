@@ -35,5 +35,14 @@ fn main() {
     println!("cargo:rerun-if-env-changed=DEP_ANVL_NATIVE_SDK_AVAILABLE");
     if std::env::var("DEP_ANVL_NATIVE_SDK_AVAILABLE").as_deref() == Ok("1") {
         println!("cargo:rustc-cfg=anvl_native_sdk");
+        // The bootstrap example and its tests run the pinned tools themselves, and find some of
+        // them in the folder of the pinned Rust, as `anvl-native` does.
+        let rustc = std::env::var_os("RUSTC").expect("Cargo rustc");
+        let root = std::process::Command::new(rustc)
+            .args(["--print", "sysroot"])
+            .output()
+            .expect("Rust sysroot");
+        let root = String::from_utf8(root.stdout).expect("UTF-8 sysroot");
+        println!("cargo:rustc-env=ANVL_NATIVE_RUST_SYSROOT={}", root.trim());
     }
 }

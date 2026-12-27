@@ -1,0 +1,482 @@
+use layouts::{Family, Held, Layout, plain_number, register};
+use lexer::at;
+use lines::begins;
+use operands::{
+    Notes, Operand, Operands, Thing, begin, behind, change, change_new, change_typed, compute, compute_new, new_step, say_operand,
+    store,
+};
+use page::{Page, say, say_number};
+use read_steps::Word;
+use string_builder::StringBuilder;
+
+// The code of steps that work with numbers. If a result does not fit, or there is none, the step
+// fails. What is `complete` comes where it is clear that it did not.
+
+// The reasons in the runtime.
+const OVERFLOW: u32 = 1;
+const DIVIDED: u32 = 2;
+const SHIFTED: u32 = 3;
+pub const BOUNDS: u32 = 4;
+pub const ASSERTED: u32 = 5;
+
+// The step with this number fails if `failed` is true.
+pub fn fails_if(inout n: Notes, failed: Operand, step: u32, reason: u32) !{panic} {
+    n.failed = failed;
+    n.why = step * 8 + reason;
+    n.asks = false;
+}
+
+// A part of what an instruction gives: its value, or whether something went wrong.
+fn take_out(
+    inout out: StringBuilder, inout page: Page, src: text, name: Operand, take ty: text, from: Operand, second: bool
+) !{alloc, panic} {
+    begin(inout out, inout page, src, name);
+    say(inout out, inout page, "extractvalue { ");
+    say(inout out, inout page, take ty);
+    say(inout out, inout page, ", i1 } ");
+    say_operand(inout out, inout page, src, from);
+    say(inout out, inout page, if second { ", 1\n" } else { ", 0\n" });
+}
+
+fn lowest(layout: Layout) -> text !{} {
+    match layout.size {
+        1 => "-128", 2 => "-32768", 4 => "-2147483648", 8 => "-9223372036854775808",
+        _ => "-170141183460469231731687303715884105728",
+    }
+}
+
+fn highest(layout: Layout) -> text !{} {
+    if layout.signed {
+        match layout.size { 1 => "127", 2 => "32767", 4 => "2147483647", _ => "9223372036854775807", }
+    } else { match layout.size { 1 => "255", 2 => "65535", 4 => "4294967295", _ => "18446744073709551615", } }
+}
+
+// ---- Operators ----
+
+pub enum Compared { Equal, Unequal, Less, LessEqual, Greater, GreaterEqual, Computed, }
+
+// Which comparison the name of an operator is, if it is one.
+pub fn compared(src: text, sign: Word) -> Compared !{panic} {
+    let equal = at(src, usize(sign.to) - 1) == 'l';
+    match at(src, usize(sign.from)) {
+        'e' => Compared::Equal, 'u' => Compared::Unequal,
+        'l' => if equal { Compared::LessEqual } else { Compared::Less },
+        'g' => if equal { Compared::GreaterEqual } else { Compared::Greater },
+        _ => Compared::Computed,
+    }
+}
+
+// Compare two values that are not in memory.
+pub fn compare(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, sign: Compared, a: Operand, b: Operand
+) -> Operand !{alloc, panic} {
+    if layout.held == Held::Nowhere { return Operand::Truth(sign == Compared::Equal); };
+    let words = if layout.family == Family::Fraction {
+        match sign {
+            Compared::Equal => "fcmp oeq", Compared::Unequal => "fcmp une", Compared::Less => "fcmp olt",
+            Compared::LessEqual => "fcmp ole", Compared::Greater => "fcmp ogt", _ => "fcmp oge",
+        }
+    } else if layout.signed {
+        match sign {
+            Compared::Equal => "icmp eq", Compared::Unequal => "icmp ne", Compared::Less => "icmp slt",
+            Compared::LessEqual => "icmp sle", Compared::Greater => "icmp sgt", _ => "icmp sge",
+        }
+    } else {
+        match sign {
+            Compared::Equal => "icmp eq", Compared::Unequal => "icmp ne", Compared::Less => "icmp ult",
+            Compared::LessEqual => "icmp ule", Compared::Greater => "icmp ugt", _ => "icmp uge",
+        }
+    };
+    compute_new(inout out, inout page, src, inout n, take words, register(layout), a, b)
+}
+
+// An operator with two numbers. Those of whole numbers can fail, except `and`, `or` and `xor`.
+pub fn compute_numbers(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout o: Operands, sign: Word, step: u32, new: Thing,
+    a: Thing, b: Thing
+) !{alloc, panic} {
+    let from = usize(sign.from);
+    let first = at(src, from);
+    let layout = a.layout;
+    let value = usize(new.value);
+    if layout.family == Family::Fraction {
+        let words = match first { 'a' => "fadd", 's' => "fsub", 'm' => "fmul", 'd' => "fdiv", _ => "frem", };
+        let result = compute_new(inout out, inout page, src, inout n, take words, register(layout), a.what, b.what);
+        same_nan(inout out, inout page, src, inout n, layout, result, Operand::Value(new.number));
+        return;
+    };
+    if (first == 'a' && !begins(src, from, "add")) || first == 'o' || first == 'x' {
+        let words = match first { 'a' => "and", 'o' => "or", _ => "xor", };
+        o[value] = compute_new(inout out, inout page, src, inout n, take words, register(layout), a.what, b.what);
+        return;
+    };
+    if begins(src, from, "shift") {
+        // The other number can have another type.
+        let failed = change_typed(
+            inout out, inout page, src, inout n, "icmp uge ", b.layout, b.what,
+            match layout.size { 1 => ", 8", 2 => ", 16", 4 => ", 32", 8 => ", 64", _ => ", 128", }
+        );
+        fails_if(inout n, failed, step, SHIFTED);
+        return;
+    };
+    if first == 'd' || first == 'r' {
+        divide(inout out, inout page, src, inout n, layout, a.what, b.what, step);
+        return;
+    };
+    if first == 'm' && layout.size == 16 {
+        let result = ask_runtime(inout out, inout page, src, inout n, 2, layout, layout, 0, a.what, b.what);
+        let right = new_step(inout n);
+        take_out(inout out, inout page, src, right, "i128", result, true);
+        let failed = change_new(inout out, inout page, src, inout n, "xor i1 ", right, ", true");
+        fails_if(inout n, failed, step, OVERFLOW);
+        o[value] = result;
+        return;
+    };
+    // The processor says at once whether the result is too large.
+    let result = new_step(inout n);
+    begin(inout out, inout page, src, result);
+    say(inout out, inout page, "call { ");
+    say(inout out, inout page, register(layout));
+    say(inout out, inout page, ", i1 } @llvm.");
+    say(inout out, inout page, if layout.signed { "s" } else { "u" });
+    say(inout out, inout page, match first { 'a' => "add", 's' => "sub", _ => "mul", });
+    say(inout out, inout page, ".with.overflow.");
+    say(inout out, inout page, register(layout));
+    say(inout out, inout page, "(");
+    say(inout out, inout page, register(layout));
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, a.what);
+    say(inout out, inout page, ", ");
+    say(inout out, inout page, register(layout));
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, b.what);
+    say(inout out, inout page, ")\n");
+    let failed = new_step(inout n);
+    take_out(inout out, inout page, src, failed, register(layout), result, true);
+    fails_if(inout n, failed, step, OVERFLOW);
+    o[value] = result;
+}
+
+// Nothing can be divided by zero, and the lowest number not by -1.
+fn divide(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, a: Operand, b: Operand, step: u32
+) !{alloc, panic} {
+    let zero = change_typed(inout out, inout page, src, inout n, "icmp eq ", layout, b, ", 0");
+    if !layout.signed {
+        fails_if(inout n, zero, step, DIVIDED);
+        return;
+    };
+    let low = change_typed(inout out, inout page, src, inout n, "icmp eq ", layout, a, text::concat(", ", lowest(layout)));
+    let turned = change_typed(inout out, inout page, src, inout n, "icmp eq ", layout, b, ", -1");
+    let over = compute_new(inout out, inout page, src, inout n, "and", "i1", low, turned);
+    let failed = compute_new(inout out, inout page, src, inout n, "or", "i1", zero, over);
+    let why = new_step(inout n);
+    begin(inout out, inout page, src, why);
+    say(inout out, inout page, "select i1 ");
+    say_operand(inout out, inout page, src, zero);
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, u64(step * 8 + DIVIDED));
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, u64(step * 8 + OVERFLOW));
+    say(inout out, inout page, "\n");
+    n.failed = failed;
+    n.why = n.steps;
+    n.asks = true;
+}
+
+// Name the result of an operator that did not fail.
+pub fn complete_numbers(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout o: Operands, sign: Word, new: Thing, a: Thing,
+    b: Thing
+) !{alloc, panic} {
+    let from = usize(sign.from);
+    let first = at(src, from);
+    let layout = a.layout;
+    let name = Operand::Value(new.number);
+    if begins(src, from, "shift") {
+        let count = b.layout.size;
+        let by = if count == layout.size { b.what } else {
+            change_typed(
+                inout out, inout page, src, inout n, if count > layout.size { "trunc " } else { "zext " }, b.layout, b.what,
+                text::concat(" to ", register(layout))
+            )
+        };
+        let words = if begins(src, from, "shift_left") { "shl" } else if layout.signed { "ashr" } else { "lshr" };
+        compute(inout out, inout page, src, name, take words, register(layout), a.what, by);
+        return;
+    };
+    if first == 'd' || first == 'r' {
+        if layout.size == 16 {
+            let which: u64 = if first == 'd' { 3 } else { 4 };
+            let result = ask_runtime(inout out, inout page, src, inout n, which, layout, layout, 0, a.what, b.what);
+            take_out(inout out, inout page, src, name, "i128", result, false);
+            return;
+        };
+        let words = if first == 'd' { if layout.signed { "sdiv" } else { "udiv" } }
+            else if layout.signed { "srem" } else { "urem" };
+        compute(inout out, inout page, src, name, take words, register(layout), a.what, b.what);
+        return;
+    };
+    o[usize(new.value)] = Operand::Own;
+    take_out(inout out, inout page, src, name, register(layout), new.what, false);
+}
+
+// Fractions that are no number are all the same one.
+fn same_nan(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, a: Operand, name: Operand
+) !{alloc, panic} {
+    let long = layout.size == 8;
+    let strange = compute_new(inout out, inout page, src, inout n, "fcmp uno", register(layout), a, a);
+    let bits = change_typed(inout out, inout page, src, inout n, "bitcast ", layout, a, if long { " to i64" } else { " to i32" });
+    let chosen = new_step(inout n);
+    begin(inout out, inout page, src, chosen);
+    say(inout out, inout page, "select i1 ");
+    say_operand(inout out, inout page, src, strange);
+    say(inout out, inout page, if long { ", i64 9221120237041090560, i64 " } else { ", i32 2143289344, i32 " });
+    say_operand(inout out, inout page, src, bits);
+    say(inout out, inout page, "\n");
+    change(
+        inout out, inout page, src, name, if long { "bitcast i64 " } else { "bitcast i32 " }, chosen,
+        if long { " to double" } else { " to float" }
+    );
+}
+
+pub fn negate(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, step: u32, new: Thing, a: Thing, complete: bool
+) !{alloc, panic} {
+    let layout = a.layout;
+    let name = Operand::Value(new.number);
+    if layout.family == Family::Fraction {
+        let result = change_typed(inout out, inout page, src, inout n, "fneg ", layout, a.what, "");
+        same_nan(inout out, inout page, src, inout n, layout, result, name);
+        return;
+    };
+    if complete {
+        begin(inout out, inout page, src, name);
+        say(inout out, inout page, "sub ");
+        say(inout out, inout page, register(layout));
+        say(inout out, inout page, " 0, ");
+        say_operand(inout out, inout page, src, a.what);
+        say(inout out, inout page, "\n");
+        return;
+    };
+    let failed = change_typed(
+        inout out, inout page, src, inout n, "icmp eq ", layout, a.what, text::concat(", ", lowest(layout))
+    );
+    fails_if(inout n, failed, step, OVERFLOW);
+}
+
+// ---- Conversions ----
+
+// Ask the runtime for what a processor does not do alone. It gives the value and whether that is
+// right.
+fn ask_runtime(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, operation: u64, from: Layout, to: Layout, way: u64,
+    a: Operand, b: Operand
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, "call { i128, i1 } @number(i64 ");
+    say_number(inout out, inout page, operation);
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, u64(plain_number(src, from)));
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, u64(plain_number(src, to)));
+    say(inout out, inout page, ", i64 ");
+    say_number(inout out, inout page, way);
+    say(inout out, inout page, ", i128 ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", i128 ");
+    say_operand(inout out, inout page, src, b);
+    say(inout out, inout page, ")\n");
+    new
+}
+
+// The bits of a number, as one of 128 bits.
+fn widen(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, a: Operand
+) -> Operand !{alloc, panic} {
+    if layout.size == 16 { return a; };
+    if layout.family != Family::Fraction {
+        return change_typed(inout out, inout page, src, inout n, "zext ", layout, a, " to i128");
+    };
+    let long = layout.size == 8;
+    let bits = change_typed(inout out, inout page, src, inout n, "bitcast ", layout, a, if long { " to i64" } else { " to i32" });
+    change_new(inout out, inout page, src, inout n, if long { "zext i64 " } else { "zext i32 " }, bits, " to i128")
+}
+
+fn narrow(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, a: Operand
+) -> Operand !{alloc, panic} {
+    if layout.size == 16 { return a; };
+    let bits = change_new(
+        inout out, inout page, src, inout n, "trunc i128 ", a,
+        match layout.size { 1 => " to i8", 2 => " to i16", 4 => " to i32", _ => " to i64", }
+    );
+    if layout.family != Family::Fraction { return bits; };
+    let long = layout.size == 8;
+    change_new(
+        inout out, inout page, src, inout n, if long { "bitcast i64 " } else { "bitcast i32 " }, bits,
+        if long { " to double" } else { " to float" }
+    )
+}
+
+// A whole number with the size of another type.
+fn resize(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, from: Layout, to: Layout, a: Operand
+) -> Operand !{alloc, panic} {
+    if from.size == to.size { return a; };
+    let words = if from.size > to.size { "trunc " } else if from.signed { "sext " } else { "zext " };
+    change_typed(inout out, inout page, src, inout n, take words, from, a, text::concat(" to ", register(to)))
+}
+
+// The value of a whole number, as one of 128 bits.
+fn full(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, layout: Layout, a: Operand
+) -> Operand !{alloc, panic} {
+    change_typed(inout out, inout page, src, inout n, if layout.signed { "sext " } else { "zext " }, layout, a, " to i128")
+}
+
+// Whether a whole number is also one of the other type.
+fn fits(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, from: Layout, to: Layout, a: Operand
+) -> Operand !{alloc, panic} {
+    let value = full(inout out, inout page, src, inout n, from, a);
+    let is_char = at(src, usize(to.from)) == 'c';
+    let low = change_new(
+        inout out, inout page, src, inout n, "icmp sge i128 ", value,
+        if to.signed { text::concat(", ", lowest(to)) } else { ", 0" }
+    );
+    let high = change_new(
+        inout out, inout page, src, inout n, "icmp sle i128 ", value,
+        if is_char { ", 1114111" } else { text::concat(", ", highest(to)) }
+    );
+    let both = compute_new(inout out, inout page, src, inout n, "and", "i1", low, high);
+    if !is_char { return both; };
+    // Some numbers in between are no characters.
+    let before = change_new(inout out, inout page, src, inout n, "icmp slt i128 ", value, ", 55296");
+    let after = change_new(inout out, inout page, src, inout n, "icmp sgt i128 ", value, ", 57343");
+    let right = compute_new(inout out, inout page, src, inout n, "or", "i1", before, after);
+    compute_new(inout out, inout page, src, inout n, "and", "i1", both, right)
+}
+
+// An Option that holds this if `there` is true.
+pub fn give_option(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, new: Thing, there: Operand, layout: Layout,
+    held: Operand
+) !{alloc, panic} {
+    let case = change_new(inout out, inout page, src, inout n, "select i1 ", there, ", i32 0, i32 1");
+    say(inout out, inout page, "  store i32 ");
+    say_operand(inout out, inout page, src, case);
+    say(inout out, inout page, ", ptr ");
+    say_operand(inout out, inout page, src, new.what);
+    say(inout out, inout page, "\n");
+    let to = behind(inout out, inout page, src, inout n, new.what, new.layout.stride);
+    store(inout out, inout page, src, inout n, layout, held, to);
+}
+
+// The number of a way to convert in the runtime. The names start with `ex`, `wr`, `sa`, `tr`, `ro`,
+// `fl`, `ce` and `ch`. A checked one gives an Option of the number.
+fn way_of(src: text, way: Word) -> u64 !{panic} {
+    match at(src, usize(way.from)) {
+        'e' => 0, 'w' => 1, 's' => 2, 't' => 3, 'r' => 4, 'f' => 5, _ => if is_checked(src, way) { 7 } else { 6 },
+    }
+}
+
+pub fn is_checked(src: text, way: Word) -> bool !{panic} { begins(src, usize(way.from), "ch") }
+
+// Whether both are whole numbers. The processor converts them alone if none has 128 bits.
+fn is_whole(from: Layout, to: Layout) -> bool !{} { from.family == Family::Word && to.family == Family::Word }
+
+fn is_small(from: Layout, to: Layout) -> bool !{} { is_whole(from, to) && from.size != 16 && to.size != 16 }
+
+// Convert a number to the type `to`.
+pub fn convert(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout o: Operands, way: Word, step: u32, new: Thing,
+    a: Thing, to: Layout, tries: bool
+) !{alloc, panic} {
+    let which = way_of(src, way);
+    let from = a.layout;
+    let value = usize(new.value);
+    if is_whole(from, to) && which == 1 {
+        o[value] = resize(inout out, inout page, src, inout n, from, to, a.what);
+        return;
+    };
+    if is_small(from, to) {
+        if which == 2 {
+            o[value] = nearest(inout out, inout page, src, inout n, from, to, a.what);
+            return;
+        };
+        if which == 0 && !tries {
+            o[value] = resize(inout out, inout page, src, inout n, from, to, a.what);
+            return;
+        };
+        let right = fits(inout out, inout page, src, inout n, from, to, a.what);
+        if which == 7 {
+            let held = resize(inout out, inout page, src, inout n, from, to, a.what);
+            give_option(inout out, inout page, src, inout n, new, right, to, held);
+            return;
+        };
+        let failed = change_new(inout out, inout page, src, inout n, "xor i1 ", right, ", true");
+        fails_if(inout n, failed, step, OVERFLOW);
+        return;
+    };
+    let wide = widen(inout out, inout page, src, inout n, from, a.what);
+    let result = ask_runtime(inout out, inout page, src, inout n, 64, from, to, which, wide, Operand::Small(0));
+    let got = new_step(inout n);
+    take_out(inout out, inout page, src, got, "i128", result, false);
+    if which == 7 || tries {
+        let right = new_step(inout n);
+        take_out(inout out, inout page, src, right, "i128", result, true);
+        if which == 7 {
+            let held = narrow(inout out, inout page, src, inout n, to, got);
+            give_option(inout out, inout page, src, inout n, new, right, to, held);
+            return;
+        };
+        let failed = change_new(inout out, inout page, src, inout n, "xor i1 ", right, ", true");
+        fails_if(inout n, failed, step, OVERFLOW);
+        o[value] = got;
+        return;
+    };
+    let small = narrow(inout out, inout page, src, inout n, to, got);
+    if to.family == Family::Fraction {
+        same_nan(inout out, inout page, src, inout n, to, small, Operand::Value(new.number));
+    } else { o[value] = small; };
+}
+
+// The nearest number that the other type has.
+fn nearest(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, from: Layout, to: Layout, a: Operand
+) -> Operand !{alloc, panic} {
+    let wide = full(inout out, inout page, src, inout n, from, a);
+    let low = if to.signed { lowest(to) } else { "0" };
+    let below = change_new(inout out, inout page, src, inout n, "icmp slt i128 ", wide, text::concat(", ", low));
+    let raised = choose(inout out, inout page, src, inout n, below, take low, wide);
+    let above = change_new(inout out, inout page, src, inout n, "icmp sgt i128 ", raised, text::concat(", ", highest(to)));
+    let lowered = choose(inout out, inout page, src, inout n, above, highest(to), raised);
+    narrow(inout out, inout page, src, inout n, to, lowered)
+}
+
+fn choose(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, test: Operand, take number: text, other: Operand
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, "select i1 ");
+    say_operand(inout out, inout page, src, test);
+    say(inout out, inout page, ", i128 ");
+    say(inout out, inout page, take number);
+    say(inout out, inout page, ", i128 ");
+    say_operand(inout out, inout page, src, other);
+    say(inout out, inout page, "\n");
+    new
+}
+
+// Name the result of a conversion that did not fail.
+pub fn complete_conversion(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout o: Operands, new: Thing, a: Thing, to: Layout
+) !{alloc, panic} {
+    let result = if is_small(a.layout, to) { resize(inout out, inout page, src, inout n, a.layout, to, a.what) }
+        else { narrow(inout out, inout page, src, inout n, to, new.what) };
+    o[usize(new.value)] = result;
+}

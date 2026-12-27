@@ -1,0 +1,598 @@
+use layouts::{Family, Held, Layouts, NONE, Parts, register};
+use lexer::at;
+use numeric::{ASSERTED, BOUNDS, compare, Compared, fails_if, give_option};
+use operands::{
+    Notes, Operand, Operands, Thing, begin, behind, change_new, copy, fetch, load_new, new_step, put, range, say_id, say_name,
+    say_operand, thing,
+};
+use page::{Page, say, say_number, say_part};
+use read_steps::{Act, Blocks, Line, Lines, Values, Word, Words};
+use storage::{Place, changed, go, is_there, new_offset, part_offset, place_in};
+use string_builder::StringBuilder;
+
+// The code of steps that build values of several parts, look into them and take them apart, and
+// of those that work with texts, boxes and functions.
+
+// `ptr` and an address.
+fn say_address(inout out: StringBuilder, inout page: Page, src: text, what: Operand) !{alloc, panic} {
+    say(inout out, inout page, "ptr ");
+    say_operand(inout out, inout page, src, what);
+}
+
+// A line with a number at its end.
+fn count_with(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, take words: text, a: Operand, number: u64
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, take words);
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", ");
+    say_number(inout out, inout page, number);
+    say(inout out, inout page, "\n");
+    new
+}
+
+// The address of an element.
+fn element(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, base: Operand, index: Operand, stride: u64
+) -> Operand !{alloc, panic} {
+    let offset = count_with(inout out, inout page, src, inout n, "mul i64 ", index, stride);
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, "getelementptr i8, ");
+    say_address(inout out, inout page, src, base);
+    say(inout out, inout page, ", i64 ");
+    say_operand(inout out, inout page, src, offset);
+    say(inout out, inout page, "\n");
+    new
+}
+
+// ---- Build a value ----
+
+pub fn build(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, layouts: Layouts,
+    parts: Parts, inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    let new = thing(values, layouts, o, step.value);
+    let layout = new.layout;
+    let first = words[usize(step.from)];
+    if step.act == Act::Case && layout.held == Held::Register {
+        o[usize(step.value)] = Operand::Digits(range(first.from, first.to));
+        return;
+    };
+    if layout.held != Held::Memory { return; };
+    if step.act == Act::Case {
+        say(inout out, inout page, "  store i32 ");
+        say_part(inout out, inout page, src, first.from, first.to);
+        say(inout out, inout page, ", ");
+        say_address(inout out, inout page, src, new.what);
+        say(inout out, inout page, "\n");
+        if step.to == step.from + 1 || is_there(src, lines, words, layouts, parts, values, step, step.from + 1) { return; };
+        let content = thing(values, layouts, o, words[usize(step.from) + 1].value);
+        put(inout out, inout page, src, inout n, content, new.what, layout.stride);
+        return;
+    };
+    if step.act == Act::Repeat {
+        put(inout out, inout page, src, inout n, thing(values, layouts, o, first.value), new.what, 0);
+        if layout.length < 2 { return; };
+        say(inout out, inout page, "  call void @repeat(");
+        say_address(inout out, inout page, src, new.what);
+        say(inout out, inout page, ", i64 ");
+        say_number(inout out, inout page, layout.stride);
+        say(inout out, inout page, ", i64 ");
+        say_number(inout out, inout page, layout.size);
+        say(inout out, inout page, ")\n");
+        return;
+    };
+    for i in 0..step.to - step.from {
+        if is_there(src, lines, words, layouts, parts, values, step, step.from + i) { continue; };
+        let part = thing(values, layouts, o, words[usize(step.from + i)].value);
+        put(inout out, inout page, src, inout n, part, new.what, new_offset(layouts, parts, new.ty, step, step.from + i));
+    };
+}
+
+// ---- Look into a value ----
+
+pub fn look(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    let whole = thing(values, layouts, o, words[usize(step.from)].value);
+    let new = thing(values, layouts, o, step.value);
+    let offset = if whole.layout.held != Held::Memory { 0 } else { part_offset(src, words, layouts, parts, whole.ty, step) };
+    give_part(inout out, inout page, src, inout n, inout o, new, whole, offset);
+}
+
+// A new value for a part of another one.
+fn give_part(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, inout o: Operands, part: Thing, whole: Thing,
+    offset: u64
+) !{alloc, panic} {
+    if part.layout.held == Held::Nowhere { return; };
+    // All of a value that is in a register.
+    if whole.layout.held == Held::Register { o[usize(part.value)] = whole.what; return; };
+    fetch(inout out, inout page, src, inout n, inout o, part, whole.what, offset);
+}
+
+// Compare a value with a pattern.
+pub fn test(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    let whole = thing(values, layouts, o, words[usize(step.from)].value);
+    let held = whole.layout.held == Held::Register;
+    var next = step.from + 1;
+    let result = pattern(
+        inout out, inout page, src, words, layouts, parts, inout n, inout next, whole.ty, whole.what, 0, held
+    );
+    o[usize(step.value)] = if result == Operand::Own { Operand::Truth(true) } else { result };
+}
+
+// Whether what is `offset` bytes behind an address is like the pattern from the word `next` on.
+// If `is_value`, it is the value itself. The result is `Own` if everything is like this.
+fn pattern(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, layouts: Layouts, parts: Parts, inout n: Notes,
+    inout next: u32, ty: u32, what: Operand, offset: u64, is_value: bool
+) -> Operand !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    let word = words[usize(next)];
+    let kind = at(src, usize(word.from));
+    next = next + 1;
+    // `any`
+    if kind == 'a' { return Operand::Own; };
+    // `is TYPE VALUE`
+    if kind == 'i' {
+        next = next + 2;
+        if layout.held == Held::Nowhere { return Operand::Own; };
+        let wanted = words[usize(next) - 1];
+        let value = if is_value { what } else {
+            let from = behind(inout out, inout page, src, inout n, what, offset);
+            load_new(inout out, inout page, src, inout n, layout, from)
+        };
+        if layout.family == Family::Truth {
+            return if wanted.number == 1 { value }
+                else { change_new(inout out, inout page, src, inout n, "xor i1 ", value, ", true") };
+        };
+        let digits = Operand::Digits(range(wanted.from, wanted.to));
+        return compare(inout out, inout page, src, inout n, layout, Compared::Equal, value, digits);
+    };
+    // `case NAME NUMBER one|none`
+    if kind == 'c' {
+        let number = words[usize(next) + 1].number;
+        let holds = at(src, usize(words[usize(next) + 2].from)) == 'o';
+        next = next + 3;
+        let case = if is_value { what } else {
+            let from = behind(inout out, inout page, src, inout n, what, offset);
+            change_new(inout out, inout page, src, inout n, "load i32, ptr ", from, "")
+        };
+        let right = count_with(inout out, inout page, src, inout n, "icmp eq i32 ", case, u64(number));
+        if !holds { return right; };
+        let inner = pattern(
+            inout out, inout page, src, words, layouts, parts, inout n, inout next, parts[usize(layout.parts + number)].ty, what,
+            offset + layout.stride, false
+        );
+        return all_of(inout out, inout page, src, inout n, right, inner);
+    };
+    // `tuple COUNT ...` or `record NAME COUNT PLACE ...`
+    let named = kind == 'r';
+    if named { next = next + 1; };
+    if (kind != 't' && !named) || word.to - word.from == 4 { panic("a text in a pattern"); };
+    let count = words[usize(next)].number;
+    next = next + 1;
+    var result = Operand::Own;
+    for i in 0..count {
+        var place = i;
+        if named {
+            place = words[usize(next)].number;
+            next = next + 1;
+        };
+        let part = parts[usize(layout.parts + place)];
+        let inner = pattern(
+            inout out, inout page, src, words, layouts, parts, inout n, inout next, part.ty, what, offset + part.offset, false
+        );
+        result = all_of(inout out, inout page, src, inout n, result, inner);
+    };
+    result
+}
+
+// If the first one is false, the other one can have looked at something that is not there.
+fn all_of(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, a: Operand, b: Operand
+) -> Operand !{alloc, panic} {
+    if a == Operand::Own { return b; };
+    if b == Operand::Own { return a; };
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, "select i1 ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", i1 ");
+    say_operand(inout out, inout page, src, b);
+    say(inout out, inout page, ", i1 false\n");
+    new
+}
+
+// ---- Elements and changes ----
+
+// Where the indices of a step start. Before them can be a way to a part, with `i` for each index.
+fn indices(words: Words, step: Line) -> u32 !{panic} {
+    var next = step.from + 1;
+    while next < step.to && words[usize(next)].number == NONE { next = next + 1; };
+    next
+}
+
+// Look whether each index of a step has an element.
+pub fn look_for(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, o: Operands, step: Line
+) !{alloc, panic} {
+    let whole = thing(values, layouts, o, words[usize(step.from)].value);
+    let start = indices(words, step);
+    var next = start;
+    var spot = Place { offset: 0, ty: whole.ty };
+    var failed = Operand::Own;
+    // Without a way, there is one index.
+    let end = if start == step.from + 1 { start + 1 } else { start };
+    for i in step.from + 1..end {
+        let word = words[usize(i)];
+        if word.number == NONE && at(src, usize(word.from)) != 'i' { spot = go(src, layouts, parts, spot, word); continue; };
+        let row = layouts[usize(spot.ty)];
+        let index = thing(values, layouts, o, words[usize(next)].value);
+        let past = count_with(inout out, inout page, src, inout n, "icmp uge i64 ", index.what, row.length);
+        failed = if failed == Operand::Own { past } else { either(inout out, inout page, src, inout n, failed, past) };
+        spot.ty = row.of;
+        next = next + 1;
+    };
+    fails_if(inout n, if failed == Operand::Own { Operand::Truth(false) } else { failed }, step.step, BOUNDS);
+}
+
+fn either(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, a: Operand, b: Operand
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    begin(inout out, inout page, src, new);
+    say(inout out, inout page, "or i1 ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", ");
+    say_operand(inout out, inout page, src, b);
+    say(inout out, inout page, "\n");
+    new
+}
+
+// All of these elements are there: read one, or write one into the new value.
+pub fn complete_element(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    let whole = thing(values, layouts, o, words[usize(step.from)].value);
+    let new = thing(values, layouts, o, step.value);
+    if step.act == Act::TryIn || whole.layout.held != Held::Memory { return; };
+    let start = indices(words, step);
+    if step.act == Act::TryIndex {
+        if new.layout.held == Held::Nowhere { return; };
+        let index = thing(values, layouts, o, words[usize(start)].value);
+        let from = element(inout out, inout page, src, inout n, whole.what, index.what, whole.layout.stride);
+        fetch(inout out, inout page, src, inout n, inout o, new, from, 0);
+        return;
+    };
+    copy(inout out, inout page, src, new.what, whole.what, whole.layout.size);
+    // All fields on the way together, then each index.
+    let end = if start == step.from + 1 { start + 1 } else { start };
+    var spot = Place { offset: 0, ty: whole.ty };
+    for i in step.from + 1..end {
+        let word = words[usize(i)];
+        if word.number == NONE && at(src, usize(word.from)) != 'i' { spot = go(src, layouts, parts, spot, word); }
+        else { spot.ty = layouts[usize(spot.ty)].of; };
+    };
+    var place = behind(inout out, inout page, src, inout n, new.what, spot.offset);
+    if layouts[usize(spot.ty)].held == Held::Nowhere { return; };
+    var next = start;
+    spot.ty = whole.ty;
+    for i in step.from + 1..end {
+        let word = words[usize(i)];
+        if word.number == NONE && at(src, usize(word.from)) != 'i' { spot = go(src, layouts, parts, spot, word); continue; };
+        let row = layouts[usize(spot.ty)];
+        let index = thing(values, layouts, o, words[usize(next)].value);
+        place = element(inout out, inout page, src, inout n, place, index.what, row.stride);
+        spot.ty = row.of;
+        next = next + 1;
+    };
+    put(inout out, inout page, src, inout n, thing(values, layouts, o, words[usize(next)].value), place, 0);
+}
+
+// ---- Take a value apart, and drop one ----
+
+fn drop_at(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32,
+    base: Operand, offset: u64
+) !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    // The texts in a part of the program belong to nobody.
+    let fixed = match base { Operand::Fixed(_) => true, _ => false, };
+    if !layout.owned || fixed { return; };
+    let from = behind(inout out, inout page, src, inout n, base, offset);
+    if layout.family == Family::Text { say(inout out, inout page, "  call void @drop_text("); } else {
+        say(inout out, inout page, "  call void @drop(");
+        say_id(inout out, inout page, src, layouts, parts, inout n, ty);
+        say(inout out, inout page, ", ");
+    };
+    say_address(inout out, inout page, src, from);
+    say(inout out, inout page, ")\n");
+}
+
+// Give a box to one of the functions for that.
+fn hand_box(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, take words: text,
+    ty: u32, what: Operand
+) !{alloc, panic} {
+    say(inout out, inout page, take words);
+    say_id(inout out, inout page, src, layouts, parts, inout n, ty);
+    say(inout out, inout page, ", ");
+    say_address(inout out, inout page, src, what);
+    say(inout out, inout page, ")\n");
+}
+
+pub fn drop_value(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, o: Operands, step: Line
+) !{alloc, panic} {
+    let this = thing(values, layouts, o, words[usize(step.from)].value);
+    if values[usize(this.value)].looks || !this.layout.owned { return; };
+    if this.layout.held == Held::Memory {
+        drop_at(inout out, inout page, src, layouts, parts, inout n, this.ty, this.what, 0);
+    } else { hand_box(inout out, inout page, src, layouts, parts, inout n, "  call void @drop_box(", this.ty, this.what); };
+}
+
+// Give each part its new value, and drop the rest. The lines behind the step have the parts.
+pub fn unpack(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, layouts: Layouts,
+    parts: Parts, inout n: Notes, inout o: Operands, line: u32
+) !{alloc, panic} {
+    let whole = thing(values, layouts, o, words[usize(lines[usize(line)].from)].value);
+    var next = line + 1;
+    while lines[usize(next)].act == Act::More {
+        let more = lines[usize(next)];
+        let offset = if whole.layout.held != Held::Memory { 0 } else { part_offset(src, words, layouts, parts, whole.ty, more) };
+        let part = thing(values, layouts, o, more.value);
+        give_part(inout out, inout page, src, inout n, inout o, part, whole, offset);
+        next = next + 1;
+    };
+    if values[usize(whole.value)].looks || !whole.layout.owned { return; };
+    if whole.layout.held == Held::Register {
+        if next != line + 1 { return; };
+        hand_box(inout out, inout page, src, layouts, parts, inout n, "  call void @drop_box(", whole.ty, whole.what);
+        return;
+    };
+    drop_rest(
+        inout out, inout page, src, lines, words, layouts, parts, inout n, line + 1, [0; 64], 0, whole.ty, whole.what, 0
+    );
+}
+
+// Drop what the parts in the lines from `first` on leave of a value. The first `depth` steps of
+// `way` lead to it. Each one has the kind of the step and its place in one number.
+fn drop_rest(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, layouts: Layouts, parts: Parts,
+    inout n: Notes, first: u32, way: [u32; 64], depth: u32, ty: u32, base: Operand, offset: u64
+) !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    if !layout.owned { return; };
+    // The first part that is taken out of here, by its next step.
+    var taken = NONE;
+    var line = first;
+    while lines[usize(line)].act == Act::More {
+        let part = lines[usize(line)];
+        line = line + 1;
+        var same = 0_u32;
+        while same < depth && part.from + same < part.to
+            && step_number(src, words[usize(part.from + same)]) == way[usize(same)] { same = same + 1; };
+        if same != depth { continue; };
+        // All of this has a new owner.
+        if part.from + depth == part.to { return; };
+        if taken == NONE { taken = step_number(src, words[usize(part.from + depth)]); };
+    };
+    if taken == NONE { drop_at(inout out, inout page, src, layouts, parts, inout n, ty, base, offset); return; };
+    if depth == 63 { panic("a pattern goes too deep"); };
+    var longer = way;
+    for i in 0..layout.count {
+        // Which case this is, is known here.
+        if layout.family == Family::Cases && i != taken / 256 { continue; };
+        longer[usize(depth)] = i * 256 + taken % 256;
+        let part = parts[usize(layout.parts + i)];
+        let inner = if layout.family == Family::Cases { layout.stride } else { part.offset };
+        drop_rest(
+            inout out, inout page, src, lines, words, layouts, parts, inout n, first, longer, depth + 1, part.ty, base,
+            offset + inner
+        );
+    };
+}
+
+fn step_number(src: text, word: Word) -> u32 !{panic} { place_in(src, word) * 256 + u32(at(src, usize(word.from))) }
+
+// ---- Boxes and texts ----
+
+pub fn use_box(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    let from = thing(values, layouts, o, words[usize(step.from)].value);
+    let new = thing(values, layouts, o, step.value);
+    if step.act == Act::Boxed {
+        var content = from.what;
+        if from.layout.held != Held::Memory {
+            content = Operand::Boxed;
+            n.boxes = true;
+            put(inout out, inout page, src, inout n, from, content, 0);
+        };
+        begin(inout out, inout page, src, Operand::Value(new.number));
+        hand_box(inout out, inout page, src, layouts, parts, inout n, "call ptr @box(", new.ty, content);
+        return;
+    };
+    let content = new_step(inout n);
+    begin(inout out, inout page, src, content);
+    hand_box(inout out, inout page, src, layouts, parts, inout n, "call ptr @open(", from.ty, from.what);
+    fetch(inout out, inout page, src, inout n, inout o, new, content, 0);
+    if step.act == Act::Contents { return; };
+    hand_box(inout out, inout page, src, layouts, parts, inout n, "  call void @close(", from.ty, from.what);
+}
+
+pub fn use_text(
+    inout out: StringBuilder, inout page: Page, src: text, words: Words, values: Values, layouts: Layouts, parts: Parts,
+    inout n: Notes, inout o: Operands, step: Line
+) !{alloc, panic} {
+    let first = thing(values, layouts, o, words[usize(step.from)].value);
+    let new = thing(values, layouts, o, step.value);
+    match step.act {
+        Act::Bytes => {
+            // How long a text is comes behind its address.
+            fetch(inout out, inout page, src, inout n, inout o, new, first.what, 8);
+            return;
+        },
+        Act::Scalars => {
+            begin(inout out, inout page, src, Operand::Value(new.number));
+            say(inout out, inout page, "call i64 @count_chars(");
+            say_address(inout out, inout page, src, first.what);
+            say(inout out, inout page, ")\n");
+            return;
+        },
+        Act::ScalarAt => {
+            let index = thing(values, layouts, o, words[usize(step.from) + 1].value);
+            let found = new_step(inout n);
+            begin(inout out, inout page, src, found);
+            say(inout out, inout page, "call i32 @char_at(");
+            say_address(inout out, inout page, src, first.what);
+            say(inout out, inout page, ", i64 ");
+            say_operand(inout out, inout page, src, index.what);
+            say(inout out, inout page, ")\n");
+            let there = change_new(inout out, inout page, src, inout n, "icmp ne i32 ", found, ", -1");
+            let held = layouts[usize(parts[usize(new.layout.parts)].ty)];
+            give_option(inout out, inout page, src, inout n, new, there, held, found);
+            return;
+        },
+        _ => {},
+    };
+    say(inout out, inout page, match step.act {
+        Act::Clone => "  call void @clone_text(", Act::Concat => "  call void @join_texts(",
+        Act::FromChar => "  call void @text_of_char(", _ => "  call void @slice_text(",
+    });
+    say_address(inout out, inout page, src, new.what);
+    for i in step.from..step.to {
+        say(inout out, inout page, ", ");
+        say_argument(inout out, inout page, src, thing(values, layouts, o, words[usize(i)].value));
+    };
+    say(inout out, inout page, ")\n");
+}
+
+fn say_argument(inout out: StringBuilder, inout page: Page, src: text, argument: Thing) !{alloc, panic} {
+    if argument.layout.held == Held::Memory { say_address(inout out, inout page, src, argument.what); return; };
+    say(inout out, inout page, register(argument.layout));
+    say(inout out, inout page, " ");
+    say_operand(inout out, inout page, src, argument.what);
+}
+
+// ---- Truths ----
+
+// What an `assert` or a contract says is true. If not, the function ends.
+pub fn check_truth(
+    inout out: StringBuilder, inout page: Page, src: text, inout n: Notes, step: Line, truth: Operand
+) !{alloc, panic} {
+    if step.act == Act::TryClause { n.failed = truth; return; };
+    let failed = change_new(inout out, inout page, src, inout n, "xor i1 ", truth, ", true");
+    fails_if(inout n, failed, step.step, ASSERTED);
+}
+
+// ---- Calls ----
+
+// The value that a call gives in a register at the place `wanted`: its result, and then the new
+// values of what it changes there. It is NONE behind the last one.
+fn returned(
+    lines: Lines, words: Words, values: Values, blocks: Blocks, layouts: Layouts, block: u32, line: u32, wanted: u32
+) -> u32 !{panic} {
+    let step = lines[usize(line)];
+    var count = 0_u32;
+    if layouts[usize(values[usize(step.value)].ty)].held == Held::Register {
+        if wanted == 0 { return step.value; };
+        count = 1;
+    };
+    for i in step.from..step.to {
+        if !words[usize(i)].lent { continue; };
+        let new = changed(lines, words, blocks, block, line, i);
+        if layouts[usize(values[usize(new)].ty)].held != Held::Register { continue; };
+        if count == wanted { return new; };
+        count = count + 1;
+    };
+    NONE
+}
+
+// The type of all that a call gives in registers. Several values are a whole.
+fn say_returned(
+    inout out: StringBuilder, inout page: Page, lines: Lines, words: Words, values: Values, blocks: Blocks, layouts: Layouts,
+    block: u32, line: u32
+) -> u32 !{alloc, panic} {
+    let several = returned(lines, words, values, blocks, layouts, block, line, 1) != NONE;
+    if several { say(inout out, inout page, "{ "); };
+    var count = 0_u32;
+    loop {
+        let value = returned(lines, words, values, blocks, layouts, block, line, count);
+        if value == NONE { break; };
+        if count != 0 { say(inout out, inout page, ", "); };
+        say(inout out, inout page, register(layouts[usize(values[usize(value)].ty)]));
+        count = count + 1;
+    };
+    if several { say(inout out, inout page, " }"); };
+    if count == 0 { say(inout out, inout page, "void"); };
+    count
+}
+
+pub fn call(
+    inout out: StringBuilder, inout page: Page, src: text, lines: Lines, words: Words, values: Values, blocks: Blocks,
+    layouts: Layouts, inout n: Notes, o: Operands, block: u32, line: u32
+) !{alloc, panic} {
+    let step = lines[usize(line)];
+    // What it changes in memory has to be in its new place.
+    for i in step.from + 1..step.to {
+        let argument = words[usize(i)];
+        if !argument.lent { continue; };
+        let old = thing(values, layouts, o, argument.value);
+        let new = thing(values, layouts, o, changed(lines, words, blocks, block, line, i));
+        if new.layout.held == Held::Memory { copy(inout out, inout page, src, new.what, old.what, new.layout.size); };
+    };
+    let only = returned(lines, words, values, blocks, layouts, block, line, 0);
+    let several = returned(lines, words, values, blocks, layouts, block, line, 1) != NONE;
+    let whole = if several { new_step(inout n) } else if only == NONE { Operand::Own }
+        else { Operand::Value(values[usize(only)].number) };
+    if only == NONE { say(inout out, inout page, "  "); } else { begin(inout out, inout page, src, whole); };
+    say(inout out, inout page, "call fastcc ");
+    let count = say_returned(inout out, inout page, lines, words, values, blocks, layouts, block, line);
+    say(inout out, inout page, " ");
+    let called = words[usize(step.from)];
+    if step.act == Act::Call || step.act == Act::TryCall { say_name(inout out, inout page, src, called.from, called.to); }
+    else { say_operand(inout out, inout page, src, thing(values, layouts, o, called.value).what); };
+    say(inout out, inout page, "(");
+    let result = thing(values, layouts, o, step.value);
+    var more = result.layout.held == Held::Memory;
+    if more { say_address(inout out, inout page, src, result.what); };
+    for i in step.from + 1..step.to {
+        let argument = words[usize(i)];
+        let given = thing(values, layouts, o, argument.value);
+        if given.layout.held == Held::Nowhere { continue; };
+        if more { say(inout out, inout page, ", "); };
+        more = true;
+        if argument.lent && given.layout.held == Held::Memory {
+            let new = thing(values, layouts, o, changed(lines, words, blocks, block, line, i));
+            say_address(inout out, inout page, src, new.what);
+        } else { say_argument(inout out, inout page, src, given); };
+    };
+    say(inout out, inout page, ")\n");
+    if !several { return; };
+    for i in 0..count {
+        let value = returned(lines, words, values, blocks, layouts, block, line, i);
+        begin(inout out, inout page, src, Operand::Value(values[usize(value)].number));
+        say(inout out, inout page, "extractvalue ");
+        say_returned(inout out, inout page, lines, words, values, blocks, layouts, block, line);
+        say(inout out, inout page, " ");
+        say_operand(inout out, inout page, src, whole);
+        say(inout out, inout page, ", ");
+        say_number(inout out, inout page, u64(i));
+        say(inout out, inout page, "\n");
+    };
+}

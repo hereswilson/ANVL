@@ -1,0 +1,65 @@
+use lines::piece;
+use string_builder::{StringBuilder, builder_append_owned};
+
+// Write a text that can get too long for one run: a program can ask for 65,536 pieces of memory.
+// It is made again each time, and only one part of it is kept.
+
+// What to show: the pieces behind the first `first` ones, until there is enough. `count` says how
+// many there were. While it is `silent`, the program only finds out what it will have to say. The
+// name of the function that it is about goes from `from` up to `to`.
+pub struct Page { pub first: usize, pub count: usize, pub full: bool, pub silent: bool, pub from: u32, pub to: u32, }
+
+// Each piece needs a bit more than one piece of memory.
+const ENOUGH: usize = 40000;
+
+pub fn page_from(first: usize) -> Page !{} {
+    Page { first: first, count: 0, full: false, silent: false, from: 0, to: 0 }
+}
+
+// Count one more piece. The result is whether this page shows it.
+fn is_shown(inout page: Page) -> bool !{panic} {
+    if page.silent || page.full { return false; };
+    page.count = page.count + 1;
+    if page.count <= page.first { return false; };
+    page.full = page.count - page.first == ENOUGH;
+    true
+}
+
+pub fn say(inout out: StringBuilder, inout page: Page, take words: text) !{alloc, panic} {
+    if is_shown(inout page) { builder_append_owned(inout out, take words); };
+}
+
+pub fn say_part(inout out: StringBuilder, inout page: Page, src: text, from: u32, to: u32) !{alloc, panic} {
+    if is_shown(inout page) { builder_append_owned(inout out, piece(src, usize(from), usize(to))); };
+}
+
+pub fn say_number(inout out: StringBuilder, inout page: Page, value: u64) !{alloc, panic} {
+    if value < 10 {
+        say(inout out, inout page, match value {
+            0 => "0", 1 => "1", 2 => "2", 3 => "3", 4 => "4", 5 => "5", 6 => "6", 7 => "7", 8 => "8", _ => "9",
+        });
+        return;
+    };
+    if value > 99 { say_number(inout out, inout page, value / 100); };
+    say(inout out, inout page, match value % 100 {
+        0 => "00", 1 => "01", 2 => "02", 3 => "03", 4 => "04", 5 => "05", 6 => "06", 7 => "07", 8 => "08", 9 => "09",
+        10 => "10", 11 => "11", 12 => "12", 13 => "13", 14 => "14", 15 => "15", 16 => "16", 17 => "17", 18 => "18", 19 => "19",
+        20 => "20", 21 => "21", 22 => "22", 23 => "23", 24 => "24", 25 => "25", 26 => "26", 27 => "27", 28 => "28", 29 => "29",
+        30 => "30", 31 => "31", 32 => "32", 33 => "33", 34 => "34", 35 => "35", 36 => "36", 37 => "37", 38 => "38", 39 => "39",
+        40 => "40", 41 => "41", 42 => "42", 43 => "43", 44 => "44", 45 => "45", 46 => "46", 47 => "47", 48 => "48", 49 => "49",
+        50 => "50", 51 => "51", 52 => "52", 53 => "53", 54 => "54", 55 => "55", 56 => "56", 57 => "57", 58 => "58", 59 => "59",
+        60 => "60", 61 => "61", 62 => "62", 63 => "63", 64 => "64", 65 => "65", 66 => "66", 67 => "67", 68 => "68", 69 => "69",
+        70 => "70", 71 => "71", 72 => "72", 73 => "73", 74 => "74", 75 => "75", 76 => "76", 77 => "77", 78 => "78", 79 => "79",
+        80 => "80", 81 => "81", 82 => "82", 83 => "83", 84 => "84", 85 => "85", 86 => "86", 87 => "87", 88 => "88", 89 => "89",
+        90 => "90", 91 => "91", 92 => "92", 93 => "93", 94 => "94", 95 => "95", 96 => "96", 97 => "97", 98 => "98", _ => "99",
+    });
+}
+
+// Hexadecimal digits, `digits` of them.
+pub fn say_bits(inout out: StringBuilder, inout page: Page, value: u64, digits: u32) !{alloc, panic} {
+    if digits > 1 { say_bits(inout out, inout page, value / 16, digits - 1); };
+    say(inout out, inout page, match value % 16 {
+        0 => "0", 1 => "1", 2 => "2", 3 => "3", 4 => "4", 5 => "5", 6 => "6", 7 => "7", 8 => "8", 9 => "9",
+        10 => "A", 11 => "B", 12 => "C", 13 => "D", 14 => "E", _ => "F",
+    });
+}

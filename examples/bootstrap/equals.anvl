@@ -1,0 +1,166 @@
+use layouts::{Family, Held, Layouts, NONE, Parts};
+use numeric::{Compared, compare};
+use operands::{
+    Notes, Operand, begin, behind, change_new, compute_new, load_new, new_step, numbered, say_operand, say_own,
+};
+use page::{Page, say, say_number};
+use string_builder::StringBuilder;
+
+// Compare values in memory. For each type there is a function, right behind the one that needs
+// it.
+
+// Whether two values are the same.
+pub fn same(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32, a: Operand, b: Operand
+) -> Operand !{alloc, panic} {
+    let new = new_step(inout n);
+    let is_text = layouts[usize(ty)].family == Family::Text;
+    let number = if is_text { 0 } else { number_of(inout n, ty) };
+    begin(inout out, inout page, src, new);
+    if is_text { say(inout out, inout page, "call i1 @equal_text"); } else {
+        say(inout out, inout page, "call fastcc i1 ");
+        say_function(inout out, inout page, src, number);
+    };
+    say(inout out, inout page, "(ptr ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", ptr ");
+    say_operand(inout out, inout page, src, b);
+    say(inout out, inout page, ")\n");
+    new
+}
+
+// Which of the types that are compared this one is.
+fn number_of(inout n: Notes, ty: u32) -> u32 !{panic} {
+    for i in 0..n.compares { if n.compared[usize(i)] == ty { return i + 1; }; };
+    if n.compares == 128 { panic("a function compares too many types"); };
+    n.compared[usize(n.compares)] = ty;
+    n.compares = n.compares + 1;
+    n.compares
+}
+
+fn say_function(inout out: StringBuilder, inout page: Page, src: text, number: u32) !{alloc, panic} {
+    say_own(inout out, inout page, src, "@\"", " equal ");
+    numbered(inout out, inout page, "", number);
+    say(inout out, inout page, "\"");
+}
+
+// A function for each type. While they are written, there can be more of them.
+pub fn say_comparing(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes
+) !{alloc, panic} {
+    var i = 0_u32;
+    while i < n.compares && !page.full {
+        let ty = n.compared[usize(i)];
+        let layout = layouts[usize(ty)];
+        i = i + 1;
+        say(inout out, inout page, "define internal fastcc i1 ");
+        say_function(inout out, inout page, src, i);
+        say(inout out, inout page, "(ptr %a, ptr %b) #0 {\nstart:\n");
+        match layout.family {
+            Family::List => { compare_elements(inout out, inout page, src, layouts, parts, inout n, ty); },
+            Family::Cases => { compare_cases(inout out, inout page, src, layouts, parts, inout n, ty); },
+            _ => { compare_fields(inout out, inout page, src, layouts, parts, inout n, ty); },
+        };
+        say(inout out, inout page, "}\n");
+    };
+}
+
+fn say_answer(inout out: StringBuilder, inout page: Page, src: text, answer: Operand, take rest: text) !{alloc, panic} {
+    say(inout out, inout page, "  br i1 ");
+    say_operand(inout out, inout page, src, answer);
+    say(inout out, inout page, take rest);
+}
+
+// Compare what is at two addresses.
+fn compare_at(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32, p: Operand, q: Operand
+) -> Operand !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    if layout.held == Held::Memory { return same(inout out, inout page, src, layouts, parts, inout n, ty, p, q); };
+    let a = load_new(inout out, inout page, src, inout n, layout, p);
+    let b = load_new(inout out, inout page, src, inout n, layout, q);
+    compare(inout out, inout page, src, inout n, layout, Compared::Equal, a, b)
+}
+
+fn compare_part(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32, offset: u64
+) -> Operand !{alloc, panic} {
+    let p = behind(inout out, inout page, src, inout n, Operand::First, offset);
+    let q = behind(inout out, inout page, src, inout n, Operand::Second, offset);
+    compare_at(inout out, inout page, src, layouts, parts, inout n, ty, p, q)
+}
+
+fn compare_elements(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32
+) !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    say(inout out, inout page, "  br label %next\nnext:\n  %i = phi i64 [ 0, %start ], [ %j, %same ]\n  %o = mul i64 %i, ");
+    say_number(inout out, inout page, layout.stride);
+    say(inout out, inout page, "\n  %p = getelementptr i8, ptr %a, i64 %o\n  %q = getelementptr i8, ptr %b, i64 %o\n");
+    let answer = compare_at(
+        inout out, inout page, src, layouts, parts, inout n, layout.of, Operand::FirstPart, Operand::SecondPart
+    );
+    say_answer(inout out, inout page, src, answer, ", label %same, label %other\nsame:\n  %j = add i64 %i, 1\n");
+    say(inout out, inout page, "  %m = icmp eq i64 %j, ");
+    say_number(inout out, inout page, layout.length);
+    say(inout out, inout page, "\n  br i1 %m, label %other, label %next\nother:\n");
+    say(inout out, inout page, "  %r = phi i1 [ false, %next ], [ true, %same ]\n  ret i1 %r\n");
+}
+
+fn compare_cases(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32
+) !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    let a = change_new(inout out, inout page, src, inout n, "load i32, ptr ", Operand::First, "");
+    let b = change_new(inout out, inout page, src, inout n, "load i32, ptr ", Operand::Second, "");
+    let answer = compute_new(inout out, inout page, src, inout n, "icmp eq", "i32", a, b);
+    say_answer(inout out, inout page, src, answer, ", label %same, label %other\nsame:\n  switch i32 ");
+    say_operand(inout out, inout page, src, a);
+    say(inout out, inout page, ", label %equal [");
+    for i in 0..layout.count {
+        if !holds(layouts, parts, ty, i) { continue; };
+        say(inout out, inout page, " i32 ");
+        say_number(inout out, inout page, u64(i));
+        say(inout out, inout page, ", label %case");
+        say_number(inout out, inout page, u64(i));
+    };
+    say(inout out, inout page, " ]\n");
+    for i in 0..layout.count {
+        if !holds(layouts, parts, ty, i) { continue; };
+        say(inout out, inout page, "case");
+        say_number(inout out, inout page, u64(i));
+        say(inout out, inout page, ":\n");
+        let held = parts[usize(layout.parts + i)].ty;
+        let equal = compare_part(inout out, inout page, src, layouts, parts, inout n, held, layout.stride);
+        say(inout out, inout page, "  ret i1 ");
+        say_operand(inout out, inout page, src, equal);
+        say(inout out, inout page, "\n");
+    };
+    say(inout out, inout page, "equal:\n  ret i1 true\nother:\n  ret i1 false\n");
+}
+
+// Whether this case has something to compare.
+fn holds(layouts: Layouts, parts: Parts, ty: u32, case: u32) -> bool !{panic} {
+    let held = parts[usize(layouts[usize(ty)].parts + case)].ty;
+    held != NONE && layouts[usize(held)].held != Held::Nowhere
+}
+
+fn compare_fields(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, inout n: Notes, ty: u32
+) !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    var count = 0_u32;
+    for i in 0..layout.count {
+        let part = parts[usize(layout.parts + i)];
+        if layouts[usize(part.ty)].held == Held::Nowhere { continue; };
+        let equal = compare_part(inout out, inout page, src, layouts, parts, inout n, part.ty, part.offset);
+        count = count + 1;
+        say_answer(inout out, inout page, src, equal, ", label %n");
+        say_number(inout out, inout page, u64(count));
+        say(inout out, inout page, ", label %other\nn");
+        say_number(inout out, inout page, u64(count));
+        say(inout out, inout page, ":\n");
+    };
+    say(inout out, inout page, "  ret i1 true\n");
+    if count != 0 { say(inout out, inout page, "other:\n  ret i1 false\n"); };
+}

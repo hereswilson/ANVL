@@ -1,0 +1,641 @@
+//! Make a program from LLVM text and run it, as the Rust compiler does with its own programs:
+//! with the same pinned compiler, linker and runtime, in the same sandbox and with the same
+//! limits. In anvl-native, the part that starts a program and takes its answer is private. So
+//! that is here once more, for programs whose types and places are numbered by someone else.
+#![allow(dead_code)] // The tests and the example each need a part of this.
+#[path = "../../../anvl-native/src/dev_sdk.rs"]
+mod dev_sdk;
+
+use crate::{bootstrap_program::Copy, bootstrap_steps::Declared};
+use anvl_runtime::{
+    ContractPhase, MachineInput, MachineLimits, NodeSubject, Outcome, PanicInfo, PanicPayload,
+    ResourceAbort, RuntimeValue,
+};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::hash_map::RandomState,
+    fs,
+    hash::{BuildHasher, Hasher},
+    io::{Read, Write},
+    path::{Path, PathBuf},
+    process::{Child, Command, Stdio},
+    sync::{
+        Arc, LazyLock, Mutex,
+        atomic::{AtomicU64, Ordering},
+    },
+    thread,
+    time::{Duration, Instant},
+};
+
+#[cfg(windows)]
+use std::net::{TcpListener, TcpStream as Stream};
+#[cfg(not(windows))]
+use std::os::unix::net::UnixStream as Stream;
+
+type Error = String;
+
+pub const TARGET: &str = if cfg!(windows) {
+    "x86_64-pc-windows-msvc"
+} else {
+    "x86_64-unknown-linux-gnu"
+};
+/// As in anvl-native: the longest message, and the longest run.
+const LONGEST: usize = 4 * 1024 * 1024;
+const TIMEOUT: Duration = Duration::from_secs(120);
+
+static NEXT: AtomicU64 = AtomicU64::new(0);
+static TOOLS: LazyLock<Result<Tools, Error>> = LazyLock::new(Tools::new);
+
+/// The pinned compiler and linker, and what they make of the runtime.
+struct Tools {
+    sdk: dev_sdk::Sdk,
+    runtime: Vec<u8>,
+    /// Starts a program in its sandbox. On Linux, the program itself does that.
+    launcher: Option<Vec<u8>>,
+}
+
+/// A new folder that goes away with this.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new() -> Result<Self, Error> {
+        let base = std::env::temp_dir().canonicalize().map_err(wrong)?;
+        let number = NEXT.fetch_add(1, Ordering::Relaxed);
+        let folder = base.join(format!("anvl-llvm-{}-{number}", std::process::id()));
+        fs::create_dir(&folder).map_err(wrong)?;
+        Ok(Self(folder))
+    }
+
+    fn write(&self, name: &str, bytes: &[u8]) -> Result<PathBuf, Error> {
+        let path = self.0.join(name);
+        fs::write(&path, bytes).map_err(wrong)?;
+        Ok(path)
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn wrong(error: impl std::fmt::Display) -> Error {
+    error.to_string()
+}
+
+fn finished(command: &mut Command) -> Result<(), Error> {
+    let result = command.output().map_err(wrong)?;
+    if result.status.success() {
+        return Ok(());
+    }
+    let said = [result.stdout, result.stderr].concat();
+    let said: String = String::from_utf8_lossy(&said).chars().take(4096).collect();
+    Err(format!("{:?} failed: {said}", command.get_program()))
+}
+
+/// The pinned tools get nothing from the environment but what Windows needs.
+fn tool(path: &Path) -> Command {
+    let mut command = Command::new(path);
+    command.env_clear();
+    if let (true, Some(root)) = (cfg!(windows), std::env::var_os("SystemRoot")) {
+        command.env("SystemRoot", root);
+    }
+    command
+}
+
+impl Tools {
+    fn new() -> Result<Self, Error> {
+        let root = option_env!("ANVL_NATIVE_RUST_SYSROOT");
+        let root = root.ok_or("this host does not have the pinned native tools")?;
+        let sdk = dev_sdk::Sdk::admit(TARGET, Path::new(root))?;
+        sdk.check_link_inputs()?;
+        sdk.llvm_compiler()?;
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../anvl-native/src/shared");
+        let folder = Folder::new()?;
+        let runtime = folder.0.join("runtime.o");
+        sdk.compile_runtime(&source.join("native_runtime.c"), &runtime)?;
+        let launcher = if cfg!(windows) {
+            let (object, launcher) = (folder.0.join("start.o"), folder.0.join("start.exe"));
+            sdk.compile_runtime(&source.join("native_launcher_windows.c"), &object)?;
+            let mut link = tool(&sdk.linker.path());
+            link.args(sdk.link_args(false))
+                .arg("/entry:wmainCRTStartup")
+                .arg(format!("/out:{}", launcher.display()))
+                .arg(&object)
+                .args(&sdk.link_after);
+            finished(&mut link)?;
+            Some(fs::read(launcher).map_err(wrong)?)
+        } else {
+            None
+        };
+        let runtime = fs::read(runtime).map_err(wrong)?;
+        Ok(Self {
+            sdk,
+            runtime,
+            launcher,
+        })
+    }
+
+    fn compile(&self, folder: &Folder, number: usize, text: &str, fast: bool) -> Result<(), Error> {
+        let source = folder.write(&format!("{number}.ll"), text.as_bytes())?;
+        let mut compiler = tool(&self.sdk.llvm_compiler()?);
+        if cfg!(windows) {
+            compiler.arg("-mno-incremental-linker-compatible");
+        }
+        compiler
+            .args(["--no-default-config", "-x", "ir", "-c"])
+            .args(["-fno-stack-protector", "-march=x86-64-v2"])
+            .arg(format!("--target={TARGET}"))
+            .arg(if fast { "-O2" } else { "-O0" })
+            .arg(source)
+            .arg("-o")
+            .arg(folder.0.join(format!("{number}.o")))
+            .current_dir(&folder.0);
+        finished(&mut compiler)
+    }
+}
+
+/// A program that can run.
+pub struct Program {
+    /// One copy for each thread. A start changes who may read the executable, so on Windows two
+    /// starts of one copy can get into each other's way.
+    copies: Vec<Mutex<Folder>>,
+    contract: [u8; 32],
+    pub compiling: Duration,
+    pub linking: Duration,
+}
+
+/// How a program ended.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Ended {
+    /// With a number: the code of its type and its bits.
+    Number(u32, u128),
+    /// With a value of the type that has this number: its parts, one behind the other.
+    Value(u64, Vec<u8>),
+    /// At this place, for the reason with this number. The other number belongs to the reason.
+    Panic(u64, u32, u64, String),
+    OutOfMemory,
+}
+
+/// The end, the time that the program itself took, and what it asked memory for.
+pub struct Run {
+    pub ended: Ended,
+    pub time: Duration,
+    pub requests: Vec<(u32, u64)>,
+}
+
+impl Program {
+    /// Compile the parts of a program side by side, and link them in this order. The addresses
+    /// of their functions have to be in the order of `anvl_native_functions`.
+    pub fn new(parts: &[&str], fast: bool, copies: usize) -> Result<Self, Error> {
+        let tools = TOOLS.as_ref().map_err(Clone::clone)?;
+        let folder = Folder::new()?;
+        let start = Instant::now();
+        let contract: [u8; 32] = Sha256::digest(parts.concat()).into();
+        let bytes: String = contract
+            .iter()
+            .map(|byte| format!("\\{byte:02X}"))
+            .collect();
+        let own = format!(
+            "target triple = \"{TARGET}\"\n@anvl_program_contract = constant [32 x i8] c\"{bytes}\"\n"
+        );
+        let texts: Vec<_> = parts.iter().copied().chain([own.as_str()]).collect();
+        let compile = |number: usize| tools.compile(&folder, number, texts[number], fast);
+        let compile = &compile;
+        let compiled: Result<(), Error> = thread::scope(|scope| {
+            let runs = (0..texts.len()).map(|number| scope.spawn(move || compile(number)));
+            let runs: Vec<_> = runs.collect();
+            runs.into_iter().try_for_each(|run| run.join().unwrap())
+        });
+        compiled?;
+        let compiling = start.elapsed();
+        let start = Instant::now();
+        let runtime = folder.write("runtime.o", &tools.runtime)?;
+        let program = folder.0.join("program.exe");
+        let mut link = tool(&tools.sdk.linker.path());
+        link.args(tools.sdk.link_args(true));
+        if cfg!(windows) {
+            link.arg("/threads:1")
+                .arg(format!("/out:{}", program.display()));
+        } else {
+            link.args(["--threads=1", "-o"]).arg(&program);
+        }
+        link.args((0..texts.len()).map(|number| folder.0.join(format!("{number}.o"))))
+            .arg(runtime)
+            .args(&tools.sdk.link_after);
+        finished(&mut link)?;
+        let copies = (0..copies).map(|_| {
+            let own = Folder::new()?;
+            let copy = own.0.join("program.exe");
+            if cfg!(windows) {
+                fs::copy(&program, copy).map_err(wrong)?;
+            } else {
+                // Another name for the same file. On Linux, nobody can run a file that is open for
+                // writing, and a process that another thread starts just then keeps it open.
+                fs::hard_link(&program, copy).map_err(wrong)?;
+            }
+            if let Some(launcher) = &tools.launcher {
+                own.write("launcher.exe", launcher)?;
+            }
+            Ok(Mutex::new(own))
+        });
+        Ok(Self {
+            copies: copies.collect::<Result<_, Error>>()?,
+            contract,
+            compiling,
+            linking: start.elapsed(),
+        })
+    }
+
+    /// The linked program.
+    pub fn executable(&self) -> Result<Vec<u8>, Error> {
+        fs::read(self.copies[0].lock().unwrap().0.join("program.exe")).map_err(wrong)
+    }
+
+    /// Each copy of a program that takes a text and gives one back.
+    pub fn each_copy(self) -> Vec<Copy> {
+        let count = self.copies.len();
+        let program = Arc::new(self);
+        let copies = (0..count).map(|copy| {
+            let program = program.clone();
+            Box::new(move |input: &str| {
+                let input = RuntimeValue::Text(input.into());
+                let input = MachineInput::new([input], [], [], MachineLimits::development());
+                let input = input.unwrap().with_sufficient_resources();
+                match program.run(copy, &input, false).map(|run| run.ended) {
+                    Ok(Ended::Value(_, value)) => String::from_utf8(value[8..].into()).unwrap(),
+                    other => panic!("{other:?}"),
+                }
+            }) as Copy
+        });
+        copies.collect()
+    }
+
+    /// Run one of the copies. With `requests`, each one for memory is answered from here, so
+    /// that they can be compared.
+    pub fn run(&self, copy: usize, input: &MachineInput, requests: bool) -> Result<Run, Error> {
+        let folder = self.copies[copy].lock().unwrap();
+        let mut worker = Worker::start(&folder.0, self.contract)?;
+        let (run, status) = worker.talk(input, requests)?;
+        worker.end(status)?;
+        Ok(run)
+    }
+}
+
+/// A running program, and the way to talk to it.
+struct Worker {
+    child: Child,
+    stream: Stream,
+    /// The number of the next message in each direction.
+    sent: u64,
+    received: u64,
+    end: Instant,
+}
+
+impl Drop for Worker {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn number(bytes: &[u8], at: usize, size: usize) -> Result<u64, Error> {
+    let part = bytes.get(at..at + size).ok_or("a message is too short")?;
+    let digits = part.iter().rev();
+    Ok(digits.fold(0, |all, byte| all << 8 | u64::from(*byte)))
+}
+
+impl Worker {
+    fn start(folder: &Path, contract: [u8; 32]) -> Result<Self, Error> {
+        let mut nonce = [0; 16];
+        for half in nonce.chunks_mut(8) {
+            half.copy_from_slice(&RandomState::new().build_hasher().finish().to_le_bytes());
+        }
+        let name: String = nonce.iter().map(|byte| format!("{byte:02x}")).collect();
+        let end = Instant::now() + TIMEOUT;
+        let program = folder.join("program.exe");
+        let (child, stream) = launch(folder, &program, &name, end)?;
+        let mut worker = Self {
+            child,
+            stream,
+            sent: 0,
+            received: 0,
+            end,
+        };
+        let hello = worker.receive(1)?;
+        if hello.len() != 52
+            || number(&hello, 0, 4)? != 1
+            || hello[4..36] != contract
+            || hello[36..] != nonce
+        {
+            return Err("this is another program".into());
+        }
+        Ok(worker)
+    }
+
+    fn message(&mut self) -> Result<(u16, Vec<u8>), Error> {
+        let left = self.end.checked_duration_since(Instant::now());
+        let left = left.ok_or("the program takes too long")?;
+        self.stream.set_read_timeout(Some(left)).map_err(wrong)?;
+        let mut head = [0; 16];
+        self.stream.read_exact(&mut head).map_err(wrong)?;
+        let size = number(&head, 0, 4)? as usize;
+        if head[4..6] != [1, 0] || number(&head, 8, 8)? != self.received || size > LONGEST {
+            return Err("a message is wrong".into());
+        }
+        self.received += 1;
+        let mut bytes = vec![0; size];
+        self.stream.read_exact(&mut bytes).map_err(wrong)?;
+        Ok((u16::from_le_bytes([head[6], head[7]]), bytes))
+    }
+
+    fn receive(&mut self, wanted: u16) -> Result<Vec<u8>, Error> {
+        match self.message()? {
+            (kind, bytes) if kind == wanted => Ok(bytes),
+            other => Err(format!("expected a message {wanted}, not {other:?}")),
+        }
+    }
+
+    fn send(&mut self, kind: u16, number: u64, bytes: &[u8]) -> Result<(), Error> {
+        let mut all = (bytes.len() as u32).to_le_bytes().to_vec();
+        all.extend(1_u16.to_le_bytes());
+        all.extend(kind.to_le_bytes());
+        all.extend(number.to_le_bytes());
+        all.extend(bytes);
+        self.stream.write_all(&all).map_err(wrong)
+    }
+
+    /// Give the program its input, and take what it says. The exit code goes with that.
+    fn talk(&mut self, input: &MachineInput, requests: bool) -> Result<(Run, i32), Error> {
+        self.send(2, 0, &first_message(input, requests)?)?;
+        let ready = self.receive(11)?;
+        let sandbox = if cfg!(windows) { 1 } else { 2 };
+        if ready.len() != 12
+            || number(&ready, 0, 4)? != 1
+            || number(&ready, 4, 4)? != sandbox
+            || number(&ready, 8, 4)? != 31
+        {
+            return Err("the program has no sandbox".into());
+        }
+        let mut asked = Vec::new();
+        loop {
+            let (kind, bytes) = self.message()?;
+            if kind == 3 {
+                let (count, operation) = (number(&bytes, 0, 8)?, number(&bytes, 8, 4)? as u32);
+                if !requests || count >= input.limits().allocator_requests() as u64 {
+                    return Err("too many requests for memory".into());
+                }
+                asked.push((operation, number(&bytes, 16, 8)?));
+                let answer = [count.to_le_bytes(), 1_u64.to_le_bytes()].concat();
+                self.send(4, self.received - 1, &answer)?;
+                continue;
+            }
+            if kind == 10 {
+                let why = number(&bytes, 0, 4)?;
+                return Err(format!("the runtime found a mistake: {why}"));
+            }
+            let time = Duration::from_nanos(number(&bytes, 0, 8)?);
+            let (ended, status) = match kind {
+                7 => {
+                    let high = u128::from(number(&bytes, 20, 8)?) << 64;
+                    let bits = high | u128::from(number(&bytes, 12, 8)?);
+                    (Ended::Number(number(&bytes, 8, 4)? as u32, bits), 0)
+                }
+                8 => {
+                    let size = number(&bytes, 28, 4)? as usize;
+                    let mut text = Vec::new();
+                    while text.len() < size {
+                        text.extend(self.receive(12)?);
+                    }
+                    let text = String::from_utf8(text).map_err(wrong)?;
+                    let (place, why) = (number(&bytes, 8, 8)?, number(&bytes, 16, 4)? as u32);
+                    (Ended::Panic(place, why, number(&bytes, 20, 8)?, text), 101)
+                }
+                9 => (Ended::OutOfMemory, 102),
+                13 => {
+                    let mut value = Vec::new();
+                    loop {
+                        match self.message()? {
+                            (14, part) => value.extend(part),
+                            (15, rest) if rest.is_empty() => break,
+                            other => return Err(format!("this is no value: {other:?}")),
+                        }
+                    }
+                    (Ended::Value(number(&bytes, 8, 8)?, value), 0)
+                }
+                _ => return Err(format!("no such message: {kind}")),
+            };
+            let run = Run {
+                ended,
+                time,
+                requests: asked,
+            };
+            return Ok((run, status));
+        }
+    }
+
+    /// The program says nothing more, and it ends as it said.
+    fn end(mut self, wanted: i32) -> Result<(), Error> {
+        let mut rest = Vec::new();
+        self.stream.read_to_end(&mut rest).map_err(wrong)?;
+        let status = loop {
+            if let Some(status) = self.child.try_wait().map_err(wrong)? {
+                break status;
+            }
+            if Instant::now() > self.end {
+                return Err("the program does not end".into());
+            }
+            thread::sleep(Duration::from_millis(1));
+        };
+        let mut said = Vec::new();
+        for stream in [
+            self.child
+                .stdout
+                .take()
+                .map(|out| Box::new(out) as Box<dyn Read>),
+            self.child
+                .stderr
+                .take()
+                .map(|out| Box::new(out) as Box<dyn Read>),
+        ] {
+            let mut stream = stream.ok_or("no output")?;
+            stream.read_to_end(&mut said).map_err(wrong)?;
+        }
+        if status.code() != Some(wanted) || !rest.is_empty() || !said.is_empty() {
+            let said = String::from_utf8_lossy(&said).into_owned();
+            return Err(format!("the program ended with {status}: {said}"));
+        }
+        Ok(())
+    }
+}
+
+/// The end of a program as the interpreters say it, with the place of a panic among its steps.
+pub fn outcome(ended: &Ended, steps: &str, declared: &Declared) -> Result<Outcome, Error> {
+    let main = steps.split("fn main::main\n").nth(1);
+    let gives = main.and_then(|main| main.lines().find_map(|line| line.strip_prefix("gives ")));
+    let gives = gives.ok_or("no main function")?;
+    Ok(match ended {
+        Ended::Number(kind, bits) => {
+            if *kind != declared.plain_number(gives)? {
+                return Err(format!("the result has the type {kind}"));
+            }
+            Outcome::Return(declared.value(gives, &bits.to_le_bytes(), true)?)
+        }
+        Ended::Value(_, bytes) => Outcome::Return(declared.value(gives, bytes, false)?),
+        Ended::OutOfMemory => Outcome::ResourceAbort(ResourceAbort::OutOfMemory),
+        Ended::Panic(place, why, clause, text) => {
+            let payload = match why {
+                0 => PanicPayload::Explicit(text.as_str().into()),
+                1 => PanicPayload::Overflow,
+                2 => PanicPayload::DivideByZero,
+                3 => PanicPayload::InvalidShift,
+                4 => PanicPayload::Bounds,
+                5 => PanicPayload::AssertionFailed,
+                6 => PanicPayload::ContractViolation {
+                    phase: match clause >> 32 {
+                        0 => ContractPhase::Requires,
+                        _ => ContractPhase::Ensures,
+                    },
+                    ordinal: *clause as u32,
+                },
+                _ => return Err(format!("no such reason: {why}")),
+            };
+            // The steps of all functions are counted, one function after the other.
+            let mut step = *place;
+            let mut name = None;
+            for line in steps.lines() {
+                if let Some(function) = line.strip_prefix("fn ") {
+                    name = Some(function);
+                }
+                if line.starts_with("let ") || line.starts_with("do ") {
+                    if step == 0 {
+                        break;
+                    }
+                    step -= 1;
+                }
+            }
+            let name = name.ok_or("no such step")?;
+            let before = steps.split(&format!("fn {name}\n")).next().unwrap();
+            let before = before.lines();
+            let before = before.filter(|line| line.starts_with("let ") || line.starts_with("do "));
+            let step = u32::try_from(*place).map_err(wrong)? - before.count() as u32;
+            let function = declared.function(name)?;
+            let node = NodeSubject::new(function.clone(), step);
+            Outcome::Panic(PanicInfo::new(function, node, payload))
+        }
+    })
+}
+
+/// The limits and the arguments: numbers, or one text.
+fn first_message(input: &MachineInput, requests: bool) -> Result<Vec<u8>, Error> {
+    if !input.sufficient_resources() || !input.allocator().is_empty() || !input.host().is_empty() {
+        return Err("this runs only with enough memory".into());
+    }
+    let arguments = input.arguments();
+    let text = match arguments {
+        [RuntimeValue::Text(text)] if text.len() <= 65_536 => Some(text.as_bytes()),
+        _ => None,
+    };
+    let mut all = vec![0; 4];
+    // 1 says that there is enough memory, and 3 also that nobody wants to hear about it.
+    for word in [
+        arguments.len() as u32,
+        if requests { 1 } else { 3 },
+        u32::from(text.is_some()),
+    ] {
+        all.extend(word.to_le_bytes());
+    }
+    let limits = input.limits();
+    for limit in [
+        limits.allocator_requests(),
+        limits.trace_events(),
+        limits.host_requests(),
+        limits.value_bytes(),
+        limits.heap_objects(),
+        limits.value_elements(),
+    ] {
+        all.extend((limit as u64).to_le_bytes());
+    }
+    all.extend((limits.value_depth() as u32).to_le_bytes());
+    all.extend([0; 4]);
+    if let Some(text) = text {
+        all.extend(text);
+        return Ok(all);
+    }
+    for argument in arguments {
+        let bits = match argument {
+            RuntimeValue::Bool(value) => u128::from(*value),
+            RuntimeValue::Unsigned { value, .. } => *value,
+            RuntimeValue::Character(value) => u128::from(u32::from(*value)),
+            RuntimeValue::Float32(bits) => u128::from(*bits),
+            RuntimeValue::Float64(bits) => u128::from(*bits),
+            RuntimeValue::Signed { value, width } => {
+                let bits = u32::from(width.bits());
+                *value as u128 & (u128::MAX >> (128 - bits))
+            }
+            RuntimeValue::Unit => 0,
+            other => return Err(format!("no such argument: {other:?}")),
+        };
+        all.extend(bits.to_le_bytes());
+    }
+    Ok(all)
+}
+
+#[cfg(windows)]
+fn launch(
+    folder: &Path,
+    program: &Path,
+    name: &str,
+    end: Instant,
+) -> Result<(Child, Stream), Error> {
+    use std::os::windows::process::CommandExt;
+    let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(wrong)?;
+    listener.set_nonblocking(true).map_err(wrong)?;
+    let port = listener.local_addr().map_err(wrong)?.port();
+    let mut command = Command::new(folder.join("launcher.exe"));
+    command
+        .env_clear()
+        .current_dir(folder)
+        .arg(program)
+        .arg(port.to_string())
+        .arg(name)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        // It gets no window.
+        .creation_flags(0x0800_0000);
+    for name in ["SystemRoot", "USERPROFILE", "LOCALAPPDATA", "APPDATA"] {
+        command.env(name, std::env::var_os(name).ok_or("no such folder")?);
+    }
+    let mut child = command.spawn().map_err(wrong)?;
+    let stream = loop {
+        match listener.accept() {
+            Ok((stream, _)) => break stream,
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {}
+            Err(error) => return Err(wrong(error)),
+        }
+        if child.try_wait().map_err(wrong)?.is_some() || Instant::now() > end {
+            let _ = child.kill();
+            return Err("the program does not start".into());
+        }
+        thread::sleep(Duration::from_millis(1));
+    };
+    stream.set_nonblocking(false).map_err(wrong)?;
+    stream.set_nodelay(true).map_err(wrong)?;
+    Ok((child, stream))
+}
+
+#[cfg(not(windows))]
+fn launch(folder: &Path, program: &Path, name: &str, _: Instant) -> Result<(Child, Stream), Error> {
+    use std::os::fd::OwnedFd;
+    let (own, other) = Stream::pair().map_err(wrong)?;
+    let mut command = Command::new(program);
+    command
+        .env_clear()
+        .current_dir(folder)
+        .args(["--channel", name])
+        .stdin(OwnedFd::from(other))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    Ok((command.spawn().map_err(wrong)?, own))
+}

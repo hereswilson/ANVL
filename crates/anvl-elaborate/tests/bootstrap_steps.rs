@@ -1,8 +1,13 @@
-//! Programs that the compiler parts written in ANVL turn into steps. The verifier of the Rust
-//! compiler has to accept the steps, and running them has to give the right result: in the
-//! interpreter for steps, and as compiled code.
+//! Programs that the compiler parts written in ANVL turn into steps, and these into code. The
+//! verifier of the Rust compiler has to accept the steps, and running them has to give the right
+//! result: in the interpreter for steps, with the native code of the Rust compiler, and with the
+//! code for LLVM that is written in ANVL.
 #![cfg(all(feature = "cli", anvl_native_sdk))]
 
+#[path = "support/bootstrap_llvm.rs"]
+mod bootstrap_llvm;
+#[path = "../examples/support/bootstrap_native.rs"]
+mod bootstrap_native;
 #[path = "../examples/support/bootstrap_program.rs"]
 mod bootstrap_program;
 #[path = "../examples/support/bootstrap_steps.rs"]
@@ -11,19 +16,24 @@ mod bootstrap_steps;
 use anvl_elaborate::{
     Compilation, CompilationDiagnostic, ModuleSource, compile_modules_for_check_with_workers,
 };
-use anvl_native::shared::native::Optimization;
-use anvl_runtime::TargetPointerWidth;
+use anvl_native::shared::{
+    self,
+    native::{Optimization, Options},
+};
+use anvl_runtime::{AllocationOperation, Outcome, TargetPointerWidth};
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::{SsaInterpreter, VerifiedProgram};
-use bootstrap_program::{Checker, Lowerer, Native, skip_blanks};
-use bootstrap_steps::{Declared, no_input, read, run, shown};
+use bootstrap_llvm::Made;
+use bootstrap_native::{Program, TARGET};
+use bootstrap_program::{Compiler, Native, skip_blanks};
+use bootstrap_steps::{Declared, no_input, read, shown};
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     fs,
     num::NonZeroUsize,
     path::Path,
     sync::{
-        LazyLock, Mutex,
+        LazyLock,
         atomic::{AtomicUsize, Ordering},
     },
 };
@@ -31,12 +41,7 @@ use std::{
 /// The files of a program, as their names and sources. The main one comes first.
 type Files = Vec<(String, String)>;
 
-static LOWERER: LazyLock<Lowerer> = LazyLock::new(Lowerer::new);
-static CHECKER: LazyLock<Mutex<Checker>> = LazyLock::new(|| Mutex::new(Checker::new()));
-
-/// Several programs run at once, and each start changes who may read the executable. The
-/// copies belong to one test at a time.
-static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+static COMPILER: LazyLock<Compiler> = LazyLock::new(Compiler::new);
 
 fn one(source: &str) -> Files {
     vec![("main".into(), source.into())]
@@ -51,12 +56,9 @@ fn borrowed(files: &Files) -> Vec<(&str, &str)> {
 
 /// The steps for each program, with all of its files at once.
 fn lowered(programs: &[Files]) -> Vec<String> {
-    let _alone = ONE_AT_A_TIME
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
     let programs: Vec<_> = programs.iter().map(borrowed).collect();
     let programs: Vec<_> = programs.iter().map(Vec::as_slice).collect();
-    LOWERER.together(&programs)
+    COMPILER.together(&programs)
 }
 
 fn compiled(files: &Files) -> Result<Compilation<()>, Option<CompilationDiagnostic>> {
@@ -104,24 +106,87 @@ fn each<Input: Sync, Output: Send>(
     found.into_iter().map(|(_, output)| output).collect()
 }
 
+/// The result in the interpreter for steps.
 fn interpreted(program: &VerifiedProgram) -> String {
     let seen = SsaInterpreter::new(program, no_input()).run();
     seen.outcome().map_or_else(|| format!("{seen:?}"), shown)
 }
 
-/// The result of the steps, in the interpreter and as compiled code.
-fn result(steps: &str, files: &Files, compiled: &Compilation<()>) -> Result<String, String> {
-    let declared = Declared::of(compiled, &borrowed(files));
-    let program = read(steps, &declared)?;
-    let result = interpreted(&program);
-    let natively = shown(&run(&program, Optimization::None)?);
-    if natively == result {
-        Ok(result)
+/// Run the steps with the native code of the Rust compiler.
+fn run(program: &VerifiedProgram, optimization: Optimization) -> Result<Outcome, String> {
+    let one = NonZeroUsize::MIN;
+    let target = if cfg!(windows) {
+        shared::Target::WindowsX64V2
     } else {
-        Err(format!(
-            "{result} in the interpreter, but {natively} natively"
-        ))
+        shared::Target::LinuxX64V2
+    };
+    let wrong = |error: &dyn std::fmt::Debug| format!("{error:?}");
+    let limits = shared::Limits::default();
+    let lowered = shared::lower_and_verify(program, target, limits, one);
+    let lowered = lowered.map_err(|error| wrong(&error))?;
+    let options = Options {
+        workers: one,
+        optimization,
+        ..Options::default()
+    };
+    let artifact = shared::native::compile(&lowered, &options).map_err(|error| wrong(&error))?;
+    let linked = artifact.link(one).map_err(|error| wrong(&error))?;
+    let seen = linked
+        .execute_ordinary(&no_input())
+        .map_err(|error| wrong(&error))?;
+    let outcome = seen.observation.outcome().cloned();
+    outcome.ok_or_else(|| wrong(&seen.observation))
+}
+
+/// Who makes code from the steps.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Way {
+    /// The native backend of the Rust compiler.
+    Rust,
+    /// The ANVL parts and LLVM, without and with optimization.
+    Plain,
+    Fast,
+}
+
+/// The result of the steps, if the interpreter and the code made in each of these ways say the
+/// same. That includes the place of a panic, and what the program asks memory for.
+fn result(
+    steps: &str,
+    files: &Files,
+    compiled: &Compilation<()>,
+    ways: &[Way],
+) -> Result<String, String> {
+    let declared = || Declared::of(compiled, &borrowed(files));
+    let program = read(steps, &declared())?;
+    let seen = SsaInterpreter::new(&program, no_input()).run();
+    let outcome = seen.outcome().ok_or_else(|| format!("{seen:?}"))?;
+    let asked = seen.allocation_events().iter().map(|entry| {
+        let request = entry.request();
+        // The number of each kind of request in the native runtime.
+        let operation = match request.operation() {
+            AllocationOperation::TextSlice => 8,
+            other => other as u32,
+        };
+        (operation, request.logical_extent())
+    });
+    let asked: Vec<_> = asked.collect();
+    let code = LazyLock::new(|| COMPILER.code(steps, TARGET));
+    for way in ways {
+        let (found, requests) = match way {
+            Way::Rust => (run(&program, Optimization::None)?, asked.clone()),
+            _ => {
+                let made = Made::new(code.as_ref()?, steps, declared(), *way == Way::Fast, 1)?;
+                made.run(0, &no_input())?
+            }
+        };
+        if found != *outcome {
+            return Err(format!("{outcome:?}, but {way:?} gives {found:?}"));
+        }
+        if requests != asked {
+            return Err(format!("{way:?} asks for {requests:?} and not {asked:?}"));
+        }
     }
+    Ok(shown(outcome))
 }
 
 /// Programs with their results. These were worked out by hand.
@@ -389,20 +454,33 @@ const RESULTS: &[(&str, &str)] = &[
     ),
 ];
 
-#[test]
-fn programs_give_the_right_results() {
-    let programs: Vec<_> = RESULTS.iter().map(|(source, _)| one(source)).collect();
-    let steps = lowered(&programs);
-    let cases: Vec<_> = programs.iter().zip(&steps).zip(RESULTS).collect();
-    let wrong = each(&cases, |((files, steps), (source, expected))| {
-        let compiled = compiled(files).unwrap_or_else(|issue| panic!("{source}\n{issue:?}"));
-        let theirs = interpreted(&compiled.program);
-        let mine = result(steps, files, &compiled);
-        let right = theirs == *expected && mine.as_deref() == Ok(*expected);
-        (!right).then(|| format!("expected {expected}, found {mine:?}, Rust {theirs}: {source}"))
+/// Each program has to give its result: in the interpreter for the steps of the Rust compiler, and
+/// in the one for the steps from ANVL as well as in these ways.
+fn right_results(programs: &[(&str, &str)], ways: &[Way]) {
+    let files: Vec<_> = programs.iter().map(|(source, _)| one(source)).collect();
+    let compiled = each(&files, |files| {
+        compiled(files).unwrap_or_else(|why| panic!("{}\n{why:?}", files[0].1))
     });
+    let steps = lowered(&files);
+    let cases = programs.iter().zip(&files).zip(&compiled).zip(&steps);
+    let cases: Vec<_> = cases.collect();
+    let wrong = each(
+        &cases,
+        |((((source, expected), files), compiled), steps)| {
+            let theirs = interpreted(&compiled.program);
+            let mine = result(steps, files, compiled, ways);
+            let right = theirs == *expected && mine.as_deref() == Ok(*expected);
+            (!right)
+                .then(|| format!("expected {expected}, found {mine:?}, Rust {theirs}: {source}"))
+        },
+    );
     let wrong: Vec<_> = wrong.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn programs_give_the_right_results() {
+    right_results(RESULTS, &[Way::Rust, Way::Plain, Way::Fast]);
 }
 
 /// Functions with their steps, also worked out by hand. Values and blocks have the numbers in
@@ -533,7 +611,7 @@ const STEPS: &[(&str, &str)] = &[
         block 2
         in 3 owned Option<text>
         let 4 owned lend 3 : token
-        let 5 owned borrow 3 4 p : text
+        let 5 owned borrow 3 4 p0 : text
         let 6 copy bytes 5 : usize
         do drop 5
         do back 4
@@ -742,6 +820,25 @@ fn examples() -> Vec<Files> {
     found
 }
 
+/// A step without its numbers and names: which kind it is, and of which types.
+fn kind(step: &str) -> String {
+    let mut kind = String::new();
+    let mut rest = step;
+    while let Some(first) = rest.chars().next() {
+        let end = rest.find(|c: char| !c.is_alphanumeric() && c != '_');
+        let (word, more) = rest.split_at(end.unwrap_or(rest.len()).max(first.len_utf8()));
+        kind += if kind.ends_with("::") {
+            "name"
+        } else if word.bytes().all(|byte| byte.is_ascii_digit()) {
+            "1"
+        } else {
+            word
+        };
+        rest = more;
+    }
+    kind
+}
+
 #[test]
 fn examples_give_the_same_results() {
     let programs = examples();
@@ -759,11 +856,25 @@ fn examples_give_the_same_results() {
         });
     let (programs, theirs): (Vec<_>, Vec<_>) = right.unzip();
     let steps = lowered(&programs);
-    let cases: Vec<_> = programs.iter().zip(&theirs).zip(&steps).collect();
-    let wrong = each(&cases, |((files, theirs), steps)| {
+    // A program starts slowly on Windows. So only those run as code that have a step of a kind
+    // that none before them has.
+    let mut known = HashSet::new();
+    let ways = steps.iter().map(|steps| {
+        let before = known.len();
+        known.extend(steps.lines().map(kind));
+        if known.len() == before {
+            &[][..]
+        } else {
+            &[Way::Fast]
+        }
+    });
+    let ways: Vec<_> = ways.collect();
+    let cases = programs.iter().zip(&theirs).zip(&steps).zip(&ways);
+    let cases: Vec<_> = cases.collect();
+    let wrong = each(&cases, |(((files, theirs), steps), ways)| {
         let (mine, theirs) = match theirs {
             Ok(compiled) => {
-                let mine = result(steps, files, compiled);
+                let mine = result(steps, files, compiled, ways);
                 (mine, interpreted(&compiled.program))
             }
             Err((path, start)) => {
@@ -777,7 +888,8 @@ fn examples_give_the_same_results() {
         };
         (mine.as_ref() != Ok(&theirs)).then(|| format!("{mine:?} but Rust {theirs}: {files:?}"))
     });
-    assert!(cases.len() > 130, "{}", cases.len());
+    let code = ways.iter().filter(|ways| !ways.is_empty()).count();
+    assert!(cases.len() > 400 && code > 150, "{} {code}", cases.len());
     let wrong: Vec<_> = wrong.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
@@ -854,20 +966,15 @@ fn files_can_be_lowered_one_by_one() {
     let mut wrong = Vec::new();
     for ((files, compiled), together) in programs.iter().zip(&theirs).zip(&together) {
         let files_ = borrowed(files);
-        let inputs = CHECKER.lock().unwrap().inputs(&files_);
-        let alone = ONE_AT_A_TIME
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        let apart = LOWERER.apart(&files_, &inputs);
-        drop(alone);
-        let mine = result(&apart, files, compiled);
+        let apart = COMPILER.apart(&files_, &COMPILER.inputs(&files_));
+        let mine = result(&apart, files, compiled, &[Way::Plain]);
         let theirs = interpreted(&compiled.program);
         if functions(&apart) != functions(together) || mine != Ok(theirs) {
             wrong.push(format!("{mine:?}: {files:?}"));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
-    let first = result(&together[0], &programs[0], &theirs[0]);
+    let first = result(&together[0], &programs[0], &theirs[0], &[]);
     assert_eq!(first.as_deref(), Ok("(4, 7, \"c!\")"));
 }
 
@@ -895,7 +1002,8 @@ fn broken_steps_are_refused() {
     let steps = lowered(std::slice::from_ref(&files)).remove(0);
     let lines: Vec<_> = steps.lines().collect();
     // 2, 4 and 8 letters, then 0 + 1 + 2 and once 10.
-    assert_eq!(result(&steps, &files, &compiled).as_deref(), Ok("27"));
+    let right = result(&steps, &files, &compiled, &[]);
+    assert_eq!(right.as_deref(), Ok("27"));
     let mut broken = Vec::new();
     for (at, line) in lines.iter().enumerate() {
         let mut change = |new: &[&str]| {
@@ -930,25 +1038,46 @@ fn broken_steps_are_refused() {
     assert!(accepted.is_empty(), "{}", accepted.join("\n\n"));
 }
 
-/// The part that lowers programs lowers itself. Compiled from these steps, it has to give the
+/// The files of the compiler, and the steps and the code that it gives for itself.
+static ITSELF: LazyLock<(Files, String, String)> = LazyLock::new(|| {
+    let files = Compiler::files();
+    let borrowed = borrowed(&files);
+    let steps = COMPILER.apart(&borrowed, &COMPILER.inputs(&borrowed));
+    let code = COMPILER.code(&steps, TARGET).unwrap();
+    (files, steps, code)
+});
+
+/// The compiler lowers itself. Compiled by the Rust compiler from these steps, it has to give the
 /// same ones again. So nothing in them depends on how the Rust compiler lowers a program.
 #[test]
 fn the_compiler_lowers_itself() {
-    let files = Lowerer::files();
-    let borrowed = borrowed(&files);
-    let inputs = CHECKER.lock().unwrap().inputs(&borrowed);
-    let alone = ONE_AT_A_TIME
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
-    let steps = LOWERER.apart(&borrowed, &inputs);
-    drop(alone);
-    let compiled = compiled(&files).unwrap();
-    let program = read(&steps, &Declared::of(&compiled, &borrowed)).unwrap();
-    let second = Lowerer::of(Native::of(compiled, Some(&program)));
-    let again = second.apart(&borrowed, &inputs);
-    assert!(functions(&steps).len() > 600);
-    assert!(
-        again == steps,
-        "compiled from its own steps, it gives other ones"
-    );
+    let (files, steps, _) = &*ITSELF;
+    let borrowed = borrowed(files);
+    let compiled = compiled(files).unwrap();
+    let program = read(steps, &Declared::of(&compiled, &borrowed)).unwrap();
+    let second = Compiler::of(Native::of(compiled, Some(&program)));
+    let again = second.apart(&borrowed, &COMPILER.inputs(&borrowed));
+    assert!(functions(steps).len() > 900);
+    assert!(again == *steps, "from its own steps, it gives other ones");
+}
+
+/// The compiler makes itself. From its own code, it has to do all of its work once more, with
+/// the same steps and the same code. So the Rust compiler only has to make the first one.
+#[test]
+fn the_compiler_makes_itself() {
+    let (files, steps, code) = &*ITSELF;
+    let borrowed = borrowed(files);
+    let make = |fast| Program::new(&[code], fast, 8).unwrap();
+    let compiler = |program: Program| Compiler::of(Native::from_copies(program.each_copy()));
+    let program = make(false);
+    // Whoever makes it once more gets the same program, bit for bit.
+    assert!(program.executable().unwrap() == make(false).executable().unwrap());
+    let second = compiler(program);
+    assert_eq!(second.check(&borrowed).lines, "checked\n");
+    let again = second.apart(&borrowed, &second.inputs(&borrowed));
+    assert!(again == *steps, "it gives other steps");
+    let again = second.code(&again, TARGET);
+    assert!(again.as_ref() == Ok(code), "it gives other code");
+    let again = compiler(make(true)).code(steps, TARGET);
+    assert!(again.as_ref() == Ok(code), "optimized, it gives other code");
 }

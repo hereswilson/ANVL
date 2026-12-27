@@ -27,9 +27,14 @@ each function may do, and computes every constant, with the same result. A
 file, and this compiler with it. It shows the same mistake first as Rust, and after an edit
 only the files that can see it are checked again. A
 [sixth](examples/bootstrap/README.md#lower-a-program-into-steps) lowers a checked program into
-steps that the Rust verifier accepts. It lowers itself, and compiled from those steps it gives
-the same ones again. Next make code from the steps in ANVL. Agree with the owner first how
-that shares the work with the native backend in Rust.
+steps that the Rust verifier accepts. A
+[seventh](examples/bootstrap/README.md#turn-the-steps-into-code) turns these steps into code for
+LLVM. All of them are one program now, and it makes itself: from its own code, it gives the same
+steps, the same code and the same executable again. The Rust compiler makes the first one, checks
+the steps and stays the reference, and its tools, runtime and sandbox serve both. An ANVL program
+cannot open files yet, so a small driver in Rust reads them and starts each step as a process.
+Next agree with the owner how `anvl` should call this compiler, and make starting a program
+[cheaper](examples/basics/app_feedback/README.md) (item 56).
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

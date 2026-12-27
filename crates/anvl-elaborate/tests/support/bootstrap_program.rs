@@ -11,7 +11,7 @@ use super::{
 use anvl_elaborate::{
     CheckedCompilationError, ModuleSource, compile_modules_for_check_with_workers,
 };
-use driver::{Checker, Native};
+use driver::{Compiler, Native};
 use std::{fs, num::NonZeroUsize, path::Path};
 
 /// The files of a program, as their names and sources. The main one comes first.
@@ -582,8 +582,8 @@ fn the_constants_of_all_files_count_together() {
             module c; pub const A: [u8; 131072] = [0; 131072];"
         ))
     };
-    let mut checker = Checker::new();
-    let mut check = |files: &Files| checker.check(&borrowed(files)).lines;
+    let compiler = Compiler::new();
+    let check = |files: &Files| compiler.check(&borrowed(files)).lines;
     let (right, wrong) = (program(131_072 - 100), program(131_072 + 100));
     assert_eq!(check(&right), "checked\n");
     assert_eq!(rust(&right), "checked");
@@ -600,9 +600,9 @@ fn the_constants_of_all_files_count_together() {
 )]
 fn only_what_changed_is_checked_again() {
     let shop = files(SHOP);
-    let mut checker = Checker::new();
-    let mut check = |files: &Files| {
-        let answer = checker.check(&borrowed(files));
+    let compiler = Compiler::new();
+    let check = |files: &Files| {
+        let answer = compiler.check(&borrowed(files));
         let first = answer.lines.lines().next().unwrap().to_string();
         assert_eq!(placed(files, &first), rust(files));
         let again: Vec<_> = answer.checked.into_iter().collect();
@@ -716,19 +716,19 @@ fn only_what_changed_is_checked_again() {
     ignore = "the pinned native SDK is not usable on this host"
 )]
 fn the_compiler_checks_itself() {
-    let mut checker = Checker::new();
-    let main = vec![("main".to_string(), driver::part("program"))];
-    let files = checker.with_imports(main, |path| Some(driver::part(path)));
+    let compiler = Compiler::new();
+    let main = vec![("main".to_string(), driver::part("compiler"))];
+    let files = compiler.with_imports(main, |path| Some(driver::part(path)));
     assert!(files.len() > 25, "{}", files.len());
-    let mut check = |files: &Files| {
-        let answer = checker.check(&borrowed(files));
+    let check = |files: &Files| {
+        let answer = compiler.check(&borrowed(files));
         (
             answer.checked.len(),
             answer.lines.lines().next().unwrap().to_string(),
         )
     };
     assert_eq!(check(&files), (files.len(), "checked".into()));
-    let mut change = |old: &str, new: &str| {
+    let change = |old: &str, new: &str| {
         let lexer = files.iter().position(|(path, _)| path == "lexer").unwrap();
         let mut changed = files.clone();
         assert!(changed[lexer].1.contains(old), "{old}");

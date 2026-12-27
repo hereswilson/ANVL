@@ -1,0 +1,395 @@
+use layouts::{
+    Family, Held, Known, Layout, Layouts, NONE, Parts, enter_shapes, make_ready, no_layouts, no_parts, plain_number,
+    register, type_at,
+};
+use lexer::at;
+use lines::{begins, line_end, number_at, word_end};
+use operands::{numbered, say_type};
+use page::{Page, page_from, say, say_number, say_part};
+use string_builder::{StringBuilder, builder_finish, builder_new};
+
+// Write the start of a program for LLVM: what the runtime has to know about its types and
+// functions, and the function that it calls first.
+//
+// The input starts with a line `start N TARGET`. Then come the lines that say what each type
+// holds, and all lines with `;` that llvm.anvl gives for the functions, in the order in which these
+// are in the program. The result is a part of the text, as there.
+fn main(src: text) -> text !{alloc, panic} { start_of(src) }
+
+pub fn start_of(src: text) -> text !{alloc, panic} {
+    var layouts = no_layouts();
+    var parts = no_parts();
+    var known = Known { types: 0, parts: 0 };
+    var out = builder_new();
+    let number = word_end(src, 0) + 1;
+    var page = page_from(number_at(src, number));
+    let target = word_end(src, number) + 1;
+    let facts = enter_shapes(src, inout layouts, inout known, line_end(src, 0) + 1);
+    say(inout out, inout page, "target triple = \"");
+    say_part(inout out, inout page, src, u32(target), u32(line_end(src, target)));
+    // On Linux, a function with much in memory looks at each page of it on the way. So it cannot
+    // step over the end of the stack. On Windows, it does so anyway.
+    let careful = begins(src, target, "x86_64-unknown-linux-gnu");
+    let looks = if careful { "\"probe-stack\"=\"inline-asm\" " } else { "" };
+    say(inout out, inout page, "\"\nattributes #0 = { nounwind ");
+    say(inout out, inout page, text::clone(looks));
+    say(inout out, inout page, "}\nattributes #1 = { nounwind alwaysinline }\nattributes #2 = { nounwind noinline cold noreturn }\n");
+    say(inout out, inout page, "attributes #3 = { nounwind noinline ");
+    say(inout out, inout page, take looks);
+    say(inout out, inout page, "}\n");
+    let types = find_types(src, inout layouts, inout parts, inout known, facts);
+    say_types(inout out, inout page, src, layouts, parts, types);
+    say_functions(inout out, inout page, src, facts);
+    if !say_entry(inout out, inout page, src, inout layouts, inout parts, inout known, facts) {
+        return "refused main";
+    };
+    if page.full {
+        let next = page.count;
+        page = page_from(0);
+        numbered(inout out, inout page, "\nnext ", u32(next));
+        say(inout out, inout page, "\n");
+    };
+    builder_finish(take out)
+}
+
+// ---- Types ----
+
+// The types that the runtime has to know: each one by its place in its table, and that place for
+// each type.
+struct Table { count: u32, types: [u32; 2048], places: [u32; 2048], }
+
+// A plain type has a fixed number there. An enum whose cases hold nothing has parts all the same.
+fn is_plain(layout: Layout) -> bool !{} {
+    layout.family == Family::Nothing || layout.family == Family::Truth || layout.family == Family::Fraction
+        || (layout.family == Family::Word && layout.count == 0)
+}
+
+fn find_types(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, facts: usize
+) -> Table !{panic} {
+    var types = [NONE; 2048];
+    var places = [NONE; 2048];
+    var count = 0_u32;
+    var line = facts;
+    while at(src, line) != '\0' {
+        let needs = begins(src, line, "; needs ");
+        if needs || begins(src, line, "; gives ") {
+            var place = line + 8;
+            let ty = type_at(src, inout layouts, inout parts, inout known, inout place);
+            add_type(src, inout layouts, inout parts, inout known, inout types, inout places, inout count, ty);
+        };
+        line = line_end(src, line) + 1;
+    };
+    Table { count: count, types: types, places: places }
+}
+
+// Enter a type, and every one that is in it.
+fn add_type(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout types: [u32; 2048],
+    inout places: [u32; 2048], inout count: u32, ty: u32
+) !{panic} {
+    make_ready(src, inout layouts, inout parts, inout known, ty);
+    let layout = layouts[usize(ty)];
+    if is_plain(layout) || places[usize(ty)] != NONE { return; };
+    types[usize(count)] = ty;
+    places[usize(ty)] = count;
+    count = count + 1;
+    if layout.family == Family::Pointer { return; };
+    if layout.of != NONE {
+        add_type(src, inout layouts, inout parts, inout known, inout types, inout places, inout count, layout.of);
+    };
+    for i in 0..layout.count {
+        let held = parts[usize(layout.parts + i)].ty;
+        if held != NONE {
+            add_type(src, inout layouts, inout parts, inout known, inout types, inout places, inout count, held);
+        };
+    };
+}
+
+// The number of a type. Those from the table have the highest one of 32 bits set.
+fn say_type_number(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, table: Table, ty: u32
+) !{alloc, panic} {
+    let layout = layouts[usize(ty)];
+    let number = if is_plain(layout) { u64(plain_number(src, layout)) } else { 2147483648 + u64(table.places[usize(ty)]) };
+    say_number(inout out, inout page, number);
+}
+
+fn say_types(
+    inout out: StringBuilder, inout page: Page, src: text, layouts: Layouts, parts: Parts, table: Table
+) !{alloc, panic} {
+    var fields = 0_u32;
+    for i in 0..table.count {
+        let layout = layouts[usize(table.types[usize(i)])];
+        say(inout out, inout page, "@\"id ");
+        say_type(inout out, inout page, src, layouts, parts, table.types[usize(i)]);
+        say(inout out, inout page, "\" = private constant i64 ");
+        say_number(inout out, inout page, 2147483648 + u64(i));
+        say(inout out, inout page, "\n");
+        if layout.family != Family::Pointer { fields = fields + layout.count; };
+    };
+    numbered(inout out, inout page, "@anvl_native_type_count = constant i64 ", table.count);
+    numbered(inout out, inout page, "\n@anvl_native_field_count = constant i64 ", fields);
+    // Kind, alignment and size, and three numbers that depend on the kind.
+    numbered(inout out, inout page, "\n@anvl_native_types = constant [", table.count);
+    say(inout out, inout page, " x [6 x i64]] [");
+    fields = 0;
+    for i in 0..table.count {
+        let layout = layouts[usize(table.types[usize(i)])];
+        say(inout out, inout page, if i == 0 { "\n  [6 x i64] [i64 " } else { ",\n  [6 x i64] [i64 " });
+        say(inout out, inout page, match layout.family {
+            Family::Tuple => "1", Family::Record => "2", Family::List => "4", Family::Text => "5", Family::Boxed => "6",
+            Family::Pointer => "7", _ => "3",
+        });
+        say(inout out, inout page, ", i64 ");
+        say_number(inout out, inout page, layout.align);
+        say(inout out, inout page, ", i64 ");
+        say_number(inout out, inout page, layout.size);
+        say(inout out, inout page, ", i64 ");
+        if layout.family == Family::List || layout.family == Family::Boxed {
+            // What the elements are, how many there are, and how far each one is behind the other.
+            say_type_number(inout out, inout page, src, layouts, table, layout.of);
+            say(inout out, inout page, ", i64 ");
+            say_number(inout out, inout page, layout.length);
+            say(inout out, inout page, ", i64 ");
+            say_number(inout out, inout page, layout.stride);
+        } else {
+            // Where its fields start in the next table, and how many there are.
+            let count = if layout.family == Family::Pointer { 0 } else { layout.count };
+            numbered(inout out, inout page, "", fields);
+            numbered(inout out, inout page, ", i64 ", count);
+            say(inout out, inout page, ", i64 0");
+            fields = fields + count;
+        };
+        say(inout out, inout page, "]");
+    };
+    numbered(inout out, inout page, "]\n@anvl_native_fields = constant [", fields);
+    say(inout out, inout page, " x [2 x i64]] [");
+    var more = false;
+    for i in 0..table.count {
+        let layout = layouts[usize(table.types[usize(i)])];
+        if layout.family == Family::Pointer { continue; };
+        for k in 0..layout.count {
+            let part = parts[usize(layout.parts + k)];
+            say(inout out, inout page, if more { ",\n  [2 x i64] [i64 " } else { "\n  [2 x i64] [i64 " });
+            more = true;
+            // A case that holds nothing.
+            if part.ty == NONE { say(inout out, inout page, "-1"); }
+            else { say_type_number(inout out, inout page, src, layouts, table, part.ty); };
+            say(inout out, inout page, ", i64 ");
+            let cases = layout.family == Family::Cases || layout.family == Family::Word;
+            say_number(inout out, inout page, if cases { layout.stride } else { part.offset });
+            say(inout out, inout page, "]");
+        };
+    };
+    say(inout out, inout page, "]\n");
+}
+
+// ---- Functions ----
+
+// Each function gets the number of its first step in the program, and those that are used as
+// values are in a table, in the order in which they are in the program.
+fn say_functions(inout out: StringBuilder, inout page: Page, src: text, facts: usize) !{alloc, panic} {
+    let used = used_functions(src, facts);
+    var steps = 0_u64;
+    var count = 0_u32;
+    var line = facts;
+    while at(src, line) != '\0' {
+        if begins(src, line, "; steps ") {
+            let end = word_end(src, line + 8);
+            say(inout out, inout page, "@\"at ");
+            say_part(inout out, inout page, src, u32(line) + 8, u32(end));
+            say(inout out, inout page, "\" = private constant i64 ");
+            say_number(inout out, inout page, steps);
+            say(inout out, inout page, "\n");
+            steps = steps + u64(number_at(src, end + 1));
+            if is_used(src, used, line + 8, end) { count = count + 1; };
+        };
+        line = line_end(src, line) + 1;
+    };
+    numbered(inout out, inout page, "@anvl_native_function_count = constant i64 ", count);
+    numbered(inout out, inout page, "\n@anvl_native_functions = constant [", count);
+    say(inout out, inout page, " x ptr] [");
+    count = 0;
+    line = facts;
+    while at(src, line) != '\0' {
+        if begins(src, line, "; steps ") {
+            let end = word_end(src, line + 8);
+            if is_used(src, used, line + 8, end) {
+                say(inout out, inout page, if count == 0 { "\n  ptr @\"" } else { ",\n  ptr @\"" });
+                say_part(inout out, inout page, src, u32(line) + 8, u32(end));
+                say(inout out, inout page, "\"");
+                count = count + 1;
+            };
+        };
+        line = line_end(src, line) + 1;
+    };
+    say(inout out, inout page, "]\n");
+}
+
+// Where the names of the functions are that are used as values.
+struct Used { count: u32, names: [u32; 1024], }
+
+fn used_functions(src: text, facts: usize) -> Used !{panic} {
+    var names = [0_u32; 1024];
+    var count = 0_u32;
+    var line = facts;
+    while at(src, line) != '\0' {
+        if begins(src, line, "; value ") {
+            names[usize(count)] = u32(line) + 8;
+            count = count + 1;
+        };
+        line = line_end(src, line) + 1;
+    };
+    Used { count: count, names: names }
+}
+
+// Whether the function with the name from `from` up to `to` is one of them.
+fn is_used(src: text, used: Used, from: usize, to: usize) -> bool !{panic} {
+    for k in 0..used.count {
+        let name = usize(used.names[usize(k)]);
+        var i = 0_usize;
+        while from + i < to && at(src, name + i) == at(src, from + i) { i = i + 1; };
+        if from + i == to && at(src, name + i) == '\n' { return true; };
+    };
+    false
+}
+
+// ---- The entry ----
+
+// What the runtime calls: give the main function its arguments, and the runtime the result. The
+// answer is false if the main function takes something that nobody can give it.
+fn say_entry(
+    inout out: StringBuilder, inout page: Page, src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known,
+    facts: usize
+) -> bool !{alloc, panic} {
+    say(inout out, inout page, "define void @anvl_entry() #0 {\n");
+    var given = [NONE; 64];
+    var count = 0_u32;
+    var result = NONE;
+    var line = facts;
+    while at(src, line) != '\0' {
+        let takes = begins(src, line, "; takes ");
+        if takes || begins(src, line, "; gives ") {
+            // `read` or how else it takes this, and the type.
+            var place = if takes { word_end(src, line + 8) + 1 } else { line + 8 };
+            let ty = type_at(src, inout layouts, inout parts, inout known, inout place);
+            make_ready(src, inout layouts, inout parts, inout known, ty);
+            if takes {
+                if count == 64 || !begins(src, line + 8, "read ") { return false; };
+                given[usize(count)] = ty;
+                count = count + 1;
+            } else { result = ty; };
+        };
+        line = line_end(src, line) + 1;
+    };
+    if result == NONE { return false; };
+    let one_text = count == 1 && layouts[usize(given[0])].family == Family::Text;
+    if one_text {
+        say(inout out, inout page, "  %text = call i64 @anvl_argument_text()\n  %a0 = inttoptr i64 %text to ptr\n");
+    } else {
+        for i in 0..count {
+            let layout = layouts[usize(given[usize(i)])];
+            if !is_plain(layout) { return false; };
+            if layout.held == Held::Register { say_argument(inout out, inout page, layout, i); };
+        };
+    };
+    let layout = layouts[usize(result)];
+    if layout.held == Held::Memory || (layout.held == Held::Nowhere && !is_plain(layout)) {
+        say(inout out, inout page, "  %r = alloca [");
+        say_number(inout out, inout page, layout.size);
+        say(inout out, inout page, " x i8], align ");
+        say_number(inout out, inout page, layout.align);
+        say(inout out, inout page, "\n");
+    };
+    say(inout out, inout page, if layout.held == Held::Register { "  %r = call fastcc " } else { "  call fastcc " });
+    say(inout out, inout page, if layout.held == Held::Register { register(layout) } else { "void" });
+    say(inout out, inout page, " @\"main::main\"(");
+    var more = layout.held == Held::Memory;
+    if more { say(inout out, inout page, "ptr %r"); };
+    for i in 0..count {
+        let taken = layouts[usize(given[usize(i)])];
+        if taken.held == Held::Nowhere { continue; };
+        if more { say(inout out, inout page, ", "); };
+        more = true;
+        say(inout out, inout page, if one_text { "ptr" } else { register(taken) });
+        numbered(inout out, inout page, " %a", i);
+    };
+    say(inout out, inout page, ")\n");
+    if is_plain(layout) { say_result(inout out, inout page, src, layout); } else {
+        // The runtime looks at the parts of the value and drops it.
+        if layout.held == Held::Register {
+            say(inout out, inout page, "  %x = alloca [8 x i8], align 8\n  store ");
+            say(inout out, inout page, register(layout));
+            say(inout out, inout page, " %r, ptr %x\n");
+        };
+        say(inout out, inout page, "  %i = load i64, ptr @\"id ");
+        say_type(inout out, inout page, src, layouts, parts, result);
+        say(inout out, inout page, "\"\n  call void @anvl_return_value(i64 %i, ptr ");
+        say(inout out, inout page, if layout.held == Held::Register { "%x)\n" } else { "%r)\n" });
+    };
+    say(inout out, inout page, "  unreachable\n}\n");
+    true
+}
+
+// An argument comes in two numbers of 64 bits, the lower one first.
+fn say_argument(inout out: StringBuilder, inout page: Page, layout: Layout, i: u32) !{alloc, panic} {
+    let bits = layout.size * 8;
+    numbered(inout out, inout page, "  %l", i);
+    numbered(inout out, inout page, " = call i64 @anvl_argument_low(i64 ", i);
+    say(inout out, inout page, ")\n");
+    if bits == 128 {
+        numbered(inout out, inout page, "  %h", i);
+        numbered(inout out, inout page, " = call i64 @anvl_argument_high(i64 ", i);
+        numbered(inout out, inout page, ")\n  %m", i);
+        numbered(inout out, inout page, " = zext i64 %l", i);
+        numbered(inout out, inout page, " to i128\n  %n", i);
+        numbered(inout out, inout page, " = zext i64 %h", i);
+        numbered(inout out, inout page, " to i128\n  %o", i);
+        numbered(inout out, inout page, " = shl i128 %n", i);
+        numbered(inout out, inout page, ", 64\n  %a", i);
+        numbered(inout out, inout page, " = or i128 %m", i);
+        numbered(inout out, inout page, ", %o", i);
+        say(inout out, inout page, "\n");
+        return;
+    };
+    let fraction = layout.family == Family::Fraction;
+    numbered(inout out, inout page, if fraction { "  %m" } else { "  %a" }, i);
+    if bits == 64 { numbered(inout out, inout page, " = add i64 0, %l", i); }
+    else {
+        numbered(inout out, inout page, " = trunc i64 %l", i);
+        say(inout out, inout page, " to ");
+        say(inout out, inout page, if fraction { "i32" } else { register(layout) });
+    };
+    say(inout out, inout page, "\n");
+    if !fraction { return; };
+    numbered(inout out, inout page, "  %a", i);
+    numbered(inout out, inout page, if bits == 64 { " = bitcast i64 %m" } else { " = bitcast i32 %m" }, i);
+    say(inout out, inout page, if bits == 64 { " to double\n" } else { " to float\n" });
+}
+
+// A plain result goes back in two such numbers, with the number of its type.
+fn say_result(inout out: StringBuilder, inout page: Page, src: text, layout: Layout) !{alloc, panic} {
+    let bits = layout.size * 8;
+    if layout.held == Held::Register {
+        let fraction = layout.family == Family::Fraction;
+        if fraction {
+            say(inout out, inout page, "  %b = bitcast ");
+            say(inout out, inout page, if bits == 64 { "double %r to i64\n" } else { "float %r to i32\n" });
+        };
+        let kind = if fraction { if bits == 64 { "i64" } else { "i32" } } else { register(layout) };
+        if bits != 128 {
+            say(inout out, inout page, "  %w = zext ");
+            say(inout out, inout page, take kind);
+            say(inout out, inout page, if fraction { " %b to i128\n" } else { " %r to i128\n" });
+        };
+        let whole = if bits == 128 { "%r" } else { "%w" };
+        say(inout out, inout page, "  %l = trunc i128 ");
+        say(inout out, inout page, text::clone(whole));
+        say(inout out, inout page, " to i64\n  %s = lshr i128 ");
+        say(inout out, inout page, take whole);
+        say(inout out, inout page, ", 64\n  %h = trunc i128 %s to i64\n");
+    };
+    numbered(inout out, inout page, "  call void @anvl_return_scalar(i64 ", plain_number(src, layout));
+    say(inout out, inout page, if layout.held == Held::Register { ", i64 %l, i64 %h)\n" } else { ", i64 0, i64 0)\n" });
+}

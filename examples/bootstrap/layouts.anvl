@@ -1,0 +1,386 @@
+use lexer::at;
+use lines::{begins, line_end, word_end};
+
+// How values are in memory: how large they are, and where each part of them is. A type is its
+// place in a table. It gets there by its name, as shapes.anvl and steps.anvl write it.
+
+pub const NONE: u32 = 4294967295;
+
+// A `Word` is a whole number, a character or an enum whose cases hold nothing. `Pointer` is the
+// address of a function.
+pub enum Family { Nothing, Truth, Word, Fraction, Pointer, Boxed, Text, Tuple, Record, Cases, List, }
+
+// Values that take no room are nowhere. Others are in a register, or they are in memory and a
+// register has their address.
+pub enum Held { Nowhere, Register, Memory, }
+
+// The name is in the text from `from` up to `to`. A tuple in a case can have none, and both are
+// 0. A struct or an enum is described by the line at `line`.
+//
+// `of` is the type of the elements, of what a box holds or of what a function gives. The parts
+// are `count` entries of another table from `parts` on: fields, what the cases hold, or what a
+// function takes. In an array, there are `length` elements, each `stride` bytes behind the one
+// before. What a case holds starts at `stride`. A value is `owned` if somebody has to drop it.
+// No type has one in it that is as deep. What a box holds does not count for that.
+pub struct Layout {
+    pub family: Family, pub held: Held, pub ready: bool, pub owned: bool, pub signed: bool,
+    pub from: u32, pub to: u32, pub line: u32, pub of: u32, pub parts: u32, pub count: u32, pub depth: u32,
+    pub size: u64, pub align: u64, pub length: u64, pub stride: u64,
+    bucket: u32, chain: u32,
+}
+
+pub type Layouts = [Layout; 2048];
+
+// `ty` is NONE for a case that holds nothing. A function changes a parameter if its `mode` is 1,
+// and takes it if that is 2.
+pub struct Part { pub ty: u32, pub offset: u64, pub mode: u32, }
+
+pub type Parts = [Part; 16384];
+
+pub struct Known { pub types: u32, pub parts: u32, }
+
+const MOST_TYPES: u32 = 2048;
+const MOST_PARTS: u32 = 16384;
+
+pub fn no_layouts() -> Layouts !{} {
+    [Layout {
+        family: Family::Nothing, held: Held::Nowhere, ready: false, owned: false, signed: false, from: 0, to: 0, line: 0,
+        of: NONE, parts: 0, count: 0, depth: 1, size: 0, align: 1, length: 0, stride: 0, bucket: NONE, chain: NONE
+    }; 2048]
+}
+
+pub fn no_parts() -> Parts !{} { [Part { ty: NONE, offset: 0, mode: 0 }; 16384] }
+
+// Enter the types that the lines from `from` on describe. The result is where the lines end.
+pub fn enter_shapes(src: text, inout layouts: Layouts, inout known: Known, from: usize) -> usize !{panic} {
+    var line = from;
+    while begins(src, line, "type ") {
+        let name = line + 5;
+        let end = word_end(src, name);
+        let cases = begins(src, end + 1, "cases");
+        let new = enter(src, inout layouts, inout known, if cases { Family::Cases } else { Family::Record }, name, end);
+        layouts[usize(new)].line = u32(word_end(src, end + 1));
+        line = line_end(src, line) + 1;
+    };
+    line
+}
+
+fn hashed(src: text, from: usize, to: usize) -> usize !{panic} {
+    var hash = 5381_u64;
+    for i in from..to { hash = (hash * 33 + u64(u32(at(src, i)))) % 4294967296; };
+    usize(hash % 2048)
+}
+
+fn enter(
+    src: text, inout layouts: Layouts, inout known: Known, family: Family, from: usize, to: usize
+) -> u32 !{panic} {
+    if known.types == MOST_TYPES { panic("too many types"); };
+    let new = known.types;
+    known.types = new + 1;
+    layouts[usize(new)].family = family;
+    if from == to { return new; };
+    let bucket = hashed(src, from, to);
+    layouts[usize(new)].from = u32(from);
+    layouts[usize(new)].to = u32(to);
+    layouts[usize(new)].chain = layouts[bucket].bucket;
+    layouts[bucket].bucket = new;
+    new
+}
+
+// Where the name of a type ends that starts here.
+fn type_end(src: text, from: usize) -> usize !{panic} {
+    var i = from;
+    if begins(src, from, "fn(") {
+        // Behind the types that it takes come `)->`, the one that it gives, and `!` with its effects.
+        i = from + 3;
+        while at(src, i) != ')' {
+            if at(src, i) == ',' || at(src, i) == '&' || at(src, i) == '^' { i = i + 1; } else { i = type_end(src, i); };
+        };
+        i = type_end(src, i + 3) + 1;
+        while at(src, i) == 'a' || at(src, i) == 'i' || at(src, i) == 'p' { i = i + 1; };
+        return i;
+    };
+    var depth = 0_u32;
+    loop {
+        match at(src, i) {
+            '(' => { depth = depth + 1; }, '[' => { depth = depth + 1; }, '<' => { depth = depth + 1; },
+            ')' => { if depth == 0 { return i; }; depth = depth - 1; },
+            ']' => { if depth == 0 { return i; }; depth = depth - 1; },
+            // What a function gives comes behind `->`.
+            '>' => {
+                if i == from || at(src, i - 1) != '-' {
+                    if depth == 0 { return i; };
+                    depth = depth - 1;
+                };
+            },
+            ',' => { if depth == 0 { return i; }; }, ';' => { if depth == 0 { return i; }; },
+            '!' => { if depth == 0 { return i; }; },
+            ' ' => { return i; }, '\n' => { return i; }, '\0' => { return i; },
+            _ => {},
+        };
+        i = i + 1;
+    }
+}
+
+// The type whose name starts at `place`, which goes on to the end of the name.
+pub fn type_at(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout place: usize
+) -> u32 !{panic} {
+    let from = place;
+    let to = type_end(src, from);
+    place = to;
+    var found = layouts[hashed(src, from, to)].bucket;
+    while found != NONE {
+        let other = layouts[usize(found)];
+        if usize(other.to - other.from) == to - from {
+            var i = 0_usize;
+            while i < to - from && at(src, usize(other.from) + i) == at(src, from + i) { i = i + 1; };
+            if i == to - from { return found; };
+        };
+        found = other.chain;
+    };
+    new_type(src, inout layouts, inout parts, inout known, from, to)
+}
+
+fn new_type(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, from: usize, to: usize
+) -> u32 !{panic} {
+    if at(src, from) == '(' {
+        let new = enter(src, inout layouts, inout known, Family::Tuple, from, to);
+        list(src, inout layouts, inout parts, inout known, new, from + 1);
+        return new;
+    };
+    if at(src, from) == '[' {
+        let new = enter(src, inout layouts, inout known, Family::List, from, to);
+        var place = from + 1;
+        layouts[usize(new)].of = type_at(src, inout layouts, inout parts, inout known, inout place);
+        var length = 0_u64;
+        while at(src, place + 1) != ']' {
+            place = place + 1;
+            length = length * 10 + u64(u32(at(src, place)) - 48);
+        };
+        layouts[usize(new)].length = length;
+        return new;
+    };
+    if begins(src, from, "fn(") {
+        let new = enter(src, inout layouts, inout known, Family::Pointer, from, to);
+        // Behind `)->`.
+        var place = list(src, inout layouts, inout parts, inout known, new, from + 3) + 3;
+        layouts[usize(new)].of = type_at(src, inout layouts, inout parts, inout known, inout place);
+        return new;
+    };
+    if begins(src, from, "Box<") {
+        let new = enter(src, inout layouts, inout known, Family::Boxed, from, to);
+        var place = from + 4;
+        layouts[usize(new)].of = type_at(src, inout layouts, inout parts, inout known, inout place);
+        return new;
+    };
+    if begins(src, from, "Option<") || begins(src, from, "Result<") {
+        let new = enter(src, inout layouts, inout known, Family::Cases, from, to);
+        list(src, inout layouts, inout parts, inout known, new, from + 7);
+        // The other case of an Option holds nothing.
+        if at(src, from) == 'O' { hold(inout layouts, inout parts, inout known, new, 2); };
+        return new;
+    };
+    if is_word(src, from, to, "AllocError") {
+        let new = enter(src, inout layouts, inout known, Family::Cases, from, to);
+        hold(inout layouts, inout parts, inout known, new, 2);
+        return new;
+    };
+    basic_type(src, inout layouts, inout known, from, to)
+}
+
+pub fn is_word(src: text, from: usize, to: usize, word: text) -> bool !{panic} {
+    to - from == text::byte_len(word) && begins(src, from, word)
+}
+
+fn basic_type(src: text, inout layouts: Layouts, inout known: Known, from: usize, to: usize) -> u32 !{panic} {
+    let first = at(src, from);
+    let is_usize = is_word(src, from, to, "usize");
+    var family = Family::Word;
+    var size = 0_u64;
+    if is_usize { size = 8; }
+    else if is_word(src, from, to, "text") { family = Family::Text; size = 24; }
+    else if is_word(src, from, to, "bool") { family = Family::Truth; size = 1; }
+    else if is_word(src, from, to, "char") { size = 4; }
+    else if is_word(src, from, to, "unit") || is_word(src, from, to, "never") || is_word(src, from, to, "token")
+        || is_word(src, from, to, "reason") { family = Family::Nothing; }
+    else if (first == 'u' || first == 'i' || first == 'f') && to - from < 5 {
+        if first == 'f' { family = Family::Fraction; };
+        for i in from + 1..to { size = size * 10 + u64(u32(at(src, i)) - 48); };
+        size = size / 8;
+    } else { panic("nobody says what this type holds"); };
+    let new = enter(src, inout layouts, inout known, family, from, to);
+    layouts[usize(new)].signed = first == 'i';
+    layouts[usize(new)].owned = family == Family::Text;
+    layouts[usize(new)].size = size;
+    layouts[usize(new)].align = if family == Family::Text { 8 } else if size == 0 { 1 } else { size };
+    layouts[usize(new)].held = if size == 0 { Held::Nowhere } else if family == Family::Text { Held::Memory }
+        else { Held::Register };
+    layouts[usize(new)].ready = true;
+    new
+}
+
+// Reserve `count` parts for a type, behind each other. At first, they hold nothing.
+fn hold(inout layouts: Layouts, inout parts: Parts, inout known: Known, ty: u32, count: u32) !{panic} {
+    let first = known.parts;
+    if count > MOST_PARTS - first { panic("the types have too many parts"); };
+    known.parts = first + count;
+    let before = layouts[usize(ty)];
+    layouts[usize(ty)].parts = first;
+    layouts[usize(ty)].count = count;
+    // Those that are there already stay the first ones.
+    for i in 0..before.count { parts[usize(first + i)] = parts[usize(before.parts + i)]; };
+}
+
+// The types from here up to the end of a list are the parts of the type `whole`. The result is
+// where the list ends.
+fn list(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, whole: u32, from: usize
+) -> usize !{panic} {
+    var count = 0_u32;
+    var place = from;
+    while at(src, place) != ')' && at(src, place) != '>' {
+        if at(src, place) == ',' || at(src, place) == '&' || at(src, place) == '^' { place = place + 1; }
+        else {
+            count = count + 1;
+            place = type_end(src, place);
+        };
+    };
+    hold(inout layouts, inout parts, inout known, whole, count);
+    let end = place;
+    let first = layouts[usize(whole)].parts;
+    place = from;
+    for i in 0..count {
+        let mode = match at(src, place) { '&' => 1, '^' => 2, _ => 0_u32, };
+        if mode != 0 { place = place + 1; };
+        let ty = type_at(src, inout layouts, inout parts, inout known, inout place);
+        parts[usize(first + i)].ty = ty;
+        parts[usize(first + i)].mode = mode;
+        place = place + 1;
+    };
+    end
+}
+
+// The parts of a struct or an enum, from the line that describes it. There is a blank before
+// each of them.
+fn described(src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, ty: u32) !{panic} {
+    let line = usize(layouts[usize(ty)].line);
+    var count = 0_u32;
+    var place = line;
+    while at(src, place) == ' ' {
+        count = count + 1;
+        place = word_end(src, place + 1);
+    };
+    hold(inout layouts, inout parts, inout known, ty, count);
+    let first = layouts[usize(ty)].parts;
+    place = line;
+    for i in 0..count {
+        place = place + 1;
+        if at(src, place) == '-' { place = place + 1; continue; };
+        let held = type_at(src, inout layouts, inout parts, inout known, inout place);
+        parts[usize(first + i)].ty = held;
+    };
+}
+
+fn up(size: u64, align: u64) -> u64 !{panic} { (size + align - 1) / align * align }
+
+// From now on, the size of this type is known, and that of everything in it.
+pub fn make_ready(src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, ty: u32) !{panic} {
+    if layouts[usize(ty)].ready { return; };
+    if layouts[usize(ty)].line != 0 { described(src, inout layouts, inout parts, inout known, ty); };
+    let start = layouts[usize(ty)];
+    var whole = start;
+    match whole.family {
+        Family::Pointer => { whole.size = 8; whole.align = 8; },
+        Family::Boxed => { whole.size = 8; whole.align = 8; whole.owned = true; },
+        Family::List => {
+            make_ready(src, inout layouts, inout parts, inout known, whole.of);
+            let element = layouts[usize(whole.of)];
+            whole.align = element.align;
+            whole.stride = up(element.size, element.align);
+            if whole.stride != 0 && whole.length > 4294967296 / whole.stride { panic("an array is too large"); };
+            whole.size = whole.stride * whole.length;
+            whole.owned = whole.length != 0 && element.owned;
+            whole.depth = element.depth + 1;
+        },
+        _ => {
+            // Fields are one behind the other. What the cases hold is in one place.
+            let cases = whole.family == Family::Cases;
+            var end = 0_u64;
+            for i in 0..whole.count {
+                let ty_ = parts[usize(whole.parts + i)].ty;
+                if ty_ == NONE { continue; };
+                make_ready(src, inout layouts, inout parts, inout known, ty_);
+                let part = layouts[usize(ty_)];
+                if part.align > whole.align { whole.align = part.align; };
+                if part.depth >= whole.depth { whole.depth = part.depth + 1; };
+                whole.owned = whole.owned || part.owned;
+                let from = if cases { 0 } else { up(end, part.align) };
+                parts[usize(whole.parts + i)].offset = from;
+                if from + part.size > end { end = from + part.size; };
+            };
+            if cases {
+                whole.stride = up(4, whole.align);
+                end = whole.stride + end;
+                if whole.align < 4 { whole.align = 4; };
+            };
+            whole.size = up(end, whole.align);
+            if whole.size > 4294967296 { panic("a type is too large"); };
+        },
+    };
+    whole.held = if whole.size == 0 { Held::Nowhere } else { Held::Memory };
+    // An enum whose cases hold nothing is only the number of the case.
+    if whole.family == Family::Cases && whole.size == 4 { whole.family = Family::Word; };
+    if whole.family == Family::Word || whole.family == Family::Pointer || whole.family == Family::Boxed {
+        whole.held = Held::Register;
+    };
+    whole.ready = true;
+    // The list of a bucket can have got more types since.
+    whole.bucket = layouts[usize(ty)].bucket;
+    layouts[usize(ty)] = whole;
+}
+
+// The tuple of these parts, for several values in a case.
+pub fn tuple_of(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, held: [u32; 256], count: u32
+) -> u32 !{panic} {
+    for ty in 0..known.types {
+        let other = layouts[usize(ty)];
+        if other.family == Family::Tuple && other.count == count {
+            var same = 0_u32;
+            while same < count && parts[usize(other.parts + same)].ty == held[usize(same)] { same = same + 1; };
+            if same == count { return ty; };
+        };
+    };
+    let new = enter(src, inout layouts, inout known, Family::Tuple, 0, 0);
+    hold(inout layouts, inout parts, inout known, new, count);
+    let first = layouts[usize(new)].parts;
+    for i in 0..count { parts[usize(first + i)].ty = held[usize(i)]; };
+    new
+}
+
+// The number that a plain type has in the runtime.
+pub fn plain_number(src: text, layout: Layout) -> u32 !{panic} {
+    let bits = u32(layout.size) * 8;
+    match layout.family {
+        Family::Nothing => 0,
+        Family::Truth => 768 + bits,
+        Family::Fraction => 1280 + bits,
+        _ => {
+            if at(src, usize(layout.from)) == 'c' { 1024 + bits }
+            else if is_word(src, usize(layout.from), usize(layout.to), "usize") { 512 + bits }
+            else if layout.signed { 256 + bits } else { bits }
+        },
+    }
+}
+
+// How a processor calls such a value in a register.
+pub fn register(layout: Layout) -> text !{} {
+    match layout.family {
+        Family::Truth => "i1",
+        Family::Fraction => if layout.size == 4 { "float" } else { "double" },
+        Family::Word => match layout.size { 1 => "i8", 2 => "i16", 4 => "i32", 8 => "i64", _ => "i128", },
+        _ => "ptr",
+    }
+}

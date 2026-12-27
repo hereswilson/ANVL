@@ -273,7 +273,7 @@ fn lower_try(
     let whole = types[usize(ty)];
     let content = types[usize(whole.parts)];
     let other = split_case(inout low, inout cells, inout slots, types, slot, SOME);
-    let held = what_it_holds(inout low, inout cells, inout slots, types, slot, content.of);
+    let held = what_it_holds(inout low, inout cells, inout slots, types, slot, SOME, content.of);
     slots[usize(slot)].value = held;
     let way = save(low, slots);
     meet(inout low, inout cells, inout slots, other, slot + 1);
@@ -293,7 +293,7 @@ fn lower_try(
     } else {
         // The same error in another Result.
         let neither = split_case(inout low, inout cells, inout slots, types, slot, ERROR);
-        let why = what_it_holds(inout low, inout cells, inout slots, types, slot, types[usize(content.parts)].of);
+        let why = what_it_holds(inout low, inout cells, inout slots, types, slot, ERROR, types[usize(content.parts)].of);
         slots[usize(slot)].value = why;
         let promised = low.result;
         let failed = gather(inout low, inout cells, inout slots, types, slot, Code::Case, ERROR, promised);
@@ -313,9 +313,10 @@ fn split_case(
     split(inout low, inout cells, inout slots, types, test, true)
 }
 
-// Take out what a case holds. The value in this slot is gone then, if it was owned.
+// Take out what the case with this number holds. The value in this slot is gone then, if it was
+// owned.
 fn what_it_holds(
-    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, slot: u32, ty: u32
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, slot: u32, number: u32, ty: u32
 ) -> u32 !{panic} {
     let value = slots[usize(slot)].value;
     var source = Source { value: value, slot: slot, token: NONE, unpack: NONE };
@@ -323,7 +324,7 @@ fn what_it_holds(
         source.unpack = make_step(inout low, inout cells, types, Code::Unpack, value, NONE, NONE, UNIT);
         slots[usize(slot)].value = NONE;
     };
-    let path = make_cell(inout low, inout cells, Code::Item, 2, 0, NONE, 0);
+    let path = make_cell(inout low, inout cells, Code::Item, 2, number, NONE, 0);
     part_step(inout low, inout cells, types, source, path, ty)
 }
 

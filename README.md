@@ -821,12 +821,15 @@ and the same pinned SDK. Run the regular suite with
 `cargo test --release --locked -p anvl-native --features native-dev --lib conformance`.
 After a change to how compiled code stores arrays, also run
 `python tools/random_arrays.py --anvl target/release/anvl --count 2000`. It compares
-random programs with the interpreter.
+random programs with the interpreter. For the code that the
+[compiler in ANVL](examples/bootstrap/README.md#turn-the-steps-into-code) writes, that is
+`python tools/random_parts.py --bootstrap target/release/examples/bootstrap --count 2000`.
 
 `python tools/break_checks.py` puts known mistakes into a copy of the source, one at a
 time, and requires a test to notice each one. They cover plain numbers, loops, ownership,
-`text::slice` and array storage. Run it after changing one of these checks or its tests.
-A word picks a group, as in `python tools/break_checks.py slice`.
+`text::slice`, array storage and the code that the compiler in ANVL writes. Run it after
+changing one of these checks or its tests.
+A word picks a group, as in `python tools/break_checks.py slice:`.
 
 The long `exhaustive_word_operand_pairs` and isolated `e7_v0_abi_gate` tests
 also require `-- --ignored --nocapture`, with one test selected at a time.
