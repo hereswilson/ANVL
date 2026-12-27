@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1273,
+    "code_files": 1271,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1066,
+    "declared_scope_only": 1064,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 449,
-  "linked_files": 1508,
+  "linked_files": 1506,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -8054,14 +8054,6 @@
       ]
     },
     {
-      "path": "examples/basics/app_feedback/reports/loop_without_an_end.anvl",
-      "exact_evidence": [],
-      "declared_outputs": [],
-      "declared_changes": [
-        "M1-CLOSE-001"
-      ]
-    },
-    {
       "path": "examples/basics/app_feedback/reports/many_checks.py",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -8071,14 +8063,6 @@
     },
     {
       "path": "examples/basics/app_feedback/reports/match_again_in_a_guard.anvl",
-      "exact_evidence": [],
-      "declared_outputs": [],
-      "declared_changes": [
-        "M1-CLOSE-001"
-      ]
-    },
-    {
-      "path": "examples/basics/app_feedback/reports/part_of_unnamed_value.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

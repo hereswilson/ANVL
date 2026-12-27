@@ -2964,6 +2964,8 @@ struct Lowerer<'graph> {
     entry_inout: Box<[BinderId]>,
     entry_inout_types: Box<[(SsaType, Ownership)]>,
     return_finalizer: Option<ReturnFinalizer>,
+    // Blocks that nothing leads to. `finish` leaves them out.
+    unused: BTreeSet<usize>,
 }
 
 struct LoweredBody {
@@ -3021,6 +3023,7 @@ impl<'graph> Lowerer<'graph> {
             entry_inout: entry_inout.into_iter().collect(),
             entry_inout_types: Box::default(),
             return_finalizer: None,
+            unused: BTreeSet::new(),
         }
     }
 
@@ -3657,11 +3660,7 @@ impl<'graph> Lowerer<'graph> {
         }
         // Drop the unnamed records that this expression read. A field that was
         // read still points into its own, so the expression around it does that.
-        let field = matches!(
-            self.graph.nodes()[node.get() as usize].operation(),
-            SemanticOp::ProjectField { .. } | SemanticOp::Contents { .. }
-        );
-        if self.cleanup_scopes.len() > held && !(used && field) {
+        if self.cleanup_scopes.len() > held && !(used && self.ends_with_part(node)) {
             if let CompileFlow::Open(block, _) = flow {
                 self.emit_scope_cleanup(block, node, environment, held)?;
             }
@@ -3670,6 +3669,20 @@ impl<'graph> Lowerer<'graph> {
             }
         }
         Ok(flow)
+    }
+
+    /// Whether this expression only reads a part of a value, also at the end of a block.
+    fn ends_with_part(&self, mut node: NodeIndex) -> bool {
+        loop {
+            node = match self.graph.nodes()[node.get() as usize].operation() {
+                SemanticOp::ProjectField { .. } | SemanticOp::Contents { .. } => return true,
+                SemanticOp::Block {
+                    tail: Some(last), ..
+                }
+                | SemanticOp::Let { body: last, .. } => *last,
+                _ => return false,
+            };
+        }
     }
 
     /// Replace branch results that nothing receives with unit, so that the
@@ -4693,6 +4706,8 @@ impl<'graph> Lowerer<'graph> {
         let mut current = block;
         // Scopes to close, innermost last. `None` leaves a stream-meter frame.
         let mut open = Vec::new();
+        // The unnamed records that the result points into outlive the variables here.
+        let mut records = Vec::new();
         let flow = 'sequence: loop {
             let operation = nodes[node.get() as usize].operation();
             let next = match operation {
@@ -4782,7 +4797,12 @@ impl<'graph> Lowerer<'graph> {
                     self.source_subjects
                         .insert(subject.structural_ordinal(), subject.clone());
                 }
-                _ => break self.compile_use(next, current, environment, used)?,
+                _ => {
+                    let held = self.cleanup_scopes.len();
+                    let flow = self.compile_use(next, current, environment, used)?;
+                    records = self.cleanup_scopes.split_off(held);
+                    break flow;
+                }
             }
             node = next;
         };
@@ -4801,6 +4821,7 @@ impl<'graph> Lowerer<'graph> {
                 environment.remove(&binding);
             }
         }
+        self.cleanup_scopes.append(&mut records);
         Ok(flow)
     }
 
@@ -5573,17 +5594,13 @@ impl<'graph> Lowerer<'graph> {
         let Some(exit) = exit else {
             return Ok(CompileFlow::Terminated);
         };
-        let result = self.block_mut(exit)?.parameters[0].id;
         if context.exits.is_empty() {
             // Every `break` is unreachable, and so is what follows the loop.
-            environment.clear();
-            for (binder, (_, ty, ownership)) in binders.iter().zip(carried) {
-                let parameter = self.add_parameter(exit, ty, ownership)?;
-                environment.insert(binder.clone(), parameter);
-            }
-        } else {
-            *environment = self.join_exits(body, exit, &binders, context.exits)?;
+            self.unused.insert(exit.get() as usize);
+            return Ok(CompileFlow::Terminated);
         }
+        let result = self.block_mut(exit)?.parameters[0].id;
+        *environment = self.join_exits(body, exit, &binders, context.exits)?;
         Ok(CompileFlow::Open(exit, result))
     }
 
@@ -6783,7 +6800,36 @@ impl<'graph> Lowerer<'graph> {
         Ok(CompileFlow::Open(success, success_value))
     }
 
+    fn leave_out_unused(&mut self) -> Result<(), LoweringError> {
+        // The stream meter counts by block.
+        if self.csv.is_some() && !self.unused.is_empty() {
+            return Err(LoweringError::Signature);
+        }
+        let mut places = Vec::with_capacity(self.blocks.len());
+        let mut kept = 0;
+        for index in 0..self.blocks.len() {
+            places.push(BlockId::new(kept));
+            kept += u32::from(!self.unused.contains(&index));
+        }
+        let mut index = 0;
+        self.blocks.retain(|_| {
+            index += 1;
+            !self.unused.contains(&(index - 1))
+        });
+        for terminator in self
+            .blocks
+            .iter_mut()
+            .flat_map(|block| &mut block.terminator)
+        {
+            for edge in terminator_edges_mut(terminator) {
+                edge.target = places[edge.target.get() as usize];
+            }
+        }
+        Ok(())
+    }
+
     fn finish(mut self) -> Result<LoweredBody, LoweringError> {
+        self.leave_out_unused()?;
         let mut value_map = BTreeMap::new();
         let mut next_value = 0u32;
         for block in &mut self.blocks {
@@ -7161,23 +7207,13 @@ fn lower_attempt(
     {
         // A diverging body has no normal exit. Remove only its unused
         // postcondition block, preserving verification of all other blocks.
-        let removed = finalizer.block.get() as usize;
+        lowerer.unused.insert(finalizer.block.get() as usize);
         for contract in definition.ensures() {
             lowerer.charge()?;
             let subject = graph.nodes()[contract.get() as usize].subject().clone();
             lowerer
                 .source_subjects
                 .insert(subject.structural_ordinal(), subject);
-        }
-        lowerer.blocks.remove(removed);
-        for block in &mut lowerer.blocks {
-            if let Some(terminator) = &mut block.terminator {
-                for edge in terminator_edges_mut(terminator) {
-                    if edge.target.get() as usize > removed {
-                        edge.target = BlockId::new(edge.target.get() - 1);
-                    }
-                }
-            }
         }
         lowerer.return_finalizer = None;
     }

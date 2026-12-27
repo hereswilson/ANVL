@@ -396,14 +396,14 @@ types. So it does not matter that its file cannot see them. The `~` says that on
 What the Rust compiler cannot build yet is refused here too, with the same place: an array of
 texts, a text in a pattern, or `inout` for a field.
 
-The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 55
+The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs) have the results of 57
 programs and the exact steps of six functions, worked out by hand. Every example gets the same
 result as from Rust, in the interpreter for steps and as compiled code. Programs of several
 files give the same steps at once and one by one. If a line that hands on or drops a value is
 missing or there twice, the verifier refuses the steps. At last the program lowers itself.
 While this was written, about 10,000 small programs from earlier tests and 1,000 random ones
-with three files went through both compilers. That found two kinds of programs that only this
-lowering can build, item 54 of [these findings](../basics/app_feedback/README.md).
+with three files went through both compilers. That found two kinds of right programs that the
+Rust compiler could not build, item 55 of [these findings](../basics/app_feedback/README.md).
 
 ## Verify correctness and measure performance
 

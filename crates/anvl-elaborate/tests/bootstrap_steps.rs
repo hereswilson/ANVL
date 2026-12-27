@@ -376,38 +376,18 @@ const RESULTS: &[(&str, &str)] = &[
     ),
     ("fn main() -> text !{} { \"a\\\"\\n\\u{6c34}\" }", "\"a\\\"\\n水\""),
     ("fn main() -> u32 !{panic} { panic(\"stop\") }", "panicked: Explicit(\"stop\")"),
-];
-
-/// Right programs that the Rust compiler cannot build yet, and their results. The last text is
-/// a program with the same declarations, which only says what they are.
-const GAPS: &[(&str, &str, &str)] = &[
+    // Comparing random programs found that the Rust compiler could not build these two.
     (
         "struct P { name: text, } fn make() -> P !{} { P { name: \"abc\" } } fn size(word: text) -> usize !{} { text::byte_len(word) }
         fn main() -> usize !{} { size({ let n = 1; make().name }) }",
         "3",
-        "struct P { name: text, } fn make() -> P !{} { P { name: \"abc\" } } fn size(word: text) -> usize !{} { 1 }
-        fn main() -> usize !{} { 1 }",
     ),
     (
         "fn f(n: u8) -> u8 !{} { if n == 1 { return 5; }; if loop { let m: u8 = loop { continue; break 1; }; break m == 1; } { 1 } else { 2 } }
         fn main() -> u8 !{} { f(1) }",
         "5",
-        "fn f(n: u8) -> u8 !{} { 1 } fn main() -> u8 !{} { 1 }",
     ),
 ];
-
-#[test]
-fn some_programs_can_only_be_lowered_in_anvl() {
-    let programs: Vec<_> = GAPS.iter().map(|(source, ..)| one(source)).collect();
-    for ((files, steps), (_, expected, stubs)) in programs.iter().zip(lowered(&programs)).zip(GAPS)
-    {
-        // If the Rust compiler learns to build one, it belongs to the programs above.
-        assert!(compiled(files).is_err(), "{files:?}");
-        let stubs = one(stubs);
-        let mine = result(&steps, &stubs, &compiled(&stubs).unwrap());
-        assert_eq!(mine.as_deref(), Ok(*expected), "{files:?}");
-    }
-}
 
 #[test]
 fn programs_give_the_right_results() {

@@ -1072,6 +1072,11 @@ const RIGHT_EFFECTS: &[&str] = &[
     // What `a` does is in the type of each value that comes from it.
     "fn a(n: u32) -> u32 { n + 1 } fn c(f: fn(u32) -> u32 !{panic}) -> u32 { f(1) }
      fn d() -> u32 { let g = c; g(a) } fn main() -> u32 !{panic} { let h = d; h() }",
+    // What a loop gives with `break` can wait for the element or argument that has a type.
+    "fn make<T>() -> T { panic(\"none\") } fn main(c: bool) -> usize !{panic} { [3, loop { if c { break make(); }; break 7; }, 5_usize][1] }",
+    "fn make<T>() -> T { panic(\"none\") } fn pick<T>(take a: T, take b: T) -> T !{} { take a }
+     fn main(c: bool) -> usize !{panic} { pick(loop { let n: u8 = loop { break make(); }; if c { break make(); }; break 7; }, 5_usize) }",
+    "fn pick<T>(take a: T, take b: T) -> T !{} { take a } fn main() -> Option<u8> !{} { pick(loop { break Option::None; }, Option::Some(5_u8)) }",
 ];
 
 /// Whether an expression is certain not to fail. The values are worked out by hand.

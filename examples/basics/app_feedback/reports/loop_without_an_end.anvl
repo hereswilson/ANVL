@@ -1,7 +1,0 @@
-module main;
-
-// No `break` of the inner loop is ever reached, so the outer one never ends either. "The compiler
-// cannot build `main` yet". The lowering written in ANVL builds this. It runs forever.
-fn main() -> u8 {
-    if loop { let n: u8 = loop { continue; break 1; }; break n == 1; } { 1 } else { 2 }
-}

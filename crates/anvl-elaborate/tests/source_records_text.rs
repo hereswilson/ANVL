@@ -697,6 +697,46 @@ fn a_loop_can_leave_or_repeat_with_different_variables_full() {
 }
 
 #[test]
+fn nothing_follows_a_loop_without_an_end() {
+    // `b` never gets a value, so the outer loop does not end either.
+    let endless = "loop { let b: u32 = loop { continue; break 1_u32; }; break b; }";
+    for (body, expected) in [
+        ("if may(1_u32) == 1_u32 { return 8_u32; }; ENDLESS", 8),
+        (
+            "let t = made(1_u32); if may(1_u32) == 1_u32 { return 8_u32; }; let a: u32 = ENDLESS; a + u32(text::byte_len(t))",
+            8,
+        ),
+        (
+            "if may(1_u32) == 1_u32 { return 8_u32; }; if loop { let b: u32 = loop { continue; break 1_u32; }; break b == 1_u32; } { 1_u32 } else { 2_u32 }",
+            8,
+        ),
+        // Two of them, each on a way that is not taken.
+        (
+            "let a = if may(1_u32) == 1_u32 { 3_u32 } else { ENDLESS }; let c = if may(1_u32) == 2_u32 { ENDLESS } else { 5_u32 }; a + c",
+            8,
+        ),
+        (
+            "var i = 0_u32; while i < 8_u32 { i = i + 1_u32; if i > 9_u32 { ENDLESS; }; }; i",
+            8,
+        ),
+    ] {
+        check_number(&body.replace("ENDLESS", endless), expected);
+    }
+    // `f` has a normal way out and `g` has none. Both promise something about it.
+    let promised = "module main;
+        fn f(n: u32) -> u32 !{panic} ensures result < 9_u32; { if n == 1_u32 { return 8_u32; }; ENDLESS }
+        fn g(n: u32) -> u32 !{panic} ensures result < 9_u32; { ENDLESS }
+        fn main() -> u32 !{panic} { if f(1_u32) == 8_u32 { 8_u32 } else { g(1_u32) } }";
+    check(
+        &promised.replace("ENDLESS", endless),
+        RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W32,
+            value: 8,
+        },
+    );
+}
+
+#[test]
 fn a_skipped_short_circuit_operand_drops_what_it_would_have_taken() {
     // `a` has two bytes and `b` has one.
     for (expression, expected) in [
@@ -792,6 +832,33 @@ fn an_owned_field_of_an_unnamed_value_can_be_read() {
         (
             "var a = \"c\"; a = text::concat(named().name, a); u32(text::byte_len(a))",
             3,
+        ),
+        // At the end of a block, the record outlives the variables of the block.
+        ("u32(text::byte_len({ let n = 1_u32; named().name }))", 2),
+        (
+            "both({ let t = made(1_u32); named().name }, may(5_u32), { let c = 1_u32; { let d = c; Outer { inner: named() }.inner.name } })",
+            252,
+        ),
+        (
+            "both({ let n = 1_u32; named().name }, { return may(8_u32); }, \"c\")",
+            8,
+        ),
+        (
+            "both({ let n = 1_u32; named().name }, loop { break may(3_u32); }, \"c\")",
+            231,
+        ),
+        (
+            "if { let t = made(0_u32); named().name } == \"ab\" { 1_u32 } else { 2_u32 }",
+            1,
+        ),
+        ("{ let n = 1_u32; named().name }; 6_u32", 6),
+        (
+            "var n = 0_u32; while u32(text::byte_len({ let t = made(1_u32); named().name })) + n < 6_u32 { n = n + may(1_u32); }; n",
+            4,
+        ),
+        (
+            "u32(text::byte_len({ let n = 1_u32; unbox(box(made(1_u32))) }))",
+            2,
         ),
     ] {
         check_number(body, expected);

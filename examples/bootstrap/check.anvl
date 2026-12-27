@@ -791,6 +791,13 @@ pub fn needs_context(pieces: Pieces, words: Words, types: Types, node: usize) ->
             };
             return false;
         },
+        Syntax::LoopExpression => {
+            // Each `break` in it counts, also that of an inner loop.
+            for i in node + 1 - usize(piece.size)..node {
+                if pieces[i].kind == Syntax::BreakStatement && needs_context(pieces, words, types, i) { return true; };
+            };
+            return false;
+        },
         Syntax::ArrayExpression => { if piece.part == NONE { return true; }; },
         Syntax::Path => { return is_open_path(pieces, words, types, usize(piece.end) - 1); },
         _ => {},
