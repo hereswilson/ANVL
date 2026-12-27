@@ -9,28 +9,29 @@ use string_builder::{StringBuilder, builder_append_owned};
 // name of the function that it is about goes from `from` up to `to`.
 pub struct Page { pub first: usize, pub count: usize, pub full: bool, pub silent: bool, pub from: u32, pub to: u32, }
 
-// Each piece needs a bit more than one piece of memory.
-const ENOUGH: usize = 40000;
+// Each piece needs a bit more than one piece of memory, and one that is cut out of the input needs
+// two.
+const ENOUGH: usize = 44000;
 
 pub fn page_from(first: usize) -> Page !{} {
     Page { first: first, count: 0, full: false, silent: false, from: 0, to: 0 }
 }
 
-// Count one more piece. The result is whether this page shows it.
-fn is_shown(inout page: Page) -> bool !{panic} {
+// Count one more piece, which needs one or two of memory. The result is whether this page shows it.
+fn is_shown(inout page: Page, needs: usize) -> bool !{panic} {
     if page.silent || page.full { return false; };
-    page.count = page.count + 1;
+    page.count = page.count + needs;
     if page.count <= page.first { return false; };
-    page.full = page.count - page.first == ENOUGH;
+    page.full = page.count - page.first >= ENOUGH;
     true
 }
 
 pub fn say(inout out: StringBuilder, inout page: Page, take words: text) !{alloc, panic} {
-    if is_shown(inout page) { builder_append_owned(inout out, take words); };
+    if is_shown(inout page, 1) { builder_append_owned(inout out, take words); };
 }
 
 pub fn say_part(inout out: StringBuilder, inout page: Page, src: text, from: u32, to: u32) !{alloc, panic} {
-    if is_shown(inout page) { builder_append_owned(inout out, piece(src, usize(from), usize(to))); };
+    if is_shown(inout page, 2) { builder_append_owned(inout out, piece(src, usize(from), usize(to))); };
 }
 
 pub fn say_number(inout out: StringBuilder, inout page: Page, value: u64) !{alloc, panic} {

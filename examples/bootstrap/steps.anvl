@@ -1,6 +1,6 @@
 use contents::{Use, allows};
 use copies::{basic_name, enter_wanted, known_type};
-use digits::{decimal, long_decimal, word};
+use digits::{Page, decimal, is_next, long_decimal, page_of_steps, put, word};
 use flow::{Cells, Code, Low, closed, empty_cells, empty_slots, is_owned};
 use fractions::known_fraction;
 use lexer::{Cursor, Kind, advance, at, escape};
@@ -11,9 +11,7 @@ use numbers::{known, written};
 use parser::Syntax;
 use program::{joined, placed};
 use shapes::{function_name, has_shape, item_name, kind_and_type, shape, type_arguments, type_name};
-use string_builder::{
-    StringBuilder, builder_append_owned, builder_byte_len, builder_finish, builder_new,
-};
+use string_builder::{StringBuilder, builder_finish, builder_new};
 use tables::{
     Form, NONE, Pieces, State, Types, Word, Words, arity, basic_types, count_parts, empty_pieces, empty_words, find_member,
     find_part,
@@ -92,22 +90,6 @@ fn check_and_lower(src: text, inout words: Words, files: usize, first: usize, as
     lower_files(all, pieces, inout words, inout types, inout s, own, first, false)
 }
 
-// A program can ask for 65,536 pieces of memory. Everything that is added to the result has at
-// least one byte, and to join four of these with the rest takes five new pieces.
-const ENOUGH: usize = 40000;
-
-// Which parts of the steps to show: those from `first` on, until there is enough. A part is a
-// line, or all lines before the first block of a function. `count` is how many there were.
-struct Page { first: usize, count: usize, full: bool, }
-
-// Whether the next part belongs to this page.
-fn is_next(inout page: Page, out: StringBuilder) -> bool !{panic} {
-    if page.count >= page.first && builder_byte_len(out) >= ENOUGH { page.full = true; };
-    if page.full { return false; };
-    page.count = page.count + 1;
-    page.count > page.first
-}
-
 fn lower_files(
     src: text, pieces: Pieces, inout words: Words, inout types: Types, inout s: State, own: usize, first: usize,
     all: bool
@@ -115,7 +97,7 @@ fn lower_files(
     var cells = empty_cells();
     var slots = empty_slots();
     var out = builder_new();
-    var page = Page { first: first, count: 0, full: false };
+    var page = page_of_steps(first);
     for node in 0..own {
         if pieces[node].kind == Syntax::FunctionDecl && arity(pieces, node) != 0 {
             // No call says which types the function that runs first should use.
@@ -140,17 +122,17 @@ fn lower_files(
         next = next + 1;
         if copy.form != Form::Copy { continue; };
         if copy.size != 0 {
-            if is_next(inout page, out) { known_function(inout out, copy.size); };
+            if is_next(inout page) { known_function(inout out, inout page, copy.size); };
             continue;
         };
         let node = usize(words[usize(copy.of)].node);
         if node >= own {
             // Its file has the function itself.
-            if is_next(inout page, out) {
-                builder_append_owned(inout out, "want ");
-                item_name(inout out, src, words, copy.of);
-                type_arguments(inout out, src, pieces, words, types, copy.parts, true);
-                builder_append_owned(inout out, "\n");
+            if is_next(inout page) {
+                put(inout out, inout page, "want ");
+                item_name(inout out, inout page, src, words, copy.of);
+                type_arguments(inout out, inout page, src, pieces, words, types, copy.parts, true);
+                put(inout out, inout page, "\n");
             };
             continue;
         };
@@ -163,16 +145,16 @@ fn lower_files(
     next = 1;
     while next < s.types && !page.full {
         if has_shape(pieces, words, types, next) {
-            let shown = is_next(inout page, out);
-            if !page.full { shape(inout out, src, pieces, words, inout types, inout s, next, shown); };
+            let shown = is_next(inout page);
+            if !page.full { shape(inout out, inout page, src, pieces, words, inout types, inout s, next, shown); };
         };
         next = next + 1;
     };
     if s.large { panic("too many types"); };
     if page.full {
-        builder_append_owned(inout out, "\nnext ");
-        decimal(inout out, u64(page.count));
-        builder_append_owned(inout out, "\n");
+        put(inout out, inout page, "\nnext ");
+        decimal(inout out, inout page, u64(page.count));
+        put(inout out, inout page, "\n");
     };
     builder_finish(take out)
 }
@@ -180,9 +162,10 @@ fn lower_files(
 fn refused(pieces: Pieces, words: Words, found: Found) -> text !{alloc, panic} {
     let this = pieces[usize(found.node)];
     var out = builder_new();
-    word(inout out, "refused", words[usize(this.first)].start);
-    word(inout out, "", words[usize(this.end) - 1].end);
-    builder_append_owned(inout out, match found.why {
+    var page = page_of_steps(0);
+    word(inout out, inout page, "refused", words[usize(this.first)].start);
+    word(inout out, inout page, "", words[usize(this.end) - 1].end);
+    put(inout out, inout page, match found.why {
         Unready::Elements => " elements\n", Unready::Changed => " changed\n", Unready::OneName => " one name\n",
         Unready::NoLoop => " no loop\n", Unready::Function => " function\n", Unready::Taken => " taken\n",
         Unready::Compared => " compared\n", Unready::Lent => " lent\n", Unready::Memory => " memory\n",
@@ -192,19 +175,19 @@ fn refused(pieces: Pieces, words: Words, found: Found) -> text !{alloc, panic} {
 }
 
 // A function of `text` that is used as a value.
-fn known_function(inout out: StringBuilder, name: u64) !{alloc, panic} {
+fn known_function(inout out: StringBuilder, inout page: Page, name: u64) !{alloc, panic} {
     let one = name != 40;
-    builder_append_owned(inout out, "fn ");
-    builder_append_owned(inout out, text_function(name));
-    builder_append_owned(inout out, "\ntakes read owned text\n");
-    if !one { builder_append_owned(inout out, "takes read copy usize\n"); };
-    builder_append_owned(inout out, if one { "gives usize" } else { "gives Option<char>" });
-    builder_append_owned(inout out, "\ndoes\nblock 0\nin 1 owned text\n");
-    builder_append_owned(inout out, match name {
+    put(inout out, inout page, "fn ");
+    put(inout out, inout page, text_function(name));
+    put(inout out, inout page, "\ntakes read owned text\n");
+    if !one { put(inout out, inout page, "takes read copy usize\n"); };
+    put(inout out, inout page, if one { "gives usize" } else { "gives Option<char>" });
+    put(inout out, inout page, "\ndoes\nblock 0\nin 1 owned text\n");
+    put(inout out, inout page, match name {
         38 => "let 3 copy bytes 1 : usize", 39 => "let 3 copy scalars 1 : usize",
         _ => "in 2 copy usize\nlet 3 copy scalar_at 1 2 : Option<char>",
     });
-    builder_append_owned(inout out, "\ndo drop 1\nreturn 3\n");
+    put(inout out, inout page, "\ndo drop 1\nreturn 3\n");
 }
 
 fn text_function(name: u64) -> text {
@@ -217,7 +200,7 @@ fn show_function(
     inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, inout types: Types,
     inout s: State, cells: Cells, low: Low, name: u32, given: u32
 ) !{alloc, panic} {
-    if is_next(inout page, out) { head(inout out, src, pieces, words, inout types, inout s, name, given); };
+    if is_next(inout page) { head(inout out, inout page, src, pieces, words, inout types, inout s, name, given); };
     var steps = 0_u32;
     var failures = false;
     var block = low.first;
@@ -229,9 +212,9 @@ fn show_function(
         block = cells[usize(block)].next;
     };
     if !failures || page.full { return; };
-    if is_next(inout page, out) {
-        word(inout out, "failures", steps);
-        builder_append_owned(inout out, "\n");
+    if is_next(inout page) {
+        word(inout out, inout page, "failures", steps);
+        put(inout out, inout page, "\n");
     };
     block = low.first;
     while block != NONE && !page.full {
@@ -259,57 +242,60 @@ fn count_steps(cells: Cells, block: u32) -> u32 !{panic} {
 }
 
 fn show_block(
-    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells, block: u32
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells,
+    block: u32
 ) !{alloc, panic} {
-    if is_next(inout page, out) {
-        word(inout out, "block", block);
-        builder_append_owned(inout out, "\n");
+    if is_next(inout page) {
+        word(inout out, inout page, "block", block);
+        put(inout out, inout page, "\n");
     };
     var input = cells[usize(block)].a;
     while input != NONE && !page.full {
-        if is_next(inout page, out) {
-            word(inout out, "in", input);
-            builder_append_owned(inout out, " ");
-            kind_and_type(inout out, src, pieces, words, types, cells[usize(input)].owned, cells[usize(input)].ty);
-            builder_append_owned(inout out, "\n");
+        if is_next(inout page) {
+            word(inout out, inout page, "in", input);
+            put(inout out, inout page, " ");
+            kind_and_type(inout out, inout page, src, pieces, words, types, cells[usize(input)].owned, cells[usize(input)].ty);
+            put(inout out, inout page, "\n");
         };
         input = cells[usize(input)].next;
     };
     var step = cells[usize(block)].b;
     while step != NONE && !page.full {
-        if is_next(inout page, out) { show_step(inout out, src, pieces, words, types, cells, step); };
+        if is_next(inout page) { show_step(inout out, inout page, src, pieces, words, types, cells, step); };
         step = cells[usize(step)].next;
     };
 }
 
 fn head(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, inout types: Types, inout s: State, name: u32,
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, inout types: Types,
+    inout s: State, name: u32,
     given: u32
 ) !{alloc, panic} {
     let own = closed(pieces, words, inout types, inout s, words[usize(name)].ty, given);
     let signature = types[usize(own)];
-    builder_append_owned(inout out, "fn ");
-    function_name(inout out, src, pieces, words, types, name, given);
-    builder_append_owned(inout out, "\n");
+    put(inout out, inout page, "fn ");
+    function_name(inout out, inout page, src, pieces, words, types, name, given);
+    put(inout out, inout page, "\n");
     var part = signature.parts;
     while part != 0 {
         let taken = types[usize(part)];
-        builder_append_owned(inout out, match taken.size { 0 => "takes read ", 1 => "takes inout ", _ => "takes take ", });
-        kind_and_type(inout out, src, pieces, words, types, is_owned(types, taken.of), taken.of);
-        builder_append_owned(inout out, "\n");
+        put(inout out, inout page, match taken.size { 0 => "takes read ", 1 => "takes inout ", _ => "takes take ", });
+        kind_and_type(inout out, inout page, src, pieces, words, types, is_owned(types, taken.of), taken.of);
+        put(inout out, inout page, "\n");
         part = taken.parts;
     };
-    builder_append_owned(inout out, "gives ");
-    type_name(inout out, src, pieces, words, types, signature.of, false);
-    builder_append_owned(inout out, "\ndoes");
-    if signature.size & 1 != 0 { builder_append_owned(inout out, " alloc"); };
-    if signature.size & 2 != 0 { builder_append_owned(inout out, " io"); };
-    if signature.size & 4 != 0 { builder_append_owned(inout out, " panic"); };
-    builder_append_owned(inout out, "\n");
+    put(inout out, inout page, "gives ");
+    type_name(inout out, inout page, src, pieces, words, types, signature.of, false);
+    put(inout out, inout page, "\ndoes");
+    if signature.size & 1 != 0 { put(inout out, inout page, " alloc"); };
+    if signature.size & 2 != 0 { put(inout out, inout page, " io"); };
+    if signature.size & 4 != 0 { put(inout out, inout page, " panic"); };
+    put(inout out, inout page, "\n");
 }
 
 fn show_step(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells, place: u32
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells,
+    place: u32
 ) !{alloc, panic} {
     let cell = cells[usize(place)];
     let ends = match cell.code {
@@ -318,198 +304,207 @@ fn show_step(
         Code::Commit => "do commit", _ => "",
     };
     if ends != "" {
-        builder_append_owned(inout out, take ends);
-        if cell.code != Code::Jump { word(inout out, "", cell.a); };
+        put(inout out, inout page, take ends);
+        if cell.code != Code::Jump { word(inout out, inout page, "", cell.a); };
         match cell.code {
-            Code::Jump => { way(inout out, cells, cell.a); },
-            Code::Return => { values(inout out, cells, cell.b); },
-            Code::Raise => { values(inout out, cells, cell.b); },
-            Code::Commit => { word(inout out, "", cell.b); },
+            Code::Jump => { way(inout out, inout page, cells, cell.a); },
+            Code::Return => { values(inout out, inout page, cells, cell.b); },
+            Code::Raise => { values(inout out, inout page, cells, cell.b); },
+            Code::Commit => { word(inout out, inout page, "", cell.b); },
             _ => {
                 if cell.b != NONE {
-                    way(inout out, cells, cell.b);
-                    builder_append_owned(inout out, " /");
-                    way(inout out, cells, cell.c);
+                    way(inout out, inout page, cells, cell.b);
+                    put(inout out, inout page, " /");
+                    way(inout out, inout page, cells, cell.c);
                 };
             },
         };
-        builder_append_owned(inout out, "\n");
+        put(inout out, inout page, "\n");
         return;
     };
-    word(inout out, if cell.code == Code::More { "more" } else { "let" }, place);
-    builder_append_owned(inout out, if cell.owned { " owned" } else { " copy" });
-    if cell.code == Code::More { path(inout out, cells, cell.b); } else {
-        builder_append_owned(inout out, " ");
-        builder_append_owned(inout out, step_name(cell.code));
-        show_parts(inout out, src, pieces, words, types, cells, place);
+    word(inout out, inout page, if cell.code == Code::More { "more" } else { "let" }, place);
+    put(inout out, inout page, if cell.owned { " owned" } else { " copy" });
+    if cell.code == Code::More { path(inout out, inout page, cells, cell.b); } else {
+        put(inout out, inout page, " ");
+        put(inout out, inout page, step_name(cell.code));
+        show_parts(inout out, inout page, src, pieces, words, types, cells, place);
     };
-    builder_append_owned(inout out, " : ");
-    if cell.ty == NONE { builder_append_owned(inout out, "of"); }
-    else { type_name(inout out, src, pieces, words, types, cell.ty, false); };
-    builder_append_owned(inout out, "\n");
+    put(inout out, inout page, " : ");
+    if cell.ty == NONE { put(inout out, inout page, "of"); }
+    else { type_name(inout out, inout page, src, pieces, words, types, cell.ty, false); };
+    put(inout out, inout page, "\n");
 }
 
 // What a step needs.
 fn show_parts(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells, place: u32
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells,
+    place: u32
 ) !{alloc, panic} {
     let cell = cells[usize(place)];
     match cell.code {
         Code::Number => {
             match known(pieces, words, usize(cell.a)) {
                 Option::Some(number) => {
-                    builder_append_owned(inout out, if number.negative { " -" } else { " " });
-                    long_decimal(inout out, number.size);
+                    put(inout out, inout page, if number.negative { " -" } else { " " });
+                    long_decimal(inout out, inout page, number.size);
                 },
                 Option::None => {},
             };
         },
         Code::Fraction => {
             match known_fraction(pieces, words, usize(cell.a)) {
-                Option::Some(number) => { fraction_parts(inout out, number); },
+                Option::Some(number) => { fraction_parts(inout out, inout page, number); },
                 Option::None => {},
             };
         },
-        Code::Truth => { word(inout out, "", cell.a); },
-        Code::Text => { message(inout out, src, words, cell.a); },
+        Code::Truth => { word(inout out, inout page, "", cell.a); },
+        Code::Text => { message(inout out, inout page, src, words, cell.a); },
         Code::Unit => {},
         Code::Nothing => {},
         Code::Call => {
-            builder_append_owned(inout out, " ");
-            function_name(inout out, src, pieces, words, types, cell.a, cell.c);
-            values(inout out, cells, cell.b);
+            put(inout out, inout page, " ");
+            function_name(inout out, inout page, src, pieces, words, types, cell.a, cell.c);
+            values(inout out, inout page, cells, cell.b);
         },
         Code::TryCall => {
-            builder_append_owned(inout out, " ");
-            function_name(inout out, src, pieces, words, types, cell.a, cell.c);
-            values(inout out, cells, cell.b);
+            put(inout out, inout page, " ");
+            function_name(inout out, inout page, src, pieces, words, types, cell.a, cell.c);
+            values(inout out, inout page, cells, cell.b);
         },
         // The function is the first of the values.
-        Code::CallBy => { values(inout out, cells, cell.b); },
-        Code::TryCallBy => { values(inout out, cells, cell.b); },
+        Code::CallBy => { values(inout out, inout page, cells, cell.b); },
+        Code::TryCallBy => { values(inout out, inout page, cells, cell.b); },
         Code::Function => {
-            builder_append_owned(inout out, " ");
-            if cell.a == NONE { builder_append_owned(inout out, text_function(u64(cell.b))); }
-            else { function_name(inout out, src, pieces, words, types, cell.a, cell.b); };
+            put(inout out, inout page, " ");
+            if cell.a == NONE { put(inout out, inout page, text_function(u64(cell.b))); }
+            else { function_name(inout out, inout page, src, pieces, words, types, cell.a, cell.b); };
         },
         Code::TestCase => {
-            word(inout out, "", cell.a);
-            builder_append_owned(inout out, " case ");
-            builder_append_owned(inout out, known_type(types[usize(cells[usize(cell.a)].ty)].of));
-            word(inout out, "", cell.b);
-            builder_append_owned(inout out, " one any");
+            word(inout out, inout page, "", cell.a);
+            put(inout out, inout page, " case ");
+            put(inout out, inout page, known_type(types[usize(cells[usize(cell.a)].ty)].of));
+            word(inout out, inout page, "", cell.b);
+            put(inout out, inout page, " one any");
         },
         Code::Test => {
-            word(inout out, "", cell.a);
-            pattern(inout out, src, pieces, words, usize(cell.b));
+            word(inout out, inout page, "", cell.a);
+            pattern(inout out, inout page, src, pieces, words, usize(cell.b));
         },
         Code::Part => {
-            word(inout out, "", cell.a);
-            path(inout out, cells, cell.b);
+            word(inout out, inout page, "", cell.a);
+            path(inout out, inout page, cells, cell.b);
         },
         Code::Borrow => {
-            word(inout out, "", cell.a);
-            word(inout out, "", cell.c);
-            path(inout out, cells, cell.b);
+            word(inout out, inout page, "", cell.a);
+            word(inout out, inout page, "", cell.c);
+            path(inout out, inout page, cells, cell.b);
         },
         Code::TryIn => {
-            word(inout out, "", cell.a);
-            path(inout out, cells, cell.c);
-            values(inout out, cells, cell.b);
+            word(inout out, inout page, "", cell.a);
+            path(inout out, inout page, cells, cell.c);
+            values(inout out, inout page, cells, cell.b);
         },
         Code::TryPlace => {
-            word(inout out, "", cell.a);
-            path(inout out, cells, cell.c);
-            values(inout out, cells, cell.b);
+            word(inout out, inout page, "", cell.a);
+            path(inout out, inout page, cells, cell.c);
+            values(inout out, inout page, cells, cell.b);
         },
         Code::Repeat => {
-            word(inout out, "", cell.a);
-            builder_append_owned(inout out, " ");
-            decimal(inout out, types[usize(cell.ty)].size);
+            word(inout out, inout page, "", cell.a);
+            put(inout out, inout page, " ");
+            decimal(inout out, inout page, types[usize(cell.ty)].size);
         },
         Code::Case => {
-            word(inout out, "", cell.c);
-            values(inout out, cells, cell.b);
+            word(inout out, inout page, "", cell.c);
+            values(inout out, inout page, cells, cell.b);
         },
-        Code::Tuple => { values(inout out, cells, cell.b); },
-        Code::Record => { values(inout out, cells, cell.b); },
-        Code::Array => { values(inout out, cells, cell.b); },
-        Code::Convert => { converted(inout out, src, pieces, words, types, cells, cell.a, cell.b); },
-        Code::TryConvert => { converted(inout out, src, pieces, words, types, cells, cell.a, cell.b); },
+        Code::Tuple => { values(inout out, inout page, cells, cell.b); },
+        Code::Record => { values(inout out, inout page, cells, cell.b); },
+        Code::Array => { values(inout out, inout page, cells, cell.b); },
+        Code::Convert => { converted(inout out, inout page, src, pieces, words, types, cells, cell.a, cell.b); },
+        Code::TryConvert => { converted(inout out, inout page, src, pieces, words, types, cells, cell.a, cell.b); },
         _ => {
             if cell.code == Code::Binary || cell.code == Code::TryBinary {
-                builder_append_owned(inout out, " ");
-                builder_append_owned(inout out, sign_name(cell.sign));
+                put(inout out, inout page, " ");
+                put(inout out, inout page, sign_name(cell.sign));
             };
-            word(inout out, "", cell.a);
-            if cell.b != NONE { word(inout out, "", cell.b); };
-            if cell.c != NONE { word(inout out, "", cell.c); };
+            word(inout out, inout page, "", cell.a);
+            if cell.b != NONE { word(inout out, inout page, "", cell.b); };
+            if cell.c != NONE { word(inout out, inout page, "", cell.c); };
         },
     };
 }
 
 // The way to a part: `t0` in a tuple, `f0` in a record, `i` for an element and `p0` for what the
 // case 0 holds.
-fn path(inout out: StringBuilder, cells: Cells, last: u32) !{alloc, panic} {
+fn path(inout out: StringBuilder, inout page: Page, cells: Cells, last: u32) !{alloc, panic} {
     if last == NONE { return; };
     let cell = cells[usize(last)];
-    path(inout out, cells, cell.c);
-    builder_append_owned(inout out, match cell.a { 0 => " t", 1 => " f", 2 => " p", _ => " i", });
-    if cell.a < 3 { decimal(inout out, u64(cell.b)); };
+    path(inout out, inout page, cells, cell.c);
+    put(inout out, inout page, match cell.a { 0 => " t", 1 => " f", 2 => " p", _ => " i", });
+    if cell.a < 3 { decimal(inout out, inout page, u64(cell.b)); };
 }
 
 // A pattern, each part before what is in it:
 //
 //   any    is TYPE VALUE    tuple COUNT ...    record NAME COUNT PLACE ...
 //   case NAME NUMBER none|one ...
-fn pattern(inout out: StringBuilder, src: text, pieces: Pieces, words: Words, node: usize) !{alloc, panic} {
-    if pieces[node].part == NONE { builder_append_owned(inout out, " any"); return; };
+fn pattern(
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, node: usize
+) !{alloc, panic} {
+    if pieces[node].part == NONE { put(inout out, inout page, " any"); return; };
     let part = usize(pieces[node].part);
     match pieces[part].kind {
-        Syntax::Identifier => { builder_append_owned(inout out, " any"); },
-        Syntax::Literal => { literal(inout out, src, pieces, words, part); },
+        Syntax::Identifier => { put(inout out, inout page, " any"); },
+        Syntax::Literal => { literal(inout out, inout page, src, pieces, words, part); },
         Syntax::TuplePattern => {
             let first = pieces[part].part;
-            if first == NONE { builder_append_owned(inout out, " is unit 0"); return; };
-            word(inout out, " tuple", count_parts(pieces, part, Syntax::Pattern));
-            patterns(inout out, src, pieces, words, first);
+            if first == NONE { put(inout out, inout page, " is unit 0"); return; };
+            word(inout out, inout page, " tuple", count_parts(pieces, part, Syntax::Pattern));
+            patterns(inout out, inout page, src, pieces, words, first);
         },
         Syntax::VariantPattern => {
             let path_ = usize(pieces[part].part);
             let name = usize(pieces[path_].end) - 1;
-            case_name(inout out, src, pieces, words, name);
+            case_name(inout out, inout page, src, pieces, words, name);
             let first = pieces[path_].after;
             // With empty parentheses, it holds a tuple of nothing.
             let bare = words[usize(pieces[path_].end)].kind != Kind::LeftParen;
-            if first == NONE { builder_append_owned(inout out, if bare { " none" } else { " one tuple 0" }); return; };
-            builder_append_owned(inout out, " one");
+            if first == NONE { put(inout out, inout page, if bare { " none" } else { " one tuple 0" }); return; };
+            put(inout out, inout page, " one");
             let count = count_parts(pieces, part, Syntax::Pattern);
-            if count > 1 { word(inout out, " tuple", count); };
-            patterns(inout out, src, pieces, words, first);
+            if count > 1 { word(inout out, inout page, " tuple", count); };
+            patterns(inout out, inout page, src, pieces, words, first);
         },
-        _ => { fields_pattern(inout out, src, pieces, words, part); },
+        _ => { fields_pattern(inout out, inout page, src, pieces, words, part); },
     };
 }
 
-fn patterns(inout out: StringBuilder, src: text, pieces: Pieces, words: Words, first: u32) !{alloc, panic} {
+fn patterns(
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, first: u32
+) !{alloc, panic} {
     var part = first;
     while part != NONE {
-        pattern(inout out, src, pieces, words, usize(part));
+        pattern(inout out, inout page, src, pieces, words, usize(part));
         part = pieces[usize(part)].after;
     };
 }
 
-fn case_name(inout out: StringBuilder, src: text, pieces: Pieces, words: Words, name: usize) !{alloc, panic} {
-    builder_append_owned(inout out, " case ");
+fn case_name(
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, name: usize
+) !{alloc, panic} {
+    put(inout out, inout page, " case ");
     match words[name - 2].meaning {
-        Meaning::Named(declared) => { item_name(inout out, src, words, declared); },
-        _ => { builder_append_owned(inout out, known_type(words[name - 2].known)); },
+        Meaning::Named(declared) => { item_name(inout out, inout page, src, words, declared); },
+        _ => { put(inout out, inout page, known_type(words[name - 2].known)); },
     };
-    word(inout out, "", case_number(pieces, words, name));
+    word(inout out, inout page, "", case_number(pieces, words, name));
 }
 
 // A pattern with named fields. In a case, the ones that it leaves out are `any`.
-fn fields_pattern(inout out: StringBuilder, src: text, pieces: Pieces, words: Words, node: usize) !{alloc, panic} {
+fn fields_pattern(
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, node: usize
+) !{alloc, panic} {
     let path_ = usize(pieces[node].part);
     let name = usize(pieces[path_].end) - 1;
     let member = words[name].meaning == Meaning::Member;
@@ -517,12 +512,12 @@ fn fields_pattern(inout out: StringBuilder, src: text, pieces: Pieces, words: Wo
     let item = usize(words[usize(owner)].node);
     let count = count_parts(pieces, item, Syntax::FieldDecl);
     if member {
-        case_name(inout out, src, pieces, words, name);
-        word(inout out, " one tuple", count);
+        case_name(inout out, inout page, src, pieces, words, name);
+        word(inout out, inout page, " one tuple", count);
     } else {
-        builder_append_owned(inout out, " record ");
-        item_name(inout out, src, words, owner);
-        word(inout out, "", count_parts(pieces, node, Syntax::FieldPattern));
+        put(inout out, inout page, " record ");
+        item_name(inout out, inout page, src, words, owner);
+        word(inout out, inout page, "", count_parts(pieces, node, Syntax::FieldPattern));
     };
     for wanted in 0..count {
         var found = false;
@@ -533,66 +528,69 @@ fn fields_pattern(inout out: StringBuilder, src: text, pieces: Pieces, words: Wo
                 let place = place_of(words, find_member(words, owner, usize(this.first)));
                 if place == wanted {
                     found = true;
-                    if !member { word(inout out, "", place); };
+                    if !member { word(inout out, inout page, "", place); };
                     let inner = pieces[usize(this.part)].after;
-                    if inner == NONE { builder_append_owned(inout out, " any"); }
-                    else { pattern(inout out, src, pieces, words, usize(inner)); };
+                    if inner == NONE { put(inout out, inout page, " any"); }
+                    else { pattern(inout out, inout page, src, pieces, words, usize(inner)); };
                 };
             };
             field = this.after;
         };
-        if member && !found { builder_append_owned(inout out, " any"); };
+        if member && !found { put(inout out, inout page, " any"); };
     };
 }
 
-fn literal(inout out: StringBuilder, src: text, pieces: Pieces, words: Words, node: usize) !{alloc, panic} {
+fn literal(
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, node: usize
+) !{alloc, panic} {
     let first = words[usize(pieces[node].first)];
     match first.kind {
-        Kind::KwTrue => { builder_append_owned(inout out, " is bool 1"); },
-        Kind::KwFalse => { builder_append_owned(inout out, " is bool 0"); },
+        Kind::KwTrue => { put(inout out, inout page, " is bool 1"); },
+        Kind::KwFalse => { put(inout out, inout page, " is bool 0"); },
         Kind::TextLiteral => {
-            let size = letters(inout out, src, first, false);
-            word(inout out, " text", size);
-            message(inout out, src, words, pieces[node].first);
+            let size = letters(inout out, inout page, src, first, false);
+            word(inout out, inout page, " text", size);
+            message(inout out, inout page, src, words, pieces[node].first);
         },
         _ => {
-            builder_append_owned(inout out, " is ");
-            builder_append_owned(inout out, basic_name(pieces[node].given));
-            builder_append_owned(inout out, " ");
-            long_decimal(inout out, written(first).size);
+            put(inout out, inout page, " is ");
+            put(inout out, inout page, basic_name(pieces[node].given));
+            put(inout out, inout page, " ");
+            long_decimal(inout out, inout page, written(first).size);
         },
     };
 }
 
 fn converted(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells, from: u32, policy: u32
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, cells: Cells,
+    from: u32, policy: u32
 ) !{alloc, panic} {
-    builder_append_owned(inout out, " ");
-    type_name(inout out, src, pieces, words, types, cells[usize(from)].ty, false);
+    put(inout out, inout page, " ");
+    type_name(inout out, inout page, src, pieces, words, types, cells[usize(from)].ty, false);
     // As names.anvl counts these ways, and one more.
-    word(inout out, match policy {
+    word(inout out, inout page, match policy {
         41 => " checked", 42 => " wrapping", 43 => " saturating", 44 => " trunc", 45 => " round", 46 => " floor",
         47 => " ceil", _ => " exact",
     }, from);
 }
 
-fn way(inout out: StringBuilder, cells: Cells, edge: u32) !{alloc, panic} {
-    word(inout out, "", cells[usize(edge)].a);
-    values(inout out, cells, cells[usize(edge)].b);
+fn way(inout out: StringBuilder, inout page: Page, cells: Cells, edge: u32) !{alloc, panic} {
+    word(inout out, inout page, "", cells[usize(edge)].a);
+    values(inout out, inout page, cells, cells[usize(edge)].b);
 }
 
-fn values(inout out: StringBuilder, cells: Cells, list: u32) !{alloc, panic} {
+fn values(inout out: StringBuilder, inout page: Page, cells: Cells, list: u32) !{alloc, panic} {
     var item = list;
     while item != NONE {
         let cell = cells[usize(item)];
-        if cell.b == 1 { builder_append_owned(inout out, " ok"); }
-        else if cell.b == 2 { builder_append_owned(inout out, " bad"); }
-        else if cell.a == NONE { builder_append_owned(inout out, " -"); }
-        else { word(inout out, "", cell.a); };
+        if cell.b == 1 { put(inout out, inout page, " ok"); }
+        else if cell.b == 2 { put(inout out, inout page, " bad"); }
+        else if cell.a == NONE { put(inout out, inout page, " -"); }
+        else { word(inout out, inout page, "", cell.a); };
         // An argument that is changed, with the right to do so.
         if cell.c != NONE {
-            builder_append_owned(inout out, "@");
-            decimal(inout out, u64(cell.c));
+            put(inout out, inout page, "@");
+            decimal(inout out, inout page, u64(cell.c));
         };
         item = cell.next;
     };
@@ -628,28 +626,28 @@ fn sign_name(sign: Kind) -> text {
 }
 
 // A fraction as `SIGN DIGITS POWER`: that is DIGITS times two to the power of POWER minus 1200.
-fn fraction_parts(inout out: StringBuilder, value: f64) !{alloc, panic} {
-    if value != value { builder_append_owned(inout out, " nan 0 0"); return; };
+fn fraction_parts(inout out: StringBuilder, inout page: Page, value: f64) !{alloc, panic} {
+    if value != value { put(inout out, inout page, " nan 0 0"); return; };
     let negative = value < 0.0 || (value == 0.0 && 1.0 / value < 0.0);
-    builder_append_owned(inout out, if negative { " -" } else { " +" });
+    put(inout out, inout page, if negative { " -" } else { " +" });
     var size = if negative { -value } else { value };
-    if size == 1.0 / 0.0 { builder_append_owned(inout out, " inf 0"); return; };
+    if size == 1.0 / 0.0 { put(inout out, inout page, " inf 0"); return; };
     var power = 1200_u32;
     while size != 0.0 && size < 4503599627370496.0 && power > 126 { size = size * 2.0; power = power - 1; };
     while size >= 9007199254740992.0 { size = size / 2.0; power = power + 1; };
-    word(inout out, "", 0);
-    builder_append_owned(inout out, "/");
-    decimal(inout out, u64::trunc_from(size));
-    word(inout out, "", power);
+    word(inout out, inout page, "", 0);
+    put(inout out, inout page, "/");
+    decimal(inout out, inout page, u64::trunc_from(size));
+    word(inout out, inout page, "", power);
 }
 
 // The characters of a text in the program, as numbers.
-fn message(inout out: StringBuilder, src: text, words: Words, token: u32) !{alloc, panic} {
-    letters(inout out, src, words[usize(token)], true);
+fn message(inout out: StringBuilder, inout page: Page, src: text, words: Words, token: u32) !{alloc, panic} {
+    letters(inout out, inout page, src, words[usize(token)], true);
 }
 
 // Count them, and write them down if `shown`.
-fn letters(inout out: StringBuilder, src: text, token: Word, shown: bool) -> u32 !{alloc, panic} {
+fn letters(inout out: StringBuilder, inout page: Page, src: text, token: Word, shown: bool) -> u32 !{alloc, panic} {
     var cur = Cursor { pos: usize(token.from) + 1, offset: 0 };
     var count = 0_u32;
     while cur.pos + 1 < usize(token.to) {
@@ -660,7 +658,7 @@ fn letters(inout out: StringBuilder, src: text, token: Word, shown: bool) -> u32
             advance(c, inout cur);
             c
         };
-        if shown { word(inout out, "", u32(decoded)); };
+        if shown { word(inout out, inout page, "", u32(decoded)); };
         count = count + 1;
     };
     count

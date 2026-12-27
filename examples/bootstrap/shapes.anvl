@@ -1,9 +1,9 @@
 use copies::{basic_name, hidden_name, known_type, module_path, spelled};
-use digits::decimal;
+use digits::{Page, decimal, put, put_cut};
 use flow::TOKEN;
 use lexer::Kind;
 use parser::Syntax;
-use string_builder::{StringBuilder, builder_append_owned};
+use string_builder::StringBuilder;
 use tables::{Form, NONE, Pieces, State, Types, Words, arity, entry, made, member_name, replaced};
 
 // The types and functions of a program as the later parts know them: by their names. They also
@@ -23,15 +23,16 @@ pub fn has_shape(pieces: Pieces, words: Words, types: Types, ty: u32) -> bool !{
 // Write the line for one type. If it is not `shown`, only the types in it get into the table, so
 // that they have the same places there each time.
 pub fn shape(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, inout types: Types, inout s: State, ty: u32,
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, inout types: Types,
+    inout s: State, ty: u32,
     shown: bool
 ) !{alloc, panic} {
     let whole = types[usize(ty)];
     let item = pieces[usize(words[usize(whole.of)].node)];
     if shown {
-        builder_append_owned(inout out, "type ");
-        type_name(inout out, src, pieces, words, types, ty, false);
-        builder_append_owned(inout out, if item.kind == Syntax::StructDecl { " record" } else { " cases" });
+        put(inout out, inout page, "type ");
+        type_name(inout out, inout page, src, pieces, words, types, ty, false);
+        put(inout out, inout page, if item.kind == Syntax::StructDecl { " record" } else { " cases" });
     };
     var part = item.part;
     while part != NONE {
@@ -39,14 +40,14 @@ pub fn shape(
         if piece.kind == Syntax::FieldDecl || piece.kind == Syntax::VariantDecl {
             let held = held_by(pieces, words, inout types, inout s, usize(part), whole.parts);
             if shown {
-                builder_append_owned(inout out, " ");
-                if held == NONE { builder_append_owned(inout out, "-"); }
-                else { type_name(inout out, src, pieces, words, types, held, false); };
+                put(inout out, inout page, " ");
+                if held == NONE { put(inout out, inout page, "-"); }
+                else { type_name(inout out, inout page, src, pieces, words, types, held, false); };
             };
         };
         part = piece.after;
     };
-    if shown { builder_append_owned(inout out, "\n"); };
+    if shown { put(inout out, inout page, "\n"); };
 }
 
 // The type of a field, or of what a case holds. It is NONE if that is nothing.
@@ -84,99 +85,104 @@ fn field_list(
 
 // The name of a function, with the types that a generic one is called with.
 pub fn function_name(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, name: u32, given: u32
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, name: u32,
+    given: u32
 ) !{alloc, panic} {
-    item_name(inout out, src, words, name);
-    type_arguments(inout out, src, pieces, words, types, given, false);
+    item_name(inout out, inout page, src, words, name);
+    type_arguments(inout out, inout page, src, pieces, words, types, given, false);
 }
 
 pub fn kind_and_type(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, owned: bool, ty: u32
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, owned: bool,
+    ty: u32
 ) !{alloc, panic} {
-    builder_append_owned(inout out, if owned { "owned " } else { "copy " });
-    type_name(inout out, src, pieces, words, types, ty, false);
+    put(inout out, inout page, if owned { "owned " } else { "copy " });
+    type_name(inout out, inout page, src, pieces, words, types, ty, false);
 }
 
 // The name of a type or function with its module before it.
-pub fn item_name(inout out: StringBuilder, src: text, words: Words, name: u32) !{alloc, panic} {
-    builder_append_owned(inout out, module_path(src, words, name));
-    builder_append_owned(inout out, "::");
-    builder_append_owned(inout out, spelled(src, words, name));
+pub fn item_name(inout out: StringBuilder, inout page: Page, src: text, words: Words, name: u32) !{alloc, panic} {
+    put_cut(inout out, inout page, module_path(src, words, name));
+    put(inout out, inout page, "::");
+    put_cut(inout out, inout page, spelled(src, words, name));
 }
 
 pub fn type_name(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, ty: u32, marks: bool
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, ty: u32,
+    marks: bool
 ) !{alloc, panic} {
     if ty >= TOKEN {
-        builder_append_owned(inout out, if ty == TOKEN { "token" } else { "reason" });
+        put(inout out, inout page, if ty == TOKEN { "token" } else { "reason" });
         return;
     };
     let whole = types[usize(ty)];
     match whole.form {
-        Form::Basic => { builder_append_owned(inout out, basic_name(ty)); },
+        Form::Basic => { put(inout out, inout page, basic_name(ty)); },
         Form::Known => {
-            builder_append_owned(inout out, known_type(whole.of));
-            type_arguments(inout out, src, pieces, words, types, whole.parts, marks);
+            put(inout out, inout page, known_type(whole.of));
+            type_arguments(inout out, inout page, src, pieces, words, types, whole.parts, marks);
         },
         Form::Declared => {
-            if marks && whole.copied == 2 { builder_append_owned(inout out, "~"); };
-            item_name(inout out, src, words, whole.of);
-            type_arguments(inout out, src, pieces, words, types, whole.parts, marks);
+            if marks && whole.copied == 2 { put(inout out, inout page, "~"); };
+            item_name(inout out, inout page, src, words, whole.of);
+            type_arguments(inout out, inout page, src, pieces, words, types, whole.parts, marks);
         },
         Form::Tuple => {
-            builder_append_owned(inout out, "(");
-            type_list(inout out, src, pieces, words, types, whole.parts, marks);
-            builder_append_owned(inout out, ")");
+            put(inout out, inout page, "(");
+            type_list(inout out, inout page, src, pieces, words, types, whole.parts, marks);
+            put(inout out, inout page, ")");
         },
         Form::Array => {
-            builder_append_owned(inout out, "[");
-            type_name(inout out, src, pieces, words, types, whole.of, marks);
-            builder_append_owned(inout out, ";");
-            decimal(inout out, whole.size);
-            builder_append_owned(inout out, "]");
+            put(inout out, inout page, "[");
+            type_name(inout out, inout page, src, pieces, words, types, whole.of, marks);
+            put(inout out, inout page, ";");
+            decimal(inout out, inout page, whole.size);
+            put(inout out, inout page, "]");
         },
         Form::Function => {
             // `fn(T,&T,^T)->T` reads, changes and takes, and `!aip` are its effects.
-            builder_append_owned(inout out, "fn(");
+            put(inout out, inout page, "fn(");
             var part = whole.parts;
             while part != 0 {
                 let taken = types[usize(part)];
-                if part != whole.parts { builder_append_owned(inout out, ","); };
-                builder_append_owned(inout out, match taken.size { 0 => "", 1 => "&", _ => "^", });
-                type_name(inout out, src, pieces, words, types, taken.of, marks);
+                if part != whole.parts { put(inout out, inout page, ","); };
+                put(inout out, inout page, match taken.size { 0 => "", 1 => "&", _ => "^", });
+                type_name(inout out, inout page, src, pieces, words, types, taken.of, marks);
                 part = taken.parts;
             };
-            builder_append_owned(inout out, ")->");
-            type_name(inout out, src, pieces, words, types, whole.of, marks);
-            builder_append_owned(inout out, "!");
-            if whole.size & 1 != 0 { builder_append_owned(inout out, "a"); };
-            if whole.size & 2 != 0 { builder_append_owned(inout out, "i"); };
-            if whole.size & 4 != 0 { builder_append_owned(inout out, "p"); };
+            put(inout out, inout page, ")->");
+            type_name(inout out, inout page, src, pieces, words, types, whole.of, marks);
+            put(inout out, inout page, "!");
+            if whole.size & 1 != 0 { put(inout out, inout page, "a"); };
+            if whole.size & 2 != 0 { put(inout out, inout page, "i"); };
+            if whole.size & 4 != 0 { put(inout out, inout page, "p"); };
         },
         Form::Hidden => {
-            if marks && whole.size == 2 { builder_append_owned(inout out, "~"); };
-            builder_append_owned(inout out, hidden_name(src, whole.of, marks));
+            if marks && whole.size == 2 { put(inout out, inout page, "~"); };
+            put_cut(inout out, inout page, hidden_name(src, whole.of, marks));
         },
         _ => { panic("not yet: this type"); },
     };
 }
 
 pub fn type_arguments(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, list: u32, marks: bool
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, list: u32,
+    marks: bool
 ) !{alloc, panic} {
     if list == 0 { return; };
-    builder_append_owned(inout out, "<");
-    type_list(inout out, src, pieces, words, types, list, marks);
-    builder_append_owned(inout out, ">");
+    put(inout out, inout page, "<");
+    type_list(inout out, inout page, src, pieces, words, types, list, marks);
+    put(inout out, inout page, ">");
 }
 
 fn type_list(
-    inout out: StringBuilder, src: text, pieces: Pieces, words: Words, types: Types, list: u32, marks: bool
+    inout out: StringBuilder, inout page: Page, src: text, pieces: Pieces, words: Words, types: Types, list: u32,
+    marks: bool
 ) !{alloc, panic} {
     var part = list;
     while part != 0 {
-        if part != list { builder_append_owned(inout out, ","); };
-        type_name(inout out, src, pieces, words, types, types[usize(part)].of, marks);
+        if part != list { put(inout out, inout page, ","); };
+        type_name(inout out, inout page, src, pieces, words, types, types[usize(part)].of, marks);
         part = types[usize(part)].parts;
     };
 }

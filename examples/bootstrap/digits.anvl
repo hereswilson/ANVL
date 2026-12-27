@@ -1,30 +1,68 @@
 use string_builder::{StringBuilder, builder_append_owned};
 
-// Numbers in the texts that the parts of the compiler give to each other.
+// Write the steps, page by page, and the numbers in them.
 
-pub fn word(inout out: StringBuilder, take name: text, value: u32) !{alloc, panic} {
-    builder_append_owned(inout out, take name);
-    builder_append_owned(inout out, " ");
-    decimal(inout out, u64(value));
+// Which parts of the steps to show: those from `first` on, until there is enough. A part is a
+// line, or all lines before the first block of a function. `count` is how many there were. Of the
+// `pieces` that they needed, `before` were there when the last one began, and `most` is what one of
+// them needed at most.
+pub struct Page {
+    pub first: usize, pub count: usize, pub pieces: usize, pub before: usize, pub most: usize, pub full: bool,
+}
+
+// A program can ask for 65,536 pieces of memory. To join four texts with the rest takes five, and to
+// cut one out of the program takes one.
+const MANY: usize = 44000;
+
+pub fn page_of_steps(first: usize) -> Page !{} {
+    Page { first: first, count: 0, pieces: 0, before: 0, most: 0, full: false }
+}
+
+// Whether the next part belongs to this page. It can be as long as the longest one so far.
+pub fn is_next(inout page: Page) -> bool !{panic} {
+    let last = page.pieces - page.before;
+    if last > page.most { page.most = last; };
+    page.before = page.pieces;
+    if page.pieces != 0 && page.pieces + page.most >= MANY { page.full = true; };
+    if page.full { return false; };
+    page.count = page.count + 1;
+    page.count > page.first
+}
+
+pub fn put(inout out: StringBuilder, inout page: Page, take piece_: text) !{alloc, panic} {
+    page.pieces = page.pieces + 1;
+    builder_append_owned(inout out, take piece_);
+}
+
+// The same with a text that was cut out of the program.
+pub fn put_cut(inout out: StringBuilder, inout page: Page, take piece_: text) !{alloc, panic} {
+    page.pieces = page.pieces + 1;
+    put(inout out, inout page, take piece_);
+}
+
+pub fn word(inout out: StringBuilder, inout page: Page, take name: text, value: u32) !{alloc, panic} {
+    put(inout out, inout page, take name);
+    put(inout out, inout page, " ");
+    decimal(inout out, inout page, u64(value));
 }
 
 // Two digits at a time, because each new text counts against the limit of a program.
-pub fn long_decimal(inout out: StringBuilder, value: u128) !{alloc, panic} {
+pub fn long_decimal(inout out: StringBuilder, inout page: Page, value: u128) !{alloc, panic} {
     if value > u128(u64::MAX) {
-        long_decimal(inout out, value / 10);
-        decimal(inout out, u64(value % 10));
-    } else { decimal(inout out, u64(value)); };
+        long_decimal(inout out, inout page, value / 10);
+        decimal(inout out, inout page, u64(value % 10));
+    } else { decimal(inout out, inout page, u64(value)); };
 }
 
-pub fn decimal(inout out: StringBuilder, value: u64) !{alloc, panic} {
+pub fn decimal(inout out: StringBuilder, inout page: Page, value: u64) !{alloc, panic} {
     if value < 10 {
-        builder_append_owned(inout out, match value {
+        put(inout out, inout page, match value {
             0 => "0", 1 => "1", 2 => "2", 3 => "3", 4 => "4", 5 => "5", 6 => "6", 7 => "7", 8 => "8", _ => "9",
         });
         return;
     };
-    if value > 99 { decimal(inout out, value / 100); };
-    builder_append_owned(inout out, match value % 100 {
+    if value > 99 { decimal(inout out, inout page, value / 100); };
+    put(inout out, inout page, match value % 100 {
         0 => "00", 1 => "01", 2 => "02", 3 => "03", 4 => "04", 5 => "05", 6 => "06", 7 => "07", 8 => "08", 9 => "09",
         10 => "10", 11 => "11", 12 => "12", 13 => "13", 14 => "14", 15 => "15", 16 => "16", 17 => "17", 18 => "18", 19 => "19",
         20 => "20", 21 => "21", 22 => "22", 23 => "23", 24 => "24", 25 => "25", 26 => "26", 27 => "27", 28 => "28", 29 => "29",
