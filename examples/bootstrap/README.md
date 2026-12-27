@@ -81,9 +81,14 @@ when printing an ANVL text result. The Rust helper writes the raw result.
   another fault discards the tree. Recovery never admits a program for execution.
 
 The host validates UTF-8. The programs accept up to 65,536 input bytes. The tree
-holds up to 131,072 nodes, about one for each byte of ordinary code. Denser input
-stops with an error where the table is full. Recursive descent has a depth budget
-of 24. The parser reads its own 42 KB at the default limits of `anvl run`.
+holds up to 131,072 nodes, about one for each byte of ordinary code. Where denser
+input fills it, the result is `refused START END large`. A tree can be 256 nodes
+deep, as in the Rust compiler. Code that nests deeper gets the same `CLI0001`, at the
+innermost bracket. The parser reads its own 42 KB at the default limits of `anvl run`.
+
+The grammar has a node for every level of operators, even around a single operand.
+Parse shows them all. The programs below leave out those without an operator, so
+their trees are about four times smaller.
 
 The [self-parsing test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs)
 compiles the parser from its separate files, then parses each one, the string
@@ -132,8 +137,6 @@ with these limits:
 
 - Names that only look alike get no warning (N2006). That needs the Unicode
   confusables table.
-- The parser's depth budget applies, so a valid file with deeper nesting is
-  rejected.
 - The caller checks package names and module paths, and sets any limit on the
   size of the graph. A package name cannot contain spaces here.
 
@@ -276,9 +279,10 @@ Another test puts something else in the place of every expression and every list
 and takes away or adds a `take` everywhere. Both must again say the same.
 `bootstrap types FILE` prints Rust's types for a file.
 
-They still differ in two ways. Rust does not know the names in `let (a, b) = pair;`, while
-this program says that only `match` can take a value apart. And the parser here stops at 24
-levels.
+They still differ in one way. Rust does not know the names in `let (a, b) = pair;`, while
+this program says that only `match` can take a value apart. On December 27, 2026, 10,000 random
+programs, most of them wrong in several places, and 4,000 that are nearly right got the same
+answer from both.
 
 ## Check a whole program
 

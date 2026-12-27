@@ -29,6 +29,11 @@ pub fn begins(src: text, from: usize, word: text) -> bool !{panic} {
     true
 }
 
+// Whether a text about a file only says why the parser refuses it.
+pub fn is_refusal(said: text) -> bool !{panic} {
+    begins(said, 0, "error ") || begins(said, 0, "CLI0001 ") || begins(said, 0, "refused ") || begins(said, 0, "A7001 ")
+}
+
 pub fn number_at(src: text, from: usize) -> usize !{panic} {
     var i = from;
     var number = 0_usize;

@@ -11,7 +11,8 @@ use parser::Syntax;
 use patterns::{check_match, check_pattern};
 use tables::{
     BLANK, BOOL, CHAR, F32, F64, Form, I32, Mistake, NEVER, NONE, Pieces, RESULT, RESULT_NAME, State, TEXT, Type, Types, UNIT,
-    UNKNOWN, USIZE, Word, Words, answers, arity, count_parts, entry, find_member, find_part, is_integer, is_numeric, is_taken, last_part,
+    UNKNOWN, USIZE, Word, Words, answers, arity, count_parts, entry, find_member, find_part, is_integer, is_numeric, is_taken,
+    is_wrong_value, last_part,
     list_length, made, mentions, narrowed, refuse_large, report,
 };
 use written::read_type;
@@ -156,11 +157,7 @@ fn check_statement(
         Syntax::ExpressionStatement => {
             let value = usize(piece.part);
             let ty = check(inout pieces, inout words, inout types, inout s, value, NONE);
-            // Nothing receives this value, so a Result would lose its error.
-            let whole = types[usize(ty)];
-            if whole.form == Form::Known && whole.of == RESULT {
-                report(inout pieces, value, Mistake::Ignored, NONE, ty);
-            };
+            refuse_ignored(inout pieces, types, u32(value), ty);
             return ty == NEVER;
         },
         Syntax::ReturnStatement => {
@@ -185,6 +182,13 @@ fn check_statement(
         _ => { return true; },
     };
     false
+}
+
+// Nothing receives this value, so a Result would lose its error.
+fn refuse_ignored(inout pieces: Pieces, types: Types, value: u32, ty: u32) !{panic} {
+    let whole = types[usize(ty)];
+    if value == NONE || pieces[usize(value)].kind != Syntax::Expression { return; };
+    if whole.form == Form::Known && whole.of == RESULT { report(inout pieces, usize(value), Mistake::Ignored, NONE, ty); };
 }
 
 fn check_binding(inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize) !{panic} {
@@ -323,7 +327,9 @@ pub fn check_core(
         Syntax::Primary => {
             let panics = word.kind == Kind::KwPanic;
             let asked = if panics { TEXT } else { BOOL };
-            check(inout pieces, inout words, inout types, inout s, usize(piece.part), asked);
+            let value = usize(piece.part);
+            let given = check(inout pieces, inout words, inout types, inout s, value, asked);
+            if is_wrong_value(pieces, value, given) { return UNKNOWN; };
             fit(inout pieces, inout types, inout s, node, if panics { NEVER } else { UNIT }, wanted)
         },
         Syntax::IfExpression => check_if(inout pieces, inout words, inout types, inout s, node, wanted),
@@ -481,6 +487,7 @@ fn check_array(
         };
         if early != NONE {
             let ty = check(inout pieces, inout words, inout types, inout s, usize(early), NONE);
+            if is_wrong_value(pieces, usize(early), ty) { return UNKNOWN; };
             element = decides(ty);
         };
     };
@@ -489,6 +496,7 @@ fn check_array(
         let value = usize(part);
         let ty = if part == early { let known = pieces[value].ty; fit(inout pieces, inout types, inout s, value, known, element) }
             else { check(inout pieces, inout words, inout types, inout s, value, element) };
+        if is_wrong_value(pieces, value, ty) { return UNKNOWN; };
         element = if element == NONE || element == UNKNOWN { ty } else { narrowed(types, element, ty) };
         part = if repeats { NONE } else { pieces[value].after };
     };
@@ -514,7 +522,9 @@ fn check_if(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, wanted: u32
 ) -> u32 !{panic} {
     let condition = usize(pieces[node].part);
-    let known = check(inout pieces, inout words, inout types, inout s, condition, BOOL) != UNKNOWN;
+    let test = check(inout pieces, inout words, inout types, inout s, condition, BOOL);
+    if is_wrong_value(pieces, condition, test) { return UNKNOWN; };
+    let known = test != UNKNOWN;
     let one = usize(pieces[condition].after);
     let after = pieces[one].after;
     if after == NONE {
@@ -528,11 +538,13 @@ fn check_if(
     // `if c { 0 } else { n }` has the type of `n`, so look at that branch first.
     if wanted == NONE && is_plain(pieces, words, one) && !is_plain(pieces, words, other) {
         let ty = check_branch(inout pieces, inout words, inout types, inout s, other, NONE);
+        if is_wrong_value(pieces, other, ty) { return UNKNOWN; };
         let first = check_branch(inout pieces, inout words, inout types, inout s, one, decides(ty));
         if !known || first == UNKNOWN || ty == UNKNOWN { return UNKNOWN; };
         return join(inout pieces, node, first, ty);
     };
     let ty = check_branch(inout pieces, inout words, inout types, inout s, one, wanted);
+    if is_wrong_value(pieces, one, ty) { return UNKNOWN; };
     let asked = if wanted == NONE && !is_plain(pieces, words, one) && is_plain(pieces, words, other) {
         decides(ty)
     } else { narrowed(types, wanted, ty) };
@@ -557,28 +569,39 @@ fn check_loop(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, wanted: u32
 ) -> u32 !{panic} {
     let kind = pieces[node].kind;
-    let around = s;
-    s.wanted = if kind == Syntax::LoopExpression { wanted } else { NONE };
-    s.given = if kind == Syntax::LoopExpression { NONE } else { UNIT };
     var body = usize(pieces[node].part);
+    var unsure = false;
     if kind == Syntax::WhileExpression {
-        if check(inout pieces, inout words, inout types, inout s, body, BOOL) == UNKNOWN { s.given = UNKNOWN; };
+        let test = check(inout pieces, inout words, inout types, inout s, body, BOOL);
+        if is_wrong_value(pieces, body, test) { return UNKNOWN; };
+        unsure = test == UNKNOWN;
         body = usize(pieces[body].after);
     };
-    if kind == Syntax::ForExpression { body = check_range(inout pieces, inout words, inout types, inout s, body); };
-    let asked = if kind == Syntax::LoopExpression { NONE } else { UNIT };
-    check_block(inout pieces, inout words, inout types, inout s, body, asked);
-    let given = if s.given == NONE { NEVER } else { s.given };
+    if kind == Syntax::ForExpression {
+        let block = check_range(inout pieces, inout words, inout types, inout s, body);
+        if block == NONE { return UNKNOWN; };
+        body = usize(block);
+    };
+    let around = s;
+    let counts = kind == Syntax::LoopExpression;
+    s.wanted = if counts { wanted } else { NONE };
+    s.given = if counts { NONE } else { UNIT };
+    let ty = check_block(inout pieces, inout words, inout types, inout s, body, if counts { NONE } else { UNIT });
+    let given = if !counts { if unsure { UNKNOWN } else { UNIT } } else if s.given == NONE { NEVER } else { s.given };
     s.wanted = around.wanted;
     s.given = around.given;
+    if !counts && is_wrong_value(pieces, body, ty) { return UNKNOWN; };
+    let last = last_part(pieces, body);
+    if counts { refuse_ignored(inout pieces, types, last, ty); };
     if given == NEVER { pieces[node].ty = NEVER; };
     fit(inout pieces, inout types, inout s, node, given, wanted)
 }
 
-// The counter and both ends of a `for`, from its first part on. The result is its block.
+// The counter and both ends of a `for`, from its first part on. The result is its block, or NONE
+// if one of them is wrong.
 fn check_range(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, part: usize
-) -> usize !{panic} {
+) -> u32 !{panic} {
     let named = pieces[part].kind == Syntax::Identifier;
     let start = if named { usize(pieces[part].after) } else { part };
     let end = usize(pieces[start].after);
@@ -587,14 +610,18 @@ fn check_range(
     let one = if turned { end } else { start };
     let other = if turned { start } else { end };
     let ty = check(inout pieces, inout words, inout types, inout s, one, NONE);
-    // The other end has the same type, so with a wrong one it says nothing new.
-    if ty == UNKNOWN || is_integer(ty) { check(inout pieces, inout words, inout types, inout s, other, ty); }
-    else { report(inout pieces, one, Mistake::Mismatch, NONE, ty); };
+    if is_wrong_value(pieces, one, ty) { return NONE; };
+    if ty != UNKNOWN && !is_integer(ty) { report(inout pieces, one, Mistake::Mismatch, NONE, ty); return NONE; };
+    let second = check(inout pieces, inout words, inout types, inout s, other, ty);
+    if is_wrong_value(pieces, other, second) { return NONE; };
     if named {
         words[usize(pieces[part].first)].ty = ty;
-        if is_taken(pieces, words, pieces[part].first) { report(inout pieces, part, Mistake::NameTaken, NONE, NONE); };
+        if is_taken(pieces, words, pieces[part].first) {
+            report(inout pieces, part, Mistake::NameTaken, NONE, NONE);
+            return NONE;
+        };
     };
-    usize(pieces[end].after)
+    pieces[end].after
 }
 
 // Whether an operator can work with this type. Whether it can be compared is up to what
@@ -630,10 +657,13 @@ fn check_binary(
         while early != NONE && is_plain(pieces, words, usize(early)) { early = pieces[usize(early)].after; };
         if early != NONE && needs_context(pieces, words, types, usize(early)) { early = NONE; };
         if early != NONE {
-            asked = decides(check(inout pieces, inout words, inout types, inout s, usize(early), NONE));
+            let decided = check(inout pieces, inout words, inout types, inout s, usize(early), NONE);
+            if is_wrong_value(pieces, usize(early), decided) { return UNKNOWN; };
+            asked = decides(decided);
         };
     };
     var ty = check(inout pieces, inout words, inout types, inout s, first, asked);
+    if is_wrong_value(pieces, first, ty) { return UNKNOWN; };
     var sound = ty != UNKNOWN;
     var before = first;
     while pieces[before].after != NONE {
@@ -643,6 +673,7 @@ fn check_binary(
         let known = pieces[right].ty;
         let other = if u32(right) == early { fit(inout pieces, inout types, inout s, right, known, need) }
             else { check(inout pieces, inout words, inout types, inout s, right, need) };
+        if is_wrong_value(pieces, right, other) { return UNKNOWN; };
         let compared = level != Syntax::Equality || allows(pieces, words, inout types, inout s, ty, Use::Compare);
         let fits = (ty == UNKNOWN || takes(sign, ty)) && (!shifts || other == UNKNOWN || is_integer(other)) && compared;
         if !fits && other != UNKNOWN { report(inout pieces, node, Mistake::NoOperator, NONE, ty); };

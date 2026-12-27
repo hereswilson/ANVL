@@ -827,8 +827,7 @@ fn normalized_values_preserve_byte_offsets_and_skip_invalid_tokens() {
 }
 
 #[test]
-fn bootstrap_array_type_depth_stops_at_the_first_over_budget_token() {
-    // Depth zero is the outer type. The scalar at depth 23 still fits.
+fn a_tree_is_at_most_256_nodes_deep() {
     let alias = |n| format!("type X={}u8{};", "[".repeat(n), ";1]".repeat(n));
     let tree = |n| {
         format!(
@@ -836,16 +835,19 @@ fn bootstrap_array_type_depth_stops_at_the_first_over_budget_token() {
             "integer_literal\narray_type\nprimary_type\ntype\n".repeat(n)
         )
     };
-    let (fits, exceeds) = (alias(23), alias(24));
-    // Both are grammatical under the Rust parser's separate limits.
-    assert_eq!(&exceeds[31..33], "u8");
+    // The file, the item and the alias are three nodes, `u8` is four, and each bracket adds three:
+    // 3 + 4 + 3 * 83 = 256.
+    let (fits, exceeds) = (alias(83), alias(84));
+    // The innermost bracket is the one before `u8`.
+    assert_eq!(&exceeds[90..93], "[u8");
     for mode in ["parse", "recover"] {
         let parser = compile(&bootstrap::program(mode));
-        assert_eq!(bootstrap::reference(mode, &fits).unwrap(), tree(23));
-        assert_eq!(bootstrap::reference(mode, &exceeds).unwrap(), tree(24));
-        assert_eq!(run(&parser, &fits, 65536), tree(23));
-        assert_eq!(run(&parser, &exceeds, 65536), "error 33");
-        assert_eq!(run(&parser, &fits, 65536), tree(23));
+        assert_eq!(bootstrap::reference(mode, &fits).unwrap(), tree(83));
+        assert_eq!(run(&parser, &fits, 65536), tree(83));
+        assert_eq!(run(&parser, &exceeds, 65536), "CLI0001 90 91");
+        // 256 types can be open at once. The next one does not fit there.
+        assert_eq!(run(&parser, &alias(256), 65536), "error 265");
+        assert_eq!(run(&parser, &alias(255), 65536), "CLI0001 261 262");
     }
 }
 
@@ -988,7 +990,7 @@ fn parser_matches_completed_nodes_and_rejects_bad_input() {
         assert!(parse(src).starts_with("error "), "accepted {src}");
     }
     let nested = format!("fn f() {{ {}x{} }}", "(".repeat(40), ")".repeat(40));
-    assert!(parse(&nested).starts_with("error "));
+    assert_eq!(parse(&nested), "CLI0001 48 49");
 }
 
 #[test]
@@ -1002,15 +1004,58 @@ fn the_tables_hold_the_largest_input_and_say_where_a_tree_gets_too_large() {
     let comment = format!("//{}", "x".repeat(65_534));
     assert_eq!(parse(&comment), "source_file");
     assert_eq!(parse(&format!("{comment}x")), "error 65537");
-    // 19 nodes for two bytes. The error stands where the table is full.
+    // Each `a;` has 19 nodes, and `f` is the first one: 6,898 of them fit into 131,072, and
+    // most of the next one. Its `;` begins behind the 7 + 2 * 6,898 + 1 bytes before it.
     let names = format!("fn f(){{{}}}", "a;".repeat(32_000));
-    let error = parse(&names);
-    let end = error
-        .strip_prefix("error ")
-        .unwrap()
-        .parse::<usize>()
-        .unwrap();
-    assert!((13_000..15_000).contains(&end), "{error}");
+    assert_eq!(parse(&names), "refused 13804 13805 large");
+}
+
+/// The compiler does not need a node for every level of operators.
+#[test]
+fn an_operand_without_an_operator_is_one_node() {
+    let source = bootstrap::program("parse");
+    let start = source.rfind("fn main(").unwrap();
+    let compiled = compile(&format!(
+        "{}fn main(src: text) -> text !{{alloc, panic}} {{
+            let tokens = scan(src);
+            var tree = empty_tree();
+            var p = parser(tokens, false, false);
+            parse_file(tokens, inout p, inout tree);
+            if p.kind == Kind::Error {{ return refusal(tokens, p); }};
+            var out = builder_new();
+            for i in 0..p.nodes {{
+                builder_append_owned(inout out, builder_decimal(u64(tree[i].depth)));
+                builder_append_owned(inout out, \" \");
+                builder_append_owned(inout out, syntax_line(tree[i].kind));
+            }};
+            builder_finish(take out)
+        }}",
+        &source[..start]
+    ));
+    let parse = |src: &str| run_with_limits(&compiled, src, 65536, whole_source_limits());
+    // The depth still counts the others: `a` is in a primary and a postfix, the sign is in a
+    // product, and there are 13 around `1`.
+    assert_eq!(
+        parse("fn f() { -a + (1); }"),
+        "1 identifier
+1 identifier
+2 path
+5 path_primary
+7 unary
+1 integer_literal
+15 literal
+16 expression
+21 tuple_or_group
+30 additive
+31 expression
+32 expression_statement
+33 statement
+34 block
+35 function_decl
+36 item
+37 source_file
+"
+    );
 }
 
 /// The front end works in its two tables, so only printing needs memory.

@@ -214,7 +214,7 @@ fn facts_match_hand_worked_ranges() {
         ("enum E { A,", "error 11"),
         ("fn f<T", "error 6"),
         ("const K: u8 = 1_u8", "error 18"),
-        ("fn f() -> u8 { ?todo }", "error 16"),
+        ("fn f() -> u8 { ?todo }", "A7001 14 16"),
         ("enum E { A }", "error 12"),
     ] {
         assert_eq!(resolver.declare(source), facts, "{source}");

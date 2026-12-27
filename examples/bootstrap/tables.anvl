@@ -76,7 +76,7 @@ const MOST_DEPTH: u32 = 128;
 // with the same spelling. The first token of that spelling starts this list in `members`
 // and knows the `item` with that name. A number has its suffix as its type, and its value
 // in `value`, `seen` and `asked`, from the lowest bits on. So has a constant, or it has a
-// `fraction`.
+// `fraction`. For a field or case, `value` counts those before it.
 pub struct Word {
     pub kind: Kind, pub from: u32, pub to: u32, pub start: u32, pub end: u32,
     pub spelling: u32, pub known: u32, pub meaning: Meaning,
@@ -112,10 +112,11 @@ pub enum Mistake {
 // give and has given so far. The file that is checked now is the piece `file` and has the
 // tokens from `first` up to `own`. `item` is the piece with the name of the item that is
 // looked at. `large` says that the last type was too large to go on with, and `blanks` that
-// the type which is read now can have `_` in it.
+// the type which is read now can have `_` in it. If the program was checked before, it is `sure`.
+// Then only the types matter.
 pub struct State {
     pub types: u32, pub result: u32, pub wanted: u32, pub given: u32, pub file: u32, pub first: u32, pub item: u32,
-    pub own: u32, pub large: bool, pub blanks: bool,
+    pub own: u32, pub large: bool, pub blanks: bool, pub sure: bool,
 }
 
 pub fn basic_types() -> Types !{panic} {
@@ -198,6 +199,16 @@ pub fn has_wrong_part(pieces: Pieces, node: usize) -> bool !{panic} {
         let wrong = here.mistake != Mistake::Nothing && here.mistake != Mistake::MoreEffects;
         if counts && (wrong || has_wrong_part(pieces, usize(part))) { return true; };
         part = here.after;
+    };
+    false
+}
+
+// Whether a value has no type because something in it is wrong. Then nothing is said about what
+// depends on it, as in the Rust compiler.
+pub fn is_wrong_value(pieces: Pieces, node: usize, ty: u32) -> bool !{panic} {
+    if ty != UNKNOWN { return false; };
+    for i in node + 1 - usize(pieces[node].size)..node + 1 {
+        if pieces[i].mistake != Mistake::Nothing && pieces[i].mistake != Mistake::MoreEffects { return true; };
     };
     false
 }
@@ -437,10 +448,12 @@ pub fn is_taken(pieces: Pieces, words: Words, name: u32) -> bool !{panic} {
     }
 }
 
-// Fields and cases belong to their type, and the public names of a file to the file.
-pub fn enter_member(inout words: Words, name: u32, owner: u32) !{panic} {
+// Fields and cases belong to their type, and the public names of a file to the file. The `place`
+// counts those before this one.
+pub fn enter_member(inout words: Words, name: u32, owner: u32, place: u32) !{panic} {
     let spelling = usize(words[usize(name)].spelling);
     words[usize(name)].owner = owner;
+    words[usize(name)].value = u64(place);
     words[usize(name)].next = words[spelling].members;
     words[spelling].members = name;
 }

@@ -1,7 +1,7 @@
 use declare::facts_of;
 use join::answer;
 use lexer::{Cursor, Kind, at, is_trivia, read_item};
-use lines::{begins, line_end, number_at, piece, word_end};
+use lines::{begins, is_refusal, line_end, number_at, piece, word_end};
 use map::{Map, map_get, map_new, map_put, map_text_order};
 use resolve::resolved;
 use string_builder::{
@@ -14,6 +14,7 @@ use types::mistakes_of;
 // the first line is what the Rust compiler shows:
 //
 //   error MODULE END              a file that does not parse
+//   refused MODULE START END large      one with too much in it for the tables here
 //   CODE MODULE START END [WANTED] [FOUND]
 //   missing main
 //
@@ -99,8 +100,11 @@ pub fn check_program(src: text) -> text !{alloc, panic} {
     for i in 0..program.count {
         let path = path_of(src, parts[i]);
         let said = facts_of(piece(src, parts[i].text, parts[i].stop));
-        if begins(said, 0, "error ") {
-            return text::concat(text::concat("error ", path), text::concat(piece(said, 5, text::byte_len(said)), "\n"));
+        if is_refusal(said) {
+            let first = word_end(said, 0) + 1;
+            return text::concat(
+                text::concat(piece(said, 0, first), path), text::concat(" ", text::concat(piece(said, first, text::byte_len(said)), "\n"))
+            );
         };
         let named = text::concat(text::concat("file app ", path), text::concat("\n", said));
         if i < files { builder_append_owned(inout facts, take named); }
@@ -111,7 +115,9 @@ pub fn check_program(src: text) -> text !{alloc, panic} {
     var out = builder_new();
     let named = known == "" || begins(known, 0, "name ");
     if named {
-        let said = mistakes_of(program.all, files);
+        var said = mistakes_of(program.all, files);
+        // Each file has room in the tables. All that one needs of the others can still be too much.
+        if is_refusal(said) { said = text::concat("step 1 0 0\n", text::concat(said, "\n")); };
         let first = line_end(said, 0) + 1;
         builder_append_owned(inout out, piece(said, 0, first));
         with_modules(inout out, src, parts, program.count, piece(said, first, text::scalar_count(said)));

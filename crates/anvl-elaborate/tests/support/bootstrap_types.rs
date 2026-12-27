@@ -1457,7 +1457,9 @@ fn is_later(code: &str) -> bool {
 fn differs(files: &[(&str, &str)], output: &str) -> Option<String> {
     let source = files[0].1;
     let Some(theirs) = checker::types(files) else {
-        return (!output.starts_with("error ")).then(|| "only Rust refuses the syntax".into());
+        // A typed hole parses, but a build refuses it.
+        let refused = output.starts_with("error ") || output.starts_with("A7001 ");
+        return (!refused).then(|| "only Rust refuses the syntax".into());
     };
     if output.starts_with("error ") {
         return Some("only ANVL refuses the syntax".into());
@@ -1897,18 +1899,22 @@ fn every_example_has_the_types_of_the_checker() {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples"),
         &mut files,
     );
-    // The programs with imports have their own tests.
-    files.retain(|(_, source)| !source.lines().any(|line| line.starts_with("use ")));
+    // The programs with imports have their own tests. To list every type of the kernel takes more
+    // memory than a run can ask for, so the test about deep code checks it.
+    files.retain(|(path, source)| {
+        !source.lines().any(|line| line.starts_with("use "))
+            && !path.ends_with("log-analysis/kernel.anvl")
+    });
     files.sort();
     let sources: Vec<_> = files.iter().map(|(_, source)| source.clone()).collect();
     assert!(sources.len() > 600, "{}", sources.len());
     let answers = compiled_answers(&sources);
     let compared: Vec<_> = std::iter::zip(&files, &answers).collect();
     let compared = each(&compared, |((path, source), answer)| {
-        // The Rust checker does not know the names in the pattern of a `let` (item 18). The
-        // ANVL parser stops at 24 levels.
+        // The Rust checker does not know the names in the pattern of a `let` (item 18). On its
+        // own, it also takes a deeper tree than the compiler.
         let known = path.ends_with("app_feedback/reports/let_tuple.anvl")
-            || path.ends_with("log-analysis/kernel.anvl");
+            || path.ends_with("app_feedback/reports/deep_value.anvl");
         let wrong = differs(&[("main", source)], answer).filter(|_| !known);
         wrong.map(|wrong| format!("{path}: {wrong}"))
     });

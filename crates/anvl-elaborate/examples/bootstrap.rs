@@ -157,6 +157,7 @@ impl Program {
                     "compared" => "a text or a fraction in a pattern",
                     "lent" => "passing a part of a variable as `inout`",
                     "memory" => "a function that says when the memory runs out",
+                    "large" => "so much in one file",
                     _ => "a main function with type parameters",
                 };
                 eprintln!("{place}: not possible yet: {what}");

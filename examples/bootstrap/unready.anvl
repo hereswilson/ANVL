@@ -6,7 +6,7 @@ use wholes::case_number;
 use names::Meaning;
 use numbers::inside;
 use parser::Syntax;
-use tables::{F32, F64, Form, NONE, Pieces, State, TEXT, Types, UNKNOWN, Words, last_part};
+use tables::{F32, F64, Form, NEVER, NONE, Pieces, State, TEXT, Types, UNKNOWN, Words, last_part};
 
 // What a right program can have that the steps after the checker cannot build yet. The Rust
 // compiler refuses the same.
@@ -76,8 +76,28 @@ pub fn unready(
         if why != Unready::Nothing && (found.node == NONE || before(pieces, place, usize(found.node))) {
             found = Found { node: u32(place), why: why };
         };
+        if piece.kind == Syntax::Block { i = reached_until(pieces, i); };
     };
     found
+}
+
+// Nothing gets behind a statement of a block that never finishes. The result is the place behind
+// it, or behind the last part.
+fn reached_until(pieces: Pieces, block: usize) -> usize !{panic} {
+    var part = pieces[block].part;
+    while part != NONE {
+        let piece = pieces[usize(part)];
+        if piece.kind == Syntax::Statement {
+            let inner = pieces[usize(piece.part)];
+            let ends = match inner.kind {
+                Syntax::ReturnStatement => true, Syntax::BreakStatement => true, Syntax::ContinueStatement => true,
+                Syntax::ExpressionStatement => pieces[usize(inner.part)].ty == NEVER, _ => false,
+            };
+            if ends { return usize(part) + 1; };
+        };
+        part = piece.after;
+    };
+    block
 }
 
 fn before(pieces: Pieces, one: usize, other: usize) -> bool !{panic} {

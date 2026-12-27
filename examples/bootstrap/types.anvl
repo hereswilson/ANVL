@@ -9,7 +9,7 @@ use lexer::Kind;
 use names::{BUILT_IN, Meaning, resolve_names};
 use nfc::nfc;
 use ownership::check_ownership;
-use parser::{Syntax, empty_tree, error_end, parse_file, parser, scan};
+use parser::{Syntax, empty_tree, parse_file, parser, refusal, scan};
 use string_builder::{
     StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new,
 };
@@ -29,7 +29,7 @@ use written::{enter_item, read_item, read_type};
 //
 // What an import brings in is not known here. An expression that depends on it has no
 // line, and neither has one that this program does not understand yet. If the parser
-// refuses the file, the result is only "error END".
+// refuses the file, the result only says why.
 fn main(src: text) -> text !{alloc, panic} { types_of(src) }
 
 pub fn types_of(src: text) -> text !{alloc, panic} {
@@ -53,7 +53,7 @@ fn check_words(src: text, inout words: Words, files: usize) -> text !{alloc, pan
     var pieces = empty_pieces();
     let count = match read_file(src, inout words, inout pieces) {
         Result::Ok(nodes) => nodes,
-        Result::Err(end) => { return text::concat("error ", builder_decimal(end)); },
+        Result::Err(why) => { return take why; },
     };
     var types = basic_types();
     let own = end_of_files(pieces, count, if files == 0 { 1 } else { files });
@@ -87,7 +87,8 @@ fn check_words(src: text, inout words: Words, files: usize) -> text !{alloc, pan
 
 pub fn new_state() -> State !{} {
     State {
-        types: 21, result: NONE, wanted: NONE, given: NONE, file: NONE, first: 0, item: 0, own: 0, large: false, blanks: false
+        types: 21, result: NONE, wanted: NONE, given: NONE, file: NONE, first: 0, item: 0, own: 0, large: false,
+        blanks: false, sure: false
     }
 }
 
@@ -131,9 +132,9 @@ pub fn end_of_files(pieces: Pieces, count: usize, files: usize) -> usize !{panic
     rest
 }
 
-// Read the files into the two tables. Gives the number of pieces, or where the parser had
-// to stop. The tables of the parser are only needed until then.
-pub fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, u64> !{alloc, panic} {
+// Read the files into the two tables. Gives the number of pieces, or why the parser had to
+// stop. The tables of the parser are only needed until then.
+pub fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, text> !{alloc, panic} {
     let tokens = scan(src);
     var tree = empty_tree();
     var p = parser(tokens, false, false);
@@ -142,7 +143,7 @@ pub fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<
         parse_file(tokens, inout p, inout tree);
         if p.kind != Kind::KwModule { break; };
     };
-    if p.kind == Kind::Error { return Result::Err(u64(error_end(tokens, p))); };
+    if p.kind == Kind::Error { return Result::Err(refusal(tokens, p)); };
     let names = resolve_names(src, tokens, tree, p.nodes);
     enter_words(src, tokens, names, inout words);
     enter_pieces(tree, p.nodes, inout pieces);
@@ -185,7 +186,7 @@ pub fn check_files(
         };
         if step == 2 {
             // Without these types, the rest could go on forever.
-            if is_wrong(pieces, 0, own, true) || has_circle(src, pieces, words, types, count) { return 4; };
+            if is_wrong(pieces, 0, own, true) || (!s.sure && has_circle(src, pieces, words, types, count)) { return 4; };
         };
     };
     only_large(inout pieces, own);
@@ -315,13 +316,13 @@ fn check_items(
             s.item = pieces[node].part;
             if round == 0 { enter_item(pieces, inout words, inout types, inout s, node); };
             if round == 1 { read_item(inout pieces, inout words, inout types, inout s, node); };
-            if round == 2 && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
+            if round == 2 && !s.sure && (kind == Syntax::StructDecl || kind == Syntax::EnumDecl) {
                 check_storage(inout pieces, inout words, types, node);
             };
             if round == 4 && kind == Syntax::FunctionDecl {
                 check_function(inout pieces, inout words, inout types, inout s, node);
                 let first = node + 1 - usize(pieces[node].size);
-                if !is_wrong(pieces, first, node, false) {
+                if !s.sure && !is_wrong(pieces, first, node, false) {
                     check_ownership(inout pieces, inout words, inout types, inout s, node);
                 };
             };

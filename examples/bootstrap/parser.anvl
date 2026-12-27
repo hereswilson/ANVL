@@ -16,8 +16,9 @@ pub struct Token { pub kind: Kind, pub start: u32, pub end: u32, pub from: u32, 
 
 // A node covers the tokens from `first` up to `end`, but not `end` itself. `size`
 // counts the node and all its parts. So the last part is the node before it, and
-// the part before that ends where the last one begins.
-pub struct Node { pub kind: Syntax, pub first: u32, pub end: u32, pub size: u32, }
+// the part before that ends where the last one begins. `depth` is one more than that of
+// its deepest part.
+pub struct Node { pub kind: Syntax, pub depth: u16, pub first: u32, pub end: u32, pub size: u32, }
 
 // One entry for each byte of the largest input, and one for EOF.
 pub type Tokens = [Token; 65537];
@@ -105,12 +106,20 @@ fn syntax_line(kind: Syntax) -> text {
 }
 
 // `insertion` is where a missing token was put in. Both that can be follow a
-// keyword, so zero means none. `holes` accepts typed holes such as ?todo, which a
-// build refuses.
+// keyword, so zero means none.
+//
+// The grammar has a node for every level of operators, even around a single operand. A tree
+// for tools is `whole`: it has all of these, and also typed holes such as ?todo. In another
+// tree, they are one node with what is in them. A build refuses a hole, but only if nothing
+// else is wrong. So `hole` keeps the first one, and zero means none.
+//
+// If `kind` is an error, `why` says what kind of error that is.
 pub struct Parser {
     pub at: usize, pub kind: Kind, pub nodes: usize, pub several: bool,
-    recoverable: bool, holes: bool, insertion: u32,
+    recoverable: bool, whole: bool, hole: usize, why: Why, insertion: u32,
 }
+
+enum Why { Wrong, Deep, Large, Hole, }
 
 pub fn recover(src: text) -> text !{alloc, panic} { print_tree(src, true, false) }
 
@@ -125,7 +134,7 @@ fn print_tree(src: text, recoverable: bool, places: bool) -> text !{alloc, panic
     var tree = empty_tree();
     var p = parser(tokens, recoverable, true);
     parse_file(tokens, inout p, inout tree);
-    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
+    if p.kind == Kind::Error { return refusal(tokens, p); };
     let last = p.nodes - 1;
     // Only the last line has no line break.
     let file = if places { text::concat(place(tokens, tree[last]), "source_file") } else { "source_file" };
@@ -161,18 +170,53 @@ fn place(tokens: Tokens, node: Node) -> text !{alloc, panic} {
 }
 
 // Where the token before the node ended.
-pub fn node_start(tokens: Tokens, node: Node) -> u32 !{panic} {
-    if node.first == 0 { 0 } else { tokens[usize(node.first) - 1].end }
-}
+pub fn node_start(tokens: Tokens, node: Node) -> u32 !{panic} { end_before(tokens, usize(node.first)) }
+
+fn end_before(tokens: Tokens, token: usize) -> u32 !{panic} { if token == 0 { 0 } else { tokens[token - 1].end } }
 
 pub fn node_end(tokens: Tokens, node: Node) -> u32 !{panic} {
     if node.end == 0 { 0 } else { tokens[usize(node.end) - 1].end }
 }
 
-// Where the token that does not fit ends.
-pub fn error_end(tokens: Tokens, p: Parser) -> u32 !{panic} {
+// Why there is no tree, with the bytes that a diagnostic about it covers:
+//
+//   error END                    where the token that does not fit ends
+//   CLI0001 START END            the code nests too deeply, and this bracket is the innermost one
+//   refused START END large      from here on, there is no more room in the tree
+//   A7001 START END              this is still a typed hole
+pub fn refusal(tokens: Tokens, p: Parser) -> text !{alloc, panic} {
     let half = if tokens[p.at].kind == Kind::ShiftRight { 1_u32 } else { 0 };
-    tokens[p.at].end + half
+    let end = tokens[p.at].end + half;
+    match p.why {
+        Why::Wrong => text::concat("error ", builder_decimal(u64(end))),
+        Why::Deep => {
+            let bracket = innermost_bracket(tokens);
+            diagnostic_text("CLI0001", usize(end_before(tokens, bracket)), usize(tokens[bracket].end))
+        },
+        Why::Large => text::concat(diagnostic_text("refused", usize(end_before(tokens, p.at)), usize(end)), " large"),
+        Why::Hole => diagnostic_text("A7001", usize(end_before(tokens, p.hole)), usize(tokens[p.hole].end)),
+    }
+}
+
+// The first one inside the most others.
+fn innermost_bracket(tokens: Tokens) -> usize !{panic} {
+    var i = 0_usize;
+    var found = 0_usize;
+    var open = 0_usize;
+    var most = 0_usize;
+    while tokens[i].kind != Kind::Eof && tokens[i].kind != Kind::Error {
+        match tokens[i].kind {
+            Kind::LeftParen => { open = open + 1; }, Kind::LeftBracket => { open = open + 1; },
+            Kind::LeftBrace => { open = open + 1; },
+            Kind::RightParen => { if open > 0 { open = open - 1; }; },
+            Kind::RightBracket => { if open > 0 { open = open - 1; }; },
+            Kind::RightBrace => { if open > 0 { open = open - 1; }; },
+            _ => {},
+        };
+        if open > most { most = open; found = i; };
+        i = i + 1;
+    };
+    found
 }
 
 // Fill the table up to EOF. A token that cannot be read ends it, also in a comment.
@@ -216,17 +260,23 @@ pub fn scan(src: text) -> Tokens !{alloc, panic} {
 }
 
 pub fn empty_tree() -> Tree !{} {
-    [Node { kind: Syntax::SourceFile, first: 0, end: 0, size: 0 }; 131072]
+    [Node { kind: Syntax::SourceFile, depth: 0, first: 0, end: 0, size: 0 }; 131072]
 }
 
 // Start at the first token.
-pub fn parser(tokens: Tokens, recoverable: bool, holes: bool) -> Parser !{} {
+pub fn parser(tokens: Tokens, recoverable: bool, whole: bool) -> Parser !{} {
     Parser {
-        at: 0, kind: tokens[0].kind, nodes: 0, several: false, recoverable: recoverable, holes: holes, insertion: 0
+        at: 0, kind: tokens[0].kind, nodes: 0, several: false, recoverable: recoverable, whole: whole, hole: 0,
+        why: Why::Wrong, insertion: 0
     }
 }
 
 fn reject(inout p: Parser) { p.kind = Kind::Error; }
+
+fn give_up(inout p: Parser, why: Why) {
+    p.kind = Kind::Error;
+    p.why = why;
+}
 
 fn bump(tokens: Tokens, inout p: Parser) !{panic} {
     p.at = p.at + 1;
@@ -248,12 +298,40 @@ struct Mark { token: usize, node: usize, }
 
 fn mark(p: Parser) -> Mark { Mark { token: p.at, node: p.nodes } }
 
+// How deep a tree can be, as in the Rust compiler. Its parser also opens no more levels at
+// once than that.
+const DEEPEST: u16 = 256;
+
 // Complete a node. Everything since `from` is part of it.
 fn close(inout tree: Tree, inout p: Parser, from: Mark, kind: Syntax) !{panic} {
-    if p.nodes == 131072 { reject(inout p); return; };
+    if p.kind == Kind::Error { return; };
+    var depth = 0_u16;
+    var rest = p.nodes;
+    while rest > from.node {
+        let part = tree[rest - 1];
+        if part.depth > depth { depth = part.depth; };
+        rest = rest - usize(part.size);
+    };
+    if depth == DEEPEST { give_up(inout p, Why::Deep); return; };
+    if p.nodes == 131072 { give_up(inout p, Why::Large); return; };
     let size = p.nodes - from.node + 1;
-    tree[p.nodes] = Node { kind: kind, first: u32(from.token), end: u32(p.at), size: u32(size) };
+    tree[p.nodes] = Node { kind: kind, depth: depth + 1, first: u32(from.token), end: u32(p.at), size: u32(size) };
     p.nodes = p.nodes + 1;
+}
+
+// Complete `levels` nodes around a single operand, unless the tree is a whole one. The result is
+// false if there is more than that since `from`.
+fn surround(inout tree: Tree, inout p: Parser, from: Mark, levels: u16) -> bool !{panic} {
+    if p.whole || p.nodes == from.node { return false; };
+    let last = p.nodes - 1;
+    let part = tree[last];
+    if usize(part.first) != from.token || usize(part.end) != p.at || usize(part.size) != p.nodes - from.node { return false; };
+    if part.depth + levels > DEEPEST { give_up(inout p, Why::Deep); } else { tree[last].depth = part.depth + levels; };
+    true
+}
+
+fn close_level(inout tree: Tree, inout p: Parser, from: Mark, kind: Syntax) !{panic} {
+    if !surround(inout tree, inout p, from, 1) { close(inout tree, inout p, from, kind); };
 }
 
 pub fn parse_file(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
@@ -279,6 +357,7 @@ pub fn parse_file(tokens: Tokens, inout p: Parser, inout tree: Tree) !{panic} {
         };
     };
     if p.kind == Kind::Error { return; };
+    if p.hole != 0 && !p.whole { give_up(inout p, Why::Hole); return; };
     // EOF and what stands before it belong to the file.
     if p.kind == Kind::Eof { p.at = p.at + 1; };
     close(inout tree, inout p, from, Syntax::SourceFile);
@@ -386,10 +465,10 @@ fn parse_parameters(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: us
     };
 }
 
-// Refuse a nesting that is deeper than the budget. Parameters, statements, elements
-// and operators in a row share one level.
+// Refuse a nesting that is deeper than the budget. `depth` counts the types, patterns, blocks and
+// expressions that are open, and each `if` behind an `else`.
 fn too_deep(inout p: Parser, depth: usize) -> bool {
-    if depth >= 24 { reject(inout p); };
+    if depth >= usize(DEEPEST) { reject(inout p); };
     p.kind == Kind::Error
 }
 
@@ -718,7 +797,8 @@ fn parse_primary(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize
         close(inout tree, inout p, from, kind);
     } else if p.kind == Kind::LeftBrace {
         parse_block(tokens, inout p, inout tree, depth);
-    } else if p.holes && consume(tokens, inout p, Kind::Question) {
+    } else if consume(tokens, inout p, Kind::Question) {
+        if p.hole == 0 { p.hole = from.token; };
         if p.kind == Kind::Identifier { parse_name(tokens, inout p, inout tree); };
         close(inout tree, inout p, from, Syntax::TypedHole);
     } else if p.kind == Kind::KwAssert || p.kind == Kind::KwPanic {
@@ -727,7 +807,7 @@ fn parse_primary(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize
         parse_expression(tokens, inout p, inout tree, depth, true);
         expect(tokens, inout p, Kind::RightParen);
     } else { reject(inout p); };
-    close(inout tree, inout p, from, Syntax::Primary);
+    close_level(inout tree, inout p, from, Syntax::Primary);
 }
 
 fn parse_record(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
@@ -768,8 +848,8 @@ fn parse_operand(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize
             close(inout tree, inout p, suffix, Syntax::TrySuffix);
         } else { break; };
     };
-    close(inout tree, inout p, start, Syntax::Postfix);
-    close(inout tree, inout p, from, Syntax::Unary);
+    close_level(inout tree, inout p, start, Syntax::Postfix);
+    close_level(inout tree, inout p, from, Syntax::Unary);
 }
 
 fn parse_arguments(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
@@ -806,11 +886,11 @@ fn level_kind(level: u8) -> Syntax {
     }
 }
 
-// The grammar has a node for every level, even around a single operand. Complete
-// those above `low`.
+// Complete the nodes of the levels from `high` down to the one above `low`.
 fn close_levels(inout tree: Tree, inout p: Parser, from: Mark, high: u8, low: u8) !{panic} {
     var level = high;
     while level > low {
+        if surround(inout tree, inout p, from, u16(level - low)) { return; };
         close(inout tree, inout p, from, level_kind(level));
         level = level - 1;
     };
@@ -819,10 +899,8 @@ fn close_levels(inout tree: Tree, inout p: Parser, from: Mark, high: u8, low: u8
 // Only operators that bind tighter go into the right operand. Those of one level
 // stay in this loop and share a node.
 fn parse_binary(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize, record: bool, minimum: u8) !{panic} {
-    if too_deep(inout p, depth) { return; };
     let from = mark(p);
-    let next = depth + 1;
-    parse_operand(tokens, inout p, inout tree, next, record);
+    parse_operand(tokens, inout p, inout tree, depth, record);
     var level = 10_u8;
     loop {
         let operator = precedence(p.kind);
@@ -831,20 +909,20 @@ fn parse_binary(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize,
         level = operator;
         if p.kind == Kind::ShiftRight { bump(tokens, inout p); };
         bump(tokens, inout p);
-        parse_binary(tokens, inout p, inout tree, next, record, operator + 1);
+        parse_binary(tokens, inout p, inout tree, depth, record, operator + 1);
     }
 }
 
 fn parse_if(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: usize) !{panic} {
-    if too_deep(inout p, depth) { return; };
     let from = mark(p);
-    let next = depth + 1;
     bump(tokens, inout p);
-    parse_expression(tokens, inout p, inout tree, next, false);
-    parse_block(tokens, inout p, inout tree, next);
+    parse_expression(tokens, inout p, inout tree, depth, false);
+    parse_block(tokens, inout p, inout tree, depth);
     if consume(tokens, inout p, Kind::KwElse) {
-        if p.kind == Kind::KwIf { parse_if(tokens, inout p, inout tree, next); }
-        else { parse_block(tokens, inout p, inout tree, next); };
+        if p.kind == Kind::KwIf {
+            if too_deep(inout p, depth) { return; };
+            parse_if(tokens, inout p, inout tree, depth + 1);
+        } else { parse_block(tokens, inout p, inout tree, depth); };
     };
     close(inout tree, inout p, from, Syntax::IfExpression);
 }
@@ -878,7 +956,7 @@ fn parse_expression(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: us
     let from = mark(p);
     let next = depth + 1;
     if p.kind == Kind::KwIf {
-        parse_if(tokens, inout p, inout tree, depth);
+        parse_if(tokens, inout p, inout tree, next);
     } else if consume(tokens, inout p, Kind::KwMatch) {
         parse_match(tokens, inout p, inout tree, next);
         close(inout tree, inout p, from, Syntax::MatchExpression);
@@ -893,7 +971,7 @@ fn parse_expression(tokens: Tokens, inout p: Parser, inout tree: Tree, depth: us
         parse_for(tokens, inout p, inout tree, next);
         close(inout tree, inout p, from, Syntax::ForExpression);
     } else {
-        parse_binary(tokens, inout p, inout tree, depth, record, 1);
+        parse_binary(tokens, inout p, inout tree, next, record, 1);
     };
     close(inout tree, inout p, from, Syntax::Expression);
 }

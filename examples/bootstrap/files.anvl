@@ -14,10 +14,10 @@ pub fn enter_names(pieces: Pieces, inout words: Words, file: usize, node: usize)
     if words[first].kind != Kind::KwPub { return; };
     let owner = pieces[file].first;
     // `pub fn name` and so on.
-    if piece.kind == Syntax::Item { enter_member(inout words, piece.first + 2, owner); };
+    if piece.kind == Syntax::Item { enter_member(inout words, piece.first + 2, owner, 0); };
     if piece.kind == Syntax::UseDecl {
         for name in first..usize(piece.end) {
-            if is_imported(words, name) { enter_member(inout words, u32(name), owner); };
+            if is_imported(words, name) { enter_member(inout words, u32(name), owner, 0); };
         };
     };
 }

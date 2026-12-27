@@ -25,11 +25,13 @@ pub fn enter_item(pieces: Pieces, inout words: Words, inout types: Types, inout 
     if pieces[node].kind == Syntax::StructDecl { enter_fields(pieces, inout words, node, name); };
     if pieces[node].kind == Syntax::EnumDecl {
         var part = pieces[node].part;
+        var place = 0_u32;
         while part != NONE {
             let variant = pieces[usize(part)];
             if variant.kind == Syntax::VariantDecl {
                 words[usize(variant.first)].node = part;
-                enter_member(inout words, variant.first, name);
+                enter_member(inout words, variant.first, name, place);
+                place = place + 1;
                 enter_fields(pieces, inout words, usize(part), variant.first);
             };
             part = variant.after;
@@ -39,11 +41,13 @@ pub fn enter_item(pieces: Pieces, inout words: Words, inout types: Types, inout 
 
 fn enter_fields(pieces: Pieces, inout words: Words, node: usize, owner: u32) !{panic} {
     var part = pieces[node].part;
+    var place = 0_u32;
     while part != NONE {
         let field = pieces[usize(part)];
         if field.kind == Syntax::FieldDecl {
             let name = member_name(words, field.first);
-            enter_member(inout words, name, owner);
+            enter_member(inout words, name, owner, place);
+            place = place + 1;
         };
         part = field.after;
     };

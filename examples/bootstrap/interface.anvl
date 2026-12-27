@@ -1,7 +1,7 @@
 use lexer::Kind;
 use names::{Meaning, Names, resolve_names};
-use parser::{Syntax, Tokens, Tree, empty_tree, error_end, parse_file, parser, scan};
-use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
+use parser::{Syntax, Tokens, Tree, empty_tree, parse_file, parser, refusal, scan};
+use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_finish, builder_new};
 
 // What other files need of one file, as ANVL code: its name, its public types, constants and
 // functions, and what these use. A function loses its contracts and what it does. Of every
@@ -11,7 +11,7 @@ use string_builder::{StringBuilder, builder_append, builder_append_owned, builde
 //
 // So a change inside of a function, or of something that only this file uses, changes nothing
 // here. program.anvl takes this in the place of the file. If the parser refuses the file, the
-// result is only "error END".
+// result only says why.
 fn main(src: text) -> text !{alloc, panic} { interface_of(src) }
 
 // The declarations that others need, by the token that names them.
@@ -22,7 +22,7 @@ pub fn interface_of(src: text) -> text !{alloc, panic} {
     var tree = empty_tree();
     var p = parser(tokens, false, false);
     parse_file(tokens, inout p, inout tree);
-    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
+    if p.kind == Kind::Error { return refusal(tokens, p); };
     let names = resolve_names(src, tokens, tree, p.nodes);
     let file = p.nodes - 1;
     let needed = find_needed(tokens, tree, names, file);

@@ -7,7 +7,8 @@ use numbers::inside;
 use parser::Syntax;
 use tables::{
     BOOL, BOX, Form, Mistake, NEVER, NONE, OPTION, Pieces, RESULT, State, Types, UNIT, UNKNOWN, Words,
-    count_parts, find_member, has_wrong_part, hides_fields, is_hidden, is_taken, last_part, list_length, narrowed, replaced, report,
+    count_parts, find_member, has_wrong_part, hides_fields, is_hidden, is_taken, is_wrong_value, last_part, list_length, narrowed,
+    replaced, report,
 };
 
 pub fn check_match(
@@ -15,6 +16,7 @@ pub fn check_match(
 ) -> u32 !{panic} {
     let subject = usize(pieces[node].part);
     let matched = check(inout pieces, inout words, inout types, inout s, subject, NONE);
+    if is_wrong_value(pieces, subject, matched) { return UNKNOWN; };
     var result = wanted;
     var looked = false;
     var decided = NONE;
@@ -48,7 +50,7 @@ pub fn check_match(
         } else { result = narrowed(types, result, ty); };
         arm = pieces[this].after;
     };
-    if matched != UNKNOWN && are_sound(pieces, pieces[subject].after) && !has_wrong_part(pieces, node) {
+    if !s.sure && matched != UNKNOWN && are_sound(pieces, pieces[subject].after) && !has_wrong_part(pieces, node) {
         check_coverage(inout pieces, words, inout types, inout s, node, matched);
     };
     if matched == UNKNOWN || (wrong && result == NONE) { return UNKNOWN; };
@@ -87,7 +89,7 @@ fn look_ahead(
             let ty = check_arm(inout pieces, inout words, inout types, inout s, this, matched, NONE);
             pieces[this].ty = ty;
             pieces[this].found = 0;
-            if ty != NEVER { return decides(ty); };
+            if ty != NEVER && !is_wrong_value(pieces, this, ty) { return decides(ty); };
         };
         arm = pieces[this].after;
     };
@@ -100,6 +102,8 @@ fn check_arm(
 ) -> u32 !{panic} {
     let pattern = usize(pieces[node].part);
     check_pattern(inout pieces, inout words, inout types, inout s, pattern, matched);
+    // The names in a wrong pattern say nothing about the value.
+    if has_wrong_part(pieces, pattern) { return UNKNOWN; };
     var value = usize(pieces[pattern].after);
     if words[usize(pieces[pattern].end)].kind == Kind::KwIf {
         check(inout pieces, inout words, inout types, inout s, value, BOOL);

@@ -6,7 +6,7 @@ use flow::{
 use names::Meaning;
 use numbers::known;
 use parser::Syntax;
-use tables::{NONE, Pieces, State, Types, UNIT, UNKNOWN, Words, find_member, member_name};
+use tables::{NONE, Pieces, State, Types, UNIT, UNKNOWN, Words, find_member};
 
 // Lower values of several parts: build them, read a part and change one.
 
@@ -18,26 +18,14 @@ pub fn case_number(pieces: Pieces, words: Words, name: usize) -> u32 !{panic} {
             let item = words[usize(declared)].node;
             if item == NONE || pieces[usize(item)].kind != Syntax::EnumDecl { return NONE; };
             let case = find_member(words, declared, name);
-            if case == NONE { NONE } else { place_among(pieces, words, usize(item), case) }
+            if case == NONE { NONE } else { place_of(words, case) }
         },
         _ => match words[name].known { 26 => SOME, 27 => NOTHING, 28 => OK, 29 => ERROR, 30 => 0, 31 => 1, _ => NONE, },
     }
 }
 
-// Count the fields or cases of an item before the one with this name.
-pub fn place_among(pieces: Pieces, words: Words, item: usize, name: u32) -> u32 !{panic} {
-    var count = 0_u32;
-    var part = pieces[item].part;
-    while part != NONE {
-        let piece = pieces[usize(part)];
-        if piece.kind == Syntax::FieldDecl || piece.kind == Syntax::VariantDecl {
-            if member_name(words, piece.first) == name { return count; };
-            count = count + 1;
-        };
-        part = piece.after;
-    };
-    NONE
-}
+// How many fields or cases come before the one with this name.
+pub fn place_of(words: Words, name: u32) -> u32 !{panic} { u32(words[usize(name)].value) }
 
 // The struct or the case that has the fields after this name.
 pub fn record_owner(words: Words, name: usize) -> u32 !{panic} {
@@ -110,20 +98,14 @@ pub fn lower_record(
     };
     // Put them in the order of their declaration, behind the others.
     let count = low.slots - base;
-    let item = usize(words[usize(owner)].node);
-    for wanted in 0..count {
-        var slot = base;
-        part = pieces[record].part;
-        while part != NONE {
-            let field = usize(part);
-            let declared = find_member(words, owner, usize(pieces[field].first));
-            if place_among(pieces, words, item, declared) == wanted {
-                let value = slots[usize(slot)].value;
-                push(inout low, inout slots, value);
-            };
-            slot = slot + 1;
-            part = pieces[field].after;
-        };
+    for _ in 0..count { push(inout low, inout slots, NONE); };
+    var slot = base;
+    part = pieces[record].part;
+    while part != NONE && low.here != NONE {
+        let place = place_of(words, find_member(words, owner, usize(pieces[usize(part)].first)));
+        slots[usize(base + count + place)].value = slots[usize(slot)].value;
+        slot = slot + 1;
+        part = pieces[usize(part)].after;
     };
     let code = if member { Code::Tuple } else { Code::Record };
     let new = gather(inout low, inout cells, inout slots, types, base + count, code, NONE, if member { NONE } else { ty });
@@ -162,7 +144,7 @@ pub fn lower_update(
         let whole = types[usize(ty)];
         if pieces[part].kind == Syntax::Identifier {
             let field = find_member(words, whole.of, usize(pieces[part].first));
-            let place = place_among(pieces, words, usize(words[usize(whole.of)].node), field);
+            let place = place_of(words, field);
             path = make_cell(inout low, inout cells, Code::Item, 1, place, path, 0);
             ty = closed(pieces, words, inout types, inout s, words[usize(field)].ty, whole.parts);
         } else {
@@ -216,7 +198,7 @@ pub fn part_of(
         return succeed(inout low, inout cells, inout slots, types, tried);
     };
     let field = find_member(words, ty.of, usize(pieces[step].first));
-    let place = place_among(pieces, words, usize(words[usize(ty.of)].node), field);
+    let place = place_of(words, field);
     let own = closed(pieces, words, inout types, inout s, words[usize(field)].ty, ty.parts);
     let new = make_step(inout low, inout cells, types, Code::Field, whole, place, NONE, own);
     look_into(inout cells, slots, new, whole);

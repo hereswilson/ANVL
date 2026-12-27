@@ -1,6 +1,6 @@
 use lexer::Kind;
 use nfc::nfc;
-use parser::{Node, Syntax, Tokens, Tree, empty_tree, error_end, node_end, node_start, parse_file, parser, scan};
+use parser::{Node, Syntax, Tokens, Tree, empty_tree, node_end, node_start, parse_file, parser, refusal, scan};
 use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
 
 // List what one file declares and imports, one fact per line in source order.
@@ -12,8 +12,7 @@ use string_builder::{StringBuilder, builder_append, builder_append_owned, builde
 //   fn|struct|enum|const|type NAME pub|priv GENERICS START END
 //   variant NAME START END                       (follows its enum)
 //
-// If the parser refuses the file, as it does for a typed hole, the result is only
-// "error END".
+// If the parser refuses the file, as it does for a typed hole, the result only says why.
 fn main(src: text) -> text !{alloc, panic} { facts_of(src) }
 
 pub fn facts_of(src: text) -> text !{alloc, panic} {
@@ -21,7 +20,7 @@ pub fn facts_of(src: text) -> text !{alloc, panic} {
     var tree = empty_tree();
     var p = parser(tokens, false, false);
     parse_file(tokens, inout p, inout tree);
-    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
+    if p.kind == Kind::Error { return refusal(tokens, p); };
     var out = builder_new();
     for i in 0..p.nodes {
         match tree[i].kind {

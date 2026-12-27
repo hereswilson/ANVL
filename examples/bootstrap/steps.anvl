@@ -20,7 +20,7 @@ use tables::{
 };
 use types::{check_files, end_of_files, new_state, new_work, read_file};
 use unready::{Found, Unready, unready};
-use wholes::{case_number, place_among, record_owner};
+use wholes::{case_number, place_of, record_owner};
 
 // Lower a program that program.anvl has checked: turn its functions into steps. The input has
 // its files, or one file with interfaces, as for that. Before them is a line `steps N`. The result
@@ -76,6 +76,7 @@ fn check_and_lower(src: text, inout words: Words, files: usize, first: usize, as
     var types = basic_types();
     let own = end_of_files(pieces, count, files);
     var s = new_state();
+    s.sure = true;
     var work = new_work(pieces, own);
     let step = check_files(src, inout pieces, inout words, inout types, inout s, inout work, own, count);
     assert(step == 0);
@@ -529,7 +530,7 @@ fn fields_pattern(inout out: StringBuilder, src: text, pieces: Pieces, words: Wo
         while field != NONE {
             let this = pieces[usize(field)];
             if this.kind == Syntax::FieldPattern {
-                let place = place_among(pieces, words, item, find_member(words, owner, usize(this.first)));
+                let place = place_of(words, find_member(words, owner, usize(this.first)));
                 if place == wanted {
                     found = true;
                     if !member { word(inout out, "", place); };

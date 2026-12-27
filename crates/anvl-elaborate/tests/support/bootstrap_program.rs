@@ -425,6 +425,149 @@ fn mistakes_between_files_are_found() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// If a part of something is wrong, nothing is said about the whole. That would come first,
+/// because the whole starts earlier. The answers were worked out by hand.
+const INSIDE: &[(&str, &str)] = &[
+    ("fn main() -> u8 { for i in 0..a { } }", "N2001 main a"),
+    ("fn main() -> u8 { for i in 0_u8..a { } }", "N2001 main a"),
+    (
+        "fn main() -> u8 { for i in 0..true { } }",
+        "T3001 main true",
+    ),
+    ("fn main() -> u8 { for i in 0..3_u8 { a } }", "N2001 main a"),
+    ("fn main() -> u8 { while a { } }", "N2001 main a"),
+    ("fn main() -> u8 { while true { 1 } }", "T3002 main 1"),
+    (
+        "fn main() -> u8 { loop { if a { break; }; } }",
+        "N2001 main a",
+    ),
+    (
+        "fn main() -> u8 { loop { match a { _ => { break; }, }; } }",
+        "N2001 main a",
+    ),
+    (
+        "fn main() -> u8 { assert(loop { break 1; }) }",
+        "T3002 main 1",
+    ),
+    ("fn main() -> u8 { assert(a) }", "N2001 main a"),
+    ("fn main() -> u8 { assert(1) }", "T3002 main 1"),
+    ("fn main() -> u8 { panic(a) }", "N2001 main a"),
+    ("fn main() -> u8 { ([1, a]).b }", "N2001 main a"),
+    ("fn main() -> u8 { [1_u8, true].b }", "T3001 main true"),
+    ("fn main() -> u8 { 5[true] }", "T3001 main true"),
+    ("fn main() -> u8 { ({ a; b } << true) }", "N2001 main a"),
+    // A wrong pattern says nothing about the type of its arm.
+    (
+        "fn main() -> u8 { -(match 1_u8 { true => 5_u8, _ => 0, }) }",
+        "T3003 main -(match 1_u8 { true => 5_u8, _ => 0, })",
+    ),
+    // The whole is wrong on its own here. A loop with a condition gives no value, whatever its
+    // `break` says.
+    (
+        "fn main() -> u8 { while true { break 1; } }",
+        "T3001 main while true { break 1; }",
+    ),
+    (
+        "fn main() -> u8 { loop { a; break; } }",
+        "T3001 main loop { a; break; }",
+    ),
+    // Each round would lose an error.
+    (
+        "fn f() -> Result<u8, u8> { Result::Ok(1) } fn main() { loop { f() } }",
+        "T3012 main f()",
+    ),
+];
+
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host"
+)]
+fn a_whole_with_a_wrong_part_is_not_wrong_itself() {
+    let program = |(source, _): &(&str, &str)| vec![("main".to_string(), source.to_string())];
+    let programs: Vec<_> = INSIDE.iter().map(program).collect();
+    let answers = answers(&programs);
+    let mut wrong = compare(&programs, &answers);
+    for ((files, [together, _]), (_, expected)) in programs.iter().zip(&answers).zip(INSIDE) {
+        let mine = described(files, together);
+        if mine != *expected {
+            wrong.push(format!("expected {expected:?}, found {mine:?}: {files:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The parser counts how deep a tree is as the Rust compiler does. Both take the same programs,
+/// and give the same reason for the first one of each kind that is too deep.
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host"
+)]
+fn code_can_nest_as_deeply_as_in_the_rust_compiler() {
+    let main = |source: String| vec![("main".to_string(), source)];
+    let function = |value: String| main(format!("fn f(a: bool) {{ {value} }}\nfn main() {{ }}"));
+    type Kind<'a> = &'a (dyn Fn(usize) -> Files + Sync);
+    let around = |open: &'static str, close: &'static str| {
+        move |n: usize| {
+            main(format!(
+                "fn f(a: bool) {{ {}a{} }}\nfn main() {{ }}",
+                open.repeat(n),
+                close.repeat(n)
+            ))
+        }
+    };
+    let kinds: [Kind; 14] = [
+        &around("(", ")"),
+        &around("[", "]"),
+        &around("{ ", " }"),
+        &around("g(", ")"),
+        &around("!(", ")"),
+        &around("a && (", ")"),
+        &around("a[", "]"),
+        &around("if a { ", " } else { a }"),
+        &around("while a { ", "; }"),
+        &around("match a { true => ", ", _ => a, }"),
+        &around("{ let b = P { c: ", " }; }"),
+        &|n| function(format!("{}{{ a }}", "if a { a } else ".repeat(n))),
+        &|n| {
+            let ty = format!("{}u8{}", "Option<".repeat(n), ">".repeat(n));
+            main(format!("type T = {ty};\nfn main() {{ }}"))
+        },
+        &|n| {
+            function(format!(
+                "match a {{ {}_{} => a, }};",
+                "(".repeat(n),
+                ", _)".repeat(n)
+            ))
+        },
+    ];
+    let compiler = Compiler::new();
+    let deep = |answer: &str| answer.starts_with("CLI0001 ");
+    let found = each(&kinds, |kind| {
+        // The first one that is too deep, and the first one that the parser gives up on the way.
+        let first = |is: &dyn Fn(&str) -> bool| (1..300).find(|n| is(&rust(&kind(*n))));
+        let first_deep = first(&deep).expect("a depth that is too much");
+        let stops = first(&|answer| answer.starts_with("error ")).expect("an end");
+        assert!(first_deep < stops, "{:?}", kind(1));
+        let checked = [first_deep - 1, first_deep, stops - 1, stops, stops + 20];
+        checked.map(|n| {
+            let files = kind(n);
+            let mine = compiler.check(&borrowed(&files)).lines;
+            let mine = placed(&files, mine.lines().next().unwrap());
+            (mine != rust(&files)).then(|| format!("{n} levels of {:?}: {mine}", kind(1)))
+        })
+    });
+    let wrong: Vec<_> = found.into_iter().flatten().flatten().collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    // The example that nests most.
+    let kernel =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/log-analysis/kernel.anvl");
+    let kernel = main(fs::read_to_string(kernel).unwrap());
+    assert_eq!(compiler.check(&borrowed(&kernel)).lines, "checked\n");
+    assert_eq!(rust(&kernel), "checked");
+}
+
 /// The examples with several files, with the modules that `expected.json` gives them.
 #[test]
 #[cfg_attr(

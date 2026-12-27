@@ -5,7 +5,7 @@ use parser::Syntax;
 use tables::{
     ALLOC_ERROR, BLANK, BOOL, BOX, CHAR, CHECKED_FROM, F32, F64, Form, Mistake, NEVER, NONE, OPTION, Pieces,
     RESULT, RESULT_NAME, State, TEXT, Types, UNKNOWN, USIZE, Words, answers, arity, count_parts, entry,
-    find_member, forget_mistakes, has_wrong_part, hides_fields, is_hidden, is_integer, list_length, made,
+    find_member, forget_mistakes, has_wrong_part, hides_fields, is_hidden, is_integer, is_wrong_value, list_length, made,
     replaced, report,
 };
 
@@ -436,6 +436,7 @@ pub fn element_type(
     node: usize, index: usize, base: u32
 ) -> u32 !{panic} {
     let known = check(inout pieces, inout words, inout types, inout s, index, USIZE) != UNKNOWN;
+    let wrong = !known && is_wrong_value(pieces, index, UNKNOWN);
     // Here a number of another type is no conversion that someone forgot.
     for i in index + 1 - usize(pieces[index].size)..index + 1 {
         if pieces[i].mistake == Mistake::Conversion { pieces[i].mistake = Mistake::Mismatch; };
@@ -445,7 +446,7 @@ pub fn element_type(
         pieces[index].given = u32::saturating_from(whole.size);
         return if known { whole.of } else { UNKNOWN };
     };
-    if base != UNKNOWN { report(inout pieces, node, Mistake::NotAnArray, NONE, base); };
+    if base != UNKNOWN && !wrong { report(inout pieces, node, Mistake::NotAnArray, NONE, base); };
     UNKNOWN
 }
 

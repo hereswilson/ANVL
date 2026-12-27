@@ -281,7 +281,7 @@ impl Compiler {
                 .collect();
             done = files.len();
             for said in self.ask(&new) {
-                if said.starts_with("error ") {
+                if refusal(&said).is_some() {
                     continue;
                 }
                 for path in Outline::read(&said).imports {
@@ -301,9 +301,9 @@ impl Compiler {
         let asked = |(_, source): &(&str, &str)| format!("outline\n{source}");
         let outlines = self.ask(&files.iter().map(asked).collect::<Vec<_>>());
         for ((path, _), outline) in files.iter().zip(&outlines) {
-            if let Some(end) = outline.strip_prefix("error ") {
+            if let Some((why, place)) = refusal(outline) {
                 return Answer {
-                    lines: format!("error {path} {end}\n"),
+                    lines: format!("{why} {path} {place}\n"),
                     checked: BTreeSet::new(),
                 };
             }
@@ -445,6 +445,14 @@ impl Compiler {
         }
         Ok([start, helpers()].concat() + "\n" + &codes.concat())
     }
+}
+
+/// Why the parser refuses a file, and where. Otherwise, the outline of the file starts with its
+/// imports.
+fn refusal(outline: &str) -> Option<(&str, &str)> {
+    outline
+        .split_once(' ')
+        .filter(|(why, _)| ["error", "CLI0001", "refused", "A7001"].contains(why))
 }
 
 fn with_interfaces(files: &[(&str, &str)], outlines: &[String]) -> Vec<String> {

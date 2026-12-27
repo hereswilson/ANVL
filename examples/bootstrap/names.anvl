@@ -1,6 +1,6 @@
 use lexer::{Kind, at};
 use nfc::nfc;
-use parser::{Node, Syntax, Token, Tokens, Tree, empty_tree, error_end, parse_file, parser, scan};
+use parser::{Node, Syntax, Token, Tokens, Tree, empty_tree, parse_file, parser, refusal, scan};
 use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
 
 // Find what each name in one file stands for. That needs no other file: except for the
@@ -17,14 +17,13 @@ use string_builder::{StringBuilder, builder_append_owned, builder_decimal, build
 //                                 by a built-in
 //
 // Fields, cases and effects have no line where they are declared or used, because they
-// belong to a type or a clause. If the parser refuses the file, the result is only
-// "error END".
+// belong to a type or a clause. If the parser refuses the file, the result only says why.
 fn main(src: text) -> text !{alloc, panic} {
     let tokens = scan(src);
     var tree = empty_tree();
     var p = parser(tokens, false, false);
     parse_file(tokens, inout p, inout tree);
-    if p.kind == Kind::Error { return text::concat("error ", builder_decimal(u64(error_end(tokens, p)))); };
+    if p.kind == Kind::Error { return refusal(tokens, p); };
     let names = resolve_names(src, tokens, tree, p.nodes);
     name_lines(tokens, names)
 }

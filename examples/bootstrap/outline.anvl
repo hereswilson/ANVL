@@ -1,7 +1,7 @@
 use declare::facts_of;
 use interface::interface_of;
 use lexer::at;
-use lines::{begins, line_end, piece, word_end};
+use lines::{begins, is_refusal, line_end, piece, word_end};
 use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_finish, builder_new};
 
 // What to know about each file before a program can be checked one file at a time:
@@ -9,14 +9,14 @@ use string_builder::{StringBuilder, builder_append, builder_append_owned, builde
 //   imports MODULE...      the files that it uses
 //   needs MODULE...        those that its interface uses
 //
-// and then the interface. If the parser refuses the file, the result is only "error END".
+// and then the interface. If the parser refuses the file, the result only says why.
 // To check a file, program.anvl takes it with the interfaces of the files that it imports,
 // and of those that these need.
 fn main(src: text) -> text !{alloc, panic} { outline_of(src) }
 
 pub fn outline_of(src: text) -> text !{alloc, panic} {
     let shown = interface_of(src);
-    if begins(shown, 0, "error ") { return take shown; };
+    if is_refusal(shown) { return take shown; };
     var out = builder_new();
     list_modules(inout out, "imports", facts_of(src));
     list_modules(inout out, "needs", facts_of(shown));

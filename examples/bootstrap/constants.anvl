@@ -514,15 +514,15 @@ fn refused(pieces: Pieces, words: Words, node: usize) -> u32 !{panic} {
         _ => false,
     };
     if wrong { return u32(node); };
+    if piece.kind == Syntax::PathPrimary {
+        let name = called_name(pieces, node);
+        let function = name != NONE && called_function(pieces, words, usize(name)) != NONE;
+        return if function { u32(node) } else { NONE };
+    };
     if piece.kind != Syntax::Postfix { return NONE; };
     let suffix = pieces[usize(piece.part)].after;
-    if suffix != NONE {
-        let call = pieces[usize(suffix)];
-        if call.kind != Syntax::CallSuffix || call.after != NONE { return u32(node); };
-        // A function has a type. A conversion and a case have none.
-        return if call.wanted == NONE { NONE } else { suffix };
-    };
-    let name = called_name(pieces, usize(piece.part));
-    let function = name != NONE && called_function(pieces, words, usize(name)) != NONE;
-    if function { u32(inside(pieces, words, node)) } else { NONE }
+    let call = pieces[usize(suffix)];
+    if call.kind != Syntax::CallSuffix || call.after != NONE { return u32(node); };
+    // A function has a type. A conversion and a case have none.
+    if call.wanted == NONE { NONE } else { suffix }
 }

@@ -7,7 +7,7 @@ use lexer::Kind;
 use names::Meaning;
 use parser::Syntax;
 use tables::{BOOL, NONE, Pieces, State, Types, UNIT, Words, find_member};
-use wholes::{case_number, place_among, record_owner};
+use wholes::{case_number, place_of, record_owner};
 
 // Lower a match: test each pattern, and give its names their parts of the value.
 
@@ -198,7 +198,6 @@ fn bind_parts(
             let name = usize(pieces[named].end) - 1;
             let member = words[name].meaning == Meaning::Member;
             let owner = record_owner(words, name);
-            let item = usize(words[usize(owner)].node);
             let case = if member { case_number(pieces, words, name) } else { 0 };
             let start = if member { make_cell(inout low, inout cells, Code::Item, 2, case, path, 0) } else { path };
             var field = pieces[named].after;
@@ -206,7 +205,7 @@ fn bind_parts(
                 let piece = pieces[usize(field)];
                 field = piece.after;
                 if piece.kind != Syntax::FieldPattern { continue; };
-                let place = place_among(pieces, words, item, find_member(words, owner, usize(piece.first)));
+                let place = place_of(words, find_member(words, owner, usize(piece.first)));
                 let here = make_cell(inout low, inout cells, Code::Item, if member { 0 } else { 1 }, place, start, 0);
                 let inner = pieces[usize(piece.part)].after;
                 if inner == NONE {
