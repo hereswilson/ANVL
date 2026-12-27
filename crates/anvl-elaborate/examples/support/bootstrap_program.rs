@@ -28,6 +28,9 @@ use std::{
     },
 };
 
+#[path = "bootstrap_short.rs"]
+mod short;
+
 const TARGET: TargetPointerWidth = TargetPointerWidth::W64;
 const MOST_COPIES: usize = 8;
 
@@ -428,27 +431,31 @@ impl Compiler {
     }
 
     /// The functions among these steps, in parts that fit into an input. Each part has all types.
-    /// What only cleans up after a failure is left out, because the program ends there.
     pub fn code_inputs(steps: &str) -> Result<Vec<String>, String> {
         let at = steps.find("\ntype ").map_or(steps.len(), |at| at + 1);
         let (functions, types) = steps.split_at(at);
         let mut inputs = vec![types.to_string()];
-        let mut from = 0;
+        let mut kinds = short::Kinds::default();
+        let (mut from, mut size) = (0, 0);
         while from < functions.len() {
             let end = functions[from + 1..].find("\nfn ");
             let end = end.map_or(functions.len(), |end| from + 1 + end + 1);
-            let function = without_failures(&functions[from..end]);
-            let last = inputs.last_mut().unwrap();
-            if last.len() > types.len() && last.len() + function.len() > 58_000 {
+            let function = &functions[from..end];
+            let mut short = kinds.shorten(function);
+            let last = inputs.last().unwrap().len() + short.len();
+            if size > 0 && (size + function.len() > MUCH || last > LONGEST) {
                 inputs.push(types.to_string());
+                kinds = short::Kinds::default();
+                short = kinds.shorten(function);
+                size = 0;
             }
             let input = inputs.last_mut().unwrap();
-            *input += &function;
+            *input += &short;
             if input.len() > LONGEST {
                 let name = function.lines().next().unwrap();
                 return Err(name.replace("fn ", "refused size "));
             }
-            from = end;
+            (from, size) = (end, size + function.len());
         }
         Ok(inputs)
     }
@@ -541,22 +548,12 @@ fn with_interfaces(files: &[(&str, &str)], outlines: &[String]) -> Vec<String> {
     inputs.collect()
 }
 
-/// The steps of a function up to the line `failures N`, and no ways that lead behind it.
-fn without_failures(function: &str) -> String {
-    let mut lines = String::new();
-    for line in function.lines() {
-        let way = line.split_once(" / ").filter(|_| line.starts_with("try "));
-        lines += way.map_or(line, |(way, _)| way);
-        lines.push('\n');
-        if line.starts_with("failures ") {
-            break;
-        }
-    }
-    lines
-}
-
 /// An input can have 65,536 bytes, with a command in its first line.
 const LONGEST: usize = 65_536 - 100;
+
+/// Several inputs can be worked on at once. So one gets no more functions if it has this many bytes
+/// of steps.
+const MUCH: usize = 100_000;
 
 /// A long result comes in several parts.
 fn whole(copy: &Copy, command: &str, rest: &str, input: &str) -> String {

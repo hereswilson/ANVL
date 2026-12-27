@@ -38,7 +38,7 @@ fn find_reached(f: Function, lines: Lines, inout blocks: Blocks) !{panic} {
             };
         };
     };
-    var next = [0_u32; 8192];
+    var next = [0_u32; 16384];
     var count = 1_u32;
     blocks[0].reached = true;
     while count != 0 {

@@ -21,7 +21,9 @@ type Set = [u128; 8];
 const MOST: u32 = 1024;
 
 // What each block needs when it starts. A set has eight numbers behind each other.
-type Needs = [u128; 65536];
+pub type Needs = [u128; 131072];
+
+pub fn no_needs() -> Needs !{} { [0; 131072] }
 
 // A set for each spot. A group of spots that share a place has one for its members, and one for
 // those with which they clash. The first member has these.
@@ -129,7 +131,7 @@ pub fn is_there(
 // Behind the last value, there is one for the result of the function.
 pub fn find_storage(
     src: text, f: Function, lines: Lines, words: Words, layouts: Layouts, parts: Parts, known: Known, inout values: Values,
-    blocks: Blocks
+    blocks: Blocks, inout needs: Needs
 ) !{panic} {
     let result = f.values;
     values[usize(result)] = Value {
@@ -151,8 +153,8 @@ pub fn find_storage(
         for ty in 0..known.types {
             let layout = layouts[usize(ty)];
             if used[usize(ty)] && layout.depth == deepest && layout.held == Held::Memory {
-                share(f, lines, words, inout values, blocks, ty);
-                settle(src, f, lines, words, layouts, parts, inout values, blocks, ty);
+                share(f, lines, words, inout values, blocks, inout needs, ty);
+                settle(src, f, lines, words, layouts, parts, inout values, blocks, inout needs, ty);
             };
         };
         deepest = deepest - 1;
@@ -340,8 +342,10 @@ fn is_step(act: Act) -> bool !{} { act != Act::In && act != Act::More }
 fn comes_in(values: Values, block: u32, input: u32) -> bool !{panic} { block == 0 || values[usize(input)].meets }
 
 // Find out for each block which spots it needs, until nothing changes any more.
-fn find_needs(f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks) -> Needs !{panic} {
-    var needs = [0_u128; 65536];
+fn find_needs(
+    f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks, inout needs: Needs
+) !{panic} {
+    for i in 0..usize(f.blocks) * 8 { needs[i] = 0; };
     loop {
         var again = false;
         var block = f.blocks;
@@ -367,7 +371,7 @@ fn find_needs(f: Function, lines: Lines, words: Words, values: Values, blocks: B
                 };
             };
         };
-        if !again { return needs; };
+        if !again { return; };
     }
 }
 
@@ -379,7 +383,9 @@ fn is_owner(values: Values, value: u32) -> bool !{panic} {
     this.same == NONE && this.within == NONE && !fixed
 }
 
-fn share(f: Function, lines: Lines, words: Words, inout values: Values, blocks: Blocks, ty: u32) !{panic} {
+fn share(
+    f: Function, lines: Lines, words: Words, inout values: Values, blocks: Blocks, inout needs: Needs, ty: u32
+) !{panic} {
     var count = 0_u32;
     for i in 0..f.values + 1 {
         values[usize(i)].spot = NONE;
@@ -393,15 +399,17 @@ fn share(f: Function, lines: Lines, words: Words, inout values: Values, blocks: 
     if count < 2 { forget_spots(f, inout values); return; };
     var firsts = [0_u32; 1024];
     var owners = [NONE; 1024];
+    var places = [0_u32; 1024];
     var members = [0_u128; 8192];
     for i in 0..f.values + 1 {
         let spot = values[usize(i)].spot;
         if spot == NONE { continue; };
         firsts[usize(spot)] = spot;
+        places[usize(spot)] = i;
         members[usize(spot) * 8 + usize(spot / 128)] = 1_u128 << (spot % 128);
         if i < f.takes || i == f.values { owners[usize(spot)] = i; };
     };
-    var clashes = find_clashes(f, lines, words, values, blocks);
+    var clashes = find_clashes(f, lines, words, values, blocks, inout needs);
     // First where a value is another one with a change, then at the end, then where ways meet.
     for block in 0..f.blocks {
         if !blocks[usize(block)].reached { continue; };
@@ -447,9 +455,7 @@ fn share(f: Function, lines: Lines, words: Words, inout values: Values, blocks: 
         let first = first_of(firsts, spot);
         let owner = owners[usize(first)];
         // The first one of a group stands for it.
-        if owner != NONE { values[usize(i)].root = owner; } else {
-            for k in 0..f.values { if values[usize(k)].spot == first { values[usize(i)].root = k; }; };
-        };
+        values[usize(i)].root = if owner != NONE { owner } else { places[usize(first)] };
     };
     forget_spots(f, inout values);
 }
@@ -493,9 +499,11 @@ fn note_clash(inout clashes: Rows, spot: u32, others: Set) !{panic} {
 }
 
 // A new value clashes with everything that is still needed when it is there.
-fn find_clashes(f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks) -> Rows !{panic} {
+fn find_clashes(
+    f: Function, lines: Lines, words: Words, values: Values, blocks: Blocks, inout needs: Needs
+) -> Rows !{panic} {
     var clashes = [0_u128; 8192];
-    let needs = find_needs(f, lines, words, values, blocks);
+    find_needs(f, lines, words, values, blocks, inout needs);
     for block in 0..f.blocks {
         if !blocks[usize(block)].reached { continue; };
         var now = needed_after(f, lines, words, values, blocks, needs, block);
@@ -572,7 +580,7 @@ fn needs_late(
 // whole before its last use.
 fn settle(
     src: text, f: Function, lines: Lines, words: Words, layouts: Layouts, all: Parts, inout values: Values, blocks: Blocks,
-    ty: u32
+    inout needs: Needs, ty: u32
 ) !{panic} {
     var parts = [NONE; 1024];
     var count = 0_u32;
@@ -586,7 +594,7 @@ fn settle(
         count = count + 1;
     };
     if count == 0 { return; };
-    let needs = find_needs(f, lines, words, values, blocks);
+    find_needs(f, lines, words, values, blocks, inout needs);
     var leave = [0_u128; 8];
     for block in 0..f.blocks {
         if !blocks[usize(block)].reached { continue; };

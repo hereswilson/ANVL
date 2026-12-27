@@ -48,6 +48,7 @@ LENT = "crates/anvl-native/src/shared/native/codegen/arrays.rs"
 # The parts of the compiler in ANVL that write code for LLVM.
 ANVL = "examples/bootstrap/"
 DRIVER = "crates/anvl-elaborate/examples/support/bootstrap_program.rs"
+SHORT = "crates/anvl-elaborate/examples/support/bootstrap_short.rs"
 
 # Name, tests, file, the right code and the mistake.
 MISTAKES = [
@@ -156,6 +157,10 @@ MISTAKES = [
      "if room > MOST_ROOM { return false; };", ""),
     ("code: a part of a long text is lost", "code", ANVL + "llvm.anvl",
      "let next = page.count;", "let next = page.count + 1;"),
+    ("code: a function keeps what the one before knew", "code", ANVL + "llvm.anvl",
+     "        for i in 0..f.values { o[usize(i)] = Operand::Own; };\n", ""),
+    ("code: what a call has changed is only its result", "code", SHORT,
+     "**given == \"ok\").count() > 1;\n            let value", "**given == \"ok\").count() > 9;\n            let value"),
     ("code: two arguments of one type count once", "code", DRIVER,
      """if line.starts_with("; takes ") || (line.starts_with("; ") && facts.insert(line)) {""",
      """if line.starts_with("; ") && facts.insert(line) {"""),

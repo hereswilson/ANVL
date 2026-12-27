@@ -2,7 +2,25 @@ use layouts::{Known, Layouts, NONE, Parts, is_word, make_ready, tuple_of, type_a
 use lexer::at;
 use lines::{begins, line_end, word_end};
 
-// Read the steps of a function, as steps.anvl writes them, back into tables.
+// Read the steps of a function back into tables.
+//
+// An input has only 64 KB, so the driver writes them in a shorter way than steps.anvl. A function
+// starts with the same lines: `fn`, `takes`, `gives` and `does`. Next is the line `failures N`,
+// without the blocks that it counts, because the program ends where a step fails. If only one way
+// leads to a block, what it gets would only be other names for values, and is left out too.
+//
+// The other lines follow without breaks, up to the end of the function. Each of them is the
+// number of its kind and what can be different in a line of that kind. The kind 0 is a new one.
+// Then this line comes first, with a break behind it, and with these words in it:
+//
+//   #     a value or a block
+//   #@    a value that is lent
+//   &     how many values or blocks follow, and then each of them
+//   *     any words, up to a `;`
+//
+// Of a value or a block, there is only how far its number is from that of the last new one: twice
+// that, or one less if it leads back. The digits of a number are the characters from `!` to `O`,
+// which stand for 0 to 46. If another digit follows, it is one of those from `P` to `~`.
 
 pub enum Act {
     In, More, Number, Fraction, Truth, Unit, Text, Nothing, Function, View, Copy,
@@ -13,20 +31,41 @@ pub enum Act {
     TryBinary, TryNegate, TryConvert, TryCall, TryCallBy, TryAssert, TryClause, TryIndex, TryUpdate, TryIn, TryPlace,
     Panic,
     Jump, Branch, Try, Return, Raise,
+    Block,
 }
+
+// A kind of line. `ty` is the type of its value, or OF for a tuple of what is in the line. By its
+// first character, it is a step (`l` and `d`), an input (`i`) or one more value of a step (`m`).
+// All others end a block, except for the line `block`. The words are those from `from` up to `to`.
+pub struct Sample { pub act: Act, pub first: char, pub ty: u32, pub from: u32, pub to: u32, }
+
+pub type Samples = [Sample; 8192];
+
+// A word of a kind of line, or what comes in its place.
+pub enum Fill { Word, There, Lent, Many, Free, }
+
+pub struct Gap { pub fill: Fill, pub word: Word, }
+
+pub type Gaps = [Gap; 16384];
+
+// How many of each this input has so far.
+pub struct Seen { pub samples: u32, pub gaps: u32, }
+
+const OF: u32 = 4294967294;
 
 // A line about a value or a step. `value` is the value that it makes, or NONE. What it needs are
 // the words from `from` up to `to`. `step` counts the steps of the function, in which a value
 // that a step gives as well is none of its own.
 pub struct Line { pub act: Act, pub value: u32, pub from: u32, pub to: u32, pub step: u32, }
 
-pub type Lines = [Line; 8192];
+pub type Lines = [Line; 32768];
 
-// If a word is a number, `number` is that, and `value` the value which has it, if there is one.
-// Behind a `@` is the right to change it, and then it is `lent`.
+// If a word is a number, `number` is that, and `value` the value which has it, if there is one. A
+// value or a block is only a number, without a place in the text. Some function can change a value
+// that is `lent`.
 pub struct Word { pub from: u32, pub to: u32, pub number: u32, pub value: u32, pub lent: bool, }
 
-pub type Words = [Word; 32768];
+pub type Words = [Word; 131072];
 
 // The value of a step has the `number` that the steps give it, and comes from the line `line`.
 //
@@ -42,7 +81,7 @@ pub struct Value {
     pub within: u32, pub root: u32, pub spot: u32, pub storage: Storage,
 }
 
-pub type Values = [Value; 8192];
+pub type Values = [Value; 32768];
 
 // Who has the storage of a value: this function, or a caller that only lets it look or also
 // change it. `Fixed` is a part of the program, with a number. `Result` is where the caller wants
@@ -65,29 +104,37 @@ pub struct Block {
     pub comes: u32, pub before: u32, pub other: u32, pub follows: u32, pub behind: bool, pub label: u32,
 }
 
-pub type Blocks = [Block; 8192];
+pub type Blocks = [Block; 16384];
 
 // The place of a value or a block by its number.
-type Numbers = [u32; 131072];
+pub type Numbers = [u32; 131072];
 
 // The name of the function, and how many entries of each table it has. `gives` is the type of its
 // result, and `modes` says for each parameter whether it is only read (0), changed (1) or taken.
 pub struct Function {
-    pub from: u32, pub to: u32, pub gives: u32, pub takes: u32, pub modes: [u32; 64],
+    pub from: u32, pub to: u32, pub gives: u32, pub takes: u32, pub modes: [u32; 256],
     pub lines: u32, pub words: u32, pub values: u32, pub blocks: u32, pub steps: u32,
 }
 
+pub fn no_samples() -> Samples !{} {
+    [Sample { act: Act::In, first: ' ', ty: NONE, from: 0, to: 0 }; 8192]
+}
+
+pub fn no_gaps() -> Gaps !{} { [Gap { fill: Fill::Word, word: new_word(NONE, false) }; 16384] }
+
 pub fn no_lines() -> Lines !{} {
-    [Line { act: Act::In, value: NONE, from: 0, to: 0, step: 0 }; 8192]
+    [Line { act: Act::In, value: NONE, from: 0, to: 0, step: 0 }; 32768]
 }
 
-pub fn no_words() -> Words !{} {
-    [Word { from: 0, to: 0, number: NONE, value: NONE, lent: false }; 32768]
-}
+pub fn no_words() -> Words !{} { [new_word(NONE, false); 131072] }
 
-pub fn no_values() -> Values !{} { [new_value(0, 0, 0, 0); 8192] }
+pub fn no_values() -> Values !{} { [new_value(0, 0, 0, 0); 32768] }
 
-pub fn no_blocks() -> Blocks !{} { [new_block(0, 0); 8192] }
+pub fn no_blocks() -> Blocks !{} { [new_block(0, 0); 16384] }
+
+pub fn no_numbers() -> Numbers !{} { [NONE; 131072] }
+
+fn new_word(number: u32, lent: bool) -> Word !{} { Word { from: 0, to: 0, number: number, value: NONE, lent: lent } }
 
 fn new_value(number: u32, ty: u32, line: u32, block: u32) -> Value !{} {
     Value {
@@ -105,61 +152,113 @@ fn new_block(number: u32, from: u32) -> Block !{} {
 }
 
 pub fn no_function() -> Function !{} {
-    Function { from: 0, to: 0, gives: NONE, takes: 0, modes: [0; 64], lines: 0, words: 0, values: 0, blocks: 0, steps: 0 }
+    Function { from: 0, to: 0, gives: NONE, takes: 0, modes: [0; 256], lines: 0, words: 0, values: 0, blocks: 0, steps: 0 }
 }
 
-// Read the function from the place `from` on. The result is where the next one starts.
+// Read the function from the place `from` on. The result is where the next one starts. No number
+// has a place before that, and none has one after it.
 pub fn read_function(
-    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout f: Function, inout lines: Lines,
-    inout words: Words, inout values: Values, inout blocks: Blocks, from: usize
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout samples: Samples, inout gaps: Gaps,
+    inout seen: Seen, inout f: Function, inout lines: Lines, inout words: Words, inout values: Values, inout blocks: Blocks,
+    inout value_places: Numbers, inout block_places: Numbers, from: usize
 ) -> usize !{panic} {
-    var value_places = [NONE; 131072];
-    var block_places = [NONE; 131072];
-    if !begins(src, from, "fn ") { panic("a function starts with its name"); };
-    var start = line_end(src, from);
-    f = no_function();
-    f.from = u32(from) + 3;
-    f.to = u32(start);
-    start = start + 1;
-    loop {
-        let first = at(src, start);
-        if first == '\0' || begins(src, start, "fn ") { break; };
-        let word = word_end(src, start);
-        let line = line_end(src, start);
-        if begins(src, start, "takes ") {
-            if f.takes == 64 { panic("a function takes too much"); };
-            let mode = match at(src, word + 1) { 'r' => 0, 'i' => 1, _ => 2_u32, };
-            f.modes[usize(f.takes)] = mode;
-            f.takes = f.takes + 1;
-        } else if begins(src, start, "gives ") {
-            var place = word + 1;
-            f.gives = known_type(src, inout layouts, inout parts, inout known, inout place);
-        } else if begins(src, start, "failures ") {
-            // The program ends where a step fails. So the rest never runs, but its steps count.
-            f.steps = f.steps + number_until(src, word + 1, line);
-            while at(src, start) != '\0' && !begins(src, start, "fn ") { start = line_end(src, start) + 1; };
-            break;
-        } else if begins(src, start, "block ") {
-            if f.blocks == 8192 { panic("a function has too many blocks"); };
-            let number = number_until(src, word + 1, line);
-            enter_number(inout block_places, number, f.blocks);
-            blocks[usize(f.blocks)] = new_block(number, f.lines);
-            f.blocks = f.blocks + 1;
-        } else if !begins(src, start, "does") {
-            read_line(
-                src, inout layouts, inout parts, inout known, inout f, inout lines, inout words, inout values, inout blocks,
-                inout value_places, start, line
-            );
+    var place = from;
+    let failures = read_start(src, inout layouts, inout parts, inout known, inout f, inout place);
+    var last = 0_u32;
+    while at(src, place) != '\n' {
+        let number = take_number(src, inout place);
+        let kind = if number == 0 { seen.samples } else { number - 1 };
+        if number == 0 {
+            new_sample(src, inout layouts, inout parts, inout known, inout samples, inout gaps, inout seen, inout place);
         };
-        start = line + 1;
+        if kind >= seen.samples { panic("no such kind of line"); };
+        let sample = samples[usize(kind)];
+        if f.lines == 32768 { panic("a function has too many steps"); };
+        let new = f.lines;
+        let makes = sample.first == 'i' || sample.first == 'l' || sample.first == 'm';
+        if makes || sample.act == Act::Block { last = take_place(src, inout place, last); };
+        if sample.act == Act::Block {
+            if f.blocks == 16384 { panic("a function has too many blocks"); };
+            enter_number(inout block_places, last, f.blocks);
+            blocks[usize(f.blocks)] = new_block(last, new);
+            f.blocks = f.blocks + 1;
+            continue;
+        };
+        if f.blocks == 0 { panic("a step is in a block"); };
+        let first = f.words;
+        fill_in(src, gaps, sample, inout f, inout words, inout place, last);
+        var value = NONE;
+        if makes {
+            if f.values == 32767 { panic("a function has too many values"); };
+            value = f.values;
+            enter_number(inout value_places, last, value);
+            let ty = if sample.ty == OF {
+                tuple_type(src, inout layouts, inout parts, inout known, words, values, value_places, first, f.words)
+            } else { sample.ty };
+            values[usize(value)] = new_value(last, ty, new, f.blocks - 1);
+            f.values = value + 1;
+        };
+        lines[usize(new)] = Line { act: sample.act, value: value, from: first, to: f.words, step: f.steps };
+        f.lines = new + 1;
+        if sample.first == 'l' || sample.first == 'd' { f.steps = f.steps + 1; }
+        else if !makes { blocks[usize(f.blocks) - 1].end = new; };
     };
+    // Those that clean up after a failure never run, but they count.
+    f.steps = f.steps + failures;
     // A value can come from a block below. So only now is each of them known.
     for i in 0..f.words {
         let number = words[usize(i)].number;
         words[usize(i)].value = if number < 131072 { value_places[usize(number)] } else { NONE };
     };
     for i in 0..f.blocks { find_ways(src, f, lines, words, inout blocks, block_places, i); };
-    start
+    for i in 0..f.values { value_places[usize(values[usize(i)].number)] = NONE; };
+    for i in 0..f.blocks { block_places[usize(blocks[usize(i)].number)] = NONE; };
+    place + 1
+}
+
+// The lines before the first block. The result is how many steps clean up after a failure.
+fn read_start(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout f: Function, inout place: usize
+) -> u32 !{panic} {
+    if !begins(src, place, "fn ") { panic("a function starts with its name"); };
+    f = no_function();
+    f.from = u32(place) + 3;
+    f.to = u32(line_end(src, place));
+    loop {
+        let start = line_end(src, place) + 1;
+        let word = word_end(src, start);
+        place = start;
+        if begins(src, start, "takes ") {
+            if f.takes == 256 { panic("a function takes too much"); };
+            let mode = match at(src, word + 1) { 'r' => 0, 'i' => 1, _ => 2_u32, };
+            f.modes[usize(f.takes)] = mode;
+            f.takes = f.takes + 1;
+        } else if begins(src, start, "gives ") {
+            var ty = word + 1;
+            f.gives = known_type(src, inout layouts, inout parts, inout known, inout ty);
+        } else if begins(src, start, "failures ") {
+            let end = line_end(src, start);
+            place = end + 1;
+            return number_until(src, word + 1, end);
+        } else if !begins(src, start, "does") { panic("no such line"); };
+    }
+}
+
+// A number as it is written in a short line.
+fn take_number(src: text, inout place: usize) -> u32 !{panic} {
+    var number = 0_u32;
+    loop {
+        let digit = u32(at(src, place));
+        place = place + 1;
+        if digit < 80 { return number * 47 + digit - 33; };
+        number = number * 47 + digit - 80;
+    }
+}
+
+// The number of a value or a block, from how far it is to that of `last`.
+fn take_place(src: text, inout place: usize, last: u32) -> u32 !{panic} {
+    let way = take_number(src, inout place);
+    if way % 2 == 0 { last + way / 2 } else { last - way / 2 - 1 }
 }
 
 fn enter_number(inout places: Numbers, number: u32, place: u32) !{panic} {
@@ -189,71 +288,94 @@ fn known_type(
     ty
 }
 
-// A line of a block. The type is at its end.
-fn read_line(
-    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout f: Function, inout lines: Lines,
-    inout words: Words, inout values: Values, inout blocks: Blocks, inout value_places: Numbers, start: usize, end: usize
+// A line of a new kind. The type is at its end.
+fn new_sample(
+    src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known, inout samples: Samples, inout gaps: Gaps,
+    inout seen: Seen, inout place: usize
 ) !{panic} {
-    if f.blocks == 0 { panic("a step is in a block"); };
-    if f.lines == 8192 { panic("a function has too many steps"); };
-    let block = f.blocks - 1;
-    let new = f.lines;
-    f.lines = new + 1;
-    var place = word_end(src, start);
+    if seen.samples == 8192 { panic("there are too many kinds of lines"); };
+    let start = place;
+    let end = line_end(src, start);
+    place = end + 1;
+    var here = word_end(src, start);
+    let block = is_word(src, start, here, "block");
     let first = at(src, start);
     let makes = first == 'i' || first == 'l' || first == 'm';
-    var number = NONE;
-    if makes {
-        // Its number, and then whether it is copied or owned.
-        let from = place + 1;
-        place = word_end(src, from);
-        number = number_until(src, from, place);
-        place = word_end(src, place + 1);
-    };
-    var act = Act::In;
-    if first == 'm' { act = Act::More; };
+    // The place of its number, and then whether it is copied or owned.
+    if block { here = end; };
+    if makes { here = word_end(src, word_end(src, here + 1) + 1); };
+    var act = if block { Act::Block } else if first == 'm' { Act::More } else { Act::In };
     if first == 'l' || first == 'd' {
-        let from = place + 1;
-        place = word_end(src, from);
-        act = act_of(src, from, place, first == 'd');
-    };
-    if !makes && first != 'd' { act = end_of(src, start, place); };
-    let from = f.words;
+        let from = here + 1;
+        here = word_end(src, from);
+        act = act_of(src, from, here, first == 'd');
+    } else if !makes && !block { act = end_of(src, start, here); };
+    let from = seen.gaps;
     if first != 'i' {
         // The words up to the type.
-        while place < end && !(makes && at(src, place + 1) == ':') {
-            let word = place + 1;
-            place = word_end(src, word);
-            add_word(src, inout f, inout words, word, place);
+        while here < end && !(makes && at(src, here + 1) == ':') {
+            let word = here + 1;
+            here = word_end(src, word);
+            add_gap(src, inout gaps, inout seen, word, here);
         };
         // Behind the colon.
-        place = place + 2;
+        here = here + 2;
     };
-    let step = f.steps;
-    if first == 'l' || first == 'd' { f.steps = step + 1; };
-    var value = NONE;
-    if makes {
-        if f.values == 8191 { panic("a function has too many values"); };
-        value = f.values;
-        enter_number(inout value_places, number, value);
-        place = place + 1;
-        let ty = if is_word(src, place, end, "of") {
-            tuple_type(src, inout layouts, inout parts, inout known, words, values, value_places, from, f.words)
-        } else { known_type(src, inout layouts, inout parts, inout known, inout place) };
-        values[usize(value)] = new_value(number, ty, new, block);
-        f.values = value + 1;
-    };
-    lines[usize(new)] = Line { act: act, value: value, from: from, to: f.words, step: step };
-    if !makes && first != 'd' { blocks[usize(block)].end = new; };
+    here = here + 1;
+    let ty = if !makes { NONE } else if is_word(src, here, end, "of") { OF }
+        else { known_type(src, inout layouts, inout parts, inout known, inout here) };
+    samples[usize(seen.samples)] = Sample { act: act, first: first, ty: ty, from: from, to: seen.gaps };
+    seen.samples = seen.samples + 1;
 }
 
-fn add_word(src: text, inout f: Function, inout words: Words, from: usize, to: usize) !{panic} {
-    if f.words == 32768 { panic("a function is too long"); };
-    var end = from;
-    while end < to && at(src, end) != '@' { end = end + 1; };
-    words[usize(f.words)] = Word {
-        from: u32(from), to: u32(end), number: number_until(src, from, end), value: NONE, lent: end != to
+fn add_gap(src: text, inout gaps: Gaps, inout seen: Seen, from: usize, to: usize) !{panic} {
+    if seen.gaps == 16384 { panic("there are too many kinds of lines"); };
+    let fill = match at(src, from) {
+        '#' => if to == from + 1 { Fill::There } else { Fill::Lent },
+        '&' => Fill::Many, '*' => Fill::Free, _ => Fill::Word,
     };
+    gaps[usize(seen.gaps)] = Gap { fill: fill, word: word_from(src, from, to) };
+    seen.gaps = seen.gaps + 1;
+}
+
+// The words of a line of this kind.
+fn fill_in(
+    src: text, gaps: Gaps, sample: Sample, inout f: Function, inout words: Words, inout place: usize, last: u32
+) !{panic} {
+    for i in sample.from..sample.to {
+        let gap = gaps[usize(i)];
+        match gap.fill {
+            Fill::Word => { add_word(inout f, inout words, gap.word); },
+            Fill::Free => {
+                var from = place;
+                while at(src, place) != ';' {
+                    if at(src, place) == ' ' {
+                        add_word(inout f, inout words, word_from(src, from, place));
+                        from = place + 1;
+                    };
+                    place = place + 1;
+                };
+                add_word(inout f, inout words, word_from(src, from, place));
+                place = place + 1;
+            },
+            _ => {
+                let count = if gap.fill == Fill::Many { take_number(src, inout place) } else { 1 };
+                for k in 0..count {
+                    let number = take_place(src, inout place, last);
+                    add_word(inout f, inout words, new_word(number, gap.fill == Fill::Lent));
+                };
+            },
+        };
+    };
+}
+
+fn word_from(src: text, from: usize, to: usize) -> Word !{panic} {
+    Word { from: u32(from), to: u32(to), number: number_until(src, from, to), value: NONE, lent: false }
+}
+
+fn add_word(inout f: Function, inout words: Words, word: Word) !{panic} {
+    if f.words == 131072 { panic("a function is too long"); };
+    words[usize(f.words)] = word;
     f.words = f.words + 1;
 }
 
@@ -356,6 +478,8 @@ fn find_ways(src: text, f: Function, lines: Lines, words: Words, inout blocks: B
 
 // The `/` between two ways, or the end.
 fn other_way(src: text, words: Words, from: u32, end: u32) -> u32 !{panic} {
-    for i in from..end { if at(src, usize(words[usize(i)].from)) == '/' { return i; }; };
+    for i in from..end {
+        if words[usize(i)].number == NONE && at(src, usize(words[usize(i)].from)) == '/' { return i; };
+    };
     end
 }

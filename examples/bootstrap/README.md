@@ -457,7 +457,7 @@ name the system.
 | File | What it does |
 |---|---|
 | [layouts.anvl](layouts.anvl) | Says how much room each type takes, and where its parts are |
-| [read_steps.anvl](read_steps.anvl) | Reads the steps back into tables |
+| [read_steps.anvl](read_steps.anvl) | Reads the steps back into tables, from a short form |
 | [follow.anvl](follow.anvl) | Finds the blocks that a program can get to, and values that are only another name |
 | [storage.anvl](storage.anvl) | Decides where each value is in memory, and which ones share their room |
 | [llvm.anvl](llvm.anvl) | Functions, blocks and the ways between them |
@@ -480,10 +480,15 @@ A failure ends the program at once, and all that it has goes with it. If there i
 everything with an owner has been dropped once. The runtime counts that, and refuses the result
 if anything is left.
 
-A function can have 16 MiB of values in memory, as in the Rust compiler. One run of a program
-reads 64 KB. The steps of a function have to fit into that, without those that only clean up
-after a failure. The largest function of this compiler needs 36 KB. The main function takes
+A function can have 16 MiB of values in memory, as in the Rust compiler. The main function takes
 numbers or one text.
+
+One run of a program reads 64 KB, and this part needs all steps of a function at once. So the
+driver gives them to it in a [short form](../../crates/anvl-elaborate/examples/support/bootstrap_short.rs):
+each kind of line is there once, and after that only its number and what is different. What only
+cleans up after a failure is left out, and so are other names for the same value. A function can
+have about 4,000 plain statements, 1,000 `if`s, or 512 `if`s next to two texts. That is about ten
+times as much as with the steps as they are written, and the code is the same.
 
 The compiler has 56 files with 18,600 lines, which become 990 functions with 99,400 lines of
 code. Clang takes half a second for that, or five with optimization. A round starts 380

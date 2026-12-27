@@ -17,7 +17,7 @@ pub enum Operand {
 }
 
 // How the code calls each value, if that is not by its own number.
-pub type Operands = [Operand; 8192];
+pub type Operands = [Operand; 32768];
 
 // A value that a step works with. `what` is the value in a register, or its address in memory. It
 // is `inside` if that is the address of a part of another one.

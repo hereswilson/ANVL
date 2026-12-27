@@ -1,5 +1,6 @@
 //! The code for LLVM that the ANVL parts write: its text, and what programs made from it do.
 use super::{COMPILER, Way, borrowed, compiled, each, lowered, one, right_results};
+use crate::bootstrap_program::Compiler;
 use crate::{
     bootstrap_native::{Program, TARGET, outcome},
     bootstrap_steps::{Declared, read},
@@ -882,6 +883,99 @@ fn arguments_arrive_as_they_are() {
     ]);
 }
 
+/// The steps of a function as the driver gives them to llvm.anvl. A number is twice the way from
+/// the last new one, or one less if it leads back: `!` is 0, `"` is 1, `#` is 2 and `$` is 3.
+#[test]
+fn steps_get_shorter() {
+    let long = "fn main::part
+takes read copy u32
+gives u32
+does panic
+block 1
+in 1 copy u32
+let 2 copy number 100 : u32
+let 3 copy try_binary divide 2 1 : u32
+try 3 2 ok / 3 bad
+block 2
+in 4 copy u32
+let 5 copy number 7 : u32
+let 6 copy tuple 4 5 5 4 : (u32,u32,u32,u32)
+return 6
+failures 2
+block 3
+in 7 copy reason
+raise 7
+";
+    // Only one way leads to the block 2. So 4 is another name for 3 there.
+    let short = "fn main::part
+takes read copy u32
+gives u32
+does panic
+failures 2
+!block #
+#!in # copy u32
+!!let # copy number * : u32
+#100;!let # copy try_binary divide # # : u32
+#\"$!try # #
+!\"\"\"$'7;!let # copy tuple & : (u32,u32,u32,u32)
+#%&\"\"&!return #
+!
+";
+    assert_eq!(Compiler::code_inputs(long).unwrap(), [short]);
+}
+
+/// Functions with thousands of steps. What they give is worked out here in the same order.
+#[test]
+fn a_function_can_be_long() {
+    let mut sum = 1;
+    let mut added = String::new();
+    for i in 0..3000_u64 {
+        added += &format!("n = n + {};\n", i * 7 % 10);
+        sum += i * 7 % 10;
+    }
+    // Ways that part and meet again, next to a text and a table that change on them.
+    let (mut n, mut word, mut row) = (0, String::new(), [0; 5]);
+    let mut tests = String::new();
+    for i in 0..500 {
+        let (by, rest) = (i % 7 + 2, i % 3);
+        tests += &format!(
+            "if n % {by} == {rest} {{ n = n + 1; word = text::concat(word, \"{}\"); }} else {{ row[n % 5] = {i}; }};\n",
+            i % 10
+        );
+        if n % by == rest {
+            n += 1;
+            word += &(i % 10).to_string();
+        } else {
+            row[n % 5] = i;
+        }
+    }
+    let loops = |i: usize| format!("for k in 0..{}_u32 {{ n = n ^ (k + {i}); }};\n", i % 5);
+    let looped = (0..300).fold(9, |n, i| (0..i % 5).fold(n, |n, k| n ^ (k + i)));
+    let programs = [
+        (
+            format!("fn main() -> u64 !{{panic}} {{ var n = 1_u64;\n{added} n }}"),
+            sum.to_string(),
+        ),
+        (
+            format!(
+                "fn main() -> (usize, text, [usize; 5]) !{{alloc, panic}} {{
+                var n = 0_usize; var word = text::clone(\"\"); var row = [0_usize; 5];\n{tests} (n, take word, row) }}"
+            ),
+            format!("({n}, {word:?}, {row:?})"),
+        ),
+        (
+            format!(
+                "fn main() -> u32 !{{panic}} {{ var n = 9_u32;\n{} n }}",
+                (0..300).map(loops).collect::<String>()
+            ),
+            looped.to_string(),
+        ),
+    ];
+    let programs = programs.each_ref();
+    let programs = programs.map(|(source, result)| (source.as_str(), result.as_str()));
+    right_results(&programs, &[Way::Plain, Way::Fast]);
+}
+
 /// The code of a program can be longer than one run can write.
 #[test]
 fn long_code_comes_in_parts() {
@@ -892,11 +986,14 @@ fn long_code_comes_in_parts() {
         step.repeat(190)
     );
     let steps = lowered(&[one(&source)]).remove(0);
+    let [input] = &Compiler::code_inputs(&steps).unwrap()[..] else {
+        panic!("one function is one input");
+    };
     let mut parts = String::new();
     let mut first = 0;
     let mut count = 0;
     loop {
-        let part = COMPILER.ask(&[format!("code {first}\n{steps}")]).remove(0);
+        let part = COMPILER.ask(&[format!("code {first}\n{input}")]).remove(0);
         count += 1;
         let Some((part, next)) = part.rsplit_once("\nnext ") else {
             parts += &part;
@@ -927,7 +1024,7 @@ fn what_cannot_be_built_is_refused() {
     };
     let many = format!(
         "fn main() -> u64 !{{panic}} {{ var n = 1_u64; {} n }}",
-        "n = n * 3 + 1 - n; ".repeat(300)
+        "n = n * 3 + 1 - n; ".repeat(2500)
     );
     let cases = [
         (row(16 * 1024 * 1024), ""),

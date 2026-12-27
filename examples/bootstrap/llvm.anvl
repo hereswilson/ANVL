@@ -16,18 +16,19 @@ use operands::{
 };
 use page::{Page, page_from, say, say_number, say_part};
 use read_steps::{
-    Act, Blocks, Function, Line, Lines, Storage, Values, Words, no_blocks, no_function, no_lines, no_values, no_words,
-    read_function,
+    Act, Blocks, Function, Gaps, Line, Lines, Numbers, Samples, Seen, Storage, Values, Words, no_blocks, no_function, no_gaps,
+    no_lines, no_numbers, no_samples, no_values, no_words, read_function,
 };
-use storage::{find_storage, is_call};
+use storage::{find_storage, is_call, no_needs};
 use string_builder::{StringBuilder, builder_finish, builder_new};
 
 // Turn the steps of functions into code for LLVM. That is a language for processors of all kinds,
 // and other programs make a real one of it.
 //
-// The input starts with a line `code N`. Then come the lines that say what each type holds, and
-// the steps of some functions, as steps.anvl gives both. The result is a part of the code, from
-// the piece N on. If there is more, a line `next N` follows, as in steps.anvl.
+// The input starts with a line `code N`. Then come the lines that say what each type holds, as
+// steps.anvl gives them, and the steps of some functions in the short form of read_steps.anvl. The
+// result is a part of the code, from the piece N on. If there is more, a line `next N` follows, as
+// in steps.anvl.
 //
 // Each function has the name that it has in the steps. A value `%v5` has the number 5 there, a
 // result on the way to it is `%t5`, and `%s5` is where a value is in memory. A block `b5` is the
@@ -55,11 +56,10 @@ pub fn code_of(src: text) -> text !{alloc, panic} {
     var known = Known { types: 0, parts: 0 };
     var out = builder_new();
     var page = page_from(first);
-    var place = enter_shapes(src, inout layouts, inout known, line_end(src, 0) + 1);
-    while at(src, place) != '\0' && !page.full {
-        let from = place;
-        place = one_function(inout out, inout page, src, inout layouts, inout parts, inout known, from);
-        if place == from { return text::concat("refused stack ", piece(src, from + 3, line_end(src, from))); };
+    let start = enter_shapes(src, inout layouts, inout known, line_end(src, 0) + 1);
+    let end = write_functions(inout out, inout page, src, inout layouts, inout parts, inout known, start);
+    if at(src, end) != '\0' && !page.full {
+        return text::concat("refused stack ", piece(src, end + 3, line_end(src, end)));
     };
     if page.full {
         let next = page.count;
@@ -71,48 +71,82 @@ pub fn code_of(src: text) -> text !{alloc, panic} {
     builder_finish(take out)
 }
 
-// Write the function that starts here. The result is where the next one starts, or the same place
-// if this one needs too much room.
-fn one_function(
+// Write the functions from the place `from` on. The result is where the first one starts that needs
+// too much room, or the end.
+//
+// Only a large function needs all of these tables. So there is one of each for all functions, and a
+// function clears what it has used. Together, they are too much for one function of this compiler.
+fn write_functions(
     inout out: StringBuilder, inout page: Page, src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known,
     from: usize
 ) -> usize !{alloc, panic} {
+    var samples = no_samples();
+    var gaps = no_gaps();
+    var seen = Seen { samples: 0, gaps: 0 };
     var lines = no_lines();
     var words = no_words();
+    var value_places = no_numbers();
+    var block_places = no_numbers();
+    write_each(
+        inout out, inout page, src, inout layouts, inout parts, inout known, inout samples, inout gaps, inout seen,
+        inout lines, inout words, inout value_places, inout block_places, from
+    )
+}
+
+fn write_each(
+    inout out: StringBuilder, inout page: Page, src: text, inout layouts: Layouts, inout parts: Parts, inout known: Known,
+    inout samples: Samples, inout gaps: Gaps, inout seen: Seen, inout lines: Lines, inout words: Words,
+    inout value_places: Numbers, inout block_places: Numbers, from: usize
+) -> usize !{alloc, panic} {
     var values = no_values();
     var blocks = no_blocks();
-    var f = no_function();
-    let end = read_function(
-        src, inout layouts, inout parts, inout known, inout f, inout lines, inout words, inout values, inout blocks, from
-    );
-    follow(f, lines, words, layouts, inout values, inout blocks);
-    find_storage(src, f, lines, words, layouts, parts, known, inout values, blocks);
-    page.from = f.from;
-    page.to = f.to;
-    if write_function(inout out, inout page, src, f, lines, words, values, blocks, layouts, parts) { end } else { from }
+    var o = [Operand::Own; 32768];
+    var needs = no_needs();
+    var exits = no_exits();
+    var place = from;
+    while at(src, place) != '\0' && !page.full {
+        let start = place;
+        var f = no_function();
+        place = read_function(
+            src, inout layouts, inout parts, inout known, inout samples, inout gaps, inout seen, inout f, inout lines,
+            inout words, inout values, inout blocks, inout value_places, inout block_places, start
+        );
+        follow(f, lines, words, layouts, inout values, inout blocks);
+        find_storage(src, f, lines, words, layouts, parts, known, inout values, blocks, inout needs);
+        page.from = f.from;
+        page.to = f.to;
+        let fits = write_function(
+            inout out, inout page, src, f, lines, words, values, blocks, layouts, parts, inout o, inout exits
+        );
+        if !fits { return start; };
+        for i in 0..f.values { o[usize(i)] = Operand::Own; };
+    };
+    place
 }
 
 // Where the program leaves a function because a step failed, or because the contract `clause`
 // among those of its `phase` does not hold. `why` has the number of the step and the reason.
 struct Exit { block: u32, why: u32, asks: bool, contract: bool, phase: u32, clause: u32, }
 
-type Exits = [Exit; 4096];
+type Exits = [Exit; 16384];
+
+fn no_exits() -> Exits !{} {
+    [Exit { block: 0, why: 0, asks: false, contract: false, phase: 0, clause: 0 }; 16384]
+}
 
 // Room for a value in memory.
 struct Room { size: u64, align: u64, }
 
 type Rooms = [Room; 512];
 
-// Go through the function twice. The first time, it only finds out what has to be said before
+// Go through a function twice. The first time, it only finds out what has to be said before
 // the first step: what has to move, and where the program can fail. The result is false if the
 // function needs too much room.
 fn write_function(
     inout out: StringBuilder, inout page: Page, src: text, f: Function, lines: Lines, words: Words, values: Values,
-    blocks: Blocks, layouts: Layouts, parts: Parts
+    blocks: Blocks, layouts: Layouts, parts: Parts, inout o: Operands, inout exits: Exits
 ) -> bool !{alloc, panic} {
-    var o = [Operand::Own; 8192];
     var n = no_notes();
-    var exits = [Exit { block: 0, why: 0, asks: false, contract: false, phase: 0, clause: 0 }; 4096];
     var rooms = [Room { size: 0, align: 0 }; 512];
     page.silent = true;
     write_blocks(
@@ -568,7 +602,7 @@ fn write_end(
             if this.follows != NONE { return; };
             let tried = lines[usize(this.end) - 1];
             let contract = tried.act == Act::TryClause;
-            if n.exits == 4096 { panic("a function has too many steps that can fail"); };
+            if n.exits == 16384 { panic("a function has too many steps that can fail"); };
             exits[usize(n.exits)] = Exit {
                 block: n.here, why: if contract { tried.step } else { n.why }, asks: n.asks, contract: contract,
                 phase: if contract { words[usize(tried.from) + 1].number } else { 0 },
@@ -611,7 +645,7 @@ fn write_return(
 ) !{alloc, panic} {
     var moves = no_moves();
     var count = 0_u32;
-    var given = [NONE; 65];
+    var given = [NONE; 257];
     var givens = 0_u32;
     var word = end.from;
     for i in 0..f.takes + 1 {
@@ -658,7 +692,7 @@ fn write_return(
 }
 
 fn say_given(
-    inout out: StringBuilder, inout page: Page, values: Values, layouts: Layouts, given: [u32; 65], count: u32
+    inout out: StringBuilder, inout page: Page, values: Values, layouts: Layouts, given: [u32; 257], count: u32
 ) !{alloc, panic} {
     if count > 1 { say(inout out, inout page, "{ "); };
     for i in 0..count {
