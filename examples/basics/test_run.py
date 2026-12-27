@@ -87,6 +87,31 @@ class ExpectationTests(unittest.TestCase):
         self.assertFalse(runner.check(case, "", "thread 'main' panicked: Overflow", 101))
         self.assertFalse(runner.check(case, "42\n", error, 1))
 
+    def test_self_hosted_counts_the_programs_that_anvl_built(self):
+        answers = {
+            "built.anvl": (0, b"7\n", b"self-hosted: built by the compiler written in ANVL\n"),
+            "other.anvl": (0, b"7\n", b"self-hosted: the compiler written in ANVL cannot build this program yet\n"),
+            "wrong.anvl": (1, b"", b"anvl: source admission failed: wrong.anvl:1:1: T3001: types differ\n"),
+        }
+        cases = [{"file": file, "args": ["3"], "expect": {"kind": kind, "value": value}}
+                 for file, kind, value in (("built.anvl", "value", "7"), ("other.anvl", "value", "7"),
+                                           ("wrong.anvl", "reject", "T3001"))]
+
+        def run(command, **_):
+            self.assertEqual(command[-3:], ["--native", "--self-hosted", "3"])
+            return subprocess.CompletedProcess(command, *answers[Path(command[2]).name])
+
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "expected.json").write_text(json.dumps(cases), encoding="utf-8")
+            command, output = ["run.py", __file__, "--dir", directory, "--self-hosted"], io.StringIO()
+            with patch.object(sys, "argv", command), patch.object(subprocess, "run", side_effect=run), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(runner.main(), 0)
+            self.assertIn("1 of 2 executable probes built by the compiler written in ANVL", output.getvalue())
+            with patch.object(sys, "argv", [*command, "--compare-ssa"]), \
+                 contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                runner.main()
+
     def test_empty_corpus_is_a_setup_error(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "expected.json").write_text("[]", encoding="utf-8")

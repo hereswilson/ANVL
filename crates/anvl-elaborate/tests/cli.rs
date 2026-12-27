@@ -846,6 +846,7 @@ fn usage_explains_which_limits_apply_to_each_mode() {
         "All positive values of --report-frames currently have the same effect",
         "run --native rejects interpreter limits",
         "With --compare-native, interpreter limits apply only to the interpreted run",
+        "--self-hosted lets the compiler written in ANVL build the program for run --native",
     ] {
         assert!(help.contains(scope), "{help}");
     }

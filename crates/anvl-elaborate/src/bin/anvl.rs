@@ -12,6 +12,8 @@ mod display;
 mod impact;
 #[path = "anvl/runtime.rs"]
 mod runtime;
+#[path = "anvl/self_hosted.rs"]
+mod self_hosted;
 #[path = "anvl/serve.rs"]
 mod serve;
 
@@ -178,6 +180,7 @@ fn run() -> Result<(), String> {
     let mut native = embedded.is_some();
     let mut compare_native = false;
     let mut llvm = false;
+    let mut self_hosted = false;
     let mut native_optimization = shared::native::Optimization::Speed;
     let mut positional = false;
     while let Some(argument) = arguments.next() {
@@ -321,6 +324,8 @@ fn run() -> Result<(), String> {
             native = true;
         } else if text == "--llvm" && !llvm {
             llvm = true;
+        } else if text == "--self-hosted" && !self_hosted {
+            self_hosted = true;
         } else if text == "--compare-native" {
             compare_native = true;
         } else if text == "--native-opt" {
@@ -436,6 +441,9 @@ fn run() -> Result<(), String> {
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
     if compare_ssa && native {
         return Err("--compare-ssa requires interpreted run, not --native".into());
+    }
+    if self_hosted && (command != "run" || !native || compare_lowered || compare_native) {
+        return Err("--self-hosted requires run --native, without a comparison".into());
     }
     if (minimal || single_process) && (!native || !release) {
         return Err(usage());
@@ -615,7 +623,8 @@ fn run() -> Result<(), String> {
         println!("checked: main");
         return Ok(());
     }
-    let shared = if compare_lowered || native || compare_native {
+    // With --self-hosted, this waits until the compiler written in ANVL has had its turn.
+    let mut shared = if !self_hosted && (compare_lowered || native || compare_native) {
         // Both Cranelift and LLVM source-carrying packages run this same
         // embedded recheck. Compact release launchers do not embed source.
         let dev_package =
@@ -723,6 +732,30 @@ fn run() -> Result<(), String> {
         native || compare_native,
         &mut budget,
     )?;
+    if self_hosted {
+        let modules = module_files.iter().zip(&module_bytes);
+        let modules = modules.map(|(file, bytes)| (&*file.name, &*file.path, bytes.as_slice()));
+        let files = std::iter::once(("main", Path::new(&path), bytes.as_slice())).chain(modules);
+        if let Some(own) = self_hosted::build(files, limits, workers)? {
+            // Another compilation has other identities, so it admits the arguments again, within
+            // the same limits.
+            let signature = entry_signature(&own)?;
+            let mut budget = AdmissionBudget::new(limits);
+            let input = admit_input(&own, signature, &args, machine_limits, true, &mut budget)?;
+            let ran = self_hosted::run(&own, &input, llvm, native_optimization, workers)?;
+            if let Some(observation) = ran {
+                let output = render_outcome(
+                    &observation,
+                    &compiled.display_names,
+                    &compiled.instance_names,
+                    unwrap,
+                )?;
+                println!("{output}");
+                return Ok(());
+            }
+        }
+        shared = compare_lowering(&program, workers, None, false, false)?;
+    }
     if native && env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         eprintln!(
             "compile stage: native input admission: {:.3} ms",
@@ -1317,6 +1350,8 @@ BUILD: anvl build FILE.anvl --native [[--llvm] [--release [--minimal] [--single-
 MODULES: --module NAME=FILE adds one source file to check or run. Repeat it per file. Imports never search for files.
 LIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build
 NATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution)
+  --self-hosted lets the compiler written in ANVL build the program for run --native. Rust checks and verifies it,
+    and builds what that one cannot build yet. A note on stderr says which of them did.
 COMPARISON: run uses the reference interpreter by default. --compare-ssa also runs checked SSA and reports agreement on stderr.
   --compare-lowered and --compare-native [--llvm] (native speed and none) also compare both interpreters.
 LIMITS (positive finite integers):

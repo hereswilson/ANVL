@@ -142,24 +142,13 @@ impl Program {
         let words: Vec<_> = first.splitn(5, ' ').collect();
         let number = |word: &str| word.parse().expect("a byte offset");
         match words.as_slice() {
+            ["stopped", ..] => eprintln!("the compiler {first}"),
             ["error", module, end] => {
                 eprintln!("{}: this does not parse", self.place(module, number(end)));
             }
             ["refused", module, start, _, why @ ..] => {
                 let place = self.place(module, number(start));
-                let what = match why.concat().as_str() {
-                    "elements" => "an array of owned values",
-                    "changed" => "changing a part of a value that also holds owned ones",
-                    "one name" => "a pattern after `let`",
-                    "no loop" => "`break` or `continue` without a loop",
-                    "function" => "this function as a value",
-                    "taken" => "`take` in front of a value without a name",
-                    "compared" => "a text or a fraction in a pattern",
-                    "lent" => "passing a part of a variable as `inout`",
-                    "memory" => "a function that says when the memory runs out",
-                    "large" => "so much in one file",
-                    _ => "a main function with type parameters",
-                };
+                let what = bootstrap_program::not_yet(&why.concat());
                 eprintln!("{place}: not possible yet: {what}");
             }
             [code, module, start, _, types @ ..] => {
@@ -207,7 +196,7 @@ fn lowered(compiler: &Compiler, main: &str, modules: &[String]) -> Option<(Progr
         return None;
     }
     let steps = compiler.apart(&files, &compiler.inputs(&files));
-    if steps.starts_with("refused ") {
+    if steps.starts_with("refused ") || steps.starts_with("stopped ") {
         program.show(steps.trim_end());
         return None;
     }
@@ -243,6 +232,9 @@ fn code(main: &str, modules: &[String]) -> ExitCode {
 /// Why there is no code for a program that is right.
 #[cfg(feature = "cli")]
 fn not_built(refused: &str) -> String {
+    if refused.starts_with("stopped ") {
+        return format!("the compiler {}", refused.trim_end());
+    }
     match refused.split_whitespace().collect::<Vec<_>>()[1..] {
         ["stack", function] => format!("{function} needs more than 16 MiB for its values"),
         ["size", function] => format!("{function} has more steps than one run can take"),

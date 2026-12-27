@@ -1,7 +1,8 @@
 # An ANVL compiler in ANVL
 
-`anvl` still uses its compiler in Rust. These ANVL programs can run alongside it.
-They scan, parse and check a program, turn it into steps and write code for it. As
+`anvl` still uses its compiler in Rust. These ANVL programs can run alongside it, or
+[build a program instead](../../README.md#build-with-the-compiler-written-in-anvl) if you ask
+for it. They scan, parse and check a program, turn it into steps and write code for it. As
 [one program](#turn-the-steps-into-code), they compile themselves. Each file is a
 [module](../../README.md#split-a-program-across-files) that imports what it
 needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
@@ -484,7 +485,7 @@ reads 64 KB. The steps of a function have to fit into that, without those that o
 after a failure. The largest function of this compiler needs 36 KB. The main function takes
 numbers or one text.
 
-The compiler has 56 files with 18,400 lines, which become 981 functions with 98,500 lines of
+The compiler has 56 files with 18,600 lines, which become 990 functions with 99,400 lines of
 code. Clang takes half a second for that, or five with optimization. A round starts 380
 processes, eight at a time. On the development laptop, it takes 14 seconds on Windows and 1.1 on
 Linux, because a process starts so slowly on Windows (item 56 of
@@ -528,6 +529,7 @@ time, which the tests have to notice.
 ```sh
 cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_lexer -- --include-ignored
 cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_steps
+cargo test --release --locked -p anvl-elaborate --features cli --bin anvl --test cli_self_hosted
 cargo test --locked -p anvl-syntax --example lexer_xid --example lexer_nfc
 ```
 
@@ -583,15 +585,15 @@ reference interpreter needs these transitions, printing included:
 
 | Input and work | 8 functions | 16 | 32 |
 |---|---:|---:|---:|
-| Plain, once | 65,888 | 131,552 | 262,880 |
-| Plain, all prefixes | 297,280 | 1,119,872 | 4,340,992 |
-| With `// π` per function, once | 69,208 | 138,192 | 276,160 |
-| With comments, all prefixes | 312,220 | 1,176,312 | 4,560,112 |
+| Plain, once | 80,502 | 160,718 | 321,150 |
+| Plain, all prefixes | 363,260 | 1,368,248 | 5,303,408 |
+| With `// π` per function, once | 83,822 | 167,358 | 334,430 |
+| With comments, all prefixes | 378,200 | 1,424,688 | 5,522,528 |
 
 Only the redundant prefix runs exceeded 3× on both doublings. This is a
 fixture warning, not a proven bound, a production analyzer or a timing claim.
-Before it built a tree, the parser printed names as it went and needed about 30%
-fewer transitions.
+Before it built a tree and counted how deeply the code nests, the parser printed names
+as it went and needed about 40% fewer transitions.
 
 The declaration pilot scans and parses `const x001: u8 = 1_u8;` through
 `x512`, omitting and restoring the last semicolon. A second family changes
@@ -602,7 +604,7 @@ semicolon missing, the reference interpreter needs:
 | Name and operation | 128 declarations | 256 | 512 |
 |---|---:|---:|---:|
 | ASCII scan | 737,944 | 1,476,248 | 2,952,856 |
-| ASCII recovery | 936,363 | 1,872,555 | 3,745,003 |
+| ASCII recovery | 1,158,249 | 2,316,265 | 4,632,361 |
 
 For both edits, each doubling must stay within 3× for transitions, requests and
 logical text bytes. All requests come from printing: scanning and parsing on their

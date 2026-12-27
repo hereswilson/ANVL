@@ -7,10 +7,11 @@
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
 use anvl_native::shared::{
     self,
-    native::{Optimization, Options},
+    native::{NativeError, Optimization, Options},
 };
 use anvl_runtime::{
-    MachineInput, MachineLimits, Outcome, RuntimeValue, TargetPointerWidth, ValidatedValue,
+    MachineInput, MachineLimits, Outcome, PanicPayload, RuntimeValue, TargetPointerWidth,
+    ValidatedValue,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::VerifiedProgram;
@@ -28,6 +29,7 @@ use std::{
 };
 
 const TARGET: TargetPointerWidth = TargetPointerWidth::W64;
+const MOST_COPIES: usize = 8;
 
 /// A program in ANVL that takes a text and gives one back, as compiled code.
 pub struct Native {
@@ -37,7 +39,7 @@ pub struct Native {
     next: AtomicUsize,
 }
 
-/// Runs a program with this input.
+/// Runs a program with this input. If it cannot give an answer, the result is `stopped WHY`.
 pub type Copy = Box<dyn Fn(&str) -> String + Send + Sync>;
 
 /// All of its parts are one program, compiler.anvl. The first line of an input says what to do
@@ -49,7 +51,8 @@ pub struct Compiler {
 }
 
 pub struct Answer {
-    /// `checked`, `missing main` or the mistakes, as join.anvl says it.
+    /// `checked`, `missing main` or the mistakes, as join.anvl says it. It is `stopped WHY` if
+    /// the compiler could not go on.
     pub lines: String,
     /// The files that had to be checked for this. The others have an answer from before.
     pub checked: BTreeSet<String>,
@@ -114,7 +117,16 @@ pub fn parts(main: &str) -> BTreeMap<String, String> {
 impl Native {
     /// Compile it with the parts of the compiler that it uses.
     pub fn new(main: &str) -> Self {
-        let parts = parts(main);
+        let made = Self::with(main, &parts(main), MOST_COPIES);
+        made.unwrap_or_else(|why| panic!("the parts of the compiler are right: {why}"))
+    }
+
+    /// The same with these sources. At most `copies` inputs run at the same time.
+    pub fn with(
+        main: &str,
+        parts: &BTreeMap<String, String>,
+        copies: usize,
+    ) -> Result<Self, String> {
         let modules: Vec<_> = parts
             .iter()
             .map(|(path, source)| ModuleSource {
@@ -130,13 +142,21 @@ impl Native {
             &mut budget(),
             &mut None,
             workers,
-        )
-        .expect("the parts of the compiler are right");
-        Self::of(compiled, None)
+        );
+        let compiled = compiled.map_err(|error| format!("{error:?}"))?;
+        Self::link(compiled, None, copies)
     }
 
     /// Compiled code for a program, or for other steps that should do the same.
     pub fn of(compiled: Compilation<()>, steps: Option<&VerifiedProgram>) -> Self {
+        Self::link(compiled, steps, MOST_COPIES).unwrap()
+    }
+
+    fn link(
+        compiled: Compilation<()>,
+        steps: Option<&VerifiedProgram>,
+        copies: usize,
+    ) -> Result<Self, String> {
         let workers = std::thread::available_parallelism().unwrap_or(NonZeroUsize::MIN);
         let program = steps.unwrap_or(&compiled.program);
         let target = if cfg!(windows) {
@@ -146,34 +166,48 @@ impl Native {
         };
         let limits = shared::Limits::default();
         let lowered = shared::lower_and_verify(program, target, limits, workers);
+        let lowered = lowered.map_err(|error| format!("{error:?}"))?;
         // A linked program borrows this, for as long as the process runs.
-        let lowered = Box::leak(Box::new(lowered.unwrap()));
+        let lowered = Box::leak(Box::new(lowered));
         let options = Options {
             workers,
             optimization: Optimization::None,
             ..Options::default()
         };
-        let artifact = shared::native::compile(lowered, &options).unwrap();
-        let links: Vec<_> = std::thread::scope(|scope| {
-            let link = || artifact.link(NonZeroUsize::MIN).unwrap();
-            let links: Vec<_> = (0..workers.get().min(8))
+        let artifact = shared::native::compile(lowered, &options);
+        let artifact = artifact.map_err(|error| format!("{error:?}"))?;
+        let links = std::thread::scope(|scope| {
+            let link = || artifact.link(NonZeroUsize::MIN);
+            let links: Vec<_> = (0..workers.get().min(copies))
                 .map(|_| scope.spawn(link))
                 .collect();
-            links.into_iter().map(|link| link.join().unwrap()).collect()
+            let links = links.into_iter().map(|link| link.join().unwrap());
+            links.collect::<Result<Vec<_>, _>>()
         });
+        let links = links.map_err(|error| format!("{error:?}"))?;
         let compiled = Arc::new(compiled);
         let copies = links.into_iter().map(|linked| {
             let compiled = compiled.clone();
             Box::new(move |input: &str| {
-                let input = machine_input(&compiled, input);
-                let execution = linked.execute_ordinary(&input).unwrap();
-                match execution.observation.outcome() {
-                    Some(Outcome::Return(RuntimeValue::Text(answer))) => answer.to_string(),
-                    other => panic!("{other:?}"),
+                if input.len() > LONGEST + 100 {
+                    return "stopped a file and what it uses have more than 65,536 bytes".into();
                 }
+                let run = linked.execute_ordinary(&machine_input(&compiled, input));
+                let why = match run.as_ref().map(|run| run.observation.outcome()) {
+                    Ok(Some(Outcome::Return(RuntimeValue::Text(answer)))) => {
+                        return answer.to_string();
+                    }
+                    Ok(Some(Outcome::Panic(info))) => match info.payload() {
+                        PanicPayload::Explicit(why) => why.to_string(),
+                        other => format!("{other:?}"),
+                    },
+                    Err(NativeError::Incomplete(limit)) => format!("at the limit for {limit:?}"),
+                    other => format!("{other:?}"),
+                };
+                format!("stopped {}", why.replace('\n', " "))
             }) as Copy
         });
-        Self::from_copies(copies.collect())
+        Ok(Self::from_copies(copies.collect()))
     }
 
     /// A program that something else has compiled.
@@ -300,12 +334,15 @@ impl Compiler {
     pub fn check(&self, files: &[(&str, &str)]) -> Answer {
         let asked = |(_, source): &(&str, &str)| format!("outline\n{source}");
         let outlines = self.ask(&files.iter().map(asked).collect::<Vec<_>>());
+        let refused = |lines| Answer {
+            lines,
+            checked: BTreeSet::new(),
+        };
         for ((path, _), outline) in files.iter().zip(&outlines) {
-            if let Some((why, place)) = refusal(outline) {
-                return Answer {
-                    lines: format!("{why} {path} {place}\n"),
-                    checked: BTreeSet::new(),
-                };
+            match refusal(outline) {
+                Some(("stopped", _)) => return refused(outline.clone()),
+                Some((why, place)) => return refused(format!("{why} {path} {place}\n")),
+                None => {}
             }
         }
         let inputs = with_interfaces(files, &outlines);
@@ -316,7 +353,11 @@ impl Compiler {
         let new = files.iter().zip(&inputs);
         let new = new.filter(|(_, input)| !self.knows(input));
         let checked = new.map(|((path, _), _)| path.to_string()).collect();
-        let results = self.ask(&inputs).concat();
+        let results = self.ask(&inputs);
+        if let Some(stopped) = results.iter().find(|said| said.starts_with("stopped ")) {
+            return refused(stopped.clone());
+        }
+        let results = results.concat();
         let lines = self.ask(&[format!("join\n{results}")]).remove(0);
         Answer { lines, checked }
     }
@@ -354,7 +395,7 @@ impl Compiler {
             // A file can ask for a generic function of another one.
             let mut next = BTreeMap::<usize, String>::new();
             for line in said.iter().flat_map(|said| said.lines()) {
-                if line.starts_with("refused ") {
+                if line.starts_with("refused ") || line.starts_with("stopped ") {
                     return format!("{line}\n");
                 }
                 if let Some(shape) = line.strip_prefix("type ") {
@@ -421,7 +462,8 @@ impl Compiler {
         let codes = self
             .parts
             .each(&inputs, |copy, input| whole(copy, "code", "", input));
-        if let Some(refused) = codes.iter().find(|code| code.starts_with("refused ")) {
+        let ends = |code: &&String| code.starts_with("refused ") || code.starts_with("stopped ");
+        if let Some(refused) = codes.iter().find(ends) {
             return Err(refused.clone());
         }
         // The start has to know some things about each function. Several functions can need the
@@ -440,7 +482,7 @@ impl Compiler {
             whole(copy, "start", &format!(" {target}"), input)
         });
         let start = starts.concat();
-        if start.starts_with("refused ") {
+        if ends(&&start) {
             return Err(start);
         }
         Ok([start, helpers()].concat() + "\n" + &codes.concat())
@@ -452,7 +494,25 @@ impl Compiler {
 fn refusal(outline: &str) -> Option<(&str, &str)> {
     outline
         .split_once(' ')
-        .filter(|(why, _)| ["error", "CLI0001", "refused", "A7001"].contains(why))
+        .filter(|(why, _)| ["error", "CLI0001", "refused", "A7001", "stopped"].contains(why))
+}
+
+/// What a right program has that this compiler cannot build yet, by the last word of a line
+/// `refused MODULE START END WHY`.
+pub fn not_yet(why: &str) -> &'static str {
+    match why {
+        "elements" => "an array of owned values",
+        "changed" => "changing a part of a value that also holds owned ones",
+        "one name" => "a pattern after `let`",
+        "no loop" => "`break` or `continue` without a loop",
+        "function" => "this function as a value",
+        "taken" => "`take` in front of a value without a name",
+        "compared" => "a text or a fraction in a pattern",
+        "lent" => "passing a part of a variable as `inout`",
+        "memory" => "a function that says when the memory runs out",
+        "large" => "so much in one file",
+        _ => "a main function with type parameters",
+    }
 }
 
 fn with_interfaces(files: &[(&str, &str)], outlines: &[String]) -> Vec<String> {
@@ -504,7 +564,7 @@ fn whole(copy: &Copy, command: &str, rest: &str, input: &str) -> String {
     let mut first = "0".to_string();
     loop {
         let part = copy(&format!("{command} {first}{rest}\n{input}"));
-        if part.starts_with("refused ") {
+        if part.starts_with("refused ") || part.starts_with("stopped ") {
             return part;
         }
         // The next part goes on right behind this one, even inside a line.

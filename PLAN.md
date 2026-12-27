@@ -33,8 +33,12 @@ LLVM. All of them are one program now, and it makes itself: from its own code, i
 steps, the same code and the same executable again. The Rust compiler makes the first one, checks
 the steps and stays the reference, and its tools, runtime and sandbox serve both. An ANVL program
 cannot open files yet, so a small driver in Rust reads them and starts each step as a process.
-Next agree with the owner how `anvl` should call this compiler, and make starting a program
-[cheaper](examples/basics/app_feedback/README.md) (item 56).
+With [`--self-hosted`](README.md#build-with-the-compiler-written-in-anvl), `anvl` lets this
+compiler build a program for one run. The Rust verifier has to accept its steps, and Rust still
+builds what it cannot. Next make room in it for longer functions and files, and make starting a
+program [cheaper](examples/basics/app_feedback/README.md) (item 56). The switch does not use the
+code that this compiler writes for LLVM. Nothing verifies that code, so running it from `anvl`
+needs its own agreement with the owner.
 
 These programs also run as compiled code. Scanning, parsing and looking up the names of
 42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent

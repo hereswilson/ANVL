@@ -752,6 +752,30 @@ observation/replay protocol. Unsupported representations produce an error.
 Plain `anvl run` uses the reference interpreter. Add `--compare-ssa` to
 run checked SSA as well, without invoking a native backend.
 
+### Build with the compiler written in ANVL
+
+Add `--self-hosted` to a native run, and the [compiler written in ANVL](examples/bootstrap/README.md)
+builds the program. Nothing changes without it.
+
+```sh
+anvl run examples/quickstart.anvl --native --self-hosted
+```
+
+The Rust compiler still goes first, so a wrong program or argument gets the usual message.
+Then the other compiler checks the program for itself and turns it into steps. The Rust
+verifier reads these steps, with the usual limits. Only what it accepts is run, by the same
+backend and in the same sandbox. `--llvm`, `--native-opt`, `--std`, `--module` and `--input`
+work with it.
+
+A line on stderr says which compiler built the program. If the one written in ANVL cannot
+build it yet, it says why, and the Rust compiler builds it. If the two disagree about a
+program, nothing is run. The switch is only for `run --native` without a comparison, and not
+for `build`. Each run takes about two seconds longer on the development laptop, because `anvl`
+compiles the other compiler first.
+
+To check the known answers of all [examples](examples/basics/README.md) this way, use
+`python examples/basics/run.py target/release/anvl --self-hosted`, with `--dir` for each folder.
+
 ### Direct development run
 
 For an edit-to-answer loop without a delivered executable, use the direct

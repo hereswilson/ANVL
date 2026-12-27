@@ -29,8 +29,12 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl  # in
 python examples/basics/run.py target/release/anvl.exe
 python examples/basics/run.py target/release/anvl.exe --dir programs
 python examples/basics/run.py target/release/anvl.exe --compare-ssa
+python examples/basics/run.py target/release/anvl.exe --self-hosted
 # On Unix, use target/release/anvl.
 ```
+
+With `--self-hosted`, the [compiler written in ANVL](../bootstrap/README.md) builds each
+program, and the runner also says how many it built. Rust builds what it cannot build yet.
 
 Plain `anvl run` still lowers and verifies SSA but executes only the reference
 interpreter. Add `--compare-ssa` to run both. The scoreboard then requires

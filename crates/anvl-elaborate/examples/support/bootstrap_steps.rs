@@ -8,13 +8,15 @@ use anvl_runtime::{
     NumericConversion, Outcome, ParameterMode, RuntimeValue, TargetPointerWidth, TextQuery,
     UnaryOperator,
 };
-use anvl_semantic::{AdmissionBudget, AdmissionLimits, CheckedNominalContext, DigestDescriptor};
+use anvl_semantic::{
+    AdmissionBudget, AdmissionError, AdmissionLimits, CheckedNominalContext, DigestDescriptor,
+};
 use anvl_spec::PRELUDE_NOMINAL_TYPES;
 use anvl_ssa::{
     AccessMode, Block, BlockId, CheckedOperation, Constant, Edge, EdgeArgument, EdgeId, Function,
-    FunctionSignature, Instruction, Operation, Ownership, PatternShape, PatternStep, PatternValue,
-    ProjectionKind, PureOperation, ResultDef, SsaLimits, SsaType, Terminator, ValueId,
-    VerifiedProgram, link_foreign_program,
+    FunctionSignature, Instruction, LoweringError, Operation, Ownership, PatternShape, PatternStep,
+    PatternValue, ProjectionKind, PureOperation, ResultDef, SsaLimits, SsaType, Terminator,
+    ValueId, VerificationError, VerifiedProgram, link_foreign_program,
 };
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
 use anvl_type::{
@@ -900,15 +902,22 @@ struct Reader<'a> {
     functions: HashMap<&'a str, &'a Lines<'a>>,
 }
 
-/// Read the steps of a program, verify them and link them.
+/// Why steps do not make a program.
+#[derive(Debug)]
+pub enum Refusal {
+    /// There are more of them than the limits allow.
+    TooMuch(String),
+    Wrong(String),
+}
+
+impl From<Error> for Refusal {
+    fn from(why: Error) -> Self {
+        Self::Wrong(why)
+    }
+}
+
+/// Read the steps of a program, verify them and link them. Only a test needs limits this high.
 pub fn read(text: &str, declared: &Declared) -> Result<VerifiedProgram, Error> {
-    let lines = lines(text, declared)?;
-    let functions = lines.iter().map(|function| (function.name, function));
-    let functions = functions.collect();
-    let reader = Reader {
-        declared,
-        functions,
-    };
     let most = 10_000_000;
     let limits = SsaLimits::new(
         most,
@@ -923,6 +932,25 @@ pub fn read(text: &str, declared: &Declared) -> Result<VerifiedProgram, Error> {
         64,
     );
     let limits = limits.map_err(|limit| format!("{limit:?}"))?;
+    let admission = AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap();
+    let read = read_within(text, declared, limits, admission);
+    read.map_err(|(Refusal::TooMuch(why) | Refusal::Wrong(why))| why)
+}
+
+/// The same within these limits.
+pub fn read_within(
+    text: &str,
+    declared: &Declared,
+    limits: SsaLimits,
+    admission: AdmissionLimits,
+) -> Result<VerifiedProgram, Refusal> {
+    let lines = lines(text, declared)?;
+    let functions = lines.iter().map(|function| (function.name, function));
+    let functions = functions.collect();
+    let reader = Reader {
+        declared,
+        functions,
+    };
     let functions = lines.iter().map(|function| {
         let made = reader.function(function);
         made.map_err(|why| format!("{}: {why}", function.name))
@@ -930,7 +958,6 @@ pub fn read(text: &str, declared: &Declared) -> Result<VerifiedProgram, Error> {
     let functions = functions.collect::<Result<Vec<_>, _>>()?;
     let entry = declared.function("main::main")?;
     let link = |entry: &DigestDescriptor, functions| {
-        let limit = AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap();
         link_foreign_program(
             entry.clone(),
             TARGET,
@@ -938,7 +965,7 @@ pub fn read(text: &str, declared: &Declared) -> Result<VerifiedProgram, Error> {
             functions,
             declared.context.clone(),
             limits,
-            &mut AdmissionBudget::new(limit),
+            &mut AdmissionBudget::new(admission),
         )
     };
     link(&entry, functions.clone()).map_err(|error| {
@@ -950,10 +977,15 @@ pub fn read(text: &str, declared: &Declared) -> Result<VerifiedProgram, Error> {
                 std::mem::discriminant(&alone) == std::mem::discriminant(&error)
             })
         });
-        format!(
+        let why = format!(
             "{}: {error:?}",
             wrong.map_or("the program", |(lines, _)| lines.name)
-        )
+        );
+        match error {
+            LoweringError::Verification(VerificationError::Incomplete(_))
+            | LoweringError::Admission(AdmissionError::Limit(_)) => Refusal::TooMuch(why),
+            _ => Refusal::Wrong(why),
+        }
     })
 }
 

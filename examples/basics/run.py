@@ -1,7 +1,7 @@
 """Run the ANVL basics corpus and compare each program with its expected answer.
 
 Usage (from anywhere):
-    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-ssa] [--compare-lowered] [--compare-native [--llvm]]
+    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-ssa] [--compare-lowered] [--compare-native [--llvm]] [--self-hosted]
     python run.py path-to-anvl-binary --verify-change BEFORE AFTER [--dir CORPUS] [--std] [--jobs N]
 
 For a change, BEFORE's filename selects settled cases in expected.json beside
@@ -42,6 +42,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BUDGET = "1000000,100000,256"
+BUILT_BY_ANVL = "self-hosted: built by the compiler written in ANVL"
 SSA_DISAGREEMENT = "reference and checked SSA execution disagree"
 
 
@@ -242,7 +243,12 @@ def main() -> int:
                         help="compare opt-in native speed/none runs with SSA and report executable coverage")
     parser.add_argument("--llvm", action="store_true",
                         help="select the experimental hosted LLVM backend for --compare-native")
+    parser.add_argument("--self-hosted", action="store_true",
+                        help="let the compiler written in ANVL build each program, and report for how many it could")
     options = parser.parse_args()
+    if options.self_hosted and (options.verify_change or options.compare_workers or options.compare_ssa
+                                or options.compare_lowered or options.compare_native):
+        parser.error("--self-hosted runs on its own, without a comparison")
     if options.llvm and not options.compare_native:
         parser.error("--llvm requires --compare-native")
     if options.verify_change:
@@ -268,7 +274,7 @@ def main() -> int:
         return 2
     passed_by_kind: Counter = Counter()
     failures = timeouts = provisional = 0
-    lowered_matches = native_matches = executable = 0
+    lowered_matches = native_matches = built_by_anvl = executable = 0
     for case in cases:
         command = [str(options.binary), "run", str(corpus / case["file"]),
                    "--admission-budget", BUDGET]
@@ -280,6 +286,8 @@ def main() -> int:
             command.append("--compare-native")
         if options.llvm:
             command.append("--llvm")
+        if options.self_hosted:
+            command.extend(["--native", "--self-hosted"])
         for name, file in case.get("modules", {}).items():
             command.extend(["--module", f"{name}={corpus / file}"])
         command.extend(case["args"])
@@ -316,6 +324,8 @@ def main() -> int:
             if (options.compare_native and case["expect"]["kind"] in ("value", "panic")
                     and "native: matched" in result.stderr.splitlines()):
                 native_matches += 1
+            if case["expect"]["kind"] in ("value", "panic") and BUILT_BY_ANVL in result.stderr.splitlines():
+                built_by_anvl += 1
             ok = check(case, result.stdout, result.stderr, result.returncode)
             if not ok and result.returncode == 0 and case["expect"]["kind"] == "value":
                 combined = f"expected {case['expect']['value']!r} + LF, got {result.stdout!r}"
@@ -354,6 +364,9 @@ def main() -> int:
     if options.compare_native:
         print(f"{native_matches} of {executable} executable probes native and matching "
               "(settled and provisional; rejection probes excluded)")
+    if options.self_hosted:
+        print(f"{built_by_anvl} of {executable} executable probes built by the compiler written in ANVL "
+              "(settled and provisional; Rust built the others)")
     return status
 
 
