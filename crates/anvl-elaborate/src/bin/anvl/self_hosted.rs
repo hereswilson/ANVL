@@ -32,13 +32,14 @@ macro_rules! sources {
     };
 }
 
-/// The compiler starts in compiler.anvl. A test compares this list with what its files import.
+// The CLI needs only the modules reachable from the frontend entry.
+const FRONTEND: &str = include_str!("self_hosted.anvl");
 const OWN: &[(&str, &str)] = sources!("examples/bootstrap":
-    "arms" "calls" "check" "circles" "compiler" "compose" "compute" "constants" "contents"
-    "copies" "coverage" "decimal" "declare" "digits" "effects" "equals" "files" "fixed" "flow"
-    "follow" "fractions" "growth" "interface" "join" "layouts" "lexer" "lines" "llvm" "lower"
-    "members" "names" "nfc" "numbers" "numeric" "operands" "outline" "owners" "ownership" "page"
-    "parser" "patterns" "program" "read_steps" "resolve" "shapes" "start" "steps" "storage"
+    "arms" "calls" "check" "circles" "compute" "constants" "contents"
+    "copies" "coverage" "decimal" "declare" "digits" "effects" "files" "flow"
+    "fractions" "growth" "interface" "join" "lexer" "lines" "lower"
+    "members" "names" "nfc" "numbers" "outline" "owners" "ownership"
+    "parser" "patterns" "program" "resolve" "shapes" "steps"
     "tables" "types" "unready" "wholes" "written"
 );
 const LIBRARY: &[(&str, &str)] = sources!("library": "map" "string_builder");
@@ -157,9 +158,8 @@ fn verified(
 /// The compiler as compiled code. It works on as many files at once as the program has.
 fn compiler(files: usize) -> Result<Compiler, String> {
     let part = |(name, text): &(&str, &str)| (name.to_string(), text.to_string());
-    let mut parts: std::collections::BTreeMap<_, _> = OWN.iter().chain(LIBRARY).map(part).collect();
-    let main = parts.remove("compiler").ok_or("no compiler")?;
-    Ok(Compiler::of(Native::with(&main, &parts, files.min(8))?))
+    let parts = OWN.iter().chain(LIBRARY).map(part).collect();
+    Ok(Compiler::of(Native::with(FRONTEND, &parts, files.min(8))?))
 }
 
 /// What the first line of an answer means: nothing if it is `checked`.
@@ -258,23 +258,27 @@ mod tests {
 
     #[test]
     fn the_compiler_has_all_of_its_files() {
-        let mut found = BTreeSet::from(["compiler"]);
-        let mut next = vec!["compiler"];
-        while let Some(name) = next.pop() {
-            let mut files = OWN.iter().chain(LIBRARY);
-            let file = files.find(|(known, _)| *known == name);
-            let (_, text) =
-                file.unwrap_or_else(|| panic!("add {name} to the list in self_hosted.rs"));
+        let mut found = BTreeSet::new();
+        let mut next = vec![FRONTEND];
+        while let Some(text) = next.pop() {
             for line in text.lines().filter_map(|line| line.strip_prefix("use ")) {
                 let (module, _) = line.split_once("::").expect("each `use` names a module");
                 if found.insert(module) {
-                    next.push(module);
+                    let mut files = OWN.iter().chain(LIBRARY);
+                    let Some((_, source)) = files.find(|(name, _)| *name == module) else {
+                        panic!("add {module} to the list in self_hosted.rs");
+                    };
+                    next.push(*source);
                 }
             }
         }
         let listed = OWN.iter().chain(LIBRARY).map(|(name, _)| *name);
         let listed: BTreeSet<_> = listed.collect();
         assert_eq!(found, listed, "take out what the compiler does not use");
+        // Even with a matching import list, a CLI run must not build the LLVM emitter.
+        for name in ["compiler", "llvm", "start"] {
+            assert!(!found.contains(name), "frontend pulled in {name}");
+        }
     }
 
     fn admission() -> AdmissionLimits {

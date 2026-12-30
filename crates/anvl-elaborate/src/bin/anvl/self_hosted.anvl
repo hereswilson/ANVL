@@ -1,0 +1,15 @@
+use join::answer;
+use lines::{begins, line_end, piece};
+use outline::outline_of;
+use program::check_program;
+use steps::steps_of;
+
+// Only the requests sent by the CLI. The full self-build starts in compiler.anvl.
+fn main(src: text) -> text !{alloc, panic} {
+    if begins(src, 0, "steps ") { return steps_of(src); };
+    let input = piece(src, line_end(src, 0) + 1, text::scalar_count(src));
+    if begins(src, 0, "outline\n") { return outline_of(input); };
+    if begins(src, 0, "check\n") { return check_program(input); };
+    if begins(src, 0, "join\n") { return answer(input); };
+    "stopped unsupported frontend command"
+}

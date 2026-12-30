@@ -1,6 +1,6 @@
 use lexer::at;
 use lines::{add_sorted, begins, line_end, number_at, piece, word_end};
-use map::{Map, map_first, map_new, map_put, map_text_order};
+use map::{Map, map_copy_u32, map_first, map_get, map_len, map_new, map_put, map_text_order, map_u32_order};
 use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_finish, builder_new};
 
 // Connect the imports of several files to the declarations they name. For
@@ -20,7 +20,34 @@ fn main(facts: text) -> text !{alloc, panic} { resolved(facts, "") }
 // A file has its package and its path at these places in the facts.
 struct File { package: usize, path: usize, }
 
-type Files = [File; 1024];
+// The program driver has at most 64 files. Keep its direct lookups. Larger standalone
+// graphs also index all the paths and store the remaining files by their original number.
+const SMALL: u32 = 64;
+struct Files { first: [File; 64], more: Map<u32, File>, homes: Map<text, u32>, }
+
+fn copy_file(file: File) -> File !{alloc, panic} { file }
+
+fn file_at(files: Files, id: u32) -> File !{alloc, panic} {
+    if id < SMALL { return files.first[usize(id)]; };
+    match map_get(files.more, id, map_u32_order, copy_file) {
+        Option::Some(file) => file,
+        Option::None => panic("missing file"),
+    }
+}
+
+// Qualified keys contain a space. Plain paths cannot, and are usable only when unique.
+fn register_file(facts: text, inout homes: Map<text, u32>, file: File, id: u32) -> bool !{alloc, panic} {
+    let size = map_len(homes);
+    map_put(inout homes, file_name(facts, file), id, map_text_order);
+    if map_len(homes) == size { return false; };
+    let path = piece(facts, file.path, word_end(facts, file.path));
+    let home = match map_get(homes, path, map_text_order, map_copy_u32) {
+        Option::None => id,
+        Option::Some(_) => NONE,
+    };
+    map_put(inout homes, take path, home, map_text_order);
+    true
+}
 
 // A name that a file declares or imports, or the name of a case. `name` says where it is in the
 // facts, and `line` where the line about it starts. If a file imports a name more than once, the
@@ -48,7 +75,10 @@ const NOWHERE: u32 = 4294967292;
 // With a name as `PACKAGE PATH NAME`, the result has only the line for that one, if it is there. In a
 // large program, all of them take much memory.
 pub fn resolved(facts: text, only: text) -> text !{alloc, panic} {
-    var files = [File { package: 0, path: 0 }; 1024];
+    var current = File { package: 0, path: 0 };
+    var small = [current; 64];
+    var more: Map<u32, File> = map_new();
+    var homes: Map<text, u32> = map_new();
     var count = 0_u32;
     var names = [Name { owner: 0, name: 0, line: 0, second: 0, leads: NONE, back: NONE }; 16384];
     var slots = [0_u32; 32768];
@@ -62,20 +92,32 @@ pub fn resolved(facts: text, only: text) -> text !{alloc, panic} {
         if at(facts, line) == '\n' { line = line + 1; continue; };
         let first = word_end(facts, line) + 1;
         if begins(facts, line, "file ") {
-            let new = File { package: first, path: word_end(facts, first) + 1 };
-            for i in 0..count {
-                let other = files[usize(i)];
-                if same(facts, other.package, new.package) && same(facts, other.path, new.path) {
-                    return text::concat("duplicate ", file_name(facts, new));
+            current = File { package: first, path: word_end(facts, first) + 1 };
+            if count < SMALL {
+                for i in 0..count {
+                    let other = small[usize(i)];
+                    if same(facts, other.package, current.package) && same(facts, other.path, current.path) {
+                        return text::concat("duplicate ", file_name(facts, current));
+                    };
                 };
+                small[usize(count)] = current;
+            } else {
+                if count == SMALL {
+                    for i in 0..SMALL {
+                        if !register_file(facts, inout homes, small[usize(i)], i) { panic("duplicate in checked files"); };
+                    };
+                };
+                if !register_file(facts, inout homes, current, count) {
+                    return text::concat("duplicate ", file_name(facts, current));
+                };
+                if count == IMPORTS { panic("there are too many files"); };
+                map_put(inout more, count, current, map_u32_order);
             };
-            files[usize(count)] = new;
             count = count + 1;
-        } else if begins(facts, line, "error ") {
-            return text::concat("rejected ", file_name(facts, files[usize(count - 1)]));
+        } else if refused_at(facts, line) {
+            return text::concat("rejected ", file_name(facts, current));
         } else if begins(facts, line, "module ") {
-            let file = files[usize(count - 1)];
-            if !same(facts, first, file.path) { report(inout reports, facts, "N2004", file, line); };
+            if !same(facts, first, current.path) { report(inout reports, facts, "N2004", current, line); };
         } else if begins(facts, line, "use ") {
             let local = word_end(facts, word_end(facts, first) + 1) + 1;
             let slot = slot_of(facts, names, slots, count - 1 + IMPORTS, local);
@@ -97,22 +139,23 @@ pub fn resolved(facts: text, only: text) -> text !{alloc, panic} {
                 let slot = slot_of(facts, names, slots, owner, first);
                 // The first declaration keeps the name.
                 let taken = slots[slot] != 0;
-                if taken { report(inout reports, facts, "N2002", files[usize(count - 1)], line); }
+                if taken { report(inout reports, facts, "N2002", current, line); }
                 else { enter(inout names, inout slots, inout known, slot, owner, first, line); };
                 if !is_case { cases = if taken { NONE } else { known - 1 }; };
             };
         };
         line = line_end(facts, line) + 1;
     };
+    let files = Files { first: small, more: take more, homes: take homes };
     // Drop imports whose local name another import or a declaration also uses.
     for i in 0..known {
         let one = names[usize(i)];
         if one.owner < IMPORTS || one.owner >= CASES { continue; };
         let own = one.owner - IMPORTS;
-        if one.second != 0 { report(inout reports, facts, "N2003", files[usize(own)], usize(one.second)); };
+        if one.second != 0 { report(inout reports, facts, "N2003", file_at(files, own), usize(one.second)); };
         let declared = slots[slot_of(facts, names, slots, own, usize(one.name))];
         if declared != 0 {
-            report(inout reports, facts, "N2002", files[usize(own)], usize(names[usize(declared - 1)].line));
+            report(inout reports, facts, "N2002", file_at(files, own), usize(names[usize(declared - 1)].line));
         } else if one.second == 0 && one.leads == WAITING {
             follow(facts, files, count, slots, i, inout names, inout reports);
         };
@@ -123,17 +166,28 @@ pub fn resolved(facts: text, only: text) -> text !{alloc, panic} {
     for i in 0..known {
         let one = names[usize(i)];
         if one.owner >= CASES || one.leads >= NOWHERE { continue; };
-        let file = files[usize(one.owner % IMPORTS)];
+        let file = file_at(files, one.owner % IMPORTS);
         if only != "" && !is_called(facts, file, one, only) { continue; };
         let declared = names[usize(one.leads)];
         let name = full_name(facts, file, one);
         var said = text::concat("name ", name);
         said = text::concat(said, if is_public(facts, one) { " pub " } else { " priv " });
-        said = text::concat(said, full_name(facts, files[usize(declared.owner)], declared));
+        said = text::concat(said, full_name(facts, file_at(files, declared.owner), declared));
         map_put(inout shown, take name, text::concat(said, "\n"), map_text_order);
     };
     show(inout out, take shown);
     builder_finish(take out)
+}
+
+// The four forms of parser::refusal, at the start of a fact line.
+fn refused_at(facts: text, line: usize) -> bool !{panic} {
+    match at(facts, line) {
+        'e' => begins(facts, line, "error "),
+        'C' => begins(facts, line, "CLI0001 "),
+        'r' => begins(facts, line, "refused "),
+        'A' => begins(facts, line, "A7001 "),
+        _ => false,
+    }
 }
 
 // The lines in the order of their keys.
@@ -264,18 +318,18 @@ fn follow(
             else if own || (public && !open) { code = "N2005"; };
         };
         names[usize(last)].leads = leads;
-        if leads == NOWHERE { report(inout reports, facts, take code, files[usize(file)], usize(one.line)); };
+        if leads == NOWHERE { report(inout reports, facts, take code, file_at(files, file), usize(one.line)); };
         next = if leads == NOWHERE { NONE } else { last };
         last = one.back;
     };
 }
 
 // What an import names, in `use MODULE NAME ...`. Of an import that is there twice, nothing is known.
-fn target_of(facts: text, files: Files, count: u32, slots: Slots, names: Names, one: u32) -> u32 !{panic} {
+fn target_of(facts: text, files: Files, count: u32, slots: Slots, names: Names, one: u32) -> u32 !{alloc, panic} {
     let import = names[usize(one)];
     let path = usize(import.line) + 4;
     let name = word_end(facts, path) + 1;
-    let home = home_of(facts, files, count, files[usize(import.owner - IMPORTS)], path);
+    let home = home_of(facts, files, count, file_at(files, import.owner - IMPORTS), path);
     if home == NONE { return NONE; };
     let declared = slots[slot_of(facts, names, slots, home, name)];
     if declared != 0 { return declared - 1; };
@@ -285,12 +339,25 @@ fn target_of(facts: text, files: Files, count: u32, slots: Slots, names: Names, 
 
 // The importing package's own module comes first. Another package's module
 // is used only when no other package has one with that path.
-fn home_of(facts: text, files: Files, count: u32, own: File, path: usize) -> u32 !{panic} {
+fn home_of(facts: text, files: Files, count: u32, own: File, path: usize) -> u32 !{alloc, panic} {
+    if count > SMALL {
+        let name = piece(facts, path, word_end(facts, path));
+        let package = piece(facts, own.package, own.path);
+        let key = text::concat(package, name);
+        match map_get(files.homes, key, map_text_order, map_copy_u32) {
+            Option::Some(id) => { return id; },
+            Option::None => {},
+        };
+        return match map_get(files.homes, name, map_text_order, map_copy_u32) {
+            Option::Some(id) => id,
+            Option::None => NONE,
+        };
+    };
     var found = NONE;
     var others = 0_u32;
     for i in 0..count {
-        if same(facts, files[usize(i)].path, path) {
-            if same(facts, files[usize(i)].package, own.package) { return i; };
+        if same(facts, files.first[usize(i)].path, path) {
+            if same(facts, files.first[usize(i)].package, own.package) { return i; };
             found = i;
             others = others + 1;
         };

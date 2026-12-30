@@ -1154,6 +1154,27 @@ fn a_program_can_have_thousands_of_functions() {
     let expected = [("a", 3), ("b", 5), ("c", 699)];
     let expected = expected.map(|(file, i)| format!("  ptr @\"{file}::{}\"", name(file, i)));
     assert_eq!(table.join("\n"), expected.join(",\n") + "]");
+
+    // Count the original steps in file order, including the cleanup after "failures".
+    // The cleanup is written out in full here, so its summary adds nothing.
+    let mut places = code.lines().filter(|line| line.starts_with("@\"at "));
+    let mut first = 0_usize;
+    let mut count = 0;
+    let mut name_bytes = 0;
+    for line in steps.lines() {
+        if let Some(function) = line.strip_prefix("fn ") {
+            let expected = format!("@\"at {function}\" = private constant i64 {first}");
+            assert_eq!(places.next(), Some(expected.as_str()));
+            count += 1;
+            name_bytes += function.len();
+        } else if line.starts_with("let ") || line.starts_with("do ") {
+            first += 1;
+        }
+    }
+    assert_eq!(count, 2102);
+    assert_eq!(places.next(), None);
+    // Even the names alone must exceed one compiler input.
+    assert!(name_bytes > 65_536);
 }
 
 /// The runtime notices if something is not given back, or twice. So the results of the other

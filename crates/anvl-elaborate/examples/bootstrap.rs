@@ -238,7 +238,7 @@ fn not_built(refused: &str) -> String {
     match refused.split_whitespace().collect::<Vec<_>>()[1..] {
         ["stack", function] => format!("{function} needs more than 16 MiB for its values"),
         ["size", function] => format!("{function} has more steps than one run can take"),
-        ["functions"] => "the program has more functions than one run can take".into(),
+        ["types"] => "the type and function information does not fit in one compiler input".into(),
         _ => "the main function can only take one text, or numbers".into(),
     }
 }
@@ -531,4 +531,17 @@ fn main() -> ExitCode {
     };
     io::stdout().write_all(output.as_bytes()).unwrap();
     ExitCode::SUCCESS
+}
+
+#[cfg(feature = "cli")]
+#[test]
+fn oversized_start_data_is_distinct_from_unsupported_main_arguments() {
+    assert_eq!(
+        not_built("refused types"),
+        "the type and function information does not fit in one compiler input"
+    );
+    assert_eq!(
+        not_built("refused main"),
+        "the main function can only take one text, or numbers"
+    );
 }

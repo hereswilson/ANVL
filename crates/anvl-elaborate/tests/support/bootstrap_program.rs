@@ -845,6 +845,39 @@ pub const caf\u{e9}: u32 = 3;
     );
 }
 
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host"
+)]
+fn a_qualified_result_needs_its_alias_even_without_a_module_line() {
+    let compiler = Compiler::new();
+    let main = "use a::value; fn main() -> u32 !{} { value() }";
+    for prefix in ["", "module a; "] {
+        for (ty, body, other, again, expected) in [
+            ("u32", "7", "u8", "a main", "checked"),
+            ("u32", "7", "u16", "a", "checked"),
+            ("bool", "true", "u16", "a main", "T3001 main value()"),
+        ] {
+            let source = format!(
+                "{prefix}pub type T = {ty}; pub type Other = {other}; \
+                 pub fn value() -> a::T !{{}} {{ {body} }}"
+            );
+            let files = vec![("main".into(), main.into()), ("a".into(), source)];
+            let answer = compiler.check(&borrowed(&files));
+            let inputs = compiler.inputs(&borrowed(&files));
+            let alias = format!("pub type T = {ty};");
+            assert!(inputs[0].lines().any(|line| line == alias), "{}", inputs[0]);
+            assert!(!inputs[0].contains("pub type Other"));
+            let line = answer.lines.lines().next().unwrap();
+            assert_eq!(described(&files, line), expected);
+            assert_eq!(placed(&files, line), rust(&files));
+            let checked: Vec<_> = answer.checked.into_iter().collect();
+            assert_eq!(checked.join(" "), again);
+        }
+    }
+}
+
 /// An answer is used again until something that it depends on changes.
 #[test]
 #[cfg_attr(

@@ -46,6 +46,19 @@ pub fn interface_of(src: text) -> text !{alloc, panic} {
                         builder_append_owned(inout out, spelled(src, tokens[declared]));
                     };
                 },
+                // Without a module line the driver supplies the path later. A qualified
+                // name such as a::T can still refer to this file's T. Keep that spelling
+                // as a possible dependency and leave the path check to the joined program.
+                Meaning::Unknown => {
+                    if tokens[0].kind != Kind::KwModule && used > first && tokens[used - 1].kind == Kind::PathSeparator {
+                        let key = usize(names[used].first);
+                        if said[key] != name {
+                            said[key] = name;
+                            builder_append(inout out, " ");
+                            builder_append_owned(inout out, spelled(src, tokens[used]));
+                        };
+                    };
+                },
                 _ => {},
             };
         };

@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1298,
+    "code_files": 1299,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1091,
+    "declared_scope_only": 1092,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -1292,6 +1292,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/runtime.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/self_hosted.anvl",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"

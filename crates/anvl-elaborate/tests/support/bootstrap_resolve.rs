@@ -379,6 +379,15 @@ fn imports_follow_the_naming_rules() {
     }
     for (facts, refused) in [
         ("file p a\nfile p b\nerror 7", "rejected p b"),
+        ("file p a\nfile p b\nCLI0001 48 49\n", "rejected p b"),
+        (
+            "file p a\nfile p b\nrefused 13804 13805 large\n",
+            "rejected p b",
+        ),
+        (
+            "file p a\nfile p b\nA7001 14 16\nfile p a\n",
+            "rejected p b",
+        ),
         ("file p a\nfile q a\nfile p a\n", "duplicate p a"),
     ] {
         assert_eq!(resolver.resolve(facts), refused);
@@ -865,6 +874,41 @@ fn generated_graphs_match_rust_and_known_facts() {
 #[ignore = "many more generated graphs in two interpreters, run in release mode"]
 fn many_generated_graphs_match_rust() {
     check_seeds(4..12, 150);
+}
+
+#[test]
+#[ignore = "large graphs in both interpreters, run in release mode with --include-ignored"]
+fn standalone_resolution_indexes_large_graphs() {
+    let resolver = Resolver::new();
+    let graph = |count: usize| {
+        let mut facts = String::from("file p a\nfn X pub 0 7 9\nfile q a\n");
+        for i in 2..count {
+            writeln!(facts, "file p m{i}").unwrap();
+        }
+        facts
+    };
+    let costs = [512, 1024].map(|count| {
+        let mut facts = graph(count);
+        // Local a wins despite q's empty a. Only r has b. A third package sees a as ambiguous.
+        facts.push_str("file p c\nuse a X X priv 0 9\nuse b Y Y priv 9 19\n");
+        facts.push_str("file r b\nfn Y pub 0 7 9\nfile r c\nuse a X X priv 0 9\n");
+        assert!(facts.len() <= 65_536);
+        let (output, cost) = measure(&resolver.resolve, &facts, 0, whole_source_limits());
+        assert_eq!(
+            output,
+            "N2001 r c 0 9\nname p a X pub p a X\nname p c X priv p a X\n\
+             name p c Y priv r b Y\nname r b Y pub r b Y\n"
+        );
+        cost.transitions
+    });
+    // Allow logarithmic index growth. A scan of every preceding file nearly quadruples.
+    assert!(costs[1] < 3 * costs[0], "{costs:?}");
+
+    let duplicate = graph(1024) + "file p a\nerror 7\n";
+    assert_eq!(
+        run_with_limits(&resolver.resolve, &duplicate, 0, whole_source_limits()),
+        "duplicate p a"
+    );
 }
 
 #[test]
