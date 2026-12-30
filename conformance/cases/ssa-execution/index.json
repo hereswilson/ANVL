@@ -30,7 +30,7 @@
     "closed_program_rejects_an_unknown_exact_callee",
     "call_modes_must_match_the_exact_callee_signature",
     "inout_call_requires_an_access_token_and_terminal_value",
-    "panic_terminal_rejects_the_wrong_inout_type",
+    "panic_terminal_rejects_the_wrong_inout_values",
     "entry_inout_commit_requires_a_valid_ordinal_and_type",
     "rejects_successor_arity_and_type_mismatches",
     "checked_call_transfers_access_tokens_to_both_cleanup_paths"
@@ -64,7 +64,7 @@
     {"id":"R02-mode-mismatch","evidence":"call_modes_must_match_the_exact_callee_signature","paths":["program_rejection"]},
     {"id":"R03-inout-token-mismatch","evidence":"inout_call_requires_an_access_token_and_terminal_value","paths":["verifier_rejection"]},
     {"id":"R04-return-inout-arity","evidence":"inout_call_requires_an_access_token_and_terminal_value","paths":["verifier_rejection"]},
-    {"id":"R05-panic-inout-type","evidence":"panic_terminal_rejects_the_wrong_inout_type","paths":["verifier_rejection"]},
+    {"id":"R05-panic-inout-type","evidence":"panic_terminal_rejects_the_wrong_inout_values","paths":["verifier_rejection"]},
     {"id":"R06-target-value-mismatch","evidence":"target_pointer_width_mismatch_is_rejected_by_both_engines","paths":["input_rejection"]},
     {"id":"L01-transition-limit","evidence":"transition_limit_is_explicit_and_deterministic","paths":["incomplete"]},
     {"id":"L02-frame-limit","evidence":"frame_and_value_limits_are_explicit_and_deterministic","paths":["incomplete"]},

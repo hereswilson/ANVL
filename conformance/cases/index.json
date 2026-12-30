@@ -1,11 +1,16 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
-    "rule_set_hash": "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0",
+    "specification_graph_hash": "sha256:4a090167eede9c5509c43967b3bbbaec1517517bd5ff0b7d88fe377515ac30f4",
+    "rule_set_hash": "sha256:ed2747af6fe5e6040901cab1f2e5182107817076884073415e11392cb4a8e896",
     "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
   },
   "cases": [
+    {
+      "id": "runtime.source-rules",
+      "path": "conformance/cases/runtime/source-rules.json",
+      "rules": ["ACC-005", "ACC-006", "ALC-001", "ALC-004", "ERR-006", "EXP-002", "EXP-005", "EXP-007", "EXP-008", "LIFE-001", "LIFE-002", "LIT-004", "OP-002", "OP-003", "OWN-003", "OWN-004", "PAR-003", "SRC-006", "TXT-002", "TYP-010"]
+    },
     {
       "id": "type.access-conflict-64",
       "path": "conformance/cases/type/access-conflict-64.json",
@@ -354,6 +359,11 @@
     {
       "id": "type.recursive-storage",
       "path": "conformance/cases/type/recursive-storage.json",
+      "rules": ["TYP-004"]
+    },
+    {
+      "id": "type.boxed-recursive-storage",
+      "path": "conformance/cases/type/boxed-recursive-storage.json",
       "rules": ["TYP-004"]
     },
     {

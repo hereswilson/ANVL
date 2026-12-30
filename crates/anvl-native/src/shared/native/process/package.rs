@@ -6,7 +6,7 @@ use super::*;
 use ::object::{Object, ObjectSection};
 #[cfg(target_os = "linux")]
 pub use release::PreparedWorker;
-pub use release::Release;
+pub use release::{Frontend, Release};
 use sha2::{Digest, Sha256};
 use std::ops::Range;
 #[cfg(unix)]
@@ -132,6 +132,14 @@ fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
         ));
     }
     Ok(())
+}
+
+fn stage_worker(worker: &[u8]) -> Result<(Directory, PathBuf), NativeError> {
+    let mut directory = Directory::create()?;
+    let executable = directory.write("program.exe", worker)?;
+    #[cfg(unix)]
+    fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
+    Ok((directory, executable))
 }
 
 fn development_capacity(parent: usize, payload: usize, worker: u64) -> Option<usize> {
@@ -419,11 +427,7 @@ impl Standalone {
     }
 
     fn stage(&self) -> Result<(Directory, PathBuf), NativeError> {
-        let mut directory = Directory::create()?;
-        let executable = directory.write("program.exe", self.worker())?;
-        #[cfg(unix)]
-        fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
-        Ok((directory, executable))
+        stage_worker(self.worker())
     }
 
     fn checked_sites(&self, program: &VerifiedLoweredProgram) -> Result<Vec<u32>, NativeError> {
@@ -443,6 +447,7 @@ impl Standalone {
         executable: PathBuf,
     ) -> LinkedProgram<'a> {
         LinkedProgram {
+            dev_link: false,
             program,
             #[cfg(target_os = "linux")]
             minimal: false,
@@ -541,6 +546,32 @@ mod tests {
         next.write("program.exe", b"new").unwrap();
         drop(next);
         assert_eq!(fs::read(worker).unwrap(), b"previous");
+    }
+
+    #[test]
+    fn reused_process_id_survives_sixteen_occupied_staging_names() {
+        let base = Directory::empty().expect("private test parent");
+        let pid = std::process::id();
+        let previous = AtomicU64::new(0);
+        let mut occupied = Vec::new();
+        for index in 0_u8..16 {
+            let mut old = Directory::reserve(&base.0, &previous).unwrap();
+            assert_eq!(old.0, base.0.join(format!("anvl-native-{pid}-{index}")));
+            old.write("program.exe", &[index]).unwrap();
+            occupied.push((old, index));
+        }
+
+        let sequence = AtomicU64::new(0);
+        let mut next = Directory::reserve(&base.0, &sequence).unwrap();
+        assert_eq!(sequence.load(Ordering::Relaxed), 2);
+        let path = next.0.clone();
+        assert_eq!(path.parent(), Some(base.0.as_path()));
+        next.write("program.exe", b"new").unwrap();
+        drop(next);
+        assert!(!path.try_exists().unwrap());
+        for (old, index) in occupied {
+            assert_eq!(fs::read(old.0.join("program.exe")).unwrap(), [index]);
+        }
     }
 
     fn reader(bytes: &[u8]) -> impl Fn(&mut [u8], usize) -> std::io::Result<()> + Sync {

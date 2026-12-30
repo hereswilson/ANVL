@@ -1,17 +1,30 @@
 # An ANVL compiler in ANVL
 
-`anvl` still uses its compiler in Rust. These ANVL programs can run alongside it, or
-[build a program instead](../../README.md#build-with-the-compiler-written-in-anvl) if you ask
-for it. They scan, parse and check a program, turn it into steps and write code for it. As
-[one program](#turn-the-steps-into-code), they compile themselves. Each file is a
-[module](../../README.md#split-a-program-across-files) that imports what it
-needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
+The [opt-in CLI](../../README.md#build-with-the-compiler-written-in-anvl) uses the
+ANVL front end through verified steps. The [self-build](#compare-the-compiler-stages)
+also uses ANVL's LLVM emitter. Each file is a [module](../../README.md#split-a-program-across-files)
+that imports what it needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
 For scanning, values, parsing and recovery, the Rust example provides
 independent expected outputs. It also joins their files into one source for
 `anvl build`, which takes a single file. The last six sections of programs, for
 imports, names, types, whole programs, steps and code, are compared with Rust in their tests.
 
 ## Run a program
+
+After building the CLI below, try `anvl run examples/quickstart.anvl --native --self-hosted`.
+Expect `42`. Rust checks the program and arguments first, then verifies the steps before native
+execution. An unsupported case can return to Rust before execution with a reason.
+Disagreement or a damaged embedded frontend stops the run.
+
+For repeated edits on x86-64 Windows or Linux, use
+`anvl run examples/quickstart.anvl --native --self-hosted --native-opt none --session`.
+Send `run` or `fresh` on its own line and close stdin to finish. Each request rereads
+the program. `compiler_reused` refers to the fixed compiler and `self_hosted` identifies
+runs of the program built from ANVL steps. A fresh request or an incomplete result clears session reuse.
+The optional [two-stage CLI build](../../README.md#build-with-the-compiler-written-in-anvl)
+embeds the frontend. It still checks the image and SDK on each use and starts
+fresh isolated workers. The [scanner benchmark](../basics/bench/README.md#compiler-workload)
+measures a workload through the Rust bootstrap CLI, separate from either build.
 
 From the repository root, build the CLI and the comparison tool. The five
 commands scan, decode values, parse, parse with places and recover.
@@ -94,15 +107,16 @@ their trees are about four times smaller.
 The [self-parsing test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs)
 compiles the parser from its separate files, then parses each one, the string
 builder included. In two interpreters, every node must have the name and cover
-the bytes that Rust says. This is self-parsing, not a self-hosted compiler.
+the bytes that Rust says. This checks the parser alone.
 
 With `--native`, the same programs run as compiled code. Scanning, parsing and looking
 up names takes about 14 ms for these 42 KB on the development laptop, and over a
 second in the interpreter. Printing the 76 KB of results brings that to about 25 ms. It
 took 2.5 seconds while a compiled program asked its parent for each piece of memory,
-as programs made with `anvl build` still do. `--llvm` and `--compare-lowered`
-still [copy an array](../basics/app_feedback/reports/lent_array.anvl) for each call that
-takes it with `inout`, so use `--compare-ssa` here.
+as programs made with `anvl build` still do. Use `--compare-ssa` here.
+[LLVM can now borrow some arrays](../../crates/anvl-elaborate/tests/llvm_host.rs#L159).
+The lowered interpreter [shares immutable data](../../crates/anvl-native/src/shared/interpret.rs#L1762)
+and can copy on update.
 
 ## Resolve imports across files
 
@@ -448,14 +462,35 @@ target/release/examples/bootstrap itself
 `code` shows the code of a whole program, and `run` runs it. For that,
 [bootstrap_native.rs](../../crates/anvl-elaborate/examples/support/bootstrap_native.rs) calls
 the same pinned Clang and linker as the Rust compiler. The program gets the same runtime and
-runs in the same sandbox with the same limits. The steps are the input of all this, and nothing
-here checks them. So `run` lets the Rust verifier do it first.
+runs in the same sandbox with the same limits. For `run`, Rust verifies the steps
+first. This does not verify the LLVM text emitted from those steps.
 
-`itself` lets the compiler make itself: it checks its own files, lowers them and writes the
-code. From this code, it does all of its work once more, and has to give the same steps and the
-same code. The Rust compiler is only needed for the first round. On Windows and Linux, with two
-different versions of Clang, the code is the same too, except for the lines at its start that
-name the system.
+### Compare the compiler stages
+
+Run `target/release/examples/bootstrap itself` with the pinned native SDK.
+
+1. Rust builds Stage 1 from the ANVL compiler sources and supplies the declarations.
+2. Stage 1 checks those sources, lowers them and emits LLVM. The Rust driver
+   requires exactly `checked` followed by one LF and verifies the steps against
+   the declarations before emission. Pinned Clang and the linker build Stage 2.
+3. Stage 2 repeats that work on the same files with fresh workers and the same
+   Rust checks. The driver compares the steps and LLVM byte for byte before
+   linking the newly emitted LLVM into Stage 3. It then compares the two
+   executables without running Stage 3.
+
+Require all three comparisons and a successful exit. Empty outputs fail.
+The report gives lengths and SHA-256 digests and identifies the first differing
+byte on mismatch. The [tests](../../crates/anvl-elaborate/tests/bootstrap_steps.rs)
+include a trailing diagnostic, truncated LLVM and a change after a zero byte.
+The prototype maps the C runtime's debug paths to the same names when run
+from the workspace or crate directory. It keeps the line tables and compares
+every byte of both executables.
+This checks reproducibility on one target. Earlier Windows and Linux samples
+with different Clang versions matched in LLVM text apart from the system header.
+Both stages trust the Rust driver and verifier, runtime, sandbox and pinned tools. Independent
+diverse compilation is [still required](../../PLAN.md#what-still-depends-on-rust).
+
+### Compiler files and costs
 
 | File | What it does |
 |---|---|
@@ -495,12 +530,12 @@ times as much as with the steps as they are written, and the code is the same. T
 adds up how many steps the functions have, so there can be any number of functions. What all
 types of a program hold has to fit into one input.
 
-The compiler has 55 files with 18,700 lines, which become 961 functions with 97,500 lines of
-code. Clang takes half a second for that, or five with optimization. A round starts 217
-processes, eight at a time. On the development laptop, it takes 9 seconds on Windows and 0.9 on
-Linux, because a process starts so slowly on Windows (item 56 of
-[these findings](../basics/app_feedback/README.md)). Without the start, the programs take this
-time to work on 12 inputs each on Windows:
+In one earlier measurement the compiler had 55 files with 18,700 lines, which
+became 961 functions with 97,500 lines of code. Clang took half a second, or
+five with optimization. A round started 217 processes, eight at a time. On the
+development laptop it took 9 seconds on Windows and 0.9 on Linux (see item 56
+of [these findings](../basics/app_feedback/README.md)). Excluding startup,
+the Windows measurements covered 12 inputs per row.
 
 | Work | Native code from Rust | Code from ANVL | Optimized |
 |---|---:|---:|---:|
@@ -509,8 +544,8 @@ time to work on 12 inputs each on Windows:
 | Steps | 1,057 ms | 305 ms | 276 ms |
 | Code | 1,120 ms | 164 ms | 132 ms |
 
-These are sample times of one computer. The LLVM route in Rust cannot build this compiler yet,
-because it copies the tables that a function is lent (item 36).
+These samples predate the borrowing changes in item 36. They do not establish
+the cost or coverage of the Rust compiler's current LLVM backend.
 
 The same [tests](../../crates/anvl-elaborate/tests/support/bootstrap_llvm.rs) run this code, as
 it is and optimized. The results have to be those from the interpreter, with the same place of
@@ -560,7 +595,7 @@ at EOF and after a malformed suffix, then a clean repair returning `43`.
 It also omits and restores the final semicolon with and without a trailing
 multibyte comment and CRLF. Both omissions fail strict parsing and execution;
 both repairs return `43` through a caller declared before the constant.
-Each comparison parses fresh. Rust remains the compiler front end and
+Each comparison parses fresh. Rust remains the default front end and
 recovery path throughout the [self-hosting work](../../PLAN.md#complete-self-hosting-first).
 
 On Linux with the native SDK, compile once and time fresh processes. Substitute

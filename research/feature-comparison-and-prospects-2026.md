@@ -1885,6 +1885,84 @@ Try the [particle loop](../examples/basics/bench/README.md#goose-loop-comparison
 only if inactive lanes cannot fault or write and scalar first-error order
 is preserved. Keep the original loop when those facts are unknown.
 
+### Jolt build and launch costs
+
+[Jolt v0.3.0](https://github.com/isthisben/jolt/tree/v0.3.0) is a single-file
+Apple Silicon compiler. Its [source](https://github.com/isthisben/jolt/blob/v0.3.0/selfhost/jolt.jt)
+checks types, emits reachable ARM64 code, builds a Mach-O image, signs it
+ad hoc and publishes it in one process. The build still resolves imports
+and lays out the image. The programmer is responsible for pointer lifetimes
+and dynamic array indices. ANVL keeps its ownership, bounds and overflow checks.
+
+Recomputed on December 26 from the author's Apple M5 Pro samples. These are
+external medians, with no local macOS run.
+
+- [Eleven cold project builds](https://github.com/isthisben/jolt/blob/v0.3.0/bench/results/m5-pro.json)
+  took 2.284 ms with Jolt and 300.312 ms with Blood 0.0.22 in release mode.
+  OS caches stayed warm. The timed run followed a correctness run and combined
+  Fibonacci, a sieve and Mandelbrot. Jolt took 165.710 ms and Clang with
+  `-O2` took 161.275 ms. The 131× ratio concerns that build alone.
+- [Twenty-one self-builds](https://github.com/isthisben/jolt/blob/v0.3.0/bench/results/m5-pro-selfhost.json)
+  took 3.409 ms each at the median. The recorded hashes of stages 2 and 3
+  match at 85,376 bytes. For ANVL, also change a source construct and require
+  a changed answer so that copying the previous image cannot pass.
+- [Watch builds](https://github.com/isthisben/jolt/blob/v0.3.0/bench/results/m5-pro-vault.json)
+  took 0.683 ms. The first frame signal took 227.901 ms from build start.
+  [First and repeat launches](https://github.com/isthisben/jolt/blob/v0.3.0/bench/results/m5-pro-startup.json)
+  took 227.885 and 4.675 ms to readable output for Jolt, 235.796 and
+  4.284 ms for Clang. This comparison cannot explain a Windows delay.
+
+For [ANVL development](../examples/basics/bench/README.md#optional-jolt-comparison),
+compare an unchanged build with a real edit, then launch identical bytes
+twice under fresh isolation. Separate external linking from SDK admission,
+packaging and launch. Windows direct runs overlap the trusted launcher with
+linking. Compute the unshared interval per sample before taking medians.
+It measures overlap, not the speedup of a replacement linker. A faster path
+must preserve ABI, hardening, integrity checks, authority and first failures.
+Keep self-hosting and the current backends in place during measurement.
+
+#### Windows development probe
+
+December 26, 2026. Windows 11 x64, compiler at `3907d3f` with the isolated
+item 44 array changes, CLI SHA-256 `25e4e54b9c04ab27d632ec712a9b5f7f99dfaeddb19ebae2ec4f7754d842d5ef`.
+Six alternating edits per program used the same development session with
+`--native --native-opt none`. Each edit was followed by an identical request.
+Every fresh package was read to verify the source and parent, moved to a new
+path and launched twice with fresh isolation. Compare medians in ms.
+
+| Program | Edit build | Unchanged build | First launch after edit | Repeat launch | Paired launch saving | Edit through first result |
+|---|---:|---:|---:|---:|---:|---:|
+| Quickstart | 177.67 | 101.69 | 238.40 | 181.71 | 59.32 | 418.79 |
+| 1,000 helpers | 341.55 | 123.70 | 381.12 | 351.29 | 40.84 | 721.89 |
+
+All edits relinked. All unchanged requests reused the link. Each large edit
+compiled two bodies and reused 999. Results alternated between 43 and 42,
+or 496201327 and 496563360. All edited packages ran faster on the second
+launch, but the largest edit through first result took 1,321 ms.
+A wrong type, occupied destinations and a truncated package were rejected.
+The stale-answer control failed as intended.
+
+Separate profiled direct runs took 265.16 and 464.69 ms through exit.
+Their median links took 58.07 and 58.05 ms, of which only 1.64 and 1.91 ms
+respectively fell outside launcher time at the median of paired intervals.
+The launcher waits for link success. Overlap alone cannot distinguish
+waiting from useful work. A direct run produces no deliverable.
+
+A second block profiled four edits per program and the identical requests
+that followed them. The packaged edit link took 51.70 and 55.08 ms.
+All unchanged links measured zero, while SDK verification still took
+66.13 and 69.76 ms. In the larger program the median repeat launch after
+an edit took 353.32 ms. Parsing, resolution, type checking, semantic graph,
+source metadata, elaboration, SSA and shared lowering with verification
+accounted for 159.85 ms summed per run. The isolated child took 161.05 ms
+including 0.31 ms of program work. Do not add nested stages.
+
+Prioritize testing reuse of an admitted program inside one development
+session. Compare against a fresh check after changes to source, dependencies,
+target, SDK and policy. Require identical answers, diagnostics, budgets and
+fresh worker isolation. An unchanged file on disk alone proves none of these.
+No change to the trust boundary or measured replacement linker is claimed.
+
 ### Incremental build and bootstrap trials
 
 F418 recorded successful Windows full check/test and paired-build runs, and
@@ -1932,6 +2010,105 @@ cache entries. Keep the whole-program fresh bypass and recompute-and-compare,
 independent expected answers and existing verification gates. Respect the
 CI-only write boundary for proposed shared definition caches in 0052. Measure
 the costs of misses, validation and repeats before proposing adoption.
+
+#### Forge and builds across worktrees
+
+[0xtlt/Forge](https://github.com/0xtlt/forge/blob/9b8f6f69b450e257a6063821fdaf06c51590d354/docs/architecture.md#L5)
+combines a Rust MIR backend with a Cargo wrapper and a shared artifact store.
+It is unrelated to the FORGE interoperability application.
+In its [second-checkout report](https://github.com/0xtlt/forge/blob/9b8f6f69b450e257a6063821fdaf06c51590d354/docs/benchmarks.md#L24),
+Forge rebuilt zero units in 0.17 s versus Cargo's 7.11 s.
+Its [four different edits](https://github.com/0xtlt/forge/blob/9b8f6f69b450e257a6063821fdaf06c51590d354/docs/benchmarks.md#L352)
+took 1.92 s versus Cargo's 0.57 s. Treat these as upstream results on
+different workloads. Separate restoration, compilation and linking using
+[LLVM and store-off controls](https://github.com/0xtlt/forge/blob/9b8f6f69b450e257a6063821fdaf06c51590d354/docs/cli.md#L34).
+
+In the [worktree trial](../examples/basics/bench/README.md#worktree-benchmark),
+keep output directories independent. Test a shared CPU budget and reuse
+of verified intermediate results before considering new code generation
+or identical-function folding. Normalize only paths proven irrelevant.
+[Embedded paths and build-time inputs](https://github.com/0xtlt/forge/blob/9b8f6f69b450e257a6063821fdaf06c51590d354/docs/ci.md#L75)
+can bind output to one checkout. Change a dependency, target, SDK or
+compiler and require a miss when it matters. Preserve Decision 0052's
+CI-only shared definition writes and recompute-and-compare checks.
+
+#### Pulse and compiler throughput
+
+Following his [initial Pulse report](https://x.com/LukeParkerDev/status/2136389857496948837),
+Luke Parker [reports an uncached build](https://x.com/LukeParkerDev/status/2136598045534093412)
+of the Blood compiler on a fanless 10-core Apple M4 MacBook Air with 24 GiB.
+Development time fell from 45.9 s with Blood 0.0.22 to 824 ms with Pulse.
+Peak memory fell from 9.84 GiB to 902 MiB. Release builds took 96.2 s and
+4.85 s respectively. In a separate test, the Pulse release build of bsqlite
+reportedly ran 1.14× slower than Blood’s. The [80 ms monorepo post](https://x.com/LukeParkerDev/status/2135596130901823762)
+has separate, unverified scope. We could not verify a public implementation
+or reproduce these figures. The following ideas are ANVL experiments.
+
+The [ANVL profile](#faster-builds-and-proved-optimizations-2026-12-25)
+measured 300 ms checking and lowering versus 54 ms generating development
+code. Profile the shared front end and fixed costs first. Measure elapsed
+time, CPU and live memory from scanning through
+self-build as stages become runnable. Count reachable, checked and emitted
+definitions separately. Look for repeated passes, large intermediate forms
+and copies. Only investigate direct development code generation or a smaller
+runtime if those costs dominate. Compare diagnostics, fault controls,
+answers, artifact bytes and execution time without relaxing checks. Keep
+cache-free, resident, [cross-worktree](../examples/basics/bench/README.md#worktree-scaling)
+and optimized release results separate.
+
+#### Windows package launch
+
+On Windows, test a [startup hypothesis](https://lukeparker.dev/your-app-feels-awful-on-windows/)
+with process traces. Separate creation from subsequent execution for a
+fresh file and repeated launches of identical bytes at one path. Timing
+alone does not identify the cause. Keep security controls unchanged.
+
+At `999568d`, four alternating pairs of byte-identical 1,000-helper first-edit
+packages took a median 868 ms through the checked answer when moved after
+verification and 848 ms when moved first. The median paired saving was only
+6.5 ms (range −5.8 to 108.2 ms). Both orders still spent over 230 ms each
+on the median read and process creation. Two 32-helper pairs saved 14 ms
+on median. These small samples do not justify reordering. Compare fresh
+files with the same authenticated package at a stable path under fresh isolation.
+
+#### Blood and direct native code generation
+
+[Kit Langton’s December 29 chart](https://x.com/kitlangton/status/2137975861542625431)
+reports a 13.8:1 ratio of retired instructions (Clang `-O2` to Blood) for
+the backend alone when compiling SQLite from the same LLVM IR. It does not
+measure elapsed build time. [Lowering directly from Blood IR](https://x.com/kitlangton/status/2137975863836844540)
+was proposed for later. Its benefit is unmeasured.
+
+ANVL’s provisional [Cranelift dev backend](../spec/decisions/0053-cranelift-dev-backend.md)
+already emits objects from verified shared lowering. The experimental Rust LLVM
+adapter turns [that same form](../spec/decisions/0054-shared-native-lowering.md)
+into LLVM text for Clang. The [bootstrap prototype](../examples/bootstrap/README.md#compare-the-compiler-stages)
+also sends LLVM text to Clang, but its [ANVL-written emitter](../examples/bootstrap/llvm.anvl)
+starts from compiler steps. Measure the text round trip on each path.
+Carry ownership, borrowing, range, type and layout facts through verification.
+For example, reuse an array buffer only if no live snapshot needs its old contents.
+Only propose an ANVL-written direct object emitter if the
+[comparison](../examples/basics/bench/README.md#proposed-native-code-generation-comparison)
+shows a material remaining cost. Require owner approval before prototyping.
+Keep LLVM as a control and recovery path.
+
+#### Typed bootstrap labels
+
+After [self-host typing](../PLAN.md#complete-self-hosting-first), try a simple
+generator first. Compare it with deterministic, on-demand generation from
+typed cases. Inspiration comes from [geistgrail](https://x.com/geistgrail/status/2136658868793213329)
+and [Swift SE-0389](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0389-attached-macros.md).
+This trial grants no host effects, runtime reflection or macro approval.
+
+Match all 95 [parser](../examples/bootstrap/parser.anvl) lines byte for byte
+from 87 [syntax kinds](../spec/syntax-kinds.json) and eight
+[operator type families](../spec/operators.json) (`type_families`). Match all
+80 [lexer](../examples/bootstrap/lexer.anvl) labels from the
+[lexical tables](../spec/lexical.json). Omitting the eight families or
+mislabeling all six trivia kinds as tokens must fail. Change one input and
+require affected labels to regenerate exactly as in a clean build. Leave
+unrelated labels alone and keep the simpler generator unless measured edit
+cost improves.
 
 ### Complexity regressions in the bootstrap front end
 

@@ -1,15 +1,21 @@
 # What would make ANVL useful?
 
+Before deployment, people and AI agents should be able to tell which
+correctness properties ANVL has established and what bounds hold on time,
+space and other resources. Show what was proved and under which assumptions.
+Distinguish estimates from measured growth, and say what remains unknown.
+For example, proving a scanner reads each byte once does not prove it will
+meet a deadline.
+
 ANVL aims to be a standalone language where people can specify what a
-program should do, replace an implementation written by a person or an
-agent, run it efficiently and verify the result independently. The
+program should do, replace its implementation and verify the result
+independently. The
 [human-owned contract](experiments/process-018/ai-native-contract.md#a-contract-that-survives-replacement)
 should stay useful across those changes.
 
 Make the simplest code express valid states and rule out common mistakes.
-Aim to prove invariants when values are created or changed. Remove only
-work proven redundant and keep runtime safeguards wherever safety depends
-on facts the compiler cannot establish.
+Aim to prove invariants when values are created or changed. Enforce unproved
+obligations at runtime and remove only work proved redundant.
 
 A useful test is whether a developer can follow a diagnostic, repair a
 mistake and predict how the program behaves on its next input. The

@@ -10,10 +10,7 @@
   "expected": {
     "outcome": "ok",
     "build_accepted": false,
-    "declarations": [
-      {"symbol":"s:sha256:00881e92cd5610343421bdd32bf1650ae8888699e5df190411dae272d95bc9ca","type":["function",[],["primitive","unit"],[]]},
-      {"symbol":"s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75","type":["nominal","s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75",[]]}
-    ],
+    "declarations": [],
     "diagnostics": [
       {"code":"T3006","complete":true,"expression":"s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75"}
     ],

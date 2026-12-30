@@ -34,6 +34,40 @@ use std::os::unix::net::UnixStream as Stream;
 
 type Error = String;
 
+/// The join report is one complete line. A diagnostic after success invalidates the build.
+pub(crate) fn require_checked(report: &str) -> Result<(), Error> {
+    if report != "checked\n" {
+        return Err(format!("expected exactly checked and LF, got {report:?}"));
+    }
+    Ok(())
+}
+
+/// BOOT-002 compares every byte. The digests identify the artifacts in the report.
+pub(crate) fn compare_stages(kind: &str, second: &[u8], third: &[u8]) -> Result<(), Error> {
+    let describe = |bytes: &[u8]| {
+        let digest: [u8; 32] = Sha256::digest(bytes).into();
+        let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+        format!("{} bytes, sha256={hex}", bytes.len())
+    };
+    if second != third {
+        let offset = second
+            .iter()
+            .zip(third)
+            .position(|(a, b)| a != b)
+            .unwrap_or_else(|| second.len().min(third.len()));
+        return Err(format!(
+            "{kind} differs at byte {offset}: Stage 2 {}, Stage 3 {}",
+            describe(second),
+            describe(third)
+        ));
+    }
+    if second.is_empty() {
+        return Err(format!("Stage 2 and Stage 3 produced empty {kind}"));
+    }
+    println!("Stage 2 = Stage 3 {kind}: {}", describe(second));
+    Ok(())
+}
+
 pub const TARGET: &str = if cfg!(windows) {
     "x86_64-pc-windows-msvc"
 } else {
@@ -113,7 +147,24 @@ impl Tools {
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../anvl-native/src/shared");
         let folder = Folder::new()?;
         let runtime = folder.0.join("runtime.o");
-        sdk.compile_runtime(&source.join("native_runtime.c"), &runtime)?;
+        // Cargo tests and the example start in different directories. Keep the
+        // runtime's DWARF line tables, but give both builds the same source paths.
+        let directory = if cfg!(windows) {
+            "-fdebug-compilation-dir=.".to_owned()
+        } else {
+            let cwd = std::env::current_dir().map_err(wrong)?;
+            let cwd = cwd.to_str().ok_or("non-UTF-8 runtime build directory")?;
+            format!("-fdebug-prefix-map={cwd}=.")
+        };
+        let sources = format!(
+            "-fdebug-prefix-map={}=crates/anvl-native/src/shared",
+            source.display()
+        );
+        sdk.compile_with_flags(
+            &source.join("native_runtime.c"),
+            &runtime,
+            &[&directory, &sources],
+        )?;
         let launcher = if cfg!(windows) {
             let (object, launcher) = (folder.0.join("start.o"), folder.0.join("start.exe"));
             sdk.compile_runtime(&source.join("native_launcher_windows.c"), &object)?;

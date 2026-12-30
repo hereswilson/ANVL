@@ -2078,20 +2078,26 @@ fn enter_edge(frame: &mut Frame<'_>, edge: &Edge) {
     let target = usize::try_from(edge.target().get()).expect("verified block index");
     let uses = Rc::clone(&frame.uses);
     let live = &uses.live_in[target];
-    let mut remaining = BTreeMap::<(ValueId, Option<(bool, u32)>), usize>::new();
-    for argument in edge.arguments() {
-        *remaining.entry(edge_key(argument)).or_default() += 1;
-    }
-    let arguments = edge
-        .arguments()
-        .iter()
-        .map(|argument| {
-            let key = edge_key(argument);
-            let count = remaining.get_mut(&key).unwrap();
-            *count -= 1;
-            edge_value(frame, argument, !live.contains(&key.0) && *count == 0)
-        })
-        .collect::<Box<[_]>>();
+    let arguments: Box<[_]> = if let [argument] = edge.arguments() {
+        // The only argument is necessarily the last use on this edge. The
+        // target can still need the original value, including a checked outcome.
+        let last = !live.contains(&edge_key(argument).0);
+        Box::new([edge_value(frame, argument, last)])
+    } else {
+        let mut remaining = BTreeMap::<(ValueId, Option<(bool, u32)>), usize>::new();
+        for argument in edge.arguments() {
+            *remaining.entry(edge_key(argument)).or_default() += 1;
+        }
+        edge.arguments()
+            .iter()
+            .map(|argument| {
+                let key = edge_key(argument);
+                let count = remaining.get_mut(&key).unwrap();
+                *count -= 1;
+                edge_value(frame, argument, !live.contains(&key.0) && *count == 0)
+            })
+            .collect::<Box<[_]>>()
+    };
     if frame.policy.charges_elements() {
         frame.values.retain(|id, _| {
             live.contains(id)

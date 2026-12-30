@@ -11,6 +11,12 @@ in `examples/basics`. Their controls are still here:
 python examples/basics/run.py target/release/anvl.exe --dir examples/basics/app_feedback/twins
 ```
 
+Run the copied-value guard regression for item 54:
+
+```sh
+python examples/basics/run.py target/release/anvl.exe --dir examples/basics/app_feedback --compare-workers --compare-lowered
+```
+
 ## Backlog
 
 Ordered by how much time each one cost. "Known" means the plan already lists it.
@@ -51,7 +57,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 33 | New | Changing one field of a record copies the whole record in the interpreter. With an array of 16,384 numbers beside the field, 1,000 changes took 0.7 seconds. Changing an element of that array 1,000 times took 0.03. So a counter should stay outside a record that holds a large array. | [field_beside_array](reports/field_beside_array.anvl) |
 | 34 | Fixed | `let n = 0;` makes an `i32`. When `n` later met an `i64`, the error stood there and suggested a conversion, although the fix belongs to the `let`. The error now names `n` and says what to write: `let n: i64 = ...`. It does the same for branches with only plain numbers, `for` ranges and arrays. For the result of a generic function such as `vec_len`, it also gave the two types the wrong way round. Reported after moving a site of about 1,500 lines to `for` and the new library. | `error_messages.rs` |
 | 35 | Fixed | A run could take up the whole memory of a computer. The limits count work, so endless recursion with an array in each call used more than 6 GB within two seconds and could go on to 30. `check`, `run` and `serve` now stop before they take more than 4 GiB. `--memory GIB` allows more. | `cli.rs` |
-| 36 | Partly fixed | Compiled code copied an array for each call that took it with `inout`, and for each function that only read it, and kept every copy on the stack. A function that made seven such calls with a table of 2 MB was refused with "native stack storage budget". Now the caller's array is used wherever no older version is read after a change. That covers the whole front end written in ANVL. `--llvm` and `--compare-lowered` still make the copies. | [lent_array](reports/lent_array.anvl), `inout_tests.rs` |
+| 36 | Partly fixed | Seven `inout` calls on a 2 MB table used to exceed the native stack budget. Cranelift and LLVM can now use the caller's array when the old value is no longer needed and the writes are safe. Saved versions still matter. `--compare-lowered` [shares immutable data](../../../crates/anvl-native/src/shared/interpret.rs#L1762) and can copy on update. | [lent_array](reports/lent_array.anvl), [Cranelift snapshots](../../../crates/anvl-native/src/shared/native/codegen/inout_tests.rs#L157), [LLVM storage](../../../crates/anvl-elaborate/tests/llvm_host.rs#L159) and [results](../../../crates/anvl-elaborate/tests/llvm_host.rs#L220) |
 | 37 | Fixed | The [name lookup written in ANVL](../../bootstrap/README.md#find-what-each-name-stands-for) and the Rust checker disagreed on some wrong programs, and Rust was wrong each time. A new value for a field that does not exist passed the check and stopped later, at another line. An accented letter can be one character or two, and these were different names. `<T, T>` was accepted in a type and an internal error in a function. A function used as a type gave "Actual type does not equal expected type". | `error_messages.rs`, `identifier_spelling.rs` |
 | 38 | Fixed | A constant could be wrong without an error of its own, such as a record with an unknown name. Then its first use failed with `MissingFact("local_read")`. Constants now report the same mistakes as functions. A constant could not have the name of a built-in function, and a struct of the program called `Box` could not be compared. | `error_messages.rs` |
 | 39 | New | A struct can be called `text` or `u32`, but in a type that name still means the built-in one: "Expected `text`, found `text`". Either the struct should win, as one called `Option` does, or the name should be refused. The owner decides. | [type_named_text](reports/type_named_text.anvl) |
@@ -59,21 +65,21 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 41 | New | Brackets can stand only about 15 deep inside each other: 14 calls, 12 records, or 7 levels of `Tree::Node(box(...))`. Then the compiler says "The code nests too deeply" and asks for a `let`. The parser stops at 256 open nodes, and one nested call takes about 16. Text for a page or a value for a test gets there soon. Raising the limit needs a look at the stack of everything that walks the tree. | [deep_value](reports/deep_value.anvl) |
 | 42 | Fixed | A type with `_` in it was not compared with the value at all, so `let count: Option<_> = 5_u32;` compiled and `count` was a `u32`. Now the rest of the type counts, and the value only decides what stands for `_` ([Decision 0063](../../../spec/decisions/0063-leave-a-part-of-a-type-open.md)). | [blank_in_a_type](reports/blank_in_a_type.anvl), [91](../91_leave_a_part_of_a_type_open.anvl) |
 | 43 | Fixed | Two programs stopped with a raw internal error and no line: `_` as the type of a parameter, a result, a field or an alias, and `box` given to a function that takes a function. Both errors now have their line and say what to write. | [blank_parameter](reports/blank_parameter.anvl), [box_as_value](reports/box_as_value.anvl), `error_messages.rs` |
-| 44 | New | Compiled code still stores some tables twice, although a function may use only 16 MB: one that a call returns, and each one inside a record when a function reads an element of it. So the type checker written in ANVL passes each of its tables as a parameter of its own. | [table_from_call](reports/table_from_call.anvl), [table_in_record](reports/table_in_record.anvl) |
+| 44 | Partly fixed | Cranelift now uses one caller buffer for the returned table and just the two tables for the record reads in these reports. Both optimization levels must return `7` and `3000` respectively. Keeping an older version of the large returned table across a write still exceeds the 16 MiB stack budget. | [table_from_call](reports/table_from_call.anvl), [table_in_record](reports/table_in_record.anvl), [storage and snapshot checks](../../../crates/anvl-native/src/shared/native/codegen/array_tests.rs#L498), [answers](../../../crates/anvl-native/src/shared/native/codegen/array_tests.rs#L521) |
 | 45 | Fixed | A number could not be shifted by the result of some generic calls: `8_u32 >> unbox(held)` was refused with "Expected `Box<usize>`, found `Box<u32>`", although the number of steps can have any integer type. Found while comparing the two checkers on random programs. | [shift_by_unbox](reports/shift_by_unbox.anvl), `shift_policy.rs` |
 | 46 | Fixed | When a function did more than its `!{...}` says, the error could point at any of the calls that need it: which one depended on a hash of the function names. It now points at the first place in the function. | `error_messages.rs` |
 | 47 | Fixed | The compiler ran out of stack and stopped without a word about it when a constant had about 2,000 operators in a row, such as a long sum, or when about 256 calls stood inside each other on Windows. A chain of operators is now a list, so its length does not matter. The program `anvl` takes 8 MB of stack on Windows, as it has on Linux. Found by giving both checkers very long programs. | `cli.rs` |
 | 48 | Fixed | A constant such as `const A: u8 = u32::MAX;` was refused with "Nothing here is named `u32::MAX`". It now says that a `u8` is expected and how to convert the number. And `Option::Some(1_u8) == LIMIT` was refused in a constant, because only a function found the type of a case from its value. | `error_messages.rs`, `bootstrap_types.rs` |
 | 49 | Fixed | A function, struct, enum or constant with a type of more than 65,536 parts ended in the raw error `Source("LimitExceeded(TypeParts)")`, without a line. A few lines such as `type B = (A, A);` are enough for that. The error now names the declaration and says what to do, also for a type with more than 128 levels. | `error_messages.rs` |
 | 50 | Fixed | When types, aliases or constants need each other in a circle, the error named any one of them: which one depended on a hash of their names, or on the names themselves. Beside other mistakes, it could also be shown out of order. It now names the first of them in the files, and for a circle of ever larger types the one that closes it. In a constant, the parts of a record are checked and computed as they are written, and a wrong case is marked where a function would mark it. | `error_messages.rs`, `bootstrap_program.rs` |
-| 51 | New | On Windows, one compiled program cannot be started twice at the same moment. Each start adds a line to the access list of the executable, and two starts can overwrite or trip over each other: `native launcher stage 3: Windows error 122`. `anvl run` is safe, because each run has its own file. A Rust program that runs one `LinkedProgram` from several threads is not, so the tests give each thread its own copy. | `grant_read_execute` in `native_launcher_windows.c` |
+| 51 | Fixed | Concurrent Windows starts of one `LinkedProgram` could race while updating the executable's access list (Windows error 122). One run now keeps the original file and an overlapping run gets a private copy until cleanup. The test repeats both starts after an invalid allocator reply. | [Concurrent starts and recovery](../../../crates/anvl-native/src/shared/native/conformance/launch.rs#L381) |
 | 52 | New | `try_box`, `text::try_clone` and `text::try_concat` are in the specification, but a program that calls one stops with the raw error `Source("MissingDependency")`. Their error type has another identity than the `AllocError` that a program can name, and nothing turns the calls into operations. The interpreters and compiled code have had the operations all along. But an ordinary run only answers requests that cannot fail, so the owner has to decide who says whether there is memory for these. | `AllocError` in `crates/anvl-type/src/effects.rs` |
-| 53 | New | The verifier accepts steps that compiled code runs wrong. A new value for an `inout` parameter gets lost if no `CommitEntryInout` follows, and a panic whose message is part of the step loses it. The Rust compiler never writes such steps, but another compiler can, as the one written in ANVL did at first. Either the verifier should refuse them, or compiled code should do what the interpreter does. | `anvl_ssa::verify`, `MakePanic` in `anvl-native` |
-| 54 | Partly fixed | A guard that takes the same value apart again could stop the compiler with the raw error `Link(Admission(TypeMismatch))`, whichever compiler made the steps. If the inner `match` always leaves the function for one case, the last check of the steps thinks that only the other cases are left. It then refuses the outer arm that opens this case, although nothing reaches it. For a value that is copied, both compilers now keep the parts from before the guard. With a value that has an owner, such as `Result<u8, text>`, it still happens. | [match_again_in_a_guard](reports/match_again_in_a_guard.anvl), [with an owner](reports/match_again_in_a_guard_owned.anvl) |
+| 53 | Partly fixed | The SSA verifier can accept steps that native code used to run incorrectly. Shared native lowering now refuses an exit missing the required `CommitEntryInout` and a `MakePanic` with explicit text stored in the step. Keep checking both refusals against the interpreter's actual output and message. | [Missing commits](../../../crates/anvl-native/tests/shared_scalar.rs#L437), [panic text](../../../crates/anvl-native/tests/shared_scalar.rs#L486), [consumed values](../../../crates/anvl-native/tests/shared_scalar.rs#L516) |
+| 54 | Partly fixed | When a guard matches the same value again, both compilers keep the original parts of a copied value. The small case must return `74`. The owned `Result<u8, text>` case still needs a fix for `Link(Admission(TypeMismatch))`. Require `(7, 4)` without moving the payload during the guard. | [Copied](reports/match_again_in_a_guard.anvl), [owned](reports/match_again_in_a_guard_owned.anvl), [Rust guards](../../../crates/anvl-elaborate/tests/source_guards.rs#L55), [ANVL guards](../../../crates/anvl-elaborate/tests/bootstrap_steps.rs#L451) |
 | 55 | Fixed | Two kinds of right programs ended in "The compiler cannot build `main` yet": a block with a `let` that ends by reading a part of a value without a name, as in `size({ let n = 1; make().name })`, and a loop without an end inside another one that waits for its value. Found by comparing Rust with the [lowering written in ANVL](../../bootstrap/README.md#lower-a-program-into-steps) on random programs. | `source_records_text.rs` |
-| 56 | Partial | On Windows, each isolated start creates and deletes a sandbox profile. In the original test, a program that ran for 5 microseconds took 0.1 to 0.2 seconds to start, and throughput topped out at about 47 starts per second. That [self-build](../../bootstrap/README.md#turn-the-steps-into-code) used 380 starts and took 14 seconds on Windows and 1.1 on Linux on the same laptop. Within one compiler, [identical step requests](../../../crates/anvl-elaborate/tests/bootstrap_rebuild.rs) can reuse the previous replies. Grouping small requests reduces starts during a cold self-check. Each remaining start still pays the sandbox cost. | `CreateAppContainerProfile` in `native_launcher_windows.c` |
+| 56 | Partial | On Windows, each isolated start creates and deletes a sandbox profile. In the original test, a program that ran for 5 microseconds took 0.1 to 0.2 seconds to start, and throughput topped out at about 47 starts per second. That [self-build](../../bootstrap/README.md#turn-the-steps-into-code) used 380 starts and took 14 seconds on Windows and 1.1 on Linux on the same laptop. Within one compiler, [identical step requests](../../../crates/anvl-elaborate/tests/bootstrap_rebuild.rs#L86) can reuse the previous replies. A cold [self-check](../../../crates/anvl-elaborate/tests/bootstrap_rebuild.rs#L390) groups small requests. The CLI can [embed the frontend](../../../README.md#build-with-the-compiler-written-in-anvl) at build time and combine checking with the first page of lowering for eligible small files. Each remaining start still pays the sandbox cost. | [One worker or two](../../../crates/anvl-elaborate/tests/cli_self_hosted.rs#L96), [session checks](../../../crates/anvl-elaborate/tests/cli_self_hosted.rs#L163) |
 | 57 | Not adopted | On Windows the worker stack grows a page at a time. In one trial, committing all 64 MiB at startup (`/stack:67108864,67108864`) reduced compiler time from 876 ms to 602 ms. Follow-up self-build timings were mixed, and peak memory per worker rose from about 50 to 269 MiB. | `link_args` in `crates/anvl-native/src/dev_sdk.rs` |
-| 58 | Partial | The original `anvl-native` could not run code made by another compiler. So the driver and the tests of the compiler in ANVL include `dev_sdk.rs` and repeat the part of `process.rs` that talks to a program. The proposed replacement would run LLVM text with the same runtime, sandbox and limits. [`run_verified`](../../../crates/anvl-native/src/shared/native/mod.rs) accepts only verified SSA. Raw LLVM text and replacement of the prototype driver remain open under [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md). | [bootstrap_native.rs](../../../crates/anvl-elaborate/examples/support/bootstrap_native.rs) |
+| 58 | Partial | [`run_verified`](../../../crates/anvl-native/src/shared/native/mod.rs#L248) takes verified SSA from either compiler. The CLI uses it for `run --native --self-hosted`. The Rust verifier still checks the steps. The separate [prototype driver](../../../crates/anvl-elaborate/examples/support/bootstrap_native.rs) still handles LLVM text from ANVL and duplicates SDK and worker code. Replacing it while preserving the runtime, sandbox and limits remains open under [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md). | [Allocation requests before return and panic](../../../crates/anvl-elaborate/tests/bootstrap_steps.rs#L521) |
 | 9 | Fixed | `text` had no slice, so a program copied every field one character at a time, with two allocations for each. In two programs that agents wrote for a benchmark, 26% of the lines only turned a character into a text without allocating. [`text::slice`](../../../spec/decisions/0061-copy-part-of-a-text.md) copies a piece in one step. | [88](../88_copy_part_of_a_text.anvl) |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
@@ -90,12 +96,23 @@ ANVL, and 52 to 55 while writing the lowering.
 ### What to try next, in order
 
 1. **Self-host first.** Follow the [compiler plan](../../../PLAN.md#complete-self-hosting-first).
-   Check declared types, fields and enum cases against Rust and hand answers,
-   including unknown fields and wrong payloads. Then check ownership and effects,
-   lower and verify, and integrate native code. Keep Rust for recovery until
-   successive self-builds agree and independent diverse compilation confirms the result.
+   Keep the [field, payload and enum checks](../../../crates/anvl-elaborate/tests/support/bootstrap_types.rs#L1436)
+   (pairs 01, 02 and 06, including unknown fields and wrong payloads) against
+   [hand answers](../self_host_checks/expected.json)
+   and Rust diagnostics. Check ownership, effects and verified native results too.
+   Compare a simple generator with [typed labels on demand](../../../research/feature-comparison-and-prospects-2026.md#typed-bootstrap-labels).
+   Keep Rust for recovery. Repeat the [self-build](../../../crates/anvl-elaborate/tests/bootstrap_steps.rs#L1325)
+   and require independent diverse compilation before trusting the replacement.
    Compare consecutive compiler binaries byte for byte as in [FTLC's bootstrap](https://github.com/rysana-os/ftlc/blob/master/docs/build.md).
    Investigate nondeterminism separately from incorrect behavior.
+
+   **Give direct native code generation high priority after integration and
+   self-hosting qualification.** Follow up [item 58](#backlog) with a
+   [matched backend comparison](../bench/README.md#proposed-native-code-generation-comparison).
+   Use [Blood’s backend result](../../../research/feature-comparison-and-prospects-2026.md#blood-and-direct-native-code-generation)
+   to ask where ANVL spends build time. First measure shared lowering and test
+   removing one provably redundant copy or bounds check. Keep [priority 7’s Blood comparison](#what-to-try-next-in-order)
+   separate from this ANVL experiment.
 2. **Validate in-place arrays (item 36) before extending them.** For
    [nested loops](https://github.com/anomalyco/blood/pull/4872) over `0 ≤ i < j < n`,
    advance `i` until it reaches `n`. Require exactly `[(0,1)]` at `n = 2`.
@@ -108,30 +125,40 @@ ANVL, and 52 to 55 while writing the lowering.
    correct values separately from refusals, shared errors and timeouts.
    Require parity on `--llvm` and `--compare-lowered`. Measure copies, stack
    and time on the actual parser.
-3. **Reduce allocation waits (item 23).** Done for ordinary `anvl run --native`, which
-   is all that [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25)
-   approves. Test runs, differential runs and replays keep the full record. Decide
-   next whether programs made with `anvl build` may do the same. Separate IPC,
-   computation, printing, peak memory and end-to-end time.
+3. **Reduce allocation waits (item 23).** [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25)
+   permits local counting for eligible ordinary `anvl run --native` calls.
+   Keep limits, isolation, failure order and full recording and replay for tests
+   and differential runs. The owner decides whether to extend this to `anvl build`.
+   Separate IPC, computation, printing, peak memory and end-to-end time.
 4. **Reuse builds and tests by dependency.** Key specializations deterministically.
    Edit a callee, effect or import. Compare with fresh builds and test runs.
    Invalidate affected tests and treat stale or uncertain entries as misses.
    Give [parallel workspace slots](https://github.com/anomalyco/blood/pull/4083)
    separate locks and versioned caches. Cross-worktree sharing is only a proposal.
+   In the [worktree benchmark](../bench/README.md#worktree-benchmark), compare
+   the first edit and four concurrent edits with independent outputs and the
+   [Forge controls](../../../research/feature-comparison-and-prospects-2026.md#forge-and-builds-across-worktrees).
+   Check whether [higher build throughput](../../../research/feature-comparison-and-prospects-2026.md#pulse-and-compiler-throughput)
+   slows one edit or the resulting program.
    At 1,000 functions, [target](../PERFORMANCE-GOALS.md#compiler-and-development-performance)
    ≤300 ms to rebuild and ≤1 s from edit to correct result.
    - **Measure ten consecutive edits.** Extend the [paired edit benchmark](../bench/README.md#paired-edit-benchmark)
      with a fixed sequence on the [bootstrap scanner](../bench/README.md#compiler-workload),
-     then the self-hosted compiler as it becomes runnable. Include an unchanged
+     then on the compiler written in ANVL. Include an unchanged
      retry, a body edit, a public contract change, a type error and its repair.
      Compare fresh and reused runs on Windows and Ubuntu. Count every attempt
      through the correct result, including failed builds and focused tests.
      Check hand answers and diagnostics. Never launch stale output after an error.
-   - **Avoid repeated linking in development first.** A build session no longer links
-     when nothing changed. An edit still links everything. Measure SDK verification,
-     linking, packaging and isolated startup separately from total time. On Windows,
-     starting a newly written program takes about 200 ms in nearly every build of the
-     compiler, so compare several builds before blaming a change for it.
+   - **Measure link reuse in development.** Compare a fresh link with
+     [verified reuse in one session](../../../crates/anvl-elaborate/tests/build_session.rs#L301)
+     on quickstart and 1,000 helpers. Repeat unchanged, then edit one helper and
+     require the new answer. Separate SDK verification, linking, packaging and
+     isolated startup from time to the correct answer. On Windows,
+     [trace package reads and process creation](../../../research/feature-comparison-and-prospects-2026.md#windows-package-launch)
+     across fresh builds and repeat launches before changing the launch path.
+     The earlier estimate of 200 ms per start needs checking across builds.
+     Keep the [Jolt build and launch comparison](../bench/README.md#optional-jolt-comparison)
+     separate from ANVL edit times, self-hosting and release qualification.
      Preserve SDK authentication, admission, limits, fresh isolation and cleanup.
      Reject tampered artifacts and occupied outputs. Measure overlap only once.
      [Tobi Lütke](https://x.com/tobi/status/2136152681865691298) and

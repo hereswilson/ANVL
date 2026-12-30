@@ -227,7 +227,7 @@ pub use llvm::{StreamObject, compile_llvm, compile_stream_llvm, emit_hosted_llvm
 pub use process::PreparedWorker;
 pub use process::{Execution, LinkedProgram, save_native_release};
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-pub use process::{Release, Standalone};
+pub use process::{Frontend, Release, Standalone};
 pub use stream_worker::save_stream_worker;
 
 /// Host code generator for an already verified SSA program.
@@ -260,8 +260,24 @@ pub fn run_verified(
         Backend::Llvm => compile_llvm(&lowered, options),
     }
     .map_err(RunError::Native)?;
-    artifact
-        .link(options.workers)
-        .and_then(|linked| linked.execute(input))
-        .map_err(RunError::Native)
+    #[cfg(windows)]
+    {
+        let (execution, overlap) = artifact
+            .link_and_execute_verified(options.workers, input, |_| {})
+            .map_err(RunError::Native)?;
+        if std::env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+            eprintln!(
+                "compile stage: verified launcher overlap: {:.3} ms",
+                overlap.as_secs_f64() * 1000.0
+            );
+        }
+        Ok(execution)
+    }
+    #[cfg(not(windows))]
+    {
+        artifact
+            .link(options.workers)
+            .and_then(|linked| linked.execute(input))
+            .map_err(RunError::Native)
+    }
 }

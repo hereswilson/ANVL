@@ -2,11 +2,35 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
-    "rule_set_hash": "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0",
+    "specification_graph_hash": "sha256:4a090167eede9c5509c43967b3bbbaec1517517bd5ff0b7d88fe377515ac30f4",
+    "rule_set_hash": "sha256:ed2747af6fe5e6040901cab1f2e5182107817076884073415e11392cb4a8e896",
     "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
   },
   "claims": [
+    {
+      "obligation_id": "OBL-ACC-005",
+      "case_ids": ["runtime.source-rules"]
+    },
+    {
+      "obligation_id": "OBL-ACC-006",
+      "case_ids": ["runtime.source-rules"]
+    },
+    {
+      "obligation_id": "OBL-ERR-006",
+      "case_ids": ["runtime.source-rules"]
+    },
+    {
+      "obligation_id": "OBL-EXP-007",
+      "case_ids": ["runtime.source-rules"]
+    },
+    {
+      "obligation_id": "OBL-EXP-008",
+      "case_ids": ["runtime.source-rules"]
+    },
+    {
+      "obligation_id": "OBL-TYP-010",
+      "case_ids": ["runtime.source-rules"]
+    },
     {
       "obligation_id": "OBL-SRC-001",
       "case_ids": [
@@ -35,7 +59,7 @@
     },
     {
       "obligation_id": "OBL-SRC-006",
-      "case_ids": ["lexer.unicode-identifiers"]
+      "case_ids": ["lexer.unicode-identifiers", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-SRC-007",
@@ -88,7 +112,7 @@
     },
     {
       "obligation_id": "OBL-LIT-004",
-      "case_ids": ["lexer.literal-errors", "lexer.malformed", "lexer.unterminated-character"]
+      "case_ids": ["lexer.literal-errors", "lexer.malformed", "lexer.unterminated-character", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-FST-001",
@@ -151,7 +175,7 @@
     },
     {
       "obligation_id": "OBL-PAR-003",
-      "case_ids": ["parser.control-head", "parser.parenthesized-record"]
+      "case_ids": ["parser.control-head", "parser.parenthesized-record", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-PAR-004",
@@ -258,11 +282,11 @@
     },
     {
       "obligation_id": "OBL-OWN-003",
-      "case_ids": ["type.affine-marker-64", "type.affine-positive-64"]
+      "case_ids": ["type.affine-marker-64", "type.affine-positive-64", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-OWN-004",
-      "case_ids": ["type.affine-partial-32"]
+      "case_ids": ["type.affine-partial-32", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-OWN-005",
@@ -270,15 +294,15 @@
     },
     {
       "obligation_id": "OBL-LIFE-001",
-      "case_ids": ["type.affine-join-32", "type.affine-positive-64"]
+      "case_ids": ["type.affine-join-32", "type.affine-positive-64", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-LIFE-002",
-      "case_ids": ["type.affine-positive-64"]
+      "case_ids": ["type.affine-positive-64", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-EXP-002",
-      "case_ids": ["type.affine-assignment-64", "type.affine-positive-64"]
+      "case_ids": ["type.affine-assignment-64", "type.affine-positive-64", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-EXP-004",
@@ -334,11 +358,11 @@
     },
     {
       "obligation_id": "OBL-OP-002",
-      "case_ids": ["type.operator-conversion", "type.operator-positive"]
+      "case_ids": ["type.operator-conversion", "type.operator-positive", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-OP-003",
-      "case_ids": ["type.operator-structural-equality"]
+      "case_ids": ["type.operator-structural-equality", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-OP-004",
@@ -418,7 +442,7 @@
     },
     {
       "obligation_id": "OBL-ALC-001",
-      "case_ids": ["runtime.reference-machine"]
+      "case_ids": ["runtime.reference-machine", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-ALC-002",
@@ -426,7 +450,7 @@
     },
     {
       "obligation_id": "OBL-ALC-004",
-      "case_ids": ["runtime.reference-machine"]
+      "case_ids": ["runtime.reference-machine", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-DYN-001",
@@ -618,7 +642,7 @@
     },
     {
       "obligation_id": "OBL-EXP-005",
-      "case_ids": ["runtime.reference-machine", "ssa.execution"]
+      "case_ids": ["runtime.reference-machine", "ssa.execution", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-EXP-006",
@@ -678,7 +702,7 @@
     },
     {
       "obligation_id": "OBL-TXT-002",
-      "case_ids": ["type.text-indexing"]
+      "case_ids": ["type.text-indexing", "runtime.source-rules"]
     },
     {
       "obligation_id": "OBL-INT-002",
@@ -694,7 +718,7 @@
     },
     {
       "obligation_id": "OBL-TYP-004",
-      "case_ids": ["type.recursive-storage"]
+      "case_ids": ["type.recursive-storage", "type.boxed-recursive-storage"]
     },
     {
       "obligation_id": "OBL-ERR-005",

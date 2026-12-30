@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1299,
+    "code_files": 1307,
     "exact_change_mentions": 207,
-    "declared_scope_only": 1092,
+    "declared_scope_only": 1100,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
-    "stale_watchpoints": 8,
+    "stale_watchpoints": 6,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 449,
-  "linked_files": 1533,
+  "linked_files": 1544,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -1107,6 +1107,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/examples/prepare_frontend.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/examples/recheck.rs",
       "exact_evidence": [],
       "declared_outputs": [
@@ -1268,6 +1280,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/display.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/frontend_sources.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -3223,6 +3247,14 @@
       ]
     },
     {
+      "path": "crates/anvl-native/frontend_build.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/dev_sdk.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -3730,6 +3762,14 @@
     },
     {
       "path": "crates/anvl-native/src/shared/native/process/package/release.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/process/package/release/frontend.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -8325,6 +8365,14 @@
       ]
     },
     {
+      "path": "examples/basics/bench/jolt.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/bench/kernels/collatz/collatz.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -8573,7 +8621,31 @@
       ]
     },
     {
+      "path": "examples/basics/bench/test_jolt.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/bench/test_parse_decimal.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/bench/test_worktrees.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/bench/worktrees.py",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -17479,171 +17551,10 @@
         "tasks/PROCESS-017.json"
       ],
       "required_before": "Current native comparison and promotion. The previous replay remains archived.",
-      "inputs": 78,
-      "stale": [
-        {
-          "path": "Cargo.lock",
-          "expected": "167457aff4c92d19cbdf7d8107ba85055a2c3d5d2ca5cd75fe606b294b2b073a",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-elaborate/build.rs",
-          "expected": "0a7f1ba9c7d4b294018911133878a320f1f7f11ebcdc803277f9972f50976004",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-elaborate/Cargo.toml",
-          "expected": "1cd471a6bbdd003b2c6cbfb936e6096686d1f6725923feaee7e5f25704179487",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-elaborate/src/body_parallel_bench.rs",
-          "expected": "166c6849dd77c4936f57e94b97fb78bf8fcfe38c6549e23467dfddc7787950e1",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-elaborate/src/instantiation.rs",
-          "expected": "8e6af43531a152744f57ae4edcdcb678d825a6f3f77dc380117e0fd195f1e3f0",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-elaborate/src/lib.rs",
-          "expected": "1dbc5a2433bc5a527f7e521f81adcc190ebf80637873406472e52c57374bd05f",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-elaborate/src/pipeline.rs",
-          "expected": "c4460922b0a995f9d3c07fa49148e67539d7451b86f97b03963c3ee525021d86",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-resolve/src/lib.rs",
-          "expected": "75e8653afd71b05921e6f7e9bc3e2f4ce41def8f559ae51ef57e24d1105b5062",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-runtime/src/lib.rs",
-          "expected": "d8d54c89a96e68df4263b48fbda5cbb27974a2b9be93e9aa370dd3b3f05caf4c",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-runtime/src/metadata_probe.rs",
-          "expected": "3fcf8b10f0f46058270eeff3c8b2796e6af8de4e270110e727defc0009a1ea34",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-runtime/src/text.rs",
-          "expected": "3d9f91d50ef6fe96d584118be9ec299f0bf9f633835a6cd719cd08cffd0196b5",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-runtime/src/value_facts.rs",
-          "expected": "1733b5f165ea795bd36f1df9a64e7b228d84a18873ae84f9db76522527f20ce6",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-semantic/src/lib.rs",
-          "expected": "9706589452fb9e7da3c17d4e6d5d5ca463950e7fb0c9e869b8187c6b3290aa9d",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-spec/src/generated.rs",
-          "expected": "0a4585d06b51dc7e8c67ccd66e6a936e67805775bd6a62a4a7c5291e12d8f892",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-ssa/src/interpreter.rs",
-          "expected": "a65cb64362cf3cacc2690507697dfcb7014d30d9799fb3ebd2429eada1ec637d",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-ssa/src/lib.rs",
-          "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-ssa/src/pattern_admission.rs",
-          "expected": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-syntax/src/formatter.rs",
-          "expected": "9785bd0603c1fb53807441c889d6fc083bd694115047699e85216980d68886eb",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-syntax/src/lexer.rs",
-          "expected": "ac3ad6b0c814fbf2a9f826ca84506dba0a2635dbe457ccd30ee4e41e9386e1be",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-syntax/src/parser.rs",
-          "expected": "e31bd77d35309b25bc4c1c4b7a37505bc6967281ed960eb78d4d3d817a443930",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-syntax/src/view.rs",
-          "expected": "82250cd96a12ff00231d73d48f1e4a1cf920b688fa9d8c5b8918e4698cf71ab5",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/body_parallel_bench.rs",
-          "expected": "2859c0d83452d3ecbe83950effdc00a8f9f5794ec3ae5fabdb2c8c43c4874ba7",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/const_eval.rs",
-          "expected": "56cbd4c90a3069f4fc17ba2cfac2ef2bf2c1df6a2bd644920740554f985b460b",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/conversion.rs",
-          "expected": "ea651133c2f0d13eeeef3203dc16de2bd39d69a9849c9ef89cd1d7003cb3f442",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/effects.rs",
-          "expected": "45c9f76500c2ccb1db6a4e36018e9e586a0b6546f0266e7a131147f0d447c495",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/instantiation.rs",
-          "expected": "6657a7eff57b378ad1cbeb580ebdddc80863a61bd453165b909e99e18894d48b",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/lib.rs",
-          "expected": "91e96fe857aa1d187c8d45de3d15bf219e810dba8a38f2ceb35dede70c8477f5",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/ownership.rs",
-          "expected": "6819575eed039ff7ac20f26f4e1dfbd95f41f69c502344783ecbcbeddbd6115b",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/parallel_bodies.rs",
-          "expected": "fc7fd4f0e9a307bc08847c71d0d9606f5f44858b3037bd55860cf596da2c9b5e",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/pattern.rs",
-          "expected": "33980a9a27a8d294418a39ca7d703bed4bda5d9a20a7679523042878bc27264e",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-wasm/src/lib.rs",
-          "expected": "ee7f2eb516210ff76d2bc00224d111bc58b09b820ec42d2cb25f3b0455df9d94",
-          "missing": false
-        },
-        {
-          "path": "spec/spec-graph.json",
-          "expected": "a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
-          "missing": false
-        }
-      ],
+      "inputs": 84,
+      "stale": [],
       "unverified": [],
-      "status": "stale_before_reuse"
+      "status": "inputs_match_not_requalified"
     },
     {
       "record": "experiments/native-backend-001/layout-live-inputs.json",
@@ -17653,35 +17564,9 @@
       ],
       "required_before": "Live-layout requalification and dependent native claims",
       "inputs": 9,
-      "stale": [
-        {
-          "path": "crates/anvl-runtime/src/lib.rs",
-          "expected": "d8d54c89a96e68df4263b48fbda5cbb27974a2b9be93e9aa370dd3b3f05caf4c",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-semantic/src/lib.rs",
-          "expected": "9706589452fb9e7da3c17d4e6d5d5ca463950e7fb0c9e869b8187c6b3290aa9d",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-ssa/src/lib.rs",
-          "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-ssa/tests/m1f_adapter.rs",
-          "expected": "720867657bb397ae3eafe34efa9a2fd8bf652f495e3941cb23dee422abcf4437",
-          "missing": false
-        },
-        {
-          "path": "crates/anvl-type/src/lib.rs",
-          "expected": "91e96fe857aa1d187c8d45de3d15bf219e810dba8a38f2ceb35dede70c8477f5",
-          "missing": false
-        }
-      ],
+      "stale": [],
       "unverified": [],
-      "status": "stale_before_reuse"
+      "status": "inputs_match_not_requalified"
     }
   ]
 }

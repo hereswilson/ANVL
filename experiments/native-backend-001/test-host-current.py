@@ -13,6 +13,7 @@ from native import HERE, ROOT, file_hash
 REVISION = "ec9216086f957bfa0d928dbeb66aa6242f1b96db"
 FIXTURE = "crates/anvl-wasm/tests/component_host.rs"
 BUILD = "experiments/native-backend-001/host-bridge/build.rs"
+P03 = "experiments/native-backend-001/bridge/src/bin/p03.rs"
 MODEL = "semantics/independent/m1f_model.py"
 
 
@@ -32,7 +33,7 @@ def historical_hash(path):
     relative = pathlib.Path(path).resolve().relative_to(ROOT).as_posix()
     if relative == FIXTURE:
         return sha256(original_fixture((ROOT / relative).read_bytes()))
-    if relative in (BUILD, MODEL, "experiments/native-backend-001/host-bridge/Cargo.toml",
+    if relative in (BUILD, MODEL, P03, "experiments/native-backend-001/host-bridge/Cargo.toml",
                     "experiments/native-backend-001/host-bridge/Cargo.lock"):
         result = subprocess.run(["git", "-C", str(ROOT), "show", REVISION + ":" + relative],
                                 capture_output=True, timeout=10, check=True)

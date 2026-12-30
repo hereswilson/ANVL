@@ -16,7 +16,7 @@ use anvl_runtime::{
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub use package::PreparedWorker;
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-pub use package::{Release, Standalone};
+pub use package::{Frontend, Release, Standalone};
 #[cfg(not(target_os = "linux"))]
 use std::net::{TcpListener, TcpStream as WorkerStream};
 #[cfg(target_os = "linux")]
@@ -69,12 +69,16 @@ impl Directory {
     // An interrupted launch can leave a directory behind after PID reuse.
     // Only a successful exclusive create grants ownership to the drop guard.
     fn reserve(base: &Path, sequence: &AtomicU64) -> Result<Self, NativeError> {
-        for _ in 0..16 {
-            let dir = base.join(format!(
-                "anvl-native-{}-{}",
-                std::process::id(),
-                sequence.fetch_add(1, Ordering::Relaxed)
-            ));
+        let pid = std::process::id();
+        for attempt in 0..16 {
+            let serial = sequence.fetch_add(1, Ordering::Relaxed);
+            let dir = if attempt == 0 {
+                base.join(format!("anvl-native-{pid}-{serial}"))
+            } else {
+                // A previous process may have occupied the entire sequential range.
+                let suffix = std::collections::hash_map::RandomState::new().hash_one(serial);
+                base.join(format!("anvl-native-{pid}-r{suffix:016x}"))
+            };
             #[cfg(unix)]
             let created = {
                 use std::os::unix::fs::DirBuilderExt;
@@ -489,6 +493,8 @@ fn prepare_link_hit<T>(
 }
 
 pub struct LinkedProgram<'a> {
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    dev_link: bool,
     program: &'a VerifiedLoweredProgram,
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     minimal: bool,
@@ -561,6 +567,24 @@ impl<'a> Artifact<'a> {
         linked.save_dev(source, output, Some(&mut saved))?;
         report("native packaging", start.elapsed());
         Ok(saved)
+    }
+
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub(super) fn link_for_execution(
+        self,
+        workers: NonZeroUsize,
+        prior: Option<Box<SavedLink>>,
+        verify: bool,
+        report: impl Fn(&str, Duration),
+    ) -> Result<(LinkedProgram<'a>, Option<Box<SavedLink>>), NativeError> {
+        let prior = prior.filter(|link| link.llvm.is_none() && link.run_pin.is_some());
+        let (mut linked, mut saved, (), _) =
+            self.link_session(workers, prior, verify, &report, |_, _, _, _| ())?;
+        let start = Instant::now();
+        saved.prepare_run(&mut linked)?;
+        report("native worker image", start.elapsed());
+        let complete = saved.inputs.is_some() && saved.run_pin.is_some() && saved.worker.is_some();
+        Ok((linked, complete.then_some(saved)))
     }
 
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
@@ -713,6 +737,8 @@ impl<'a> Artifact<'a> {
         if target != host_target()? {
             return Err(NativeError::Unsupported("cross-target execution"));
         }
+        #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+        let dev_link = !release && (!cfg!(test) || RUNTIME == Ok(runtime));
         let sdk_started = Instant::now();
         let auth = match snapshot {
             Some(auth) if auth.sdk.target == target.triple() => auth,
@@ -744,6 +770,8 @@ impl<'a> Artifact<'a> {
                 prepare(dir, exe, true)
             })?;
             let linked = LinkedProgram {
+                #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+                dev_link,
                 program: self.program,
                 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
                 minimal: false,
@@ -819,6 +847,8 @@ impl<'a> Artifact<'a> {
         }
         let link_time = finished - started;
         let linked = LinkedProgram {
+            #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+            dev_link,
             program: self.program,
             #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
             minimal: self.minimal.is_some(),
@@ -984,6 +1014,14 @@ fn write_frame(
         .and_then(|_| socket.write_all(suffix))
         .map_err(io_error)
 }
+fn ordinary_resources(input: &MachineInput) -> bool {
+    input.sufficient_resources()
+        && input.allocator().is_empty()
+        && input.host().is_empty()
+        && input.limits().allocator_requests() != 0
+        && input.limits().trace_events() != 0
+}
+
 impl LinkedProgram<'_> {
     pub(super) fn lowered(&self) -> &LoweredProgram {
         &self.program.program
@@ -995,11 +1033,16 @@ impl LinkedProgram<'_> {
         self.execute_linked(input, true)
     }
 
+    #[cfg(windows)]
     fn run_ordinary(
         &self,
         input: &MachineInput,
         launch: impl FnOnce() -> Result<Worker, NativeError>,
     ) -> Result<Execution, NativeError> {
+        self.run_worker(input, self.ordinary_local(input), launch)
+    }
+
+    fn ordinary_local(&self, input: &MachineInput) -> bool {
         let program = self.lowered();
         // Composite results can contain boxes whose ordinals need the transcript.
         let result = self.result();
@@ -1008,15 +1051,7 @@ impl LinkedProgram<'_> {
                 .aggregate_id()
                 .and_then(|id| program.layouts.get(id as usize))
                 .is_some_and(|layout| layout.is_text);
-        let local = plain
-            && input.sufficient_resources()
-            && input.allocator().is_empty()
-            && input.host().is_empty()
-            && input.limits().allocator_requests() != 0
-            && input.limits().trace_events() != 0
-            && !program.stream
-            && self.only_infallible_requests();
-        self.run_worker(input, local, launch)
+        plain && ordinary_resources(input) && !program.stream && self.only_infallible_requests()
     }
 
     fn only_infallible_requests(&self) -> bool {
@@ -1042,26 +1077,13 @@ impl LinkedProgram<'_> {
         input: &MachineInput,
         ordinary: bool,
     ) -> Result<Execution, NativeError> {
-        // Keep the original lease or the private copy through reaping and
-        // profile cleanup, even on failure. Never wait for another launch.
-        #[cfg(windows)]
-        let lease = self.directory.2.try_lock();
-        #[cfg(windows)]
-        let mut private = None;
-        let launch = || {
-            #[cfg(windows)]
-            if lease.is_err() {
-                let dir = private.insert(Directory::create()?);
-                let exe = dir.copy_worker(&self.executable)?;
-                return Worker::launch(dir, &exe, self.contract, false);
-            }
-            Worker::launch(&self.directory, &self.executable, self.contract, false)
-        };
-        if ordinary {
-            self.run_ordinary(input, launch)
-        } else {
-            self.execute_worker(input, launch)
-        }
+        self.run_staged(
+            input,
+            ordinary && self.ordinary_local(input),
+            &self.directory,
+            &self.executable,
+            self.contract,
+        )
     }
 }
 impl WorkerContract for LinkedProgram<'_> {
@@ -1315,6 +1337,36 @@ trait WorkerContract: super::value::Outputs + Sized {
     fn arguments(&self) -> Result<Vec<Option<ScalarType>>, NativeError>;
     fn result(&self) -> Repr;
     fn panic_site(&self, index: u32) -> Result<(DigestDescriptor, u32, PanicPayload), NativeError>;
+
+    fn run_staged(
+        &self,
+        input: &MachineInput,
+        local: bool,
+        directory: &Directory,
+        executable: &Path,
+        contract: [u8; 32],
+    ) -> Result<Execution, NativeError> {
+        // Keep the original lease or the private copy through reaping and
+        // profile cleanup, even on failure. Never wait for another launch.
+        #[cfg(windows)]
+        let lease = directory.2.try_lock();
+        #[cfg(windows)]
+        let mut private = None;
+        let launch = || {
+            #[cfg(windows)]
+            if lease.is_err() {
+                let dir = private.insert(Directory::create()?);
+                let exe = dir.copy_worker(executable)?;
+                return Worker::launch(dir, &exe, contract, false);
+            }
+            Worker::launch(directory, executable, contract, false)
+        };
+        if local {
+            self.run_worker(input, true, launch)
+        } else {
+            self.execute_worker(input, launch)
+        }
+    }
 
     fn execute_worker(
         &self,
@@ -1649,6 +1701,95 @@ fn replay_error(e: super::super::replay::ReplayError) -> NativeError {
     match e {
         super::super::replay::ReplayError::Invalid(e) => NativeError::InvalidInput(e),
         super::super::replay::ReplayError::Limit(e) => NativeError::Incomplete(e),
+    }
+}
+
+#[cfg(all(
+    test,
+    anvl_native_sdk,
+    target_arch = "x86_64",
+    any(windows, target_os = "linux")
+))]
+mod prepared_tests {
+    use super::*;
+    use crate::shared::native::conformance::lowered;
+    use anvl_runtime::{MachineLimits, RuntimeValue};
+
+    fn options(workers: usize) -> Options {
+        Options {
+            workers: NonZeroUsize::new(workers).unwrap(),
+            optimization: Optimization::None,
+            verifier: true,
+            ..Options::default()
+        }
+    }
+
+    #[test]
+    fn prepared_link_restages_and_runs_new_inputs_until_link_flags_change() {
+        let program = lowered("module main; fn main(x:bool)->bool {!x}");
+        let mut session = SessionCodegen::new(false);
+        let mut dirs = std::collections::HashSet::new();
+        for (workers, hit, arg, expected) in [
+            (1, false, false, true),
+            (1, true, true, false),
+            (2, false, false, true),
+        ] {
+            let linked = session
+                .link_dev(&program, &options(workers), |_, _| {})
+                .unwrap();
+            assert_eq!(session.link_reused(), hit);
+            let dir = linked.directory.0.clone();
+            assert!(dirs.insert(dir.clone()));
+            for file in ["module.o", "runtime.o"] {
+                assert_eq!(dir.join(file).try_exists().unwrap(), !hit);
+            }
+            let input =
+                MachineInput::new([RuntimeValue::Bool(arg)], [], [], MachineLimits::generous())
+                    .unwrap()
+                    .with_sufficient_resources();
+            let run = linked.execute_ordinary(&input).unwrap();
+            assert_eq!(
+                run.observation.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Bool(expected)))
+            );
+            drop(linked);
+            assert!(!dir.try_exists().unwrap());
+        }
+    }
+
+    #[test]
+    fn prepared_link_rejects_corruption_and_recovers_cold() {
+        use sha2::{Digest, Sha256};
+        let program = lowered("module main; fn main(x:bool)->bool {!x}");
+        let link = |s: &mut SessionCodegen| s.link_dev(&program, &options(1), |_, _| {});
+        for verify in [false, true] {
+            let mut session = SessionCodegen::new(verify);
+            drop(link(&mut session).unwrap());
+            let repeat = link(&mut session).unwrap();
+            assert_eq!(session.link_reused(), !verify);
+            assert_eq!(
+                repeat.directory.0.join("module.o").try_exists().unwrap(),
+                verify
+            );
+            assert_eq!(session.counts(), (0, 1, usize::from(verify)));
+            drop(repeat);
+
+            let saved = session.saved_link_for_test();
+            let bytes = saved.worker.as_mut().unwrap();
+            bytes[0] ^= 1;
+            if verify {
+                // Even with a matching pin, the fresh link must expose a different image.
+                saved.run_pin = Some(Sha256::digest(bytes.as_slice()).into());
+            }
+            assert_eq!(
+                link(&mut session).err(),
+                Some(NativeError::Invalid("session link mismatch"))
+            );
+            assert!(!session.link_reused());
+            drop(link(&mut session).unwrap());
+            assert_eq!(session.counts(), (1, 0, 0));
+            assert!(!session.link_reused());
+        }
     }
 }
 

@@ -24,6 +24,19 @@ Measure resident checks, lowering, code generation, linking and packaging
 separately, then measure the whole edit through the correct answer. Fewer
 recompiled bodies alone do not establish a faster build.
 
+Use the [Forge worktree benchmark](bench/README.md#worktree-benchmark)
+to compare a second checkout with its first actual edit, then four
+concurrent builds and four distinct edits. Keep wall time through all correct
+answers separate from individual rebuild times. Compare equal job budgets,
+total CPU, peak tree memory and disk use before adopting shared storage.
+Reject stale results or a warm win that hides slower edits.
+
+Use the [Pulse comparison](../../research/feature-comparison-and-prospects-2026.md#pulse-and-compiler-throughput)
+to guide profiling of the self-hosting path first. Compare
+[verified throughput by worker count](bench/README.md#worktree-scaling)
+with the slowest worker, CPU and memory. Check the resulting program's
+speed and size separately from compiler speed.
+
 ### Language and execution efficiency
 
 The runtime owner should separate launch through exit from kernel time and

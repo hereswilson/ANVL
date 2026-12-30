@@ -16,7 +16,7 @@ spec.loader.exec_module(old)
 RECORD = HERE / "p03-live-results.json"
 PRIOR_RECORD = HERE / "p03-current-results.json"
 ARCHIVED_INPUTS = ("bridge/Cargo.toml", "bridge/Cargo.lock", "test-p03.py",
-                   "../../semantics/independent/m1f_model.py")
+                   "../../semantics/independent/m1f_model.py", "bridge/src/bin/p03.rs")
 
 
 def validate_historical(record):
@@ -120,6 +120,15 @@ def main():
         try:
             old.check_record(historical, historical["baseline"])
         except ValueError as error:
+            assert str(error) == "P03 recorded/fresh mismatch: changed input bridge/src/bin/p03.rs"
+        else:
+            raise AssertionError("historical reader accepted as current")
+        # Isolate the original manifest mismatch behind the newly changed reader.
+        current_reader = copy.deepcopy(historical)
+        current_reader["input_hashes"]["bridge/src/bin/p03.rs"] = old.sha256((HERE / "bridge/src/bin/p03.rs").read_bytes())
+        try:
+            old.check_record(current_reader, historical["baseline"])
+        except ValueError as error:
             assert str(error) == "P03 recorded/fresh mismatch: changed input bridge/Cargo.toml"
         else:
             raise AssertionError("historical pins accepted as current inputs")
@@ -133,7 +142,7 @@ def main():
                 assert str(error) == "P03 recorded/fresh mismatch: changed input " + path
             else:
                 raise AssertionError("current input substituted for historical bytes: " + path)
-        print("Verified historical inputs and rejected stale pins, four substitutions and an incomplete record")
+        print(f"Verified historical inputs and rejected stale pins, {len(ARCHIVED_INPUTS)} substitutions and an incomplete record")
         return
     if not args.producer:
         parser.error("producer required")

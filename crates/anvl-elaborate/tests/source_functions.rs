@@ -525,6 +525,11 @@ fn function_payload_admission_rejects_wrong_targets_widths_and_effects() {
 
 #[test]
 fn generic_copies_close_calls_binders_and_function_values() {
+    // EXP-008. The call has a type from its argument before either join.
+    check(
+        "module main; fn id<T>(take x:T)->T { take x } fn main()->u8 !{panic} { let a=[0,id(9_u8)]; let b=if a[0]==0 { a[1] } else { 0 }; b }",
+        9,
+    );
     check(
         "module main; fn swap<T,U>(take a:T,take b:U,n:u8)->u8 !{panic} { if n==0_u8 { 7_u8 } else { swap(take b,take a,n-1_u8) } } fn main()->u8 !{panic} { swap(3_u32,true,3_u8) }",
         7,
@@ -885,8 +890,8 @@ fn programs_that_cannot_be_built_yet_say_where() {
 #[test]
 fn a_value_without_a_name_is_freed_at_once() {
     // Decision 0056, item 2. `seed` holds 1,000 bytes, and so does each copy.
-    let peak = |names: [&str; 4]| {
-        let copies = names.map(|name| format!("let {name} = text::clone(seed);"));
+    let peak = |names: [&str; 4], binding: &str| {
+        let copies = names.map(|name| format!("let {name}{binding};"));
         let source = format!(
             "module main; fn main() -> u8 !{{alloc}} {{ let seed = \"{}\"; {} 7_u8 }}",
             "x".repeat(1000),
@@ -909,10 +914,27 @@ fn a_value_without_a_name_is_freed_at_once() {
             reference.outcome(),
             Some(Outcome::Return(RuntimeValue::Unsigned { value: 7, .. }))
         ));
+        // Discarding a result must still evaluate every initializer.
+        assert_eq!(ssa.allocation_events().len(), 4);
+        for event in ssa.allocation_events() {
+            let request = event.request();
+            assert_eq!(
+                request.operation(),
+                anvl_runtime::AllocationOperation::TextClone
+            );
+            assert_eq!(request.logical_extent(), 1000);
+        }
         audit.peak_value_bytes
     };
-    let unnamed = peak(["_"; 4]);
-    assert!((2000..3000).contains(&unnamed), "{unnamed}");
-    let named = peak(["a", "b", "c", "d"]);
-    assert!((5000..6000).contains(&named), "{named}");
+    // The variant adds no logical bytes. Only the live payloads count.
+    for binding in [
+        " = text::clone(seed)",
+        ": Result<text, u8> = Result::Ok(text::clone(seed))",
+        ": Result<u8, text> = Result::Err(text::clone(seed))",
+    ] {
+        let unnamed = peak(["_"; 4], binding);
+        assert!((2000..3000).contains(&unnamed), "{binding}: {unnamed}");
+        let named = peak(["a", "b", "c", "d"], binding);
+        assert!((5000..6000).contains(&named), "{binding}: {named}");
+    }
 }

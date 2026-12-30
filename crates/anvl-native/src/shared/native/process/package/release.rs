@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 #[cfg(target_os = "linux")]
 use std::os::fd::AsRawFd;
+mod frontend;
+pub use frontend::Frontend;
 #[cfg(target_os = "linux")]
 mod session;
 

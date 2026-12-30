@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "file": "reports/match_again_in_a_guard.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "74"
+    },
+    "provisional": false,
+    "note": "Err(4) returns 7 inside the guard and Ok(4) gives 4, so 7 * 10 + 4 = 74."
+  }
+]

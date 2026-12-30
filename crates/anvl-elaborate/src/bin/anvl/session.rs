@@ -27,11 +27,12 @@ enum Mode<'a> {
     Test,
     Build(&'a Path),
     Run(&'a [&'a str], Runner),
+    SelfHosted(&'a [&'a str]),
 }
 
 impl Mode<'_> {
     fn native(self) -> bool {
-        matches!(self, Self::Build(_) | Self::Run(..))
+        matches!(self, Self::Build(_) | Self::Run(..) | Self::SelfHosted(_))
     }
 }
 
@@ -58,8 +59,29 @@ pub(super) fn dispatch(args: &[OsString]) -> Option<Result<(), String>> {
         ("run", [native, backend @ .., opt, level, flag])
             if native == "--native" && opt == "--native-opt" && flag == "--session" =>
         {
-            let runner = match backend {
-                [] if level == "none" => Runner::Cranelift,
+            let arguments = positional.unwrap_or_default();
+            if arguments.len() > 128 {
+                return Some(Err(super::usage()));
+            }
+            for value in arguments {
+                let Some(text) = value.to_str() else {
+                    return Some(Err(super::usage()));
+                };
+                values.push(text);
+            }
+            match backend {
+                [] if level == "none" => Mode::Run(&values, Runner::Cranelift),
+                [hosted]
+                    if hosted == "--self-hosted"
+                        && level == "none"
+                        && !verify
+                        && cfg!(all(
+                            any(target_os = "linux", windows),
+                            target_arch = "x86_64"
+                        )) =>
+                {
+                    Mode::SelfHosted(&values)
+                }
                 [llvm]
                     if llvm == "--llvm"
                         && level == "speed"
@@ -69,21 +91,10 @@ pub(super) fn dispatch(args: &[OsString]) -> Option<Result<(), String>> {
                             target_arch = "x86_64"
                         )) =>
                 {
-                    Runner::Llvm
+                    Mode::Run(&values, Runner::Llvm)
                 }
                 _ => return Some(Err(super::usage())),
-            };
-            let positional = positional.unwrap_or_default();
-            if positional.len() > 128 {
-                return Some(Err(super::usage()));
             }
-            for value in positional {
-                let Some(text) = value.to_str() else {
-                    return Some(Err(super::usage()));
-                };
-                values.push(text);
-            }
-            Mode::Run(&values, runner)
         }
         ("build", [native, opt, level, out, dest, flag])
             if native == "--native"
@@ -200,7 +211,7 @@ fn check_row(
         .map(ResidentCompiler::ssa_stats)
         .unwrap_or_default();
     let name = match mode {
-        Mode::Run(..) => "run",
+        Mode::Run(..) | Mode::SelfHosted(_) => "run",
         Mode::Build(_) => "build",
         _ => "check",
     };
@@ -208,8 +219,12 @@ fn check_row(
         "error":error,"unchanged":unchanged,
         "checked":bodies.checked,"reused":bodies.reused,"compared":bodies.compared,
         "ssa_verified":ssa.verified,"ssa_reused":ssa.reused,"ssa_compared":ssa.compared});
-    if matches!(mode, Mode::Run(..)) {
+    if matches!(mode, Mode::Run(..) | Mode::SelfHosted(_)) {
         row["output"] = Value::Null;
+    }
+    if matches!(mode, Mode::SelfHosted(_)) {
+        row["compiler_reused"] = false.into();
+        row["self_hosted"] = false.into();
     }
     if mode.native() {
         row["frontend_reused"] = false.into();
@@ -228,9 +243,13 @@ struct Passed {
     instantiations: usize,
 }
 
-fn admission_budget() -> AdmissionBudget {
+fn admission_limits() -> AdmissionLimits {
     let [nodes, instances, depth] = DEFAULT_ADMISSION;
-    AdmissionBudget::new(AdmissionLimits::new(nodes, instances, depth).unwrap())
+    AdmissionLimits::new(nodes, instances, depth).unwrap()
+}
+
+fn admission_budget() -> AdmissionBudget {
+    AdmissionBudget::new(admission_limits())
 }
 
 // One fixed path and compile profile per session. Keep no executable graph.
@@ -302,6 +321,7 @@ struct Checker {
     verify: bool,
     last: Option<Passed>,
     built: Option<Frontend>,
+    hosted: super::self_hosted::Session,
 }
 
 impl Checker {
@@ -312,6 +332,7 @@ impl Checker {
             verify,
             last: None,
             built: None,
+            hosted: Default::default(),
         }
     }
 
@@ -334,6 +355,14 @@ impl Checker {
         }
 
         let workers = std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN);
+        // For self-hosted runs only the fixed compiler survives between requests.
+        let mut cold;
+        let compiler = if matches!(mode, Mode::SelfHosted(_)) {
+            cold = ResidentCompiler::new(false);
+            &mut cold
+        } else {
+            &mut self.compiler
+        };
         let mut prior = self
             .built
             .take()
@@ -350,7 +379,7 @@ impl Checker {
             } else {
                 CompilationLimits::ordinary_programs()
             };
-            match self.compiler.compile_for_session_with_workers(
+            match compiler.compile_for_session_with_workers(
                 &source,
                 TargetPointerWidth::W64,
                 limits,
@@ -359,7 +388,7 @@ impl Checker {
                 mode.native(),
             ) {
                 Ok(mut c) => {
-                    if !matches!(mode, Mode::Run(..)) {
+                    if !matches!(mode, Mode::Run(..) | Mode::SelfHosted(_)) {
                         c.display_names.clear();
                         c.instance_names.clear();
                     }
@@ -368,7 +397,7 @@ impl Checker {
                 Err(e) => {
                     return check_row(
                         mode,
-                        Some(&self.compiler),
+                        Some(compiler),
                         false,
                         Some(source_error(
                             CheckedCompilationError::Source(e),
@@ -380,7 +409,7 @@ impl Checker {
                 }
             }
         };
-        let stats = (!hit || self.verify).then_some(&self.compiler);
+        let stats = (!hit || self.verify).then_some(&*compiler);
         let mut budget = admission_budget();
         compiled.program = match compiled.program.admit(&mut budget) {
             Ok(program) => program,
@@ -401,6 +430,30 @@ impl Checker {
 
         if mode.native() {
             report_generic_copies(&compiled.generic_copies);
+            if let Mode::SelfHosted(values) = mode {
+                self.hosted.ran = false;
+                self.hosted.reused = false;
+                let result = run_hosted(
+                    &mut self.hosted,
+                    path,
+                    &compiled,
+                    values,
+                    &mut budget,
+                    workers,
+                    counts,
+                );
+                let mut row = match result {
+                    Ok(output) => {
+                        let mut row = check_row(mode, stats, false, None);
+                        row["output"] = output.into();
+                        row
+                    }
+                    Err(error) => check_row(mode, stats, false, Some(error)),
+                };
+                row["compiler_reused"] = self.hosted.reused.into();
+                row["self_hosted"] = self.hosted.ran.into();
+                return row;
+            }
             let program = match compiled.lower(workers, &budget, prior) {
                 Ok(program) => program,
                 Err(error) => return check_row(mode, stats, false, Some(error)),
@@ -485,6 +538,59 @@ impl Checker {
         self.last = Some(checked);
         check_row(mode, Some(&self.compiler), previous.is_some(), None)
     }
+}
+
+fn run_hosted(
+    session: &mut super::self_hosted::Session,
+    path: &Path,
+    compiled: &Frontend,
+    values: &[&str],
+    budget: &mut AdmissionBudget,
+    workers: std::num::NonZeroUsize,
+    counts: &mut (usize, usize, usize),
+) -> Result<String, String> {
+    let admit = |program: &anvl_ssa::VerifiedProgram, budget: &mut AdmissionBudget| {
+        super::admit_input(
+            program,
+            super::entry_signature(program)?,
+            values,
+            super::runtime::limits(),
+            true,
+            budget,
+        )
+    };
+    let input = admit(&compiled.program, budget)?;
+    let limits = admission_limits();
+    let files = std::iter::once(("main", path, compiled.source.as_slice()));
+    if let Some(own) = super::self_hosted::build_with(files, limits, workers, Some(session))? {
+        let own_input = admit(&own, &mut AdmissionBudget::new(limits))?;
+        if let Some(observation) =
+            super::self_hosted::run(&own, &own_input, false, Optimization::None, workers)?
+        {
+            session.ran = true;
+            return super::render_outcome(
+                &observation,
+                &compiled.display_names,
+                &compiled.instance_names,
+                false,
+            );
+        }
+    }
+    // Only an explicit pre-execution refusal reaches the Rust fallback.
+    let program = super::compare_lowering(&compiled.program, workers, None, false, false)?
+        .ok_or("native lowering is unsupported")?;
+    let mut cache = SessionCodegen::new(false);
+    let output = execute_dev(
+        &program,
+        compiled,
+        Runner::Cranelift,
+        dev_options(path, compiled, workers),
+        &input,
+        &mut cache,
+        false,
+    );
+    *counts = cache.counts();
+    output
 }
 
 fn dev_options(

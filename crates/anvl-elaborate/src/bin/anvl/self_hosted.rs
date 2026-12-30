@@ -12,6 +12,7 @@ use anvl_native::shared::{
 use anvl_runtime::{MachineInput, SemanticObservation, TargetPointerWidth};
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::{SsaLimits, VerifiedProgram};
+#[cfg(not(anvl_built_frontend))]
 use driver::{Compiler, Native};
 use std::{num::NonZeroUsize, path::Path, time::Instant};
 use steps::{Declared, Refusal};
@@ -23,26 +24,7 @@ mod driver;
 #[path = "../../../examples/support/bootstrap_steps.rs"]
 mod steps;
 
-macro_rules! sources {
-    ($folder:literal: $($name:literal)+) => {
-        &[$((
-            $name,
-            include_str!(concat!("../../../../../", $folder, "/", $name, ".anvl")),
-        )),+]
-    };
-}
-
-// The CLI needs only the modules reachable from the frontend entry.
-const FRONTEND: &str = include_str!("self_hosted.anvl");
-const OWN: &[(&str, &str)] = sources!("examples/bootstrap":
-    "arms" "calls" "check" "circles" "compute" "constants" "contents"
-    "copies" "coverage" "decimal" "declare" "digits" "effects" "files" "flow"
-    "fractions" "growth" "interface" "join" "lexer" "lines" "lower"
-    "members" "names" "nfc" "numbers" "outline" "owners" "ownership"
-    "parser" "patterns" "program" "resolve" "shapes" "steps"
-    "tables" "types" "unready" "wholes" "written"
-);
-const LIBRARY: &[(&str, &str)] = sources!("library": "map" "string_builder");
+include!("frontend_sources.rs");
 
 /// A file of the program that is built.
 struct Source<'a> {
@@ -67,12 +49,48 @@ pub(super) fn build<'a>(
     admission: AdmissionLimits,
     workers: NonZeroUsize,
 ) -> Result<Option<VerifiedProgram>, String> {
+    build_with(files, admission, workers, None)
+}
+
+#[derive(Default)]
+pub(super) struct Session {
+    #[cfg(not(anvl_built_frontend))]
+    prepared: Option<driver::Prepared>,
+    #[cfg(anvl_built_frontend)]
+    used_image: bool,
+    pub(super) reused: bool,
+    pub(super) ran: bool,
+}
+
+#[cfg(not(anvl_built_frontend))]
+impl Session {
+    fn compiler(&mut self) -> Result<driver::ScopedCompiler<'_>, Stop> {
+        let hit = self.prepared.is_some();
+        let prepared = match &mut self.prepared {
+            Some(prepared) => prepared,
+            slot @ None => {
+                slot.insert(driver::Prepared::new(FRONTEND, &parts()).map_err(Stop::NotYet)?)
+            }
+        };
+        // A failed cache check must never select a Rust execution instead.
+        let compiler = prepared.compiler().map_err(Stop::Wrong)?;
+        self.reused = hit;
+        Ok(compiler)
+    }
+}
+
+pub(super) fn build_with<'a>(
+    files: impl Iterator<Item = (&'a str, &'a Path, &'a [u8])>,
+    admission: AdmissionLimits,
+    workers: NonZeroUsize,
+    session: Option<&mut Session>,
+) -> Result<Option<VerifiedProgram>, String> {
     let sources = files.map(|(name, path, bytes)| {
         let text = std::str::from_utf8(bytes).map_err(|_| "a source file must be UTF-8")?;
         Ok::<_, String>(Source { name, path, text })
     });
     let sources = sources.collect::<Result<Vec<_>, _>>()?;
-    match lower(&sources, admission, workers) {
+    match lower(&sources, admission, workers, session) {
         Ok(program) => Ok(Some(program)),
         Err(Stop::NotYet(why)) => {
             not_yet(&why);
@@ -94,6 +112,7 @@ fn lower(
     sources: &[Source],
     admission: AdmissionLimits,
     workers: NonZeroUsize,
+    session: Option<&mut Session>,
 ) -> Result<VerifiedProgram, Stop> {
     let mut timer = Timer::new();
     let files: Vec<_> = sources.iter().map(|file| (file.name, file.text)).collect();
@@ -123,16 +142,93 @@ fn lower(
         Stop::NotYet(why.trim_end_matches('.').into())
     })?;
     timer.finish("declarations");
-    let compiler = compiler(sources.len()).map_err(Stop::NotYet)?;
-    timer.finish("ANVL compiler");
-    let answer = compiler.check(&files).lines;
-    refused(answer.lines().next().unwrap_or(""), sources)?;
-    timer.finish("ANVL check");
-    let text = compiler.apart(&files, &compiler.inputs(&files));
-    if text.starts_with("refused ") || text.starts_with("stopped ") {
-        refused(text.trim_end(), sources)?;
-    }
-    timer.finish("ANVL lowering");
+    let mut emit = |compiler: driver::ScopedCompiler<'_>| {
+        timer.finish("ANVL compiler");
+        // With no other file, this is exactly the input from with_interfaces.
+        let mut fuse = false;
+        let mut first_page = None;
+        let (answer, single) = if let [("main", source)] = files.as_slice()
+            && source.len() <= 65_536 - "check part main\n\u{1}\n".len()
+            && !source.contains(['\0', '\u{1}'])
+        {
+            let part = format!("part main\n{source}\u{1}\n");
+            // Both phases share one worker budget. Limit the trial by source size
+            // and already verified user SSA. Generic copies keep separate budgets.
+            let functions = compiled.program.functions();
+            fuse = source.len() <= 512
+                && compiled.generic_copies.is_empty()
+                && functions.len() <= 4
+                && functions
+                    .iter()
+                    .all(|f| f.value_count() <= 96 && f.instruction_count() <= 64);
+            let command = if fuse { "fused" } else { "check" };
+            let mut report = compiler.ask(&[format!("{command} {part}")]).remove(0);
+            // A nontrivial report still needs the ordinary join before any steps.
+            if fuse && report.lines().next() == Some("checked") {
+                if !report.starts_with("checked\n") || report.len() == "checked\n".len() {
+                    return Err(Stop::Wrong("missing first page after check".into()));
+                }
+                first_page = Some(report.split_off("checked\n".len()));
+            }
+            let answer = if report.starts_with("step ") {
+                compiler.ask(&[format!("join\n{report}")]).remove(0)
+            } else {
+                report
+            };
+            (answer, Some(vec![part]))
+        } else {
+            (compiler.check(&files).lines, None)
+        };
+        // Never retry a failed fused worker, including a stop on a later page.
+        if fuse && answer.starts_with("stopped ") {
+            return Err(Stop::Wrong(answer));
+        }
+        refused(answer.lines().next().unwrap_or(""), sources)?;
+        // On the fused path this interval includes the first page of lowering.
+        timer.finish("ANVL check");
+        let inputs = single.unwrap_or_else(|| compiler.inputs(&files));
+        let text = match first_page {
+            Some(page) => compiler.apart_from_first(&files, &inputs, page),
+            None => compiler.apart(&files, &inputs),
+        };
+        if fuse && text.starts_with("stopped ") {
+            return Err(Stop::Wrong(text));
+        }
+        if text.starts_with("refused ") || text.starts_with("stopped ") {
+            refused(text.trim_end(), sources)?;
+        }
+        timer.finish("ANVL lowering");
+        Ok::<_, Stop>(text)
+    };
+    #[cfg(not(anvl_built_frontend))]
+    let text = match session {
+        Some(session) => emit(session.compiler()?),
+        None => emit(compiler(sources.len()).map_err(Stop::NotYet)?),
+    }?;
+    #[cfg(anvl_built_frontend)]
+    let text = {
+        let mut embedded = Timer::new();
+        let sources = [("main", FRONTEND)]
+            .into_iter()
+            .chain(OWN.iter().chain(LIBRARY).copied())
+            .collect::<Vec<_>>();
+        let wrong = |error| Stop::Wrong(format!("embedded frontend failed: {error:?}"));
+        let frontend =
+            anvl_native::shared::native::Frontend::prepare(&sources, workers).map_err(wrong)?;
+        embedded.finish("embedded frontend");
+        // Reuse describes the fixed image, never its admission, worker or answers.
+        if let Some(session) = session {
+            session.reused = session.used_image;
+            session.used_image = true;
+        }
+        let failure = std::sync::OnceLock::new();
+        let native = driver::ScopedNative::embedded(&frontend, &failure);
+        let result = emit(driver::ScopedCompiler::of(native));
+        if let Some(error) = failure.into_inner() {
+            return Err(wrong(error));
+        }
+        result
+    }?;
     let limits = CompilationLimits::ordinary_programs().ssa;
     let program = verified(&text, &Declared::of(&compiled, &files), limits, admission);
     timer.finish("ANVL steps verified");
@@ -156,10 +252,19 @@ fn verified(
 }
 
 /// The compiler as compiled code. It works on as many files at once as the program has.
+#[cfg(not(anvl_built_frontend))]
 fn compiler(files: usize) -> Result<Compiler, String> {
+    Ok(Compiler::of(Native::with(
+        FRONTEND,
+        &parts(),
+        files.min(8),
+    )?))
+}
+
+#[cfg(not(anvl_built_frontend))]
+fn parts() -> std::collections::BTreeMap<String, String> {
     let part = |(name, text): &(&str, &str)| (name.to_string(), text.to_string());
-    let parts = OWN.iter().chain(LIBRARY).map(part).collect();
-    Ok(Compiler::of(Native::with(FRONTEND, &parts, files.min(8))?))
+    OWN.iter().chain(LIBRARY).map(part).collect()
 }
 
 /// What the first line of an answer means: nothing if it is `checked`.
@@ -266,7 +371,7 @@ mod tests {
                 if found.insert(module) {
                     let mut files = OWN.iter().chain(LIBRARY);
                     let Some((_, source)) = files.find(|(name, _)| *name == module) else {
-                        panic!("add {module} to the list in self_hosted.rs");
+                        panic!("add {module} to the list in frontend_sources.rs");
                     };
                     next.push(*source);
                 }

@@ -16,7 +16,7 @@
       { "symbol": "s:sha256:f4998bac14848dbf612743e80bc843af8a1c76a65d1cdd2f6c671872da56aaa6", "type": ["function", [["take", ["nominal", "s:sha256:7a46f0c5e7307b3ab48934f3fb1a760ce6826c00db65ecde895148ff7a737571", []]]], ["primitive", "unit"], []] }
     ],
     "diagnostics": [
-      { "code": "O4004", "complete": true, "expression": "test:00000000000000000205:00000000000000000220", "access_conflict": { "prior_mode": "read", "prior_expression": "test:00000000000000000178:00000000000000000222", "prior_place": "pair.left", "later_mode": "inout", "later_place": "pair.left" } }
+      { "code": "O4004", "complete": true, "expression": "test:00000000000000000205:00000000000000000220", "access_conflict": { "prior_mode": "read", "prior_expression": "test:00000000000000000171:00000000000000000176", "prior_place": "pair.left", "later_mode": "inout", "later_place": "pair.left" } }
     ],
     "holes": []
   }

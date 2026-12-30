@@ -169,6 +169,34 @@ fn launch_link_error_precedes_bad_input_and_never_releases() {
         panic!("failed link reported success")
     });
     assert!(matches!(result, Err(NativeError::Link(_))));
+    let result = artifact.link_and_execute_verified(NonZeroUsize::MIN, &invalid, |_| {
+        panic!("failed link reported success")
+    });
+    assert!(matches!(result, Err(NativeError::Link(_))));
+}
+
+#[test]
+fn launch_verified_rejects_bad_input_before_releasing_a_mismatched_worker() {
+    use anvl_runtime::{MachineLimits, RuntimeValue};
+    let program = lowered("module main; fn main(x:bool)->bool {!x}");
+    let mut artifact = compile(&program, &Options::default()).unwrap();
+    // The linked object retains the original contract. Only the parent disagrees.
+    artifact.contract[0] ^= 1;
+    for (valid, reason) in [
+        (false, "entry argument count"),
+        (true, "artifact/runtime handshake"),
+    ] {
+        let args = valid.then_some(RuntimeValue::Bool(false));
+        let input = MachineInput::new(args, [], [], MachineLimits::generous())
+            .unwrap()
+            .with_sufficient_resources();
+        let mut dir = None;
+        let result = artifact.link_and_execute_verified(NonZeroUsize::MIN, &input, |linked| {
+            dir = Some(linked.directory.0.clone());
+        });
+        assert_eq!(result.err(), Some(NativeError::Protocol(reason)));
+        assert!(!dir.unwrap().try_exists().unwrap());
+    }
 }
 
 #[test]

@@ -1,48 +1,55 @@
 # ANVL development plan
 
+The [goal](VISION.md) sets the order of work:
+
+1. Finish integration on Windows and Ubuntu and qualify the
+   [self-build](examples/bootstrap/README.md#compare-the-compiler-stages).
+   Keep Rust for independent comparison and recovery.
+2. Try one range proof in [shared lowering](spec/decisions/0054-shared-native-lowering.md).
+   Check the compiler, [LOG](examples/log-analysis/kernel.anvl),
+   [CSV](examples/csv-to-jsonl/application.anvl) and a held-out
+   [offer query](examples/offer-query/main.anvl) against equivalent checked
+   peers. Change `i < len` to `i <= len`: the check must remain and fail at
+   the first invalid access. Compare [time and memory](examples/basics/PERFORMANCE-GOALS.md#language-and-execution-efficiency)
+   only after answers and failures agree.
+3. Start the complexity analyzer with the [scanner pilot](examples/bootstrap/README.md#parser-cost-pilot).
+   Require it to locate an injected prefix rescan on both the original inputs
+   and a held-out UTF-8 file, without flagging the clean scans. Report observed
+   growth separately from any proved bound.
+
 ## Complete self-hosting first
 
-The [ANVL scanner and parser](examples/bootstrap/README.md) are standalone
-prototypes. Parsing their assembled source tests the grammar and node order;
-it does not make them the compiler front end. The edit pilot now matches fresh
+The [ANVL scanner and parser](examples/bootstrap/README.md) run on their own
+and inside the opt-in [native front end](README.md#build-with-the-compiler-written-in-anvl).
+The edit pilot now matches fresh
 Rust parses for one missing binding pattern or a final `const` semicolon
 at EOF, including UTF-8 spans and the caller after repair. Strict execution
 still rejects both omissions. The parser now keeps its tree in two tables, and
 every node covers the same bytes as in Rust. Broader recovery and incremental
-edits remain open before adopting the ANVL front end.
+edits remain open before making this the default.
 
-The scanner, parser and library are now [modules](README.md#split-a-program-across-files).
-The 65,536-byte input limit applies to each file, so the parser has room to
-grow. [Two more programs](examples/bootstrap/README.md#resolve-imports-across-files)
-connect imports across files with `Map` and `Vec`. Their bindings and errors
-match the Rust resolver on generated graphs and on the bootstrap's own files,
-except for the look-alike name warning. A [third program](examples/bootstrap/README.md#find-what-each-name-stands-for)
-finds the declaration of every name inside one file, in one pass over the table of
-nodes. It agrees with the Rust checker on every file of the bootstrap. A
-[fourth](examples/bootstrap/README.md#give-each-expression-its-type) gives each expression
-of a file its type and finds the mistakes. It agrees with Rust on every example and on
-every file of this compiler, itself included. It also follows who owns each value and what
-each function may do, and computes every constant, with the same result. A
-[fifth](examples/bootstrap/README.md#check-a-whole-program) checks a whole program, file by
-file, and this compiler with it. It shows the same mistake first as Rust, and after an edit
-only the files that need what changed are checked again. A
-[sixth](examples/bootstrap/README.md#lower-a-program-into-steps) lowers a checked program into
-steps that the Rust verifier accepts. A
-[seventh](examples/bootstrap/README.md#turn-the-steps-into-code) turns these steps into code for
-LLVM. All of them are one program now, and it makes itself: from its own code, it gives the same
-steps, the same code and the same executable again. The Rust compiler makes the first one, checks
-the steps and stays the reference, and its tools, runtime and sandbox serve both. An ANVL program
-cannot open files yet, so a small driver in Rust reads them and starts each step as a process.
-With [`--self-hosted`](README.md#build-with-the-compiler-written-in-anvl), `anvl` lets this
-compiler build a program for one run. The Rust verifier has to accept its steps, and Rust still
-builds what it cannot. A program can have thousands of functions, and a file 65 KB with what it
-needs of others. Next make starting a program [cheaper](examples/basics/app_feedback/README.md)
-(item 56). The switch does not use the code that this compiler writes for LLVM. Nothing verifies
-that code, so running it from `anvl` needs its own agreement with the owner.
+A file and what it needs from other modules must fit the 65,536-byte input.
+The [import resolver](examples/bootstrap/README.md#resolve-imports-across-files)
+uses `Map` and `Vec`. On generated graphs and the compiler's own files its
+bindings and errors match Rust except for the look-alike name warning.
+The compiler [resolves local names](examples/bootstrap/README.md#find-what-each-name-stands-for),
+[checks types](examples/bootstrap/README.md#give-each-expression-its-type),
+ownership and effects, and evaluates constants. The [file checks](examples/bootstrap/README.md#check-a-whole-program)
+use the interfaces each file needs. Keep comparing edits, errors and repairs
+against fresh checks and hand answers.
 
-These programs also run as compiled code. Scanning, parsing and looking up the names of
-42 KB takes about 14 ms. The LLVM route still copies arrays that a function is lent
-([item 36](examples/basics/app_feedback/README.md)), so it cannot compile them yet.
+For `anvl run --native --self-hosted`, Rust checks the source and arguments
+first, verifies the [ANVL steps](examples/bootstrap/README.md#lower-a-program-into-steps)
+and uses the shared native backend. Even with `--llvm`, the CLI does not
+accept LLVM text from ANVL. Extending that boundary requires the owner's agreement.
+The [self-build](examples/bootstrap/README.md#compare-the-compiler-stages)
+uses ANVL's LLVM emitter. Require identical steps, LLVM and executables for
+Stages 2 and 3 on the same target.
+
+Measure [startup](examples/basics/app_feedback/README.md) (item 56) separately
+from a self-build. The earlier 42 KB scan, parse and name lookup took about
+14 ms. LLVM can now [borrow some tables](crates/anvl-elaborate/tests/llvm_host.rs#L159)
+(item 36). Check the whole compiler separately.
 
 Writing the resolver showed two gaps, and both are closed. `text::slice` copies a word
 in one step ([Decision 0061](spec/decisions/0061-copy-part-of-a-text.md)), and a
@@ -76,13 +83,21 @@ a test-only prefix rescan at each token and require the warning to locate the
 extra work without changing tokens, node order, error locations or existing
 limits. Then reduce repeated decoding in the Unicode identifier table.
 
-Then move dependencies, followed by types, ownership
-and effects, lowering and verification, and native backend integration and
-tooling. Check each replacement against independent results and failure
-cases. Self-hosting means the resulting compiler can compile its own sources.
-Keep Rust for bootstrap and recovery until the replacement is qualified,
-including reproducible agreement across successive stages and independent
-diverse compilation under [Decision 0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md).
+### What still depends on Rust
+
+Keep Rust for comparison and recovery under [Decision 0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md).
+Compare each replacement with independent answers, failures, authority checks
+and resource costs. Reproduce the stage comparison and obtain independent
+diverse compilation before retiring the bootstrap.
+
+| Rust components | What a replacement needs to preserve |
+|---|---|
+| `anvl-syntax`, `anvl-resolve`, `anvl-type`, `anvl-elaborate` | Match recovery, imports, types, ownership, effects and lowering across edits. The Rust CLI and bootstrap driver still read files, supply declarations and coordinate workers. Moving that I/O needs a bounded host interface. |
+| `anvl-spec`, `anvl-diagnostic`, `anvl-semantic` | Reproduce generated tables, diagnostic locations, graph identities and admission costs before using ANVL results as authority. |
+| `anvl-ssa`, `anvl-runtime`, `anvl-alloc-config` | Independently verify foreign steps, match reference execution and resource failures, and enforce CLI memory limits. Keep an independent reference for comparisons. |
+| `anvl-native`, `anvl-wasm` | Validate lowering, ABI, artifacts and observations per target, including Wasm admission. The pinned SDK, Cranelift, LLVM and linker are external tools. Their adapters, runtime helpers and sandbox launchers still need checks at the OS boundary. |
+| `anvl-host`, `anvl-runner` | Preserve explicit grants, revocation and mediated calls. Keep process creation, output bounds, timeouts and cleanup in a trusted host until replacements enforce them. |
+| `anvl-change`, `anvl-service` | Match verified changes, invalidation, protocol limits and diagnostics before moving edit and service tooling. |
 
 ## Resume work on an ordinary ANVL program
 

@@ -2,6 +2,8 @@
 use sha2::{Digest, Sha256};
 use std::{env, fs, path::PathBuf};
 
+const P03: &str = "experiments/native-backend-001/bridge/src/bin/p03.rs";
+
 fn replace_once(text: String, old: &str, new: &str) -> String {
     assert_eq!(
         text.matches(old).count(),
@@ -46,7 +48,17 @@ fn main() {
     );
     for (path, expected) in live["origin"].as_object().unwrap() {
         // Reviewed live fixture/model pins do not replace the frozen campaign inputs.
-        if path != "crates/anvl-wasm/tests/component_host.rs"
+        if path == P03 {
+            assert_eq!(
+                contract["fixture_origin"][P03],
+                "5a555a9ea172b3caa020b817abfdad84b435d8da3bb802ce6cecd07ac5a71437"
+            );
+            assert_eq!(
+                expected.as_str().unwrap(),
+                "f3486319bf143485b14b4ff2500f4e0fe26eb6ca8f15be4d384520c32e9dd0a7",
+                "unreviewed P03 reader change"
+            );
+        } else if path != "crates/anvl-wasm/tests/component_host.rs"
             && path != "semantics/independent/m1f_model.py"
         {
             assert_eq!(
@@ -68,7 +80,7 @@ fn main() {
     }
     let builder =
         fs::read_to_string(root.join("crates/anvl-wasm/tests/component_host.rs")).unwrap();
-    // The only reviewed origin change is the approved definition-domain migration.
+    // The only reviewed component_host.rs change is the definition-domain migration.
     // Reversing that exact single delta must reproduce the frozen input hash.
     let historical = replace_once(builder.clone(), "\"definition-v2\"", "\"definition-v1\"");
     let historical_hash: String = Sha256::digest(historical.as_bytes())
@@ -92,9 +104,7 @@ fn main() {
 
     // ponytail: hash-guarded extraction avoids changing historical producers.
     // If this outgrows this bounded probe, replace it with an approved shared API.
-    let source =
-        fs::read_to_string(root.join("experiments/native-backend-001/bridge/src/bin/p03.rs"))
-            .unwrap();
+    let source = fs::read_to_string(root.join(P03)).unwrap();
     let mut helpers = between(&source, "fn scalar_type(", "\nfn run_request(").to_owned();
     helpers = replace_once(helpers, "fn export(", "pub(super) fn export(");
     helpers = replace_once(

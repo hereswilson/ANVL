@@ -200,7 +200,7 @@ fn terminator(value: &Terminator) -> Result<Value, String> {
         Terminator::ReturnWithInout { result, inout } => {
             json!({"kind":"return_with_inout","value":result.get(),"inout":ids(inout)})
         }
-        Terminator::PanicWithInout { info, inout } => {
+        Terminator::PanicWithInout { info, inout, empty } if empty.is_empty() => {
             json!({"kind":"panic_with_inout","value":info.get(),"inout":ids(inout)})
         }
         Terminator::Jump(e) => json!({"kind":"jump","edge":edge(e)}),
@@ -472,6 +472,27 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn panic_with_taken_inout_is_not_representable() {
+        let panic = |inout, empty| Terminator::PanicWithInout {
+            info: ValueId::new(7),
+            inout,
+            empty,
+        };
+        assert_eq!(
+            terminator(&panic(Box::new([]), Box::new([]))),
+            Ok(json!({"kind":"panic_with_inout","value":7,"inout":[]}))
+        );
+        assert_eq!(
+            terminator(&panic(Box::new([ValueId::new(9)]), Box::new([]))),
+            Ok(json!({"kind":"panic_with_inout","value":7,"inout":[9]}))
+        );
+        assert_eq!(
+            terminator(&panic(Box::new([]), Box::new([0]))),
+            Err("unsupported P03 terminator".into())
+        );
+    }
 
     fn request(fixture: &Value, width: u16) -> Value {
         json!({"schema":"anvl-native-p03-request/1", "id":fixture["id"],

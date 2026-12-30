@@ -5,7 +5,7 @@
   "origin": {
     "crates/anvl-wasm/tests/component_host.rs": "83109706a2f430edc7ccc55e6cab245c5ffc9ff9f45c4b9528eb59c34f2ddcee",
     "crates/anvl-wasm/tests/common/mod.rs": "c02db186b08c82af30c6ba7faf3841c79e1bf5fcf19712fa52cbf481fda3471c",
-    "experiments/native-backend-001/bridge/src/bin/p03.rs": "5a555a9ea172b3caa020b817abfdad84b435d8da3bb802ce6cecd07ac5a71437",
+    "experiments/native-backend-001/bridge/src/bin/p03.rs": "f3486319bf143485b14b4ff2500f4e0fe26eb6ca8f15be4d384520c32e9dd0a7",
     "experiments/native-backend-001/calls.py": "94192e8e6c8ce3a1c30814c375e0a557d2a39db899db90fb4b5948afc9b66234",
     "experiments/native-backend-001/calls-native.py": "4eae48fa90122860f7ff1d8990a0f4935d910a99ef3595a0333b02e8d3d0f510",
     "experiments/native-backend-001/p03-runner.c": "8aa9d54ee95f83ecda95fceb8b314eb28753d01040206d4f2f88855a8a8dfdc2",
@@ -14,13 +14,13 @@
   "producer_inputs": {
     "host-bridge/Cargo.toml": "632316b2fb6b6c7e62627201eac325f55520c3bc6f1a263b155466212bc030ad",
     "host-bridge/Cargo.lock": "13132921e516dcbf96686410563d3ebf253440401ea4883d3a261e638b0bc210",
-    "host-bridge/build.rs": "8e12ec7b890e517e864e8a97f6f9f0952017ac4ab73b2b42a78b2882175f851d",
+    "host-bridge/build.rs": "2118d5a5cbd07da89bedfe79ad457dde573528e0b3a511af983e906b47ca2b8d",
     "host-bridge/src/main.rs": "ff07dd12df25a896ca4dd8de2d88dba280814ce7b28f6457b9b4dd6c2d84f287",
     "host.py": "d4eb4756a56115b8c293d8298913335ed827d2b2eccb020fb4c18a53b722292b",
     "test-host.py": "b45074d81809cd52afc2c69f13884e7f774cee5ca2b3f75c70a1fe6f3de56b38",
     "p03-host-contract.json": "114157819e7babea43bebf336505c82bc6cc87ec7171e16e9e93e389a81bf304",
     "p03-host-amendments.md": "f821b1345e3df6b7c00551d05d6389313bb4dbe3e2dbd5cab0919029a313bcc5",
-    "test-host-current.py": "be678decbc0a74bb164142270256d4f6a118078f1033939a8a1e7e31dfb3e3af",
+    "test-host-current.py": "92ff52012744ac2bece4a94aaf81879c771f807e2f8b61e0e899a8833c34e70a",
     "check-host-bridge.ps1": "247a46508f6a965961da91e3788934b22c3c4a1eb4379bcca30facae08acbd3b"
   }
 }

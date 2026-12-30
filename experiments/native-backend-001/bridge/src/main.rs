@@ -126,7 +126,9 @@ fn terminator(value: &Terminator) -> Result<Value, String> {
         Terminator::ReturnWithInout { result, inout } if inout.is_empty() => {
             json!({"kind":"return_with_inout","value":result.get(),"inout":[]})
         }
-        Terminator::PanicWithInout { info, inout } if inout.is_empty() => {
+        Terminator::PanicWithInout { info, inout, empty }
+            if inout.is_empty() && empty.is_empty() =>
+        {
             json!({"kind":"panic_with_inout","value":info.get(),"inout":[]})
         }
         Terminator::Jump(value) => json!({"kind":"jump","edge":edge(value)?}),
@@ -390,6 +392,27 @@ fn main() {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn panic_with_taken_inout_is_not_representable() {
+        let panic = |inout, empty| Terminator::PanicWithInout {
+            info: anvl_ssa::ValueId::new(7),
+            inout,
+            empty,
+        };
+        assert_eq!(
+            terminator(&panic(Box::new([]), Box::new([]))),
+            Ok(json!({"kind":"panic_with_inout","value":7,"inout":[]}))
+        );
+        assert_eq!(
+            terminator(&panic(Box::new([]), Box::new([0]))),
+            Err("unsupported terminator".into())
+        );
+        assert_eq!(
+            terminator(&panic(Box::new([anvl_ssa::ValueId::new(9)]), Box::new([]))),
+            Err("unsupported terminator".into())
+        );
+    }
 
     fn request(source: &str, inputs: Value) -> Value {
         json!({"schema":"anvl-native-bridge-request/1","id":"probe","source":source,

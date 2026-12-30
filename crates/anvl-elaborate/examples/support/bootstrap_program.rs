@@ -7,7 +7,7 @@
 use anvl_elaborate::{Compilation, ModuleSource, compile_modules_for_process_exit_with_workers};
 use anvl_native::shared::{
     self,
-    native::{NativeError, Optimization, Options},
+    native::{LinkedProgram, NativeError, Optimization, Options, SessionCodegen},
 };
 use anvl_runtime::{
     MachineInput, MachineLimits, Outcome, PanicPayload, RuntimeValue, TargetPointerWidth,
@@ -34,21 +34,25 @@ mod short;
 const TARGET: TargetPointerWidth = TargetPointerWidth::W64;
 const MOST_COPIES: usize = 8;
 
+pub type Native = ScopedNative<'static>;
+pub type Compiler = ScopedCompiler<'static>;
+pub type Copy = ScopedCopy<'static>;
+
 /// A program in ANVL that takes a text and gives one back, as compiled code.
-pub struct Native {
+pub struct ScopedNative<'code> {
     /// A start changes who may read the executable, so on Windows two starts of one copy can get
     /// into each other's way. No two threads use the same one.
-    copies: Vec<Mutex<Copy>>,
+    copies: Vec<Mutex<ScopedCopy<'code>>>,
     next: AtomicUsize,
 }
 
 /// Runs a program with this input. If it cannot give an answer, the result is `stopped WHY`.
-pub type Copy = Box<dyn Fn(&str) -> String + Send + Sync>;
+pub type ScopedCopy<'code> = Box<dyn Fn(&str) -> String + Send + Sync + 'code>;
 
 /// All of its parts are one program, compiler.anvl. The first line of an input says what to do
 /// with the rest.
-pub struct Compiler {
-    parts: Native,
+pub struct ScopedCompiler<'code> {
+    parts: ScopedNative<'code>,
     /// The answers about files, by their inputs.
     known: Mutex<HashMap<String, String>>,
     steps: Mutex<StepCache>,
@@ -134,6 +138,75 @@ pub fn parts(main: &str) -> BTreeMap<String, String> {
     found
 }
 
+/// Only the fixed compiler survives between requests. Each request gets its own
+/// authenticated link, private execution directory and empty reply tables.
+pub struct Prepared {
+    compiled: Arc<Compilation<()>>,
+    lowered: shared::VerifiedLoweredProgram,
+    codegen: SessionCodegen,
+}
+
+impl Prepared {
+    pub fn new(main: &str, parts: &BTreeMap<String, String>) -> Result<Self, String> {
+        let compiled = Native::compile_parts(main, parts)?;
+        let workers = std::thread::available_parallelism().unwrap_or(NonZeroUsize::MIN);
+        let lowered = Native::lower(&compiled.program, workers)?;
+        Ok(Self {
+            compiled: Arc::new(compiled),
+            lowered,
+            codegen: SessionCodegen::new(false),
+        })
+    }
+
+    pub fn compiler(&mut self) -> Result<ScopedCompiler<'_>, String> {
+        let start = std::env::var_os("ANVL_PROFILE_COMPILE").map(|_| std::time::Instant::now());
+        let options = Options {
+            workers: std::thread::available_parallelism().unwrap_or(NonZeroUsize::MIN),
+            optimization: Optimization::None,
+            verifier: true,
+            ..Options::default()
+        };
+        let cranelift = std::cell::Cell::default();
+        let profile = std::cell::Cell::new(None);
+        let report = |stage: &str, time: std::time::Duration| match stage {
+            "Cranelift" => cranelift.set(time),
+            "native object" => profile.set(start.map(|t| (t.elapsed(), time))),
+            _ => {}
+        };
+        #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+        let linked = self.codegen.link_dev(&self.lowered, &options, report);
+        #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
+        let linked = self
+            .codegen
+            .compile(&self.lowered, &options)
+            .and_then(|artifact| {
+                report("Cranelift", artifact.times.cranelift);
+                report("native object", artifact.times.object);
+                artifact.link(NonZeroUsize::MIN)
+            });
+        let linked = linked.map_err(|error| format!("{error:?}"))?;
+        if let (Some(start), Some((codegen, object))) = (start, profile.get()) {
+            let total = start.elapsed().as_nanos();
+            let (compiled, reused, compared) = self.codegen.counts();
+            #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+            let link_reused = self.codegen.link_reused();
+            #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
+            let link_reused = false;
+            eprintln!(
+                "compile stage: prepared compiler: codegen_ns={} cranelift_ns={} object_ns={} sdk_ns={} staging_ns={} link_ns={} total_ns={total} compiled={compiled} reused={reused} compared={compared} link_reused={link_reused}",
+                codegen.as_nanos(),
+                cranelift.get().as_nanos(),
+                object.as_nanos(),
+                linked.sdk_time.as_nanos(),
+                linked.staging_time.as_nanos(),
+                linked.link_time.as_nanos(),
+            );
+        }
+        let native = ScopedNative::from_links(&self.compiled, vec![linked]);
+        Ok(ScopedCompiler::of(native))
+    }
+}
+
 impl Native {
     /// Compile it with the parts of the compiler that it uses.
     pub fn new(main: &str) -> Self {
@@ -147,6 +220,51 @@ impl Native {
         parts: &BTreeMap<String, String>,
         copies: usize,
     ) -> Result<Self, String> {
+        Self::link(Self::compile_parts(main, parts)?, None, copies)
+    }
+
+    /// Build one verified dev worker without starting it. Only prepare_frontend needs this.
+    #[cfg(all(target_arch = "x86_64", any(windows, target_os = "linux")))]
+    pub(super) fn prepare_frontend(sources: &[(&str, &str)]) -> Result<Vec<u8>, String> {
+        let [("main", main), rest @ ..] = sources else {
+            return Err("missing frontend entry".into());
+        };
+        let parts: BTreeMap<_, _> = rest
+            .iter()
+            .map(|&(name, text)| (name.to_owned(), text.to_owned()))
+            .collect();
+        if parts.len() != rest.len() || parts.contains_key("main") {
+            return Err("duplicate frontend source".into());
+        }
+        let compiled = Self::compile_parts(main, &parts)?;
+        // Typed admission charges one text primitive regardless of its contents.
+        // Admit the largest request against this entry and its original context
+        // before packaging. Each call still enforces the byte cap and runtime limits.
+        machine_input(&compiled, &"x".repeat(65_536))
+            .check_admission(
+                &compiled.program.nominal_context().unwrap(),
+                compiled.program.entry(),
+                TARGET,
+            )
+            .map_err(|error| format!("frontend admission failed: {error:?}"))?;
+        let workers = std::thread::available_parallelism().unwrap_or(NonZeroUsize::MIN);
+        let lowered = Self::lower(&compiled.program, workers)?;
+        let options = Options {
+            workers,
+            optimization: Optimization::None,
+            verifier: true,
+            ..Options::default()
+        };
+        shared::native::compile(&lowered, &options)
+            .and_then(|artifact| artifact.link(NonZeroUsize::MIN))
+            .and_then(|linked| linked.frontend_bundle(sources))
+            .map_err(|error| format!("{error:?}"))
+    }
+
+    fn compile_parts(
+        main: &str,
+        parts: &BTreeMap<String, String>,
+    ) -> Result<Compilation<()>, String> {
         let modules: Vec<_> = parts
             .iter()
             .map(|(path, source)| ModuleSource {
@@ -163,13 +281,26 @@ impl Native {
             &mut None,
             workers,
         );
-        let compiled = compiled.map_err(|error| format!("{error:?}"))?;
-        Self::link(compiled, None, copies)
+        compiled.map_err(|error| format!("{error:?}"))
     }
 
     /// Compiled code for a program, or for other steps that should do the same.
     pub fn of(compiled: Compilation<()>, steps: Option<&VerifiedProgram>) -> Self {
         Self::link(compiled, steps, MOST_COPIES).unwrap()
+    }
+
+    fn lower(
+        program: &VerifiedProgram,
+        workers: NonZeroUsize,
+    ) -> Result<shared::VerifiedLoweredProgram, String> {
+        let target = if cfg!(windows) {
+            shared::Target::WindowsX64V2
+        } else {
+            shared::Target::LinuxX64V2
+        };
+        let limits = shared::Limits::default();
+        let lowered = shared::lower_and_verify(program, target, limits, workers);
+        lowered.map_err(|error| format!("{error:?}"))
     }
 
     fn link(
@@ -179,14 +310,7 @@ impl Native {
     ) -> Result<Self, String> {
         let workers = std::thread::available_parallelism().unwrap_or(NonZeroUsize::MIN);
         let program = steps.unwrap_or(&compiled.program);
-        let target = if cfg!(windows) {
-            shared::Target::WindowsX64V2
-        } else {
-            shared::Target::LinuxX64V2
-        };
-        let limits = shared::Limits::default();
-        let lowered = shared::lower_and_verify(program, target, limits, workers);
-        let lowered = lowered.map_err(|error| format!("{error:?}"))?;
+        let lowered = Self::lower(program, workers)?;
         // A linked program borrows this, for as long as the process runs.
         let lowered = Box::leak(Box::new(lowered));
         let options = Options {
@@ -205,40 +329,108 @@ impl Native {
             links.collect::<Result<Vec<_>, _>>()
         });
         let links = links.map_err(|error| format!("{error:?}"))?;
-        let compiled = Arc::new(compiled);
+        Ok(Self::from_links(&Arc::new(compiled), links))
+    }
+}
+
+impl<'code> ScopedNative<'code> {
+    fn from_links(compiled: &Arc<Compilation<()>>, links: Vec<LinkedProgram<'code>>) -> Self {
         let copies = links.into_iter().map(|linked| {
-            let compiled = compiled.clone();
+            let compiled = Arc::clone(compiled);
             Box::new(move |input: &str| {
-                if input.len() > LONGEST + 100 {
-                    return "stopped a file and what it uses have more than 65,536 bytes".into();
-                }
-                let run = linked.execute_ordinary(&machine_input(&compiled, input));
-                let why = match run.as_ref().map(|run| run.observation.outcome()) {
-                    Ok(Some(Outcome::Return(RuntimeValue::Text(answer)))) => {
-                        return answer.to_string();
-                    }
-                    Ok(Some(Outcome::Panic(info))) => match info.payload() {
-                        PanicPayload::Explicit(why) => why.to_string(),
-                        other => format!("{other:?}"),
-                    },
-                    Err(NativeError::Incomplete(limit)) => format!("at the limit for {limit:?}"),
-                    other => format!("{other:?}"),
-                };
-                format!("stopped {}", why.replace('\n', " "))
-            }) as Copy
+                Self::text_request(
+                    input,
+                    || machine_input(&compiled, input),
+                    |request| linked.execute_ordinary(request),
+                )
+            }) as ScopedCopy<'code>
         });
-        Ok(Self::from_copies(copies.collect()))
+        Self::from_copies(copies.collect())
+    }
+
+    #[cfg(anvl_built_frontend)]
+    pub fn embedded(
+        frontend: &'code anvl_native::shared::native::Frontend,
+        failure: &'code std::sync::OnceLock<NativeError>,
+    ) -> Self {
+        Self::from_copies(vec![Box::new(move |input| {
+            Self::text_request(
+                input,
+                || {
+                    // The package fixes the entry to one read-only text argument.
+                    MachineInput::new(
+                        [RuntimeValue::Text(input.into())],
+                        [],
+                        [],
+                        MachineLimits::development(),
+                    )
+                    .expect("bounded compiler text input")
+                    .with_sufficient_resources()
+                },
+                |request| {
+                    frontend.execute(request).inspect_err(|error| {
+                        // A package failure is not a source-language refusal. Carry it
+                        // outside the text protocol so it cannot select Rust fallback.
+                        if !matches!(error, NativeError::Incomplete(_)) {
+                            let _ = failure.set(error.clone());
+                        }
+                    })
+                },
+            )
+        })])
+    }
+
+    fn text_request(
+        input: &str,
+        request: impl FnOnce() -> MachineInput,
+        execute: impl FnOnce(&MachineInput) -> Result<shared::native::Execution, NativeError>,
+    ) -> String {
+        if input.len() > LONGEST + 100 {
+            return "stopped a file and what it uses have more than 65,536 bytes".into();
+        }
+        let request = request();
+        let start = std::env::var_os("ANVL_PROFILE_COMPILE").map(|_| std::time::Instant::now());
+        let run = execute(&request);
+        if let (Some(start), Ok(execution)) = (start, &run) {
+            let outer = start.elapsed();
+            let kind = match input.split_ascii_whitespace().next() {
+                Some("outline") => "outline",
+                Some("check") => "check",
+                Some("fused") => "fused",
+                Some("join") => "join",
+                Some("steps") => "steps",
+                _ => "other",
+            };
+            eprintln!(
+                "compile stage: worker {kind}: kernel_ns={} wall_ns={} outer_ns={}",
+                execution.kernel_time.as_nanos(),
+                execution.wall_time.as_nanos(),
+                outer.as_nanos()
+            );
+        }
+        let why = match run.as_ref().map(|run| run.observation.outcome()) {
+            Ok(Some(Outcome::Return(RuntimeValue::Text(answer)))) => {
+                return answer.to_string();
+            }
+            Ok(Some(Outcome::Panic(info))) => match info.payload() {
+                PanicPayload::Explicit(why) => why.to_string(),
+                other => format!("{other:?}"),
+            },
+            Err(NativeError::Incomplete(limit)) => format!("at the limit for {limit:?}"),
+            other => format!("{other:?}"),
+        };
+        format!("stopped {}", why.replace('\n', " "))
     }
 
     /// A program that something else has compiled.
-    pub fn from_copies(copies: Vec<Copy>) -> Self {
+    pub fn from_copies(copies: Vec<ScopedCopy<'code>>) -> Self {
         let copies = copies.into_iter().map(Mutex::new).collect();
         let next = AtomicUsize::new(0);
         Self { copies, next }
     }
 
     /// A copy that is free, or the next one that will be.
-    fn free(&self) -> MutexGuard<'_, Copy> {
+    fn free(&self) -> MutexGuard<'_, ScopedCopy<'code>> {
         let first = self.next.fetch_add(1, Ordering::Relaxed) % self.copies.len();
         let (before, behind) = self.copies.split_at(first);
         for copy in behind.iter().chain(before) {
@@ -261,7 +453,7 @@ impl Native {
     pub fn each<Input: Sync, Output: Send>(
         &self,
         inputs: &[Input],
-        work: impl Fn(&Copy, &Input) -> Output + Sync,
+        work: impl Fn(&ScopedCopy<'code>, &Input) -> Output + Sync,
     ) -> Vec<Output> {
         let next = AtomicUsize::new(0);
         let mut answers = std::thread::scope(|scope| {
@@ -289,9 +481,11 @@ impl Compiler {
     pub fn new() -> Self {
         Self::of(Native::new(&part("compiler")))
     }
+}
 
+impl<'code> ScopedCompiler<'code> {
     /// The same program, compiled in some other way.
-    pub fn of(parts: Native) -> Self {
+    pub fn of(parts: ScopedNative<'code>) -> Self {
         Self {
             parts,
             known: Mutex::default(),
@@ -607,6 +801,27 @@ impl Compiler {
         inputs: &[String],
         compare: bool,
     ) -> String {
+        self.apart_using(files, inputs, compare, None)
+    }
+
+    /// The single-file CLI already has page zero from this request's check.
+    pub(crate) fn apart_from_first(
+        &self,
+        files: &[(&str, &str)],
+        inputs: &[String],
+        page: String,
+    ) -> String {
+        assert_eq!((files.len(), inputs.len()), (1, 1));
+        self.apart_using(files, inputs, false, Some(page))
+    }
+
+    fn apart_using(
+        &self,
+        files: &[(&str, &str)],
+        inputs: &[String],
+        compare: bool,
+        mut first_page: Option<String>,
+    ) -> String {
         let mut saved = self.take_steps();
         if let Some(stop) = inputs.iter().find(|line| line.starts_with("stopped ")) {
             return format!("{stop}\n");
@@ -614,7 +829,8 @@ impl Compiler {
         let mut previous = std::mem::take(&mut saved.replies);
         // Only use the per-file format made by with_interfaces. Otherwise
         // pass the inputs through as before, without retaining the result.
-        let mut reusable = files.len() == inputs.len()
+        let mut reusable = first_page.is_none()
+            && files.len() == inputs.len()
             && files.iter().zip(inputs).all(|((name, src), input)| {
                 input
                     .strip_prefix("part ")
@@ -653,10 +869,15 @@ impl Compiler {
                 .filter(|(_, hit)| compare || hit.is_none())
                 .map(|(key, _)| key.as_str())
                 .collect();
-            let mut fresh = self
-                .parts
-                .each(&misses, |copy, key| whole(copy, "steps", "", key))
-                .into_iter();
+            let mut fresh = if let Some(page) = first_page.take() {
+                // Exactly one initial miss. Subsequent generic requests start at zero.
+                let copy = self.parts.free();
+                vec![whole_from(&copy, "steps", "", misses[0], Some(page))]
+            } else {
+                self.parts
+                    .each(&misses, |copy, key| whole(copy, "steps", "", key))
+            }
+            .into_iter();
             let mut said = Vec::with_capacity(work.len());
             for (key, hit) in work {
                 let reply = match hit {
@@ -897,11 +1118,23 @@ const LONGEST: usize = 65_536 - 100;
 const MUCH: usize = 100_000;
 
 /// A long result comes in several parts.
-fn whole(copy: &Copy, command: &str, rest: &str, input: &str) -> String {
+fn whole(copy: &ScopedCopy<'_>, command: &str, rest: &str, input: &str) -> String {
+    whole_from(copy, command, rest, input, None)
+}
+
+fn whole_from(
+    copy: &ScopedCopy<'_>,
+    command: &str,
+    rest: &str,
+    input: &str,
+    mut page: Option<String>,
+) -> String {
     let mut all = String::new();
     let mut first = "0".to_string();
     loop {
-        let part = copy(&format!("{command} {first}{rest}\n{input}"));
+        let part = page
+            .take()
+            .unwrap_or_else(|| copy(&format!("{command} {first}{rest}\n{input}")));
         if part.starts_with("refused ") || part.starts_with("stopped ") {
             return part;
         }

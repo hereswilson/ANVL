@@ -74,17 +74,27 @@ $artifactPaths = [ordered]@{
     diagnostic_authority = "spec/diagnostics.json"
 }
 foreach ($name in $artifactPaths.Keys) {
-    $actual = "sha256:$(Get-TextSha256 (Get-GitText $results.evidence_revision $artifactPaths[$name]))"
+    $artifact = Get-GitText $results.evidence_revision $artifactPaths[$name]
+    $actual = "sha256:$(Get-TextSha256 $artifact)"
     if ($validation.artifact_hashes.$name -cne $actual) {
         throw "The recorded historical implementation artifact hash is stale: $name."
     }
+    if ($name -ceq "conformance_index") { $index = $artifact | ConvertFrom-Json }
 }
 
-$index = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "conformance/cases/index.json") | ConvertFrom-Json
-$constantCases = @($index.cases | Where-Object { $_.id.StartsWith("type.const-", [StringComparison]::Ordinal) })
+$recordedTypes = @($index.cases.id -clike "type.*")
+$constantCases = @($recordedTypes -clike "type.const-*")
 if ($constantCases.Count -ne $validation.portable_conformance.new_constant_cases -or
-    @($index.cases | Where-Object { $_.id.StartsWith("type.", [StringComparison]::Ordinal) }).Count -ne $validation.portable_conformance.type_cases) {
+    $recordedTypes.Count -ne $validation.portable_conformance.type_cases) {
     throw "The recorded constant conformance counts are stale."
+}
+$liveIndex = Get-Content -Raw -LiteralPath (Join-Path $repoRoot $artifactPaths.conformance_index) | ConvertFrom-Json
+$liveTypes = @($liveIndex.cases.id -clike "type.*")
+if (Compare-Object $constantCases @($liveTypes -clike "type.const-*") -CaseSensitive) {
+    throw "The live constant case IDs differ from the recorded suite."
+}
+foreach ($id in $recordedTypes) {
+    if ($id -cnotin $liveTypes) { throw "Missing recorded type case: $id." }
 }
 
 & (Join-Path $repoRoot "semantics/independent/constant-model.ps1")

@@ -389,60 +389,74 @@ fn compared(compiler: &Compiler, source: &str) -> (usize, String) {
     }
 }
 
-/// The compiler compiles itself: it checks its own files, turns them into steps and writes the
-/// code. Compiled from this code, it has to do all of it again, with the same result.
+/// Build the same sources twice, first with the Rust-built compiler and then with Stage 2.
 #[cfg(feature = "cli")]
 fn itself() -> ExitCode {
-    let files = Compiler::files();
-    let files = files.iter();
-    let files: Vec<_> = files
+    match rebuild() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("bootstrap itself: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(feature = "cli")]
+fn rebuild() -> Result<(), String> {
+    use bootstrap_native::{Program, TARGET, compare_stages};
+
+    let sources = Compiler::files();
+    let files: Vec<_> = sources
+        .iter()
         .map(|(path, source)| (path.as_str(), source.as_str()))
         .collect();
     let lines: usize = files.iter().map(|(_, source)| source.lines().count()).sum();
-    println!("the compiler has {} files with {lines} lines", files.len());
+    println!(
+        "the compiler has {} files with {lines} lines for {TARGET}",
+        files.len()
+    );
+    let declared = bootstrap_steps::Declared::of(&declared(&files)?, &files);
     let start = Instant::now();
     let compiler = Compiler::new();
-    println!("made by the Rust compiler in {:.1?}:", start.elapsed());
-    let Some((steps, code)) = compile(&compiler, &files) else {
-        return ExitCode::FAILURE;
-    };
-    let compiled = declared(&files).expect("the parts of the compiler are right");
-    let declared = bootstrap_steps::Declared::of(&compiled, &files);
-    let start = Instant::now();
-    bootstrap_steps::read(&steps, &declared).expect("the steps are right");
     println!(
-        "  the Rust compiler verified its steps in {:.1?}",
+        "Stage 1 made by the Rust compiler in {:.1?}",
         start.elapsed()
     );
-    let program = bootstrap_native::Program::new(&[&code], false, 8).expect("the code is right");
+    let (steps, code) =
+        compile(&compiler, &files, &declared).map_err(|e| format!("Stage 2: {e}"))?;
+    drop(compiler);
+    let program = Program::new(&[&code], false, 8).map_err(|e| format!("Stage 2 link: {e}"))?;
+    let stage_two = program.executable()?;
     println!(
-        "made from its own code in {:.1?}:",
+        "Stage 2 built in {:.1?}",
         program.compiling + program.linking
     );
-    let second = bootstrap_program::Native::from_copies(program.each_copy());
-    let Some(again) = compile(&Compiler::of(second), &files) else {
-        return ExitCode::FAILURE;
-    };
-    if again != (steps, code) {
-        eprintln!("this time, it gives another result");
-        return ExitCode::FAILURE;
-    }
-    println!("both times, the steps and the code are the same");
-    ExitCode::SUCCESS
+
+    let second = Compiler::of(bootstrap_program::Native::from_copies(program.each_copy()));
+    let (again, emitted) =
+        compile(&second, &files, &declared).map_err(|e| format!("Stage 3: {e}"))?;
+    drop(second);
+    compare_stages("steps", steps.as_bytes(), again.as_bytes())?;
+    compare_stages("LLVM", code.as_bytes(), emitted.as_bytes())?;
+    let third = Program::new(&[&emitted], false, 1).map_err(|e| format!("Stage 3 link: {e}"))?;
+    println!("Stage 3 built in {:.1?}", third.compiling + third.linking);
+    compare_stages("executable", &stage_two, &third.executable()?)
 }
 
-/// Check a program, turn it into steps and write its code, and say how long each of it takes.
 #[cfg(feature = "cli")]
-fn compile(compiler: &Compiler, files: &[(&str, &str)]) -> Option<(String, String)> {
+fn compile(
+    compiler: &Compiler,
+    files: &[(&str, &str)],
+    declared: &bootstrap_steps::Declared,
+) -> Result<(String, String), String> {
     let start = Instant::now();
-    let answer = compiler.check_self(files);
-    if !answer.lines.starts_with("checked") {
-        eprintln!("{}", answer.lines);
-        return None;
-    }
+    bootstrap_native::require_checked(&compiler.check_self(files).lines)?;
     println!("  checked in {:.1?}", start.elapsed());
     let start = Instant::now();
     let steps = compiler.apart(files, &compiler.inputs(files));
+    if steps.starts_with("stopped ") || steps.starts_with("refused ") {
+        return Err(steps);
+    }
     println!(
         "  {} functions with {} lines of steps in {:.1?}",
         steps.lines().filter(|line| line.starts_with("fn ")).count(),
@@ -450,19 +464,24 @@ fn compile(compiler: &Compiler, files: &[(&str, &str)]) -> Option<(String, Strin
         start.elapsed()
     );
     let start = Instant::now();
-    let code = match compiler.code(&steps, bootstrap_native::TARGET) {
-        Ok(code) => code,
-        Err(refused) => {
-            eprintln!("{}", not_built(&refused));
-            return None;
-        }
-    };
+    bootstrap_steps::read(&steps, declared).map_err(|e| format!("step verification: {e}"))?;
+    println!(
+        "  the Rust compiler verified its steps in {:.1?}",
+        start.elapsed()
+    );
+    let start = Instant::now();
+    let code = compiler
+        .code(&steps, bootstrap_native::TARGET)
+        .map_err(|why| not_built(&why))?;
+    if code.is_empty() {
+        return Err("empty LLVM output".into());
+    }
     println!(
         "  {} lines of code in {:.1?}",
         code.lines().count(),
         start.elapsed()
     );
-    Some((steps, code))
+    Ok((steps, code))
 }
 
 #[cfg(not(feature = "cli"))]

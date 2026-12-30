@@ -1,0 +1,123 @@
+{
+  "schema": "anvl-m1-source-rules/1",
+  "decisions": ["0056", "0057", "0058", "0059", "0060", "0061", "0062", "0063"],
+  "scope": "Selected source and execution witnesses in the Milestone workspace tests with anvl-elaborate/cli. The manifest maps tests to rules. It does not run them, certify a host or replace earlier fixtures.",
+  "suites": [
+    {
+      "crate": "anvl-type",
+      "target": "access_checking",
+      "rules": ["ACC-005", "EXP-002", "LIFE-001", "LIFE-002", "OP-003", "OWN-003", "OWN-004"],
+      "rust_tests": [
+        "an_inout_value_may_be_taken_if_it_is_given_back",
+        "a_branch_gives_up_the_value_it_hands_on",
+        "an_owned_left_side_stays_as_it_is_during_a_comparison"
+      ],
+      "observation": "Whole inout replacement succeeds. An empty return or ? exit gives O4001, a partial take O4006, a branch handing on a named affine value without take O4002 and a conflicting comparison O4004."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "inout",
+      "rules": ["ACC-005", "EXP-002", "LIFE-001", "LIFE-002"],
+      "rust_tests": [
+        "an_inout_text_can_be_taken_and_filled_again"
+      ],
+      "observation": "Two turns return 3 and leave three. Division by zero during nested moves exposes only still-initialized outputs. This checks observable state, not a destructor trace."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "source_boxes",
+      "rules": ["ACC-006"],
+      "rust_tests": [
+        "a_box_keeps_what_is_read_from_it",
+        "reading_a_box_does_not_give_its_content_away"
+      ],
+      "observation": "Two reads give 468 with three allocations. Reading then consuming gives 235. Missing take, overlapping access and mutable content access give O4002, O4004 and O4007."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "error_messages",
+      "rules": ["ACC-006", "TYP-010"],
+      "rust_tests": [
+        "moves_changes_and_effects_say_how_to_fix_them",
+        "an_open_type_and_a_built_in_value_have_a_line"
+      ],
+      "observation": "Returning text from a lent box with or without take gives O4005 at the box. An open parameter type gives T3001 at the underscore."
+    },
+    {
+      "crate": "anvl-type",
+      "target": "type_checking",
+      "rules": ["ERR-006", "EXP-005", "EXP-007", "EXP-008", "LIT-004", "OP-002"],
+      "rust_tests": [
+        "a_result_cannot_be_ignored",
+        "an_unnamed_binding_still_checks_its_value",
+        "a_break_value_has_the_type_that_its_loop_is_asked_for",
+        "a_range_has_one_integer_type_and_no_effect",
+        "a_plain_number_takes_the_type_of_the_value_beside_it",
+        "a_plain_number_takes_the_type_of_the_other_side",
+        "a_float_literal_needs_a_finite_value"
+      ],
+      "observation": "T3012 marks the ignored statement or loop tail. Explicit discard still checks the value. Break 300 into u8 and overflowing float literals give T3002. Plain numbers follow typed neighbors in either order. A leading undecided generic call gives T3004 and a u8 to usize range gives T3003."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "source_functions",
+      "rules": ["ERR-006", "EXP-008"],
+      "rust_tests": [
+        "a_value_without_a_name_is_freed_at_once",
+        "generic_copies_close_calls_binders_and_function_values"
+      ],
+      "observation": "Four 1000-byte clones in affine Ok or Err payloads produce four requests. SSA peaks include the seed and one payload for discard, all four payloads for retained bindings. A generic call with a typed argument fixes the adjacent array literal and branch to u8, returning 9."
+    },
+    {
+      "crate": "anvl-syntax",
+      "target": "parser",
+      "rules": ["EXP-007", "PAR-003", "SRC-006"],
+      "rust_tests": [
+        "a_for_loop_names_its_counter_and_both_ends"
+      ],
+      "observation": "The brace after the upper bound begins the body. Reject for and in as binding names and reject a standalone range."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "source_for",
+      "rules": ["EXP-007"],
+      "rust_tests": [
+        "the_body_runs_once_for_each_number_below_the_end",
+        "counting_reaches_the_last_number_of_every_type_without_overflow",
+        "both_ends_are_worked_out_once_and_in_order",
+        "control_flow_leaves_or_goes_on_with_the_next_number",
+        "the_counter_is_new_in_each_pass_and_belongs_to_the_body"
+      ],
+      "observation": "1..4 produces 123 and reversed bounds produce 0. Endpoint effects yield 'ab.two.' and continue/break yield 13579. Reject mutation with O4007 and an escaped counter with N2001."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "open_types",
+      "rules": ["TYP-010"],
+      "rust_tests": [
+        "the_value_decides_what_is_left_open",
+        "the_rest_of_the_type_counts"
+      ],
+      "observation": "A partially annotated loop produces 3. Option<_> initialized by a number gives T3001 and an undecided variant gives T3004 at the initializer."
+    },
+    {
+      "crate": "anvl-elaborate",
+      "target": "source_text_queries",
+      "rules": ["ALC-001", "ALC-004", "TXT-002"],
+      "rust_tests": [
+        "a_slice_copies_whole_characters_or_nothing",
+        "a_slice_reads_its_text_and_evaluates_left_to_right"
+      ],
+      "observation": "Copying the last two scalars of a seven-byte input requests six bytes once. Empty in-range slices request zero bytes once, reversed ranges make no request. Argument order leaves 123."
+    },
+    {
+      "crate": "anvl-native",
+      "target": "shared_heap",
+      "rules": ["ALC-001", "ALC-004"],
+      "rust_tests": [
+        "allocation_contracts_replay_success_failure_and_invalid_inputs"
+      ],
+      "observation": "A seven-byte TextSlice succeeds with the specified payload or aborts on allocator failure. Missing, wrong-extent and extra responses have distinct invalid-input reasons in SSA and shared lowering."
+    }
+  ]
+}

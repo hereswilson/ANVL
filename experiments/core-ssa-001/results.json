@@ -87,8 +87,8 @@
     "Publish serialization only when two external consumers require persistence and migration fixtures pass old-reader/new-writer compatibility policy."
   ],
   "production": {
-    "implementation_hash": "sha256:3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
-    "test_hash": "sha256:c118c209437327463242ed0732c4dc817c6a02b2c33d1a6ecbe6f3f42d61cf6a",
+    "implementation_hash": "sha256:922b53f10c1fcd249e7ac506c748380b22a0cb8fea5640686ec241277001a06d",
+    "test_hash": "sha256:def2e42442c64fa2f0126750163f7d6637ae85c8693219668bf4eafd71730c82",
     "conformance_binary_hash": "sha256:7cc9cda99c14b20fcaa3b3ab2bcf05d0a8499ebb3d32f65aa3e0406273653ad6",
     "measurement_binary_hash": "sha256:e75bd7c43b89e2175b8869b4210ad18384b4098dbadb9fa7e4ead3f00ea3949b",
     "conformance_tool_hash": "sha256:1e9e8809afbd3f72ceb8daea560805f4e4a80ef60d407d9d84cde0421f972440",
@@ -155,6 +155,15 @@
   "revalidation_2026_12_24": {
     "previous_implementation_hash": "sha256:4b5de1e23bdd14add10056175cc71ae0ae40e1d1c7626096aa23fb7aeb17e5d6",
     "scope": "After the CSV meter integration at c697802, all 39 core_ssa tests passed on each of Windows and Ubuntu WSL2. Both anvl-ssa-conformance outputs matched each other and the complete unchanged typed-same-target-diamond canonical result, including independent dominance. This focused check does not renew historical mutation counts, measurements or approvals."
+  },
+  "revalidation_2026_12_30": {
+    "previous_implementation_hash": "sha256:3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
+    "previous_test_hash": "sha256:c118c209437327463242ed0732c4dc817c6a02b2c33d1a6ecbe6f3f42d61cf6a",
+    "commands": [
+      "cargo test --locked --offline -p anvl-ssa --test core_ssa",
+      "cargo run -q --locked --offline -p anvl-ssa --bin anvl-ssa-conformance"
+    ],
+    "scope": "With the SSA implementation and tests at 66636d08, all 40 core_ssa tests passed on each of Windows and Ubuntu WSL2, with none ignored. All 28 tests named by the fixture ran. The two conformance outputs were byte-identical and matched the complete unchanged typed-same-target-diamond canonical result, including independent dominance. This refreshes only the live bindings. Historical TDD and mutation counts, measurements and approvals are unchanged."
   },
   "not_promoted": [
     "Decision 0030 or production code before repository-owner approval",

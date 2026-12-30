@@ -142,6 +142,31 @@ impl SessionCodegen {
         Ok(execution)
     }
 
+    /// Prepare a fresh private link for the fixed compiler. The caller supplies
+    /// each input separately through the ordinary isolated execution path.
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+    pub fn link_dev<'a>(
+        &mut self,
+        program: &'a VerifiedLoweredProgram,
+        options: &Options,
+        report: impl Fn(&str, std::time::Duration),
+    ) -> Result<LinkedProgram<'a>, NativeError> {
+        let prior = self.link.take();
+        let artifact = self.compile(program, options)?;
+        report("Cranelift", artifact.times.cranelift);
+        report("native object", artifact.times.object);
+        match artifact.link_for_execution(options.workers, prior, self.verify, report) {
+            Ok((linked, saved)) => {
+                self.link = saved;
+                Ok(linked)
+            }
+            Err(error) => {
+                *self = Self::new(self.verify);
+                Err(error)
+            }
+        }
+    }
+
     /// A link hit still requires a new isolated execution for this input.
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     pub fn run_dev(
@@ -318,6 +343,13 @@ impl SessionCodegen {
 mod tests {
     use super::super::test_support::lowered;
     use super::*;
+
+    #[cfg(anvl_native_sdk)]
+    impl SessionCodegen {
+        pub(in crate::shared::native) fn saved_link_for_test(&mut self) -> &mut process::SavedLink {
+            self.link.as_deref_mut().expect("missing prepared link")
+        }
+    }
 
     fn dev() -> Options {
         Options {

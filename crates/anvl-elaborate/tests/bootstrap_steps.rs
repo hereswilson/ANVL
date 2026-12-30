@@ -1256,46 +1256,102 @@ fn broken_steps_are_refused() {
     assert!(accepted.is_empty(), "{}", accepted.join("\n\n"));
 }
 
-/// The files of the compiler, and the steps and the code that it gives for itself.
-static ITSELF: LazyLock<(Files, String, String)> = LazyLock::new(|| {
-    let files = Compiler::files();
-    let borrowed = borrowed(&files);
-    let steps = COMPILER.apart(&borrowed, &COMPILER.inputs(&borrowed));
-    let code = COMPILER.code(&steps, TARGET).unwrap();
-    (files, steps, code)
-});
-
-/// The compiler lowers itself. Compiled by the Rust compiler from these steps, it has to give the
-/// same ones again. So nothing in them depends on how the Rust compiler lowers a program.
+/// Compare the exact material used by the two links, including embedded zeroes.
 #[test]
-fn the_compiler_lowers_itself() {
-    let (files, steps, _) = &*ITSELF;
-    let borrowed = borrowed(files);
-    let compiled = compiled(files).unwrap();
-    let program = read(steps, &Declared::of(&compiled, &borrowed)).unwrap();
-    let second = Compiler::of(Native::of(compiled, Some(&program)));
-    let again = second.apart(&borrowed, &COMPILER.inputs(&borrowed));
-    assert!(functions(steps).len() > 900);
-    assert!(again == *steps, "from its own steps, it gives other ones");
+fn stage_comparison_rejects_partial_success_and_different_artifacts() {
+    use bootstrap_native::{compare_stages, require_checked};
+
+    require_checked("checked\n").unwrap();
+    for report in ["", "checked", "checked later\n", "checked\nstopped limit\n"] {
+        assert!(require_checked(report).is_err(), "{report:?}");
+    }
+    compare_stages("fixture", b"MZ\0A", b"MZ\0A").unwrap();
+    for (kind, old, new, offset) in [
+        ("steps", "fn x\n", "fn y\n", 3),
+        ("LLVM", "ret i8 1\n", "ret i8 1", 8),
+        ("executable", "MZ\0A", "MZ\0B", 3),
+    ] {
+        let error = compare_stages(kind, old.as_bytes(), new.as_bytes()).unwrap_err();
+        assert!(
+            error.contains(&format!("{kind} differs at byte {offset}")),
+            "{error}"
+        );
+    }
+    assert!(compare_stages("executable", b"", b"").is_err());
 }
 
-/// The compiler makes itself. From its own code, it has to do all of its work once more, with
-/// the same steps and the same code. So the Rust compiler only has to make the first one.
+/// Share the seed build, verification and Rust-lowered control across the two tests.
+struct SelfBuild {
+    files: Files,
+    declared: Declared,
+    steps: String,
+    code: String,
+    lowered_again: String,
+}
+
+static ITSELF: LazyLock<SelfBuild> = LazyLock::new(|| {
+    let files = Compiler::files();
+    let borrowed = borrowed(&files);
+    let compiled = compiled(&files).unwrap();
+    let declared = Declared::of(&compiled, &borrowed);
+    bootstrap_native::require_checked(&COMPILER.check_self(&borrowed).lines).unwrap();
+    let inputs = COMPILER.inputs(&borrowed);
+    let steps = COMPILER.apart(&borrowed, &inputs);
+    let program = read(&steps, &declared).unwrap();
+    assert!(functions(&steps).len() > 900);
+    let code = COMPILER.code(&steps, TARGET).unwrap();
+    assert!(!code.is_empty());
+    let other = Compiler::of(Native::of(compiled, Some(&program)));
+    let lowered_again = other.apart(&borrowed, &inputs);
+    SelfBuild {
+        files,
+        declared,
+        steps,
+        code,
+        lowered_again,
+    }
+});
+
+/// The same ANVL steps through the Rust compiler's native backend.
+#[test]
+fn the_compiler_lowers_itself() {
+    assert!(
+        ITSELF.lowered_again == ITSELF.steps,
+        "from its own steps, it gives other ones"
+    );
+}
+
 #[test]
 fn the_compiler_makes_itself() {
-    let (files, steps, code) = &*ITSELF;
+    use bootstrap_native::compare_stages;
+
+    let SelfBuild {
+        files,
+        declared,
+        steps,
+        code,
+        ..
+    } = &*ITSELF;
     let borrowed = borrowed(files);
-    let make = |fast| Program::new(&[code], fast, 8).unwrap();
     let compiler = |program: Program| Compiler::of(Native::from_copies(program.each_copy()));
-    let program = make(false);
-    // Whoever makes it once more gets the same program, bit for bit.
-    assert!(program.executable().unwrap() == make(false).executable().unwrap());
+    let program = Program::new(&[code], false, 8).unwrap();
+    let stage_two = program.executable().unwrap();
+
+    // Stage 2 has its own workers, interfaces and caches. Verify its output before linking.
     let second = compiler(program);
     assert_eq!(second.check(&borrowed).lines, "checked\n");
     let again = second.apart(&borrowed, &second.inputs(&borrowed));
-    assert!(again == *steps, "it gives other steps");
-    let again = second.code(&again, TARGET);
-    assert!(again.as_ref() == Ok(code), "it gives other code");
-    let again = compiler(make(true)).code(steps, TARGET);
-    assert!(again.as_ref() == Ok(code), "optimized, it gives other code");
+    read(&again, declared).unwrap();
+    compare_stages("steps", steps.as_bytes(), again.as_bytes()).unwrap();
+    let emitted = second.code(&again, TARGET).unwrap();
+    compare_stages("LLVM", code.as_bytes(), emitted.as_bytes()).unwrap();
+    drop(second);
+
+    let third = Program::new(&[&emitted], false, 1).unwrap();
+    compare_stages("executable", &stage_two, &third.executable().unwrap()).unwrap();
+    let optimized = compiler(Program::new(&[code], true, 8).unwrap()).code(steps, TARGET);
+    assert!(
+        optimized.as_ref() == Ok(code),
+        "optimized, it gives other code"
+    );
 }

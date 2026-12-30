@@ -1,0 +1,16 @@
+extern fn atoi(text: str) -> i32;
+extern fn printf(format: str, ...) -> i32;
+
+fn fib(n: i64) -> i64 {
+    if n <= 1 { return n; }
+    let left = fib(n - 1);
+    return left + fib(n - 2);
+}
+
+fn main(argc: i32, argv: *str) -> i32 {
+    if argc != 2 { return 2; }
+    let n = atoi(argv[1]) as i64;
+    if n < 0 || n > 40 { return 2; }
+    printf("%lld\n", fib(n));
+    return 0;
+}

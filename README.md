@@ -770,8 +770,35 @@ work with it.
 A line on stderr says which compiler built the program. If the one written in ANVL cannot
 build it yet, it says why, and the Rust compiler builds it. If the two disagree about a
 program, nothing is run. The switch is only for `run --native` without a comparison, and not
-for `build`. Each run takes about two seconds longer on the development laptop, because `anvl`
-compiles the other compiler first.
+for `build`. By default, `anvl` compiles the other compiler at startup.
+
+On x86-64 Windows (MSVC) and Linux (GNU), you can move that work to a two-stage
+build. This takes extra build time and makes the CLI larger. Use only a bundle
+you just prepared in the same trusted checkout. Its digest detects stale inputs
+and damage but does not authenticate the producer. From the repository
+root in a POSIX shell:
+
+```sh
+(
+  set -eu
+  export CI=1
+  unset ANVL_BUILD_FRONTEND ANVL_PREPARE_FRONTEND
+  mkdir -p target
+  bundle="$(mktemp -d "$PWD/target/frontend.XXXXXXXX")/frontend.bin"
+  ANVL_PREPARE_FRONTEND=1 cargo run --release --locked -p anvl-elaborate --features cli --example prepare_frontend -- "$bundle"
+  ANVL_BUILD_FRONTEND="$bundle" cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+)
+```
+
+Each frontend flag applies to one command only. The resulting CLI ignores runtime bundle
+paths. Each request still authenticates the SDK, checks the embedded image and
+starts fresh sandboxed workers. A package mismatch stops the run without Rust
+fallback. The CLI never reuses a program's answer.
+
+With either build, a single main file of at most 512 bytes can share one worker
+for checking and the first page of lowering. This requires the simple check
+report, no generic copies, and at most four functions with at most 96 SSA values
+and 64 instructions each. Other reports still use the bounded join when needed.
 
 To check the known answers of all [examples](examples/basics/README.md) this way, use
 `python examples/basics/run.py target/release/anvl --self-hosted`, with `--dir` for each folder.
@@ -1187,17 +1214,18 @@ completion is not a claim that source semantics have never changed.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6` |
-| Rule set | `sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0` |
+| Specification graph | `sha256:4a090167eede9c5509c43967b3bbbaec1517517bd5ff0b7d88fe377515ac30f4` |
+| Rule set | `sha256:ed2747af6fe5e6040901cab1f2e5182107817076884073415e11392cb4a8e896` |
 | Semantic configuration | `sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 312/312 rules with registered,
+`spec/rule-coverage.json` report records 318/318 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`. Stage-0 currently claims 159/312
-obligations. The conformance runners cover 112 executable source, lexer, tree,
-parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
-verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
+`conformance/implementations/stage0.json`. Stage-0 currently claims 165/318
+obligations. The conformance runners cover 114 indexed cases. One of these,
+[runtime.source-rules](conformance/cases/runtime/source-rules.json), maps 20
+rules to 28 named Rust tests. The workspace tests run them with
+`anvl-elaborate/cli`; checking the manifest alone does not run them.
 
 Decision 0048 migrates shifts to checked integer counts and fixed-width bits.
 [The implementation checkpoint](experiments/process-018/shift-implementation.md)

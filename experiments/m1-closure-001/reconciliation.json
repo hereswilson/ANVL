@@ -1,10 +1,18 @@
 {
   "schema": "anvl-m1-closure-reconciliation/0.2.0",
   "authority": {
-    "specification_graph_hash": "sha256:a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
-    "rule_set_hash": "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0"
+    "specification_graph_hash": "sha256:4a090167eede9c5509c43967b3bbbaec1517517bd5ff0b7d88fe377515ac30f4",
+    "rule_set_hash": "sha256:ed2747af6fe5e6040901cab1f2e5182107817076884073415e11392cb4a8e896"
   },
   "current_authority_requalification": {
+    "decisions": ["0056", "0057", "0058", "0059", "0060", "0061", "0062", "0063"],
+    "previous_graph": "sha256:a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
+    "scope": "The runtime.source-rules suite adds mappings for ACC-005, ACC-006, ERR-006, EXP-007, EXP-008 and TYP-010 and supplements 14 changed rules. Counts describe mappings only. The dated assessments and original dispositions remain historical.",
+    "supplemental_tests": [
+      {"rules": ["ACC-005", "ACC-006", "ALC-001", "ALC-004", "ERR-006", "EXP-002", "EXP-005", "EXP-007", "EXP-008", "LIFE-001", "LIFE-002", "LIT-004", "OP-002", "OP-003", "OWN-003", "OWN-004", "PAR-003", "SRC-006", "TXT-002", "TYP-010"], "paths": ["conformance/cases/runtime/source-rules.json"]}
+    ]
+  },
+  "historical_authority_requalification_0049": {
     "decision": "0049",
     "previous_graph": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9",
     "scope": "ARR-002 adds one M1C claim. The runtime.array-repeat suite covers source, constants, admission, reference and SSA execution, and Wasm rejection. The summary counts obligation mappings only. It leaves the dated assessment unchanged and makes no claim of native array support or release-check reporting.",
@@ -28,8 +36,8 @@
   },
   "scope": ["M1A", "M1B", "M1C", "M1D", "M1E"],
   "summary": {
-    "m1_obligations": 151,
-    "claimed": 151,
+    "m1_obligations": 157,
+    "claimed": 157,
     "initial_unclaimed": 39,
     "current_unclaimed": 0,
     "implemented_missing_claim": 31,

@@ -6,6 +6,22 @@
 // test needs that toolchain; without it the test is skipped rather than
 // failed, and the interpreter path stays fully exercised.
 fn main() {
+    println!("cargo:rerun-if-env-changed=ANVL_PREPARE_FRONTEND");
+    println!("cargo:rerun-if-env-changed=DEP_ANVL_NATIVE_SDK_FRONTEND_IDENTITY");
+    let identity = if std::env::var("ANVL_PREPARE_FRONTEND").as_deref() == Ok("1") {
+        let stamp = std::env::var("DEP_ANVL_NATIVE_SDK_FRONTEND_IDENTITY")
+            .expect("missing native frontend build identity");
+        assert!(stamp.len() == 64 && stamp.bytes().all(|b| b.is_ascii_hexdigit()));
+        stamp
+    } else {
+        String::new()
+    };
+    println!("cargo:rustc-env=ANVL_FRONTEND_IDENTITY={identity}");
+    println!("cargo:rustc-check-cfg=cfg(anvl_built_frontend)");
+    println!("cargo:rerun-if-env-changed=DEP_ANVL_NATIVE_SDK_BUILT_FRONTEND");
+    if std::env::var("DEP_ANVL_NATIVE_SDK_BUILT_FRONTEND").as_deref() == Ok("1") {
+        println!("cargo:rustc-cfg=anvl_built_frontend");
+    }
     println!("cargo:rustc-check-cfg=cfg(anvl_release_launcher)");
     println!("cargo:rerun-if-env-changed=ANVL_RELEASE_LAUNCHER");
     if matches!(

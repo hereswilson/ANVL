@@ -1,4 +1,4 @@
-//! Windows ordinary runs only. The trusted launcher may start before the
+//! Windows native runs. The trusted launcher may start before the
 //! linker returns, but cannot connect or create a profile until released.
 use super::*;
 use std::sync::mpsc;
@@ -79,20 +79,44 @@ impl Artifact<'_> {
         input: &MachineInput,
         report: impl FnOnce(&LinkedProgram<'_>),
     ) -> Result<(Execution, Duration), NativeError> {
+        self.link_and_execute_gated(workers, input, report, true)
+    }
+
+    pub(in crate::shared::native) fn link_and_execute_verified(
+        &self,
+        workers: NonZeroUsize,
+        input: &MachineInput,
+        report: impl FnOnce(&LinkedProgram<'_>),
+    ) -> Result<(Execution, Duration), NativeError> {
+        self.link_and_execute_gated(workers, input, report, false)
+    }
+
+    fn link_and_execute_gated(
+        &self,
+        workers: NonZeroUsize,
+        input: &MachineInput,
+        report: impl FnOnce(&LinkedProgram<'_>),
+        ordinary: bool,
+    ) -> Result<(Execution, Duration), NativeError> {
         let (linked, pending, finished) =
             self.link_prepared(workers, self.dev_runtime()?, false, |dir, exe| {
                 Pending::start(dir, exe, self.contract)
             })?;
         report(&linked);
         let mut overlap = Duration::ZERO;
-        // run_ordinary invokes this only after all original input checks.
-        let execution = linked.run_ordinary(input, || {
+        // Both paths validate input before releasing the gate or surfacing launch errors.
+        let launch = || {
             let worker = pending?.finish()?;
             overlap = finished
                 .saturating_duration_since(worker.started)
                 .min(linked.link_time);
             Ok(worker)
-        })?;
+        };
+        let execution = if ordinary {
+            linked.run_ordinary(input, launch)
+        } else {
+            linked.execute_worker(input, launch)
+        }?;
         Ok((execution, overlap))
     }
 }

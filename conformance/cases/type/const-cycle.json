@@ -17,8 +17,8 @@
     ],
     "constants": [],
     "diagnostics": [
-      { "code": "K6102", "complete": true, "expression": "s:sha256:0fca2cb12fb5b7d88777cb8b6ad45e23d7241957962095f97bec148414028fab" },
-      { "code": "K6102", "complete": true, "expression": "s:sha256:2b9183ff991c25cecbeee9746a0b03ffdafddf6cc2372987d4d4198914d8c3fc" }
+      { "code": "K6102", "complete": true, "expression": "s:sha256:2b9183ff991c25cecbeee9746a0b03ffdafddf6cc2372987d4d4198914d8c3fc" },
+      { "code": "K6102", "complete": true, "expression": "s:sha256:0fca2cb12fb5b7d88777cb8b6ad45e23d7241957962095f97bec148414028fab" }
     ],
     "holes": []
   }

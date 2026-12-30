@@ -132,6 +132,29 @@ and panic, outside the freestanding scalar `native-release` subset.
 This exercises one ANVL frontend component compiled by Rust's bootstrap CLI.
 The six-kernel series and ratios exclude this workload.
 
+### Proposed native code generation comparison
+
+For the [Blood follow-up](../../../research/feature-comparison-and-prospects-2026.md#blood-and-direct-native-code-generation),
+use the scanner above and a [compiler self-build](../../bootstrap/README.md#compare-the-compiler-stages)
+as a system workload. Hold out the parser. Compare each change against its own
+baseline, dev against dev and release against release. Fix the inputs, target,
+SDK, optimization, workers and isolation. Report external peers separately.
+
+For the backend alone, report retired instructions and wall time separately.
+State whether the input is verified shared lowering or compiler steps.
+Where observable, time LLVM text serialization, file transfer, parsing,
+optimization and object emission separately. Mark unobservable phases unavailable.
+Time both a clean build and an edit through the first correct result, including
+verification, linking and startup. Record peak memory, deployed bytes and
+execution time.
+
+Require hand answers and agreement across the reference, SSA and lowered
+interpreters. Keep a snapshot across a write and check its old value. In a
+separate case, force an out-of-bounds access and check the exact panic site.
+Preserve effects and allocation traces. Stop on any mismatch.
+Alternate run order and report the spread. Keep the simpler path if end-to-end
+gains fall within noise or fail on the holdout.
+
 ## Private native stream replay
 
 On Windows x64 with the pinned SDK and PowerShell 7.3 or later, build a
@@ -528,6 +551,63 @@ component wall time is reported without a gate. The 10.5 wall-time gate applies
 to the whole clean native build, including checking, lowering, code generation,
 object writing and linking.
 
+### Worktree benchmark
+
+Run from the repository root with Python 3.11+ and Git with orphan worktree
+support. Use the freshly built CLI for your platform. Each command emits JSONL.
+
+```text
+python -I -B examples/basics/bench/worktrees.py --tool cargo --smoke
+python -I -B examples/basics/bench/worktrees.py --tool anvl --anvl target/release/anvl.exe --smoke
+python -I -B examples/basics/bench/worktrees.py --tool forge --forge /absolute/path/to/forge --smoke
+```
+
+Smoke uses 32 helpers once. Omit it for `--functions 1000 --repeat 3`.
+Each round seeds one disposable Git worktree, builds the same source in
+another, retries untouched, then edits one helper. After priming all four
+with the original, it builds four different edits together. A new group
+builds the original concurrently with empty targets and a fresh store.
+Setup and session spawning are separate. Batch wall time ends after all
+answers pass; worker build and run times overlap. ANVL run time includes
+package verification. The numbers alone never establish a cache hit.
+
+Rust uses dependency-free checked dev builds, offline with one Cargo job
+per worktree. Only [0xtlt/Forge](https://github.com/0xtlt/forge) shares a
+temporary store within a group. Supply a trusted installation with a backend
+for the repository Rust pin adjacent to `bin/` or via `FORGE_BACKEND`.
+The driver requests strict no-LLVM-fallback mode. ANVL uses one native dev
+session per worktree with its normal internal parallelism. Job budgets and
+generated programs differ; compare within each tool before comparing tools.
+
+#### Worktree scaling
+
+`--scale N` replaces the default sequence. Choose 1, 2, 4, 8 or 16 workers
+per invocation and more helpers than workers. Each round concurrently
+builds the original in N empty worktrees, then edits a different helper
+in each and builds again in the same group. These are generated programs,
+not compiler self-builds. This PowerShell sweep runs each width separately.
+
+```powershell
+foreach ($n in 1,2,4,8,16) {
+    python -I -B examples/basics/bench/worktrees.py --tool cargo --scale $n --resources
+    if ($LASTEXITCODE) { break }
+    python -I -B examples/basics/bench/worktrees.py --tool anvl --anvl target/release/anvl.exe --scale $n --resources
+    if ($LASTEXITCODE) { break }
+}
+```
+
+Batch throughput is verified builds per minute of overlapping wall time
+from worker release through the last checked answer. Source preparation
+is excluded. Compare worst worker latency, per-worker build, run and
+checked times, and output bytes. A failed batch earns no rate. Smoke
+checks the harness, not sustained throughput.
+
+Optional `--resources` samples runner descendants with psutil about every
+20 ms. CPU seconds exclude previous resident time. Peak bytes are the
+largest simultaneous RSS sum, not a sum of individual peaks. Sampling
+adds overhead, can miss short processes and double-count shared pages.
+Missing psutil or no usable sample yields `unavailable`.
+
 ### Paired edit benchmark
 
 Build the CLI from the repository root in the configured native toolchain
@@ -818,6 +898,36 @@ the decoded size. Expect one decimal result with LF, exit 0 and empty
 stderr. Only the harness uses 4097 for malformed data or an invalid window.
 Times include ANVL launch, transport and exit. This [contract check](../../../research/feature-comparison-and-prospects-2026.md#zerolang-byte-search)
 runs no Zero code and contributes no ratios to the six kernels.
+
+### Optional Jolt comparison
+
+Run from the repository root with Python 3.11+ and a trusted, self-hosted
+[Jolt v0.3.0](https://github.com/isthisben/jolt/tree/v0.3.0) on Apple Silicon macOS.
+
+```sh
+python3 -I -B examples/basics/bench/jolt.py --jolt /absolute/path/to/jolt --size full --repeat 11
+```
+
+The [recursive Fibonacci program](kernels/fib/fib.jt) takes its input at run
+time. Use the same cases as [ANVL](kernels/fib/fib.anvl). Small, medium and
+full use 20, 30 and 40 and must print 6765, 832040 and 102334155 respectively.
+The command builds once, measures the first launch and 11 repeats, then
+checks another input outside the timer to catch constant answers. Rerun
+the command for fresh builds. Each launch includes execution through exit.
+The driver hashes the new image before launch, so the first timing excludes
+that read. It does not measure a cold filesystem. Retain each JSON line
+including hashes, environment, executable bytes and raw times. Exit 2 means
+unavailable or invalid arguments. Exit 1 means a failed measurement.
+Exclude Jolt from the fixed six ratios. Its [upstream three-kernel workload](../../../research/feature-comparison-and-prospects-2026.md#jolt-build-and-launch-costs)
+and safety guarantees differ. No Windows or Linux comparison counts as a
+matched Apple Silicon result.
+
+For ANVL use the [paired edit benchmark](#paired-edit-benchmark) and measure
+through the checked answer. Separate direct runs from packaged execution.
+Record SDK checks, link, packaging, process creation and time to exit.
+Subtract launcher overlap once per direct run. A session hit also saves
+frontend and code generation work. Never attribute the whole difference
+to the linker or count failed launches as fast results.
 
 ### Goose loop comparison
 
