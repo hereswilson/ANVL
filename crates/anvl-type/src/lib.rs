@@ -3503,12 +3503,15 @@ pub enum CheckedTextQuery {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CheckedBuiltinCall {
     Box,
+    TryBox,
     Unbox,
     /// `unbox(b)` without `take`: what the box holds, read where it is.
     Contents,
     TextClone,
+    TryTextClone,
     TextFromChar,
     TextConcat,
+    TryTextConcat,
     TextSlice,
 }
 
@@ -6795,10 +6798,13 @@ fn check_source_call_inner(
     if let Some(operation) = function.prelude {
         for (name, arity, call) in [
             ("box", 1, CheckedBuiltinCall::Box),
+            ("try_box", 1, CheckedBuiltinCall::TryBox),
             ("unbox", 1, CheckedBuiltinCall::Unbox),
             ("text::clone", 0, CheckedBuiltinCall::TextClone),
+            ("text::try_clone", 0, CheckedBuiltinCall::TryTextClone),
             ("text::from_char", 0, CheckedBuiltinCall::TextFromChar),
             ("text::concat", 0, CheckedBuiltinCall::TextConcat),
+            ("text::try_concat", 0, CheckedBuiltinCall::TryTextConcat),
             ("text::slice", 0, CheckedBuiltinCall::TextSlice),
         ] {
             if function.generic.symbol() == effects::prelude_symbol("fn", name, arity) {

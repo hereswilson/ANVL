@@ -1236,7 +1236,7 @@ fn causal_path(
 pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, TypeError> {
     let box_symbol = prelude_nominal("Box")?;
     let result_symbol = prelude_nominal("Result")?;
-    let alloc_error = prelude_symbol("opaque", "AllocError", 0);
+    let alloc_error = prelude_nominal("AllocError")?;
     let option_symbol = prelude_nominal("Option")?;
     let option = |inner: TypeTemplate| TypeTemplate::Nominal {
         symbol: option_symbol.into(),
@@ -1253,7 +1253,7 @@ pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, 
         arguments: vec![
             boxed.clone(),
             TypeTemplate::Nominal {
-                symbol: alloc_error.clone().into(),
+                symbol: alloc_error.into(),
                 arguments: Box::new([]),
             },
         ]

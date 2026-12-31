@@ -535,11 +535,13 @@ fn elaborate_modules(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             },
             node,
         )
     };
     let mut preflight_nodes = 0;
+    let mut has_fallible_allocation = false;
     let mut counts = Vec::with_capacity(functions.len());
     let mut offsets = Vec::with_capacity(functions.len());
     anvl_type::parallel::for_each_ordered(
@@ -548,19 +550,41 @@ fn elaborate_modules(
         |index, _| preflight(index, limits.max_nodes),
         |index, result| {
             let remaining = limits.max_nodes - preflight_nodes;
-            let count = match result {
-                Ok(count) if count <= remaining => count,
+            let (count, fallible) = match result {
+                Ok((count, fallible)) if count <= remaining => (count, fallible),
                 _ => preflight(index, remaining)?,
             };
+            has_fallible_allocation |= fallible;
             offsets.push(u32::try_from(preflight_nodes).map_err(|_| GraphError::TooManyNodes)?);
             preflight_nodes += count;
             counts.push(count);
             Ok::<_, ElaborationError>(())
         },
     )?;
+    let prelude_subject = |name: &str| {
+        let symbol = anvl_spec::PRELUDE_NOMINAL_TYPES
+            .iter()
+            .find(|nominal| nominal.name == name)?
+            .symbol;
+        Some(context.declaration(symbol)?.subject().clone())
+    };
+    let runtime_nominals = if has_fallible_allocation {
+        match (prelude_subject("Result"), prelude_subject("AllocError")) {
+            (Some(result), Some(alloc_error)) => Some(anvl_runtime::RuntimeNominalSubjects::new(
+                result,
+                alloc_error,
+            )),
+            _ => return Err(ElaborationError::MissingFact("runtime_nominals")),
+        }
+    } else {
+        None
+    };
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
         .target_pointer_width(target)
         .nominal_context(context.clone());
+    if let Some(nominals) = &runtime_nominals {
+        builder = builder.runtime_nominals(nominals.clone());
+    }
     builder.reserve_nodes(preflight_nodes);
     let mut definitions = Vec::with_capacity(functions.len());
     let mut total_nodes = preflight_nodes;
@@ -575,6 +599,9 @@ fn elaborate_modules(
                 .target_pointer_width(target)
                 .nominal_context(context.clone())
                 .node_offset(offsets[index]);
+            if let Some(nominals) = &runtime_nominals {
+                fragment = fragment.runtime_nominals(nominals.clone());
+            }
             fragment.reserve_nodes(counts[index]);
             let mut lowerer = Lowerer {
                 module,
@@ -597,6 +624,7 @@ fn elaborate_modules(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             };
             let requires = lowerer.lower_contracts(node, CheckedContractPhase::Requires, 1)?;
             let body = lowerer.lower_body(
@@ -688,6 +716,7 @@ fn elaborate_modules(
             constants: BTreeMap::new(),
             cache_constants: false,
             loops: 0,
+            has_fallible_allocation: false,
         };
         let mut runtime_parameters = Vec::new();
         let mut reads = Vec::new();
@@ -757,9 +786,11 @@ fn elaborate_modules(
 fn preflight_function(
     mut lowerer: Lowerer<'_>,
     node: &SyntaxNode,
-) -> Result<usize, ElaborationError> {
+) -> Result<(usize, bool), ElaborationError> {
     let name = child(node, SyntaxKind::Identifier).unwrap_or_else(|| node.clone());
-    count_nodes(&mut lowerer, node).map_err(|error| lowerer.placed(&name, error))
+    count_nodes(&mut lowerer, node)
+        .map(|count| (count, lowerer.has_fallible_allocation))
+        .map_err(|error| lowerer.placed(&name, error))
 }
 
 fn count_nodes(lowerer: &mut Lowerer<'_>, node: &SyntaxNode) -> Result<usize, ElaborationError> {
@@ -847,6 +878,7 @@ struct Lowerer<'a> {
     cache_constants: bool,
     // How many loop bodies surround the current statement.
     loops: usize,
+    has_fallible_allocation: bool,
 }
 
 const PART_LENT: &str =
@@ -3070,16 +3102,23 @@ impl Lowerer<'_> {
             anvl_type::CheckedBuiltinCall::TextClone => {
                 anvl_runtime::AllocationOperation::TextClone
             }
+            anvl_type::CheckedBuiltinCall::TryTextClone => {
+                anvl_runtime::AllocationOperation::TryTextClone
+            }
             anvl_type::CheckedBuiltinCall::TextFromChar => {
                 anvl_runtime::AllocationOperation::TextFromChar
             }
             anvl_type::CheckedBuiltinCall::TextConcat => {
                 anvl_runtime::AllocationOperation::TextConcat
             }
+            anvl_type::CheckedBuiltinCall::TryTextConcat => {
+                anvl_runtime::AllocationOperation::TryTextConcat
+            }
             anvl_type::CheckedBuiltinCall::TextSlice => {
                 anvl_runtime::AllocationOperation::TextSlice
             }
             anvl_type::CheckedBuiltinCall::Box => anvl_runtime::AllocationOperation::Box,
+            anvl_type::CheckedBuiltinCall::TryBox => anvl_runtime::AllocationOperation::TryBox,
             anvl_type::CheckedBuiltinCall::Unbox | anvl_type::CheckedBuiltinCall::Contents => {
                 let values = arguments(suffix);
                 let [value] = values.as_slice() else {
@@ -3101,6 +3140,9 @@ impl Lowerer<'_> {
                 );
             }
         };
+        if operation.is_fallible() {
+            self.has_fallible_allocation = true;
+        }
         let arguments = arguments(suffix)
             .iter()
             .map(|argument| {

@@ -52,8 +52,9 @@ pub(super) fn measure(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             };
-            count += preflight_function(lowerer, node).unwrap();
+            count += preflight_function(lowerer, node).unwrap().0;
             let mut lowerer = Lowerer {
                 module,
                 checked,
@@ -75,6 +76,7 @@ pub(super) fn measure(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             };
             lowerer
                 .lower_contracts(node, CheckedContractPhase::Requires, 1)
