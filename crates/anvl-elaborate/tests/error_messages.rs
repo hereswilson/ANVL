@@ -1187,18 +1187,9 @@ fn what_cannot_be_built_yet_has_a_place_and_advice() {
             "fn f() -> i64 { move_on(^take \"a\") }",
             "CLI0001: `take` moves a variable. This is already a value of its own, so leave out `take`.",
         ),
-        (
-            "fn f() -> i64 { var q = p(); change(inout ^q.n); 1 }",
-            "CLI0001: Only a whole variable can be passed as `inout` for now, not a field or an element.",
-        ),
-        (
-            "fn f() -> i64 { var q = p(); ^q.x = 2; 1 }",
-            "CLI0001: A field or an element cannot be changed yet if the whole also holds a text, a box or another owned value. Build a new one instead.",
-        ),
-        (
-            "fn f() -> i64 { let ^(a, b) = (1_i64, 2_i64); 1 }",
-            "CLI0001: This can only take one name for now. Use `match` to take a value apart.",
-        ),
+        // Projected `inout` places, owned-record field mutation, and compound
+        // `let`/`var` patterns now build and are tested in `inout_places`,
+        // `owned_field_mutation`, and `binding_patterns`.
         (
             "fn ^f(n: i64) -> i64 !{io} { n }",
             "CLI0001: signature is not yet supported by source execution.",

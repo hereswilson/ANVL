@@ -863,11 +863,9 @@ fn programs_that_cannot_be_built_yet_say_where() {
         format!("module main; fn main()->u8 !{{panic}} {{ {open}1_u8{close} }}")
     };
     let array = "module main; fn main()->u8 { let a=[\"a\", \"b\"]; 7_u8 }";
-    // `_` inside a pattern must not pass for a binding without a name.
-    let pattern = "module main; fn main()->u8 { let (_, b)=(1_u8, 2_u8); 7_u8 }";
+    // Compound let/var patterns now build and are tested in `binding_patterns`.
     for (source, found, message) in [
         (array, "[\"a\", \"b\"]", "Keep text and boxes in a Vec"),
-        (pattern, "(_, b)", "This can only take one name for now."),
         (&nested(60), "(1_u8 + 1_u8)", "nests too deeply"),
     ] {
         let mut diagnostic = None;
