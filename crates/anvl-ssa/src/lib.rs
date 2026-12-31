@@ -5206,7 +5206,9 @@ impl<'graph> Lowerer<'graph> {
                     cursor,
                     node,
                     Operation::Pure {
-                        operation: PureOperation::PatternTest { pattern: shape },
+                        operation: PureOperation::PatternTest {
+                            pattern: shape.clone(),
+                        },
                         arguments: Box::new([cursor_scrutinee]),
                         result_type: SsaType::Language(CanonicalType::Primitive(
                             PrimitiveType::Bool,
@@ -5225,14 +5227,21 @@ impl<'graph> Lowerer<'graph> {
                 Some(next)
             };
 
+            let scrutinee_type = self
+                .value_definition(cursor_scrutinee)
+                .ok_or(LoweringError::Signature)?
+                .ty()
+                .clone();
             let mut bindings = Vec::new();
             pattern_bindings(arm.pattern(), &mut Vec::new(), &mut bindings)?;
             let bindings = bindings
                 .into_iter()
-                .filter_map(|(binder, path)| match self.binder_type(&binder) {
-                    Ok(Some(ty)) => Some(Ok((binder, path, ty))),
-                    Ok(None) => None,
-                    Err(error) => Some(Err(error)),
+                .filter_map(|(binder, path)| {
+                    match self.binder_type(&binder, &shape, &scrutinee_type, &path) {
+                        Ok(Some(ty)) => Some(Ok((binder, path, ty))),
+                        Ok(None) => None,
+                        Err(error) => Some(Err(error)),
+                    }
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let arm_cleanup_depth = self.cleanup_scopes.len();
@@ -5564,19 +5573,80 @@ impl<'graph> Lowerer<'graph> {
         Ok(CompileFlow::Open(join, result))
     }
 
-    fn binder_type(&mut self, binder: &BinderId) -> Result<Option<SsaType>, LoweringError> {
+    fn binder_type(
+        &mut self,
+        binder: &BinderId,
+        shape: &PatternShape,
+        scrutinee_type: &SsaType,
+        path: &[PatternStep],
+    ) -> Result<Option<SsaType>, LoweringError> {
         let mut found = None;
+        let mut written_only = false;
         for node in self.graph.nodes() {
-            if matches!(node.operation(), SemanticOp::LocalRead { binder: actual } | SemanticOp::Move { binder: actual } if actual == binder)
-            {
-                let ty = SsaType::Language(node.facts().canonical_type().clone());
+            let candidate = match node.operation() {
+                SemanticOp::LocalRead { binder: actual } | SemanticOp::Move { binder: actual }
+                    if actual == binder =>
+                {
+                    Some(node.facts().canonical_type().clone())
+                }
+                SemanticOp::LocalWrite {
+                    binder: actual,
+                    value,
+                }
+                | SemanticOp::ReplaceDrop {
+                    binder: actual,
+                    value,
+                } if actual == binder => Some(
+                    self.graph.nodes()[value.get() as usize]
+                        .facts()
+                        .canonical_type()
+                        .clone(),
+                ),
+                SemanticOp::IndexWrite { binder: actual, .. }
+                | SemanticOp::ProjectedWrite { binder: actual, .. }
+                | SemanticOp::Drop { binder: actual }
+                    if actual == binder =>
+                {
+                    written_only = true;
+                    None
+                }
+                _ => None,
+            };
+            if let Some(ty) = candidate {
+                let ty = SsaType::Language(ty);
                 if found.as_ref().is_some_and(|found| found != &ty) {
                     return Err(LoweringError::Signature);
                 }
                 found = Some(ty);
             }
         }
-        Ok(found)
+        if found.is_some() || !written_only {
+            return Ok(found);
+        }
+        let SsaType::Language(root) = scrutinee_type else {
+            return Err(LoweringError::Signature);
+        };
+        let context = self
+            .graph
+            .nominal_context()
+            .ok_or(LoweringError::Signature)?;
+        let limits = anvl_semantic::AdmissionLimits::new(
+            self.limits.path_work.max(1024),
+            self.limits.path_work.max(1024),
+            MAX_SAFE_LOWERING_DEPTH,
+        )
+        .ok_or(LoweringError::Signature)?;
+        let mut budget = anvl_semantic::AdmissionBudget::new(limits);
+        let projected = pattern_admission::project_type(
+            path,
+            root,
+            shape,
+            &context,
+            self.graph.target_pointer_width(),
+            &mut budget,
+        )
+        .map_err(LoweringError::Admission)?;
+        Ok(Some(SsaType::Language(projected)))
     }
 
     #[allow(clippy::too_many_arguments)]

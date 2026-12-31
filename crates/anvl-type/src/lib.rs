@@ -4388,6 +4388,7 @@ fn function_binder_descriptors(
     }
     let blocks = &node.blocks;
     let match_scope_start = blocks.len() as u32 + 1;
+    let mut pattern_bindings = Vec::new();
     for (scope, block) in blocks.iter().enumerate() {
         let bindings = block
             .children()
@@ -4404,28 +4405,37 @@ fn function_binder_descriptors(
                 expression_id(module, &binding),
                 descriptor(scope as u32 + 1, ordinal as u32),
             );
+            if let Some(pattern) = child(&binding, SyntaxKind::Pattern)
+                && child(&pattern, SyntaxKind::Identifier).is_none()
+                && !is_wildcard_pattern(&pattern)
+            {
+                pattern_bindings.push(pattern);
+            }
         }
+    }
+    fn collect_pattern_sites(pattern: &SyntaxNode) -> Vec<SyntaxNode> {
+        let mut sites = Vec::new();
+        let mut fields = Vec::new();
+        fn visit(node: &SyntaxNode, sites: &mut Vec<SyntaxNode>, fields: &mut Vec<SyntaxNode>) {
+            match syntax_kind(node) {
+                Some(SyntaxKind::Identifier) => sites.push(node.clone()),
+                Some(SyntaxKind::FieldPattern) => fields.push(node.clone()),
+                _ => {}
+            }
+            for child in node.children() {
+                visit(&child, sites, fields);
+            }
+        }
+        visit(pattern, &mut sites, &mut fields);
+        sites.extend(fields);
+        sites
     }
     // Match arms introduce scopes separate from parameters and block locals.
     // Only successfully checked binding sites are later published. Qualified
     // constructor-name identifiers cannot become executable binders by spelling.
     for (scope, arm) in node.arms.iter().enumerate() {
         if let Some(pattern) = child(arm, SyntaxKind::Pattern) {
-            let mut sites = Vec::new();
-            let mut fields = Vec::new();
-            fn visit(node: &SyntaxNode, sites: &mut Vec<SyntaxNode>, fields: &mut Vec<SyntaxNode>) {
-                match syntax_kind(node) {
-                    Some(SyntaxKind::Identifier) => sites.push(node.clone()),
-                    Some(SyntaxKind::FieldPattern) => fields.push(node.clone()),
-                    _ => {}
-                }
-                for child in node.children() {
-                    visit(&child, sites, fields);
-                }
-            }
-            visit(&pattern, &mut sites, &mut fields);
-            sites.extend(fields);
-            for (ordinal, site) in sites.into_iter().enumerate() {
+            for (ordinal, site) in collect_pattern_sites(&pattern).into_iter().enumerate() {
                 output.insert(
                     expression_id(module, &site),
                     descriptor(match_scope_start + scope as u32, ordinal as u32),
@@ -4439,6 +4449,15 @@ fn function_binder_descriptors(
             output.insert(
                 expression_id(module, &name),
                 descriptor(counted_scope_start + scope as u32, 0),
+            );
+        }
+    }
+    let binding_pattern_scope_start = counted_scope_start + node.counted.len() as u32;
+    for (scope, pattern) in pattern_bindings.into_iter().enumerate() {
+        for (ordinal, site) in collect_pattern_sites(&pattern).into_iter().enumerate() {
+            output.insert(
+                expression_id(module, &site),
+                descriptor(binding_pattern_scope_start + scope as u32, ordinal as u32),
             );
         }
     }
@@ -4742,9 +4761,7 @@ fn check_source_binding(
     };
     let name = child(&pattern, SyntaxKind::Identifier)
         .and_then(|name| identifier(&name).map(Box::<str>::from));
-    if name.is_none() && !is_wildcard_pattern(&pattern) {
-        return;
-    }
+    let wildcard = is_wildcard_pattern(&pattern);
     if let Some(name) = name.as_deref()
         && visible_name_conflict(environment, generics, name)
     {
@@ -4778,7 +4795,10 @@ fn check_source_binding(
             checker,
         )
     });
-    if let (Some(name), Some(value)) = (name, value) {
+    let Some(value) = value else {
+        return;
+    };
+    if let Some(name) = name {
         let declaration = expression_id(module, binding);
         if let Some(descriptor) = environment.binder_descriptors.get(&declaration) {
             checker
@@ -4789,6 +4809,8 @@ fn check_source_binding(
                 .insert(name.clone(), descriptor.clone());
         }
         environment.values.insert(name, value);
+    } else if !wildcard {
+        pattern::check_binding_pattern(&pattern, &value, module, generics, environment, checker);
     }
 }
 

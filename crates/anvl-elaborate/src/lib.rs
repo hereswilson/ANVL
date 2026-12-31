@@ -969,7 +969,12 @@ impl Lowerer<'_> {
         if depth > self.max_depth {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
-        let mut bindings = Vec::new();
+        enum BlockStep {
+            Statement,
+            Bind(BinderId),
+            Pattern(CheckedPattern),
+        }
+        let mut bindings = Vec::<(BlockStep, Lowered)>::new();
         let mut tail = None;
         let mut terminal = None;
         for node in block.children() {
@@ -1005,7 +1010,7 @@ impl Lowerer<'_> {
                         terminal = Some(value);
                         break;
                     }
-                    bindings.push((None, value));
+                    bindings.push((BlockStep::Statement, value));
                     continue;
                 }
                 if syntax_kind(&binding_node) == Some(SyntaxKind::AssignmentStatement) {
@@ -1065,7 +1070,7 @@ impl Lowerer<'_> {
                                 projections: projections.into(),
                             },
                         )?;
-                        bindings.push((None, assignment));
+                        bindings.push((BlockStep::Statement, assignment));
                         continue;
                     }
                     if let Some(place) = self
@@ -1076,7 +1081,7 @@ impl Lowerer<'_> {
                     {
                         let value =
                             self.lower_field_assignment(&binding_node, &place, depth + 1)?;
-                        bindings.push((None, value));
+                        bindings.push((BlockStep::Statement, value));
                         continue;
                     }
                     if let Some((descriptor, bounds_panic)) = self
@@ -1127,7 +1132,7 @@ impl Lowerer<'_> {
                                 index: index.index,
                             },
                         )?;
-                        bindings.push((None, assignment));
+                        bindings.push((BlockStep::Statement, assignment));
                         continue;
                     }
                     let descriptor = self
@@ -1164,7 +1169,7 @@ impl Lowerer<'_> {
                         AccessTransition::Assign,
                         operation,
                     )?;
-                    bindings.push((None, assignment));
+                    bindings.push((BlockStep::Statement, assignment));
                     continue;
                 }
                 if !matches!(
@@ -1175,27 +1180,26 @@ impl Lowerer<'_> {
                 }
                 let pattern = child(&binding_node, SyntaxKind::Pattern)
                     .ok_or(ElaborationError::Unsupported("pattern"))?;
-                if child(&pattern, SyntaxKind::Identifier).is_none() {
-                    return Err(self.rejected(
-                        &pattern,
-                        "This can only take one name for now. Use `match` to take a value apart.",
-                    ));
-                }
-                let descriptor = self
-                    .checked
-                    .lowering_facts()
-                    .binder(&source_expression_id(self.module, &binding_node))
-                    .ok_or(ElaborationError::MissingFact("local_binder"))?;
                 let initializer = self.lower_expression(
                     &child(&binding_node, SyntaxKind::Expression)
                         .ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
-                let binder = self.binder(descriptor)?;
-                if binder.owner() != &self.owner {
-                    return Err(ElaborationError::InvalidInput);
+                if child(&pattern, SyntaxKind::Identifier).is_some() {
+                    let descriptor = self
+                        .checked
+                        .lowering_facts()
+                        .binder(&source_expression_id(self.module, &binding_node))
+                        .ok_or(ElaborationError::MissingFact("local_binder"))?;
+                    let binder = self.binder(descriptor)?;
+                    if binder.owner() != &self.owner {
+                        return Err(ElaborationError::InvalidInput);
+                    }
+                    bindings.push((BlockStep::Bind(binder), initializer));
+                } else {
+                    let checked = self.lower_pattern(&pattern, depth + 1)?;
+                    bindings.push((BlockStep::Pattern(checked), initializer));
                 }
-                bindings.push((Some(binder), initializer));
             } else if syntax_kind(&node) == Some(SyntaxKind::Expression) {
                 if tail.is_some() {
                     return Err(ElaborationError::Unsupported("block_item"));
@@ -1215,11 +1219,11 @@ impl Lowerer<'_> {
                 SemanticOp::Literal(RuntimeValue::Unit),
             )?,
         };
-        for (binder, initializer) in bindings.into_iter().rev() {
+        for (step, initializer) in bindings.into_iter().rev() {
             let effects = merge_effects(&initializer.effects, &body.effects);
             let ty = body.ty.clone();
-            let (access, operation) = match binder {
-                Some(binder) => (
+            let (access, operation) = match step {
+                BlockStep::Bind(binder) => (
                     AccessTransition::Initialize,
                     SemanticOp::Let {
                         binder,
@@ -1228,7 +1232,14 @@ impl Lowerer<'_> {
                         affine: !self.supports_copy(&initializer.ty)?,
                     },
                 ),
-                None => (
+                BlockStep::Pattern(pattern) => (
+                    AccessTransition::None,
+                    SemanticOp::Match {
+                        scrutinee: initializer.index,
+                        arms: Box::new([MatchArm::new(pattern, None, body.index)]),
+                    },
+                ),
+                BlockStep::Statement => (
                     AccessTransition::None,
                     SemanticOp::Block {
                         statements: Box::new([initializer.index]),

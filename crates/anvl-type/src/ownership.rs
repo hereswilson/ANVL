@@ -743,25 +743,27 @@ impl Walker<'_> {
         let Some(pattern) = child(binding, SyntaxKind::Pattern) else {
             return true;
         };
-        let Some(name) = child(&pattern, SyntaxKind::Identifier)
+        let mutable = syntax_kind(binding) == Some(SyntaxKind::VarStatement);
+        if let Some(name) = child(&pattern, SyntaxKind::Identifier)
             .and_then(|name| identifier(&name).map(Box::<str>::from))
-        else {
+        {
+            let Some(ty) = self.expression_type(&value) else {
+                return true;
+            };
+            let copy = is_copy(&ty, &self.environment.copy_definitions, self.checker, 1);
+            if self.checker.exhausted {
+                return false;
+            }
+            flow.declare(name, mutable, copy, true, None);
             return true;
-        };
-        let Some(ty) = self.expression_type(&value) else {
-            return true;
-        };
-        let copy = is_copy(&ty, &self.environment.copy_definitions, self.checker, 1);
-        if self.checker.exhausted {
-            return false;
         }
-        flow.declare(
-            name,
-            syntax_kind(binding) == Some(SyntaxKind::VarStatement),
-            copy,
-            true,
-            None,
-        );
+        for (name, ty) in self.pattern_bindings(&pattern) {
+            let copy = is_copy(&ty, &self.environment.copy_definitions, self.checker, 1);
+            if self.checker.exhausted {
+                return false;
+            }
+            flow.declare(name, mutable, copy, true, None);
+        }
         true
     }
 
