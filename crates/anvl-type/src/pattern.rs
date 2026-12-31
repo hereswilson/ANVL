@@ -1247,6 +1247,9 @@ fn literal_pattern(
         let NormalizedValue::Text(value) = normalized_literal(text)? else {
             return None;
         };
+        checker
+            .source_match_patterns
+            .insert(id, CheckedMatchPattern::Text(value.clone()));
         (format!("text:{value}").into(), text.into())
     } else {
         return invalid("T3001", node, expected, module, checker);

@@ -3582,13 +3582,16 @@ impl Lowerer<'_> {
         let fact = fact.ok_or_else(|| {
             self.rejected(
                 node,
-                "A pattern cannot compare texts or fractions yet. Use a guard, as in `x if x == \"a\" => ...`.",
+                "A pattern cannot compare fractions yet. Use a guard, as in `x if x == 1.0 => ...`.",
             )
         })?;
         match fact {
             CheckedMatchPattern::Wildcard => Ok(CheckedPattern::Wildcard),
             CheckedMatchPattern::Literal(value) => {
                 Ok(CheckedPattern::Literal(scalar_literal(*value)))
+            }
+            CheckedMatchPattern::Text(value) => {
+                Ok(CheckedPattern::Literal(RuntimeValue::Text(value.clone())))
             }
             CheckedMatchPattern::Bind(descriptor) => {
                 let bound = self.binder(descriptor)?;

@@ -3469,6 +3469,7 @@ impl CheckedBinderDescriptor {
 pub enum CheckedMatchPattern {
     Wildcard,
     Literal(CheckedScalarLiteral),
+    Text(Box<str>),
     Bind(CheckedBinderDescriptor),
     Unit,
     Tuple,

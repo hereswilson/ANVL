@@ -1180,8 +1180,8 @@ fn a_file_that_ends_too_soon_names_the_open_bracket() {
 fn what_cannot_be_built_yet_has_a_place_and_advice() {
     for (program, message) in [
         (
-            "fn f(s: text) -> i64 { match s { ^\"a\" => 1, _ => 2, } }",
-            "CLI0001: A pattern cannot compare texts or fractions yet. Use a guard, as in `x if x == \"a\" => ...`.",
+            "fn f(n: f64) -> i64 { match n { ^1.5 => 1, _ => 2, } }",
+            "CLI0001: A pattern cannot compare fractions yet. Use a guard, as in `x if x == 1.0 => ...`.",
         ),
         (
             "fn f() -> i64 { move_on(^take \"a\") }",
