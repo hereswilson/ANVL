@@ -451,11 +451,30 @@ pub struct CallArgument {
     value: NodeIndex,
     mode: ParameterMode,
     place: Option<BinderId>,
+    projections: Box<[PlaceProjection]>,
 }
 
 impl CallArgument {
-    pub const fn new(value: NodeIndex, mode: ParameterMode, place: Option<BinderId>) -> Self {
-        Self { value, mode, place }
+    pub fn new(value: NodeIndex, mode: ParameterMode, place: Option<BinderId>) -> Self {
+        Self {
+            value,
+            mode,
+            place,
+            projections: Box::new([]),
+        }
+    }
+
+    pub fn projected_inout(
+        value: NodeIndex,
+        place: BinderId,
+        projections: Box<[PlaceProjection]>,
+    ) -> Self {
+        Self {
+            value,
+            mode: ParameterMode::Inout,
+            place: Some(place),
+            projections,
+        }
     }
 
     pub const fn value(&self) -> NodeIndex {
@@ -468,6 +487,10 @@ impl CallArgument {
 
     pub fn place(&self) -> Option<&BinderId> {
         self.place.as_ref()
+    }
+
+    pub fn projections(&self) -> &[PlaceProjection] {
+        &self.projections
     }
 }
 
@@ -531,7 +554,7 @@ impl Parameter {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PlaceProjection {
     Field(u32),
     Index(NodeIndex),
@@ -849,7 +872,14 @@ impl SemanticOp {
         head.into_iter()
             .flatten()
             .chain(nodes.iter().copied())
-            .chain(arguments.iter().map(CallArgument::value))
+            .chain(arguments.iter().flat_map(|argument| {
+                std::iter::once(argument.value).chain(argument.projections.iter().filter_map(
+                    |step| match step {
+                        PlaceProjection::Index(index) => Some(*index),
+                        PlaceProjection::Field(_) => None,
+                    },
+                ))
+            }))
             .chain(fields.iter().map(|(_, node)| *node))
             .chain(projections.iter().filter_map(|step| match step {
                 PlaceProjection::Index(index) => Some(*index),
@@ -1464,13 +1494,65 @@ impl ExecutableGraphBuilder {
                         if mode != argument.mode
                             || (mode == ParameterMode::Inout) != argument.place.is_some()
                                 && mode != ParameterMode::Take
+                            || (!argument.projections.is_empty()
+                                && (mode != ParameterMode::Inout || argument.place.is_none()))
                         {
                             return Err(GraphError::InvalidCall);
                         }
+                        let actual_ty = if argument.projections.is_empty() {
+                            self.nodes[argument.value.0 as usize]
+                                .facts
+                                .canonical_type()
+                                .clone()
+                        } else {
+                            let mut current = self.nodes[argument.value.0 as usize]
+                                .facts
+                                .canonical_type()
+                                .clone();
+                            let width = u16::from(self.target_pointer_width.bits());
+                            for step in &argument.projections {
+                                current = match (step, current) {
+                                    (
+                                        PlaceProjection::Field(ordinal),
+                                        CanonicalType::Nominal { symbol, arguments },
+                                    ) => {
+                                        let declaration = context
+                                            .declaration(&symbol)
+                                            .ok_or(GraphError::InvalidCall)?;
+                                        let anvl_type::CheckedDeclarationShape::Record(fields) =
+                                            declaration.shape()
+                                        else {
+                                            return Err(GraphError::InvalidCall);
+                                        };
+                                        let (_, template) = fields
+                                            .get(*ordinal as usize)
+                                            .ok_or(GraphError::InvalidCall)?;
+                                        context
+                                            .instantiate_closed_type(
+                                                template, &arguments, width, budget,
+                                            )
+                                            .map_err(|_| GraphError::InvalidCall)?
+                                    }
+                                    (
+                                        PlaceProjection::Index(index),
+                                        CanonicalType::Array { element, .. },
+                                    ) => {
+                                        if self.nodes[index.0 as usize].facts.canonical_type()
+                                            != &CanonicalType::Primitive(PrimitiveType::Usize)
+                                        {
+                                            return Err(GraphError::InvalidCall);
+                                        }
+                                        *element
+                                    }
+                                    _ => return Err(GraphError::InvalidCall),
+                                };
+                            }
+                            current
+                        };
                         context
                             .compare_closed_types(
                                 &parameter.ty,
-                                self.nodes[argument.value.0 as usize].facts.canonical_type(),
+                                &actual_ty,
                                 u16::from(self.target_pointer_width.bits()),
                                 budget,
                             )
@@ -1649,6 +1731,8 @@ fn validate_operation(
                 || arguments.iter().any(|argument| {
                     (argument.mode == ParameterMode::Inout && argument.place.is_none())
                         || (argument.mode == ParameterMode::Read && argument.place.is_some())
+                        || (!argument.projections.is_empty()
+                            && (argument.mode != ParameterMode::Inout || argument.place.is_none()))
                 })
             {
                 return Err(GraphError::InvalidCall);
@@ -2763,16 +2847,29 @@ enum Continuation<'graph> {
         arguments: &'graph [CallArgument],
         next: usize,
         values: Vec<StoredValue>,
+        paths: Vec<Option<Box<[ValueProjection]>>>,
+        subject: NodeSubject,
+    },
+    CallArgumentIndex {
+        definition: DefinitionIndex,
+        arguments: &'graph [CallArgument],
+        arg_index: usize,
+        proj_next: usize,
+        path: Vec<ValueProjection>,
+        values: Vec<StoredValue>,
+        paths: Vec<Option<Box<[ValueProjection]>>>,
+        subject: NodeSubject,
     },
     CallCallee {
         arguments: &'graph [CallArgument],
+        subject: NodeSubject,
     },
     FunctionView {
         signature: CanonicalType,
     },
     CallScope {
         saved: Vec<(BinderId, Option<StoredValue>)>,
-        inout: Vec<(BinderId, BinderId)>,
+        inout: Vec<(BinderId, BinderId, Box<[ValueProjection]>)>,
         ensures: &'graph [NodeIndex],
         result_binder: Option<BinderId>,
     },
@@ -2788,7 +2885,7 @@ enum Continuation<'graph> {
         result_binder: BinderId,
         previous_result: Option<StoredValue>,
         saved: Vec<(BinderId, Option<StoredValue>)>,
-        inout: Vec<(BinderId, BinderId)>,
+        inout: Vec<(BinderId, BinderId, Box<[ValueProjection]>)>,
     },
     AggregateElements {
         tuple: bool,
@@ -3195,7 +3292,10 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |_| Step::Control(*operand),
                 ),
             SemanticOp::IndirectCall { callee, arguments } => self
-                .push(Continuation::CallCallee { arguments })
+                .push(Continuation::CallCallee {
+                    arguments,
+                    subject: node.subject.clone(),
+                })
                 .map_or_else(
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*callee),
@@ -3343,22 +3443,14 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             SemanticOp::Call {
                 definition,
                 arguments,
-            } => {
-                if let Some(first) = arguments.first() {
-                    self.push(Continuation::CallArguments {
-                        definition: *definition,
-                        arguments,
-                        next: 1,
-                        values: Vec::new(),
-                    })
-                    .map_or_else(
-                        |limit| Step::Signal(Signal::Limit(limit)),
-                        |_| Step::Control(first.value),
-                    )
-                } else {
-                    self.begin_call(*definition, arguments, Box::new([]))
-                }
-            }
+            } => self.prepare_call_argument(
+                *definition,
+                arguments,
+                0,
+                Vec::new(),
+                Vec::new(),
+                node.subject.clone(),
+            ),
             SemanticOp::ConstructRecord {
                 definition,
                 field_count,
@@ -3613,27 +3705,21 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 }
                 _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
             },
-            Continuation::CallCallee { arguments } => {
+            Continuation::CallCallee { arguments, subject } => {
                 let RuntimeValue::Function { definition, .. } = value else {
                     return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
                 };
                 let Some(definition) = self.graph.definition_index(&definition) else {
                     return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
                 };
-                if let Some(first) = arguments.first() {
-                    self.push(Continuation::CallArguments {
-                        definition,
-                        arguments,
-                        next: 1,
-                        values: Vec::new(),
-                    })
-                    .map_or_else(
-                        |limit| Step::Signal(Signal::Limit(limit)),
-                        |_| Step::Control(first.value),
-                    )
-                } else {
-                    self.begin_call(definition, arguments, Box::new([]))
-                }
+                self.prepare_call_argument(
+                    definition,
+                    arguments,
+                    0,
+                    Vec::new(),
+                    Vec::new(),
+                    subject,
+                )
             }
             Continuation::Unbox => match value {
                 RuntimeValue::LogicalBox { value, .. } => self.value(value.into_inner()),
@@ -3922,7 +4008,49 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 arguments,
                 next,
                 values,
-            } => self.advance_call_argument(definition, arguments, next, values, value.into()),
+                paths,
+                subject,
+            } => self.advance_call_argument(
+                definition,
+                arguments,
+                next,
+                values,
+                paths,
+                value.into(),
+                None,
+                subject,
+            ),
+            Continuation::CallArgumentIndex {
+                definition,
+                arguments,
+                arg_index,
+                proj_next,
+                mut path,
+                values,
+                paths,
+                subject,
+            } => {
+                let Some(index) = runtime_index(&value) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                path.push(ValueProjection::Index(index));
+                let Some(binder) = arguments[arg_index].place.as_ref() else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let Some(root) = self.environment.get(binder) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                };
+                if root.project(&path).is_none() {
+                    return Step::Signal(Signal::Panic(PanicInfo {
+                        definition: subject.owner.clone(),
+                        node: subject,
+                        payload: PanicPayload::Bounds,
+                    }));
+                }
+                self.advance_call_projection(
+                    definition, arguments, arg_index, proj_next, path, values, paths, subject,
+                )
+            }
             Continuation::CallScope {
                 saved,
                 inout,
@@ -4334,29 +4462,151 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         self.value(value)
     }
 
+    #[allow(clippy::too_many_arguments)]
+    fn prepare_call_argument(
+        &mut self,
+        definition: DefinitionIndex,
+        arguments: &'graph [CallArgument],
+        next: usize,
+        values: Vec<StoredValue>,
+        paths: Vec<Option<Box<[ValueProjection]>>>,
+        subject: NodeSubject,
+    ) -> Step {
+        let Some(argument) = arguments.get(next) else {
+            return self.begin_call(
+                definition,
+                arguments,
+                values.into_boxed_slice(),
+                paths.into_boxed_slice(),
+            );
+        };
+        if argument.projections.is_empty() {
+            let value = argument.value;
+            self.push(Continuation::CallArguments {
+                definition,
+                arguments,
+                next: next + 1,
+                values,
+                paths,
+                subject,
+            })
+            .map_or_else(
+                |limit| Step::Signal(Signal::Limit(limit)),
+                |_| Step::Control(value),
+            )
+        } else {
+            self.advance_call_projection(
+                definition,
+                arguments,
+                next,
+                0,
+                Vec::new(),
+                values,
+                paths,
+                subject,
+            )
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn advance_call_projection(
+        &mut self,
+        definition: DefinitionIndex,
+        arguments: &'graph [CallArgument],
+        arg_index: usize,
+        mut proj_next: usize,
+        mut path: Vec<ValueProjection>,
+        values: Vec<StoredValue>,
+        paths: Vec<Option<Box<[ValueProjection]>>>,
+        subject: NodeSubject,
+    ) -> Step {
+        let argument = &arguments[arg_index];
+        let Some(binder) = argument.place.as_ref() else {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        };
+        while let Some(step) = argument.projections.get(proj_next) {
+            proj_next += 1;
+            match step {
+                PlaceProjection::Field(ordinal) => {
+                    path.push(ValueProjection::Field(*ordinal));
+                    let Some(root) = self.environment.get(binder) else {
+                        return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                    };
+                    if root.project(&path).is_none() {
+                        return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                    }
+                }
+                PlaceProjection::Index(index) => {
+                    let index = *index;
+                    return self
+                        .push(Continuation::CallArgumentIndex {
+                            definition,
+                            arguments,
+                            arg_index,
+                            proj_next,
+                            path,
+                            values,
+                            paths,
+                            subject,
+                        })
+                        .map_or_else(
+                            |limit| Step::Signal(Signal::Limit(limit)),
+                            |_| Step::Control(index),
+                        );
+                }
+            }
+        }
+        let Some(root) = self.environment.get(binder) else {
+            return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+        };
+        let Some(slot) = root.project(&path).cloned() else {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        };
+        let target = Some(self.graph.target_pointer_width);
+        let boxed = self.cost_policy != ReferenceCostPolicy::LentOnceV3;
+        let shape = match slot.shape_for(target, boxed) {
+            Ok(shape) => shape,
+            Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
+        };
+        let charge = if self.cost_policy.charges_elements() {
+            ValueShape {
+                elements: 1,
+                bytes: 0,
+                maximum_depth: shape.maximum_depth,
+            }
+        } else {
+            shape
+        };
+        if let Err(limit) = self.charge_shape(charge) {
+            return Step::Signal(Signal::Limit(limit));
+        }
+        self.advance_call_argument(
+            definition,
+            arguments,
+            arg_index + 1,
+            values,
+            paths,
+            slot.into(),
+            Some(path.into_boxed_slice()),
+            subject,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn advance_call_argument(
         &mut self,
         definition: DefinitionIndex,
         arguments: &'graph [CallArgument],
         next: usize,
         mut values: Vec<StoredValue>,
+        mut paths: Vec<Option<Box<[ValueProjection]>>>,
         value: StoredValue,
+        path: Option<Box<[ValueProjection]>>,
+        subject: NodeSubject,
     ) -> Step {
         values.push(value);
-        if let Some(argument_value) = arguments.get(next).map(CallArgument::value) {
-            self.push(Continuation::CallArguments {
-                definition,
-                arguments,
-                next: next + 1,
-                values,
-            })
-            .map_or_else(
-                |limit| Step::Signal(Signal::Limit(limit)),
-                |_| Step::Control(argument_value),
-            )
-        } else {
-            self.begin_call(definition, arguments, values.into_boxed_slice())
-        }
+        paths.push(path);
+        self.prepare_call_argument(definition, arguments, next, values, paths, subject)
     }
 
     fn advance_projected_write(
@@ -4406,6 +4656,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         definition: DefinitionIndex,
         arguments: &[CallArgument],
         values: Box<[StoredValue]>,
+        paths: Box<[Option<Box<[ValueProjection]>>]>,
     ) -> Step {
         let Some(definition) = usize::try_from(definition.0)
             .ok()
@@ -4415,6 +4666,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         };
         if definition.parameters.len() != values.len()
             || arguments.len() != values.len()
+            || paths.len() != values.len()
             || definition
                 .parameters
                 .iter()
@@ -4453,16 +4705,18 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             return Step::Signal(Signal::Limit(EvaluationLimit::Continuations));
         }
         if self.cost_policy.charges_elements() {
-            // Clear every caller slot before recursive parameter IDs can shadow it.
-            for argument in arguments
-                .iter()
-                .filter(|argument| argument.mode == ParameterMode::Inout)
-            {
+            // Clear every whole-variable caller slot before recursive parameter
+            // IDs can shadow it. Projected inout places keep the enclosing whole.
+            for argument in arguments.iter().filter(|argument| {
+                argument.mode == ParameterMode::Inout && argument.projections.is_empty()
+            }) {
                 self.environment
                     .insert(argument.place.clone().unwrap(), RuntimeValue::Unit);
             }
         }
-        for ((parameter, argument), value) in parameters.iter().zip(arguments).zip(values) {
+        for (((parameter, argument), value), path) in
+            parameters.iter().zip(arguments).zip(values).zip(paths)
+        {
             if argument.mode == ParameterMode::Take
                 && let Some(place) = &argument.place
                 && self.environment.remove(place).is_none()
@@ -4472,7 +4726,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             let previous = self.environment.insert(parameter.binder.clone(), value);
             saved.push((parameter.binder.clone(), previous));
             if argument.mode == ParameterMode::Inout {
-                inout.push((parameter.binder.clone(), argument.place.clone().unwrap()));
+                inout.push((
+                    parameter.binder.clone(),
+                    argument.place.clone().unwrap(),
+                    path.unwrap_or_default(),
+                ));
             }
         }
         if let Err(limit) = self.push(Continuation::CallScope {
@@ -5119,7 +5377,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     arguments,
                     next,
                     values,
-                }) => self.advance_call_argument(definition, arguments, next, values, value),
+                    paths,
+                    subject,
+                }) => self.advance_call_argument(
+                    definition, arguments, next, values, paths, value, None, subject,
+                ),
                 _ => unreachable!(),
             };
         }
@@ -5281,12 +5543,14 @@ impl<'graph, 'host> Machine<'graph, 'host> {
     fn unwind_call(
         &mut self,
         saved: Vec<(BinderId, Option<StoredValue>)>,
-        inout: Vec<(BinderId, BinderId)>,
+        inout: Vec<(BinderId, BinderId, Box<[ValueProjection]>)>,
     ) {
         let empty = inout
             .iter()
-            .filter(|(parameter, _)| self.environment.get(parameter).is_none())
-            .map(|(_, caller)| caller.clone())
+            .filter(|(parameter, _, path)| {
+                path.is_empty() && self.environment.get(parameter).is_none()
+            })
+            .map(|(_, caller, _)| caller.clone())
             .collect::<Vec<_>>();
         self.close_call(saved, inout);
         for caller in empty {
@@ -5434,21 +5698,27 @@ impl<'graph, 'host> Machine<'graph, 'host> {
     fn close_call(
         &mut self,
         saved: Vec<(BinderId, Option<StoredValue>)>,
-        inout: Vec<(BinderId, BinderId)>,
+        inout: Vec<(BinderId, BinderId, Box<[ValueProjection]>)>,
     ) {
         // Stage every callee value before restoring recursive caller bindings.
         // These slots are discarded by restoration; move their COW storage.
         let updates = inout
             .into_iter()
-            .filter_map(|(parameter, caller)| {
+            .filter_map(|(parameter, caller, path)| {
                 self.environment
                     .remove(&parameter)
-                    .map(|value| (caller, value))
+                    .map(|value| (caller, path, value))
             })
             .collect::<Vec<_>>();
         self.restore_bindings(saved);
-        for (caller, value) in updates {
-            self.environment.insert(caller, value);
+        for (caller, path, value) in updates {
+            if path.is_empty() {
+                self.environment.insert(caller, value);
+            } else {
+                let _ = self
+                    .environment
+                    .write_path(&caller, &path, value.into_owned());
+            }
         }
         self.counters.call_frames = self.counters.call_frames.saturating_sub(1);
     }
@@ -5457,7 +5727,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         &mut self,
         value: RuntimeValue,
         saved: Vec<(BinderId, Option<StoredValue>)>,
-        inout: Vec<(BinderId, BinderId)>,
+        inout: Vec<(BinderId, BinderId, Box<[ValueProjection]>)>,
         ensures: &'graph [NodeIndex],
         result_binder: Option<BinderId>,
     ) -> Step {
@@ -5515,23 +5785,50 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         }
     }
 
-    fn current_inout_value(&self, binder: &BinderId) -> Option<&RuntimeValue> {
+    fn current_inout_value(&self, binder: &BinderId) -> Option<RuntimeValue> {
+        self.current_inout_value_from(binder, 0)
+    }
+
+    fn current_inout_value_from(&self, binder: &BinderId, start: usize) -> Option<RuntimeValue> {
         let mut current = binder;
-        for continuation in &self.continuations {
+        for (index, continuation) in self.continuations.iter().enumerate().skip(start) {
             let (saved, inout) = match continuation {
                 Continuation::CallScope { saved, inout, .. }
                 | Continuation::EnsureSequence { saved, inout, .. } => (saved, inout),
                 _ => continue,
             };
-            if let Some((callee, _)) = inout.iter().find(|(_, caller)| caller == current) {
+            let matching: Vec<_> = inout
+                .iter()
+                .filter(|(_, caller, _)| caller == current)
+                .collect();
+            if let Some((callee, _, path)) = matching.first()
+                && path.is_empty()
+            {
                 current = callee;
-            } else if let Some((_, Some(previous))) =
+                continue;
+            }
+            if !matching.is_empty() {
+                let mut base = saved
+                    .iter()
+                    .find(|(shadowed, _)| shadowed == current)
+                    .and_then(|(_, previous)| previous.as_ref().map(|v| v.value().clone()))
+                    .or_else(|| self.environment.get(current).cloned())?;
+                for (callee, _, path) in matching {
+                    if let Some(updated) = self.current_inout_value_from(callee, index + 1)
+                        && let Some(slot) = base.project_mut(path)
+                    {
+                        *slot = updated;
+                    }
+                }
+                return Some(base);
+            }
+            if let Some((_, Some(previous))) =
                 saved.iter().find(|(shadowed, _)| shadowed == current)
             {
-                return Some(previous.value());
+                return Some(previous.value().clone());
             }
         }
-        self.environment.get(current)
+        self.environment.get(current).cloned()
     }
 
     fn finish(mut self, signal: Signal) -> Observation {
@@ -5571,7 +5868,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             // Stopped calls still own the current value in their innermost frame.
             self.entry_inout
                 .iter()
-                .filter_map(|binder| self.current_inout_value(binder).cloned())
+                .filter_map(|binder| self.current_inout_value(binder))
                 .collect::<Vec<_>>()
         } else {
             self.entry_inout
@@ -6532,7 +6829,10 @@ mod tests {
             Done(Invalid(InvalidInput::UnknownBinder))
         ));
         assert_eq!(machine.counters.value_elements, 3);
-        machine.close_call(vec![(a.clone(), saved_a)], vec![(a.clone(), b.clone())]);
+        machine.close_call(
+            vec![(a.clone(), saved_a)],
+            vec![(a.clone(), b.clone(), Box::new([]))],
+        );
         assert_eq!(machine.environment.get(&a), Some(&Bool(true)));
         assert_eq!(machine.environment.get(&b), Some(&Bool(false)));
         assert_eq!(machine.environment.len(), 2);

@@ -2896,20 +2896,13 @@ impl Lowerer<'_> {
             .zip(parameters)
             .map(|(argument, parameter)| {
                 let mode = runtime_parameter_mode(parameter.mode)?;
+                if mode == RuntimeParameterMode::Inout {
+                    return self.lower_inout_argument(&argument, depth);
+                }
                 let value = self.lower_expression(&argument, depth + 1)?;
                 // Read arguments carry values, not copyback places. The
                 // checked source has already enforced whole-call access.
-                let place = if mode == RuntimeParameterMode::Inout {
-                    Some(
-                        self.binder(
-                            self.root_read(&argument)
-                                .ok_or_else(|| self.rejected(&argument, PART_LENT))?,
-                        )?,
-                    )
-                } else {
-                    None
-                };
-                Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, place))
+                Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, None))
             })
             .collect::<Result<Vec<_>, _>>()?;
         let call = if let Some(operation) = operation {
@@ -2948,20 +2941,122 @@ impl Lowerer<'_> {
             .zip(parameters)
             .map(|(argument, parameter)| {
                 let mode = runtime_parameter_mode(parameter.mode)?;
+                if mode == RuntimeParameterMode::Inout {
+                    return self.lower_inout_argument(&argument, depth);
+                }
                 let value = self.lower_expression(&argument, depth + 1)?;
-                let place = if mode == RuntimeParameterMode::Inout {
-                    Some(
-                        self.binder(
-                            self.root_read(&argument)
-                                .ok_or_else(|| self.rejected(&argument, PART_LENT))?,
-                        )?,
-                    )
-                } else {
-                    None
-                };
-                Ok(CallArgument::new(value.index, mode, place))
+                Ok(CallArgument::new(value.index, mode, None))
             })
             .collect()
+    }
+
+    fn lower_inout_argument(
+        &mut self,
+        argument: &SyntaxNode,
+        depth: usize,
+    ) -> Result<CallArgument, ElaborationError> {
+        if let Some(descriptor) = self.root_read(argument) {
+            let place = self.binder(descriptor)?;
+            let value = self.lower_expression(argument, depth + 1)?;
+            return Ok(CallArgument::new(
+                value.index,
+                RuntimeParameterMode::Inout,
+                Some(place),
+            ));
+        }
+        // Unwrap transparent expression wrappers down to a projected postfix place
+        // (`state.count`, `items[i]`, `a.b[i].c`, etc.).
+        let mut current = argument.clone();
+        loop {
+            match syntax_kind(&current) {
+                Some(SyntaxKind::Postfix) => break,
+                Some(SyntaxKind::TupleOrGroup)
+                    if current
+                        .direct_tokens()
+                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma)) =>
+                {
+                    return Err(self.rejected(argument, PART_LENT));
+                }
+                Some(
+                    SyntaxKind::Expression
+                    | SyntaxKind::LogicalOr
+                    | SyntaxKind::LogicalAnd
+                    | SyntaxKind::Equality
+                    | SyntaxKind::Comparison
+                    | SyntaxKind::BitOr
+                    | SyntaxKind::BitXor
+                    | SyntaxKind::BitAnd
+                    | SyntaxKind::Shift
+                    | SyntaxKind::Additive
+                    | SyntaxKind::Multiplicative
+                    | SyntaxKind::Unary
+                    | SyntaxKind::Primary
+                    | SyntaxKind::TupleOrGroup,
+                ) => {
+                    let mut children = current.children();
+                    let Some(next) = children.next() else {
+                        return Err(self.rejected(argument, PART_LENT));
+                    };
+                    if children.next().is_some() {
+                        return Err(self.rejected(argument, PART_LENT));
+                    }
+                    current = next;
+                }
+                _ => return Err(self.rejected(argument, PART_LENT)),
+            }
+        }
+        let parts = current.children().collect::<Vec<_>>();
+        if parts.len() < 2 {
+            return Err(self.rejected(argument, PART_LENT));
+        }
+        let descriptor = self
+            .root_read(&parts[0])
+            .ok_or_else(|| self.rejected(argument, PART_LENT))?;
+        let place = self.binder(descriptor)?;
+        if place.owner() != &self.owner {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let root_type = self
+            .checked
+            .source_expression(&source_expression_id(self.module, &parts[0]))
+            .ok_or(ElaborationError::MissingFact("inout_root_type"))?
+            .ty()
+            .clone();
+        let root_read = self.emit(
+            root_type,
+            Box::new([]),
+            AccessTransition::Read,
+            SemanticOp::LocalRead {
+                binder: place.clone(),
+            },
+        )?;
+        let mut projections = Vec::with_capacity(parts.len() - 1);
+        for suffix in &parts[1..] {
+            match syntax_kind(suffix) {
+                Some(SyntaxKind::FieldSuffix) => {
+                    let ordinal = self
+                        .checked
+                        .lowering_facts()
+                        .field_projection(&source_expression_id(self.module, suffix))
+                        .ok_or(ElaborationError::MissingFact("field_projection"))?;
+                    projections.push(PlaceProjection::Field(ordinal));
+                }
+                Some(SyntaxKind::IndexSuffix) => {
+                    let index = self.lower_expression(
+                        &child(suffix, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    projections.push(PlaceProjection::Index(index.index));
+                }
+                _ => return Err(self.rejected(argument, PART_LENT)),
+            }
+        }
+        Ok(CallArgument::projected_inout(
+            root_read.index,
+            place,
+            projections.into_boxed_slice(),
+        ))
     }
 
     fn lower_builtin_call(

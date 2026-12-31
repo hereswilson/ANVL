@@ -158,7 +158,6 @@ fn successful_preparation_enters_callee() {
 }
 
 #[test]
-#[ignore = "LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce"]
 fn place_preparation_failure_keeps_earlier_updates_without_entering_callee() {
     let source = "module main;
 fn earlier(inout x: u8) -> u8 !{panic} { x = x + 2_u8; x }
