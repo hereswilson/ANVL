@@ -293,7 +293,7 @@ impl Emitter<'_> {
         self.decode(sig.result, wire, dst, &words)
     }
 
-    pub(super) fn entry(mut self, ir: &mut String) -> Result<(), NativeError> {
+    pub(super) fn entry(mut self, ir: &mut String) -> Result<usize, NativeError> {
         ir.push_str("define void @anvl_entry() {\nentry:\n");
         let sig = &self.f.signature;
         let mut args = Vec::new();
@@ -363,6 +363,6 @@ impl Emitter<'_> {
             .unwrap();
         }
         self.out.push_str("  unreachable\n");
-        self.finish(ir)
+        self.finish(ir, true)
     }
 }

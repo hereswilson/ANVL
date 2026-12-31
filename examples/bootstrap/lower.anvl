@@ -1,5 +1,6 @@
 use compute::lower;
 use flow::{
+    cell_type,
     Around, Cells, Code, Low, Slots, clear, closed, drop_slots, end_value, finish, first_with, forget, give, input_like,
     leave, make_block, make_cell, make_edge, make_input, make_step, meet, pop, push, set, settle, split, succeed,
     with_end,
@@ -324,7 +325,7 @@ fn apart(
     let joined = kind == Syntax::IfExpression || kind == Syntax::MatchExpression || kind == Syntax::LoopExpression
         || kind == Syntax::Block;
     if !shared && !(lent && joined) { return value; };
-    let ty = cells[usize(value)].ty;
+    let ty = cell_type(cells[usize(value)].short_type);
     make_step(inout low, inout cells, types, Code::Copy, value, NONE, NONE, ty)
 }
 
@@ -366,7 +367,7 @@ fn go_back(inout low: Low, inout cells: Cells, inout slots: Slots, types: Types)
                 return;
             };
             if i == low.around.counter {
-                let ty = cells[usize(value)].ty;
+                let ty = cell_type(cells[usize(value)].short_type);
                 value = make_step(inout low, inout cells, types, Code::Next, value, NONE, NONE, ty);
             };
             give(inout low, inout cells, back, value, 0);
@@ -470,7 +471,6 @@ pub fn lower_loop(
                 inout low, inout cells, types, Code::Binary, slots[usize(base)].value, slots[usize(base) + 1].value, NONE,
                 BOOL
             );
-            cells[usize(less)].sign = Kind::Less;
             push(inout low, inout slots, less);
         };
         let condition = pop(inout low, slots);

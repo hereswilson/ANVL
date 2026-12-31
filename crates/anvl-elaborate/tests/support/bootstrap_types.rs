@@ -188,6 +188,31 @@ fn main() -> usize !{alloc, panic} {
 ";
 
 #[test]
+fn type_reader_handles_later_files_and_fits_hosted_llvm() {
+    use anvl_native::shared::{Limits, Target, lower_and_verify, native};
+
+    let unit = compiled();
+    // Parse both modules, but report types for the first only. The span
+    // starts just after the opening brace, before the space preceding 7.
+    let broken = "module main; fn main() -> u8 { 7 }\nmodule other; fn x( {";
+    let fixed = "module main; fn main() -> u8 { 7 }\nmodule other; fn x() -> u16 { 300 }";
+    assert_eq!(run(&unit, broken, 0), "error 56");
+    assert_eq!(run(&unit, fixed, 0), "30 32 u8\n");
+
+    // Export the same checked program with the normal frame limit. This
+    // exercises the hosted emitter without an SDK, link or child process.
+    let lowered = lower_and_verify(
+        &unit.program,
+        Target::DarwinX64V2,
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    let ir = native::emit_hosted_llvm(&lowered).unwrap();
+    assert!(ir.contains("define void @anvl_entry()"));
+}
+
+#[test]
 fn types_follow_the_rules() {
     let compiled = compiled();
     let check = |source: &str, expected: &str| {
@@ -1535,6 +1560,56 @@ const OFFSETS: (&str, &str) = ("offsets", example!("self_host_checks/offsets.anv
 fn joined(files: &[(&str, &str)]) -> String {
     let sources: Vec<_> = files.iter().map(|(_, source)| *source).collect();
     sources.join("\n")
+}
+
+#[test]
+fn a_generic_value_and_a_parenthesized_call_keep_the_original_declaration() {
+    let mut parts = modules();
+    parts.push(ModuleSource {
+        path: "types",
+        bytes: TYPES,
+    });
+    let compiler = compile(
+        b"use types::mistakes_of; fn main(src: text) -> text !{alloc, panic} { mistakes_of(src, 1) }",
+        &parts,
+    );
+    let source = "module main; use lib::tag as get; fn hold<T>(take x: T) -> u8 !{} { let f: fn(T) -> u8 !{} =get; let y = f(x);(get)(Option::Some(take x)) }
+fn main() -> u8 !{} { hold(1_u8) }
+module lib; pub fn tag<T>(x: T) -> u8 !{} { 7 }";
+    let output = run(&compiler, source, 0);
+    assert!(output.starts_with("step 0 "), "{output}");
+    // The alias refers to lib::tag. Neither f(x) nor Option::Some is a generic function use.
+    let lines: Vec<_> = output.lines().skip(1).collect();
+    assert_eq!(
+        lines,
+        [
+            "flow - 92 95 41:hold 0 197:tag 0 same",
+            "flow - 110 137 41:hold 0 197:tag 0 grows",
+        ]
+    );
+
+    // The second call takes no type arguments. It must retain the first call's
+    // substitution even when both calls share one postfix expression.
+    let source = "module main;
+fn seven() -> u8 !{} { 7 }
+fn maker<T>(x: T) -> fn() -> u8 !{} !{} { seven }
+fn chain<T>(take x: T) -> u8 !{} {
+    let a = maker(x)();
+    let b = (maker(x))();
+    maker(Option::Some(take x))()
+}
+fn main() -> u8 !{} { chain(1_u8) }";
+    let output = run(&compiler, source, 0);
+    assert!(output.starts_with("step 0 "), "{output}");
+    let lines: Vec<_> = output.lines().skip(1).collect();
+    assert_eq!(
+        lines,
+        [
+            "flow - 136 147 98:chain 0 48:maker 0 same",
+            "flow - 162 170 98:chain 0 48:maker 0 same",
+            "flow - 174 208 98:chain 0 48:maker 0 grows",
+        ]
+    );
 }
 
 #[test]

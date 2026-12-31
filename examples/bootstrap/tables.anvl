@@ -57,8 +57,9 @@ pub enum Form { Unknown, Blank, Circle, Basic, Declared, Known, Parameter, Tuple
 // as often as they are in it, and `depth` how far they are inside each other. `bucket` and
 // `chain` find an entry again.
 pub struct Type {
-    pub form: Form, pub of: u32, pub parts: u32, pub size: u64, pub open: bool, pub blank: bool, pub vague: bool, pub round: bool,
-    pub copied: u8, pub compared: u8, pub count: u32, pub depth: u32, pub bucket: u32, pub chain: u32,
+    pub size: u64, pub form: Form, pub of: u32, pub parts: u32, pub count: u32, pub depth: u32,
+    pub bucket: u16, pub chain: u16, pub open: bool, pub blank: bool, pub vague: bool, pub round: bool,
+    pub copied: u8, pub compared: u8,
 }
 
 pub type Types = [Type; 8192];
@@ -88,13 +89,12 @@ pub struct Word {
 pub type Words = [Word; 65537];
 
 // A node of the tree, with its first part and the one that follows it in the same whole.
-// The use of a generic function has the name of that function in `calls`, and the list of
-// what its type parameters stand for in `given`. The parentheses of a call keep the type of
-// the function in `wanted`, and in `found` its name if it is called by that. An index has the
-// length of its array in `given`.
+// A generic function has its type arguments in `given`. The parentheses of a call keep
+// the type of the function in `wanted`, and in `found` its name if it is called by that.
+// An index has the length of its array in `given`.
 pub struct Piece {
     pub kind: Syntax, pub first: u32, pub end: u32, pub size: u32, pub part: u32, pub after: u32,
-    pub ty: u32, pub mistake: Mistake, pub wanted: u32, pub found: u32, pub calls: u32, pub given: u32,
+    pub ty: u32, pub mistake: Mistake, pub wanted: u32, pub found: u32, pub given: u32,
 }
 
 pub type Pieces = [Piece; 131072];
@@ -150,7 +150,7 @@ pub fn entry(inout types: Types, inout s: State, form: Form, of: u32, parts: u32
     var found = types[bucket].bucket;
     while found != 0 {
         let ty = types[usize(found)];
-        if ty.of == of && ty.parts == parts && ty.size == size && ty.form == form { return found; };
+        if ty.of == of && ty.parts == parts && ty.size == size && ty.form == form { return u32(found); };
         found = ty.chain;
     };
     if s.types == 8192 { s.large = true; return UNKNOWN; };
@@ -173,7 +173,7 @@ pub fn entry(inout types: Types, inout s: State, form: Form, of: u32, parts: u32
         whole.depth = 1;
     };
     types[usize(place)] = whole;
-    types[bucket].bucket = place;
+    types[bucket].bucket = u16(place);
     s.types = place + 1;
     place
 }
@@ -353,7 +353,7 @@ fn hashed(src: text, from: usize, to: usize) -> u64 !{panic} {
 pub fn empty_pieces() -> Pieces !{} {
     [Piece {
         kind: Syntax::SourceFile, first: 0, end: 0, size: 0, part: NONE, after: NONE,
-        ty: UNKNOWN, mistake: Mistake::Nothing, wanted: NONE, found: NONE, calls: NONE, given: 0
+        ty: UNKNOWN, mistake: Mistake::Nothing, wanted: NONE, found: NONE, given: 0
     }; 131072]
 }
 

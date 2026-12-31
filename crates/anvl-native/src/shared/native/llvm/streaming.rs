@@ -137,6 +137,115 @@ fn inventory(p: &LoweredProgram) -> Result<Vec<(u64, u32)>, NativeError> {
     Ok(sites)
 }
 
+// For hosted slot credit the pinned compiler must account for exactly the
+// program bodies and entry bridge. Do not accept specialized or extra helpers.
+fn hosted_stack(p: &LoweredProgram, usage: &str, object: &[u8]) -> Result<(), NativeError> {
+    use ::object::{Architecture, BinaryFormat, Object, ObjectKind, ObjectSymbol, SymbolKind};
+    const BAD: NativeError = NativeError::Invalid("LLVM stack evidence");
+    let file = ::object::File::parse(object).map_err(|_| BAD)?;
+    let format = match p.target {
+        Target::WindowsX64V2 => BinaryFormat::Coff,
+        Target::LinuxX64V2 => BinaryFormat::Elf,
+        _ => return Err(BAD),
+    };
+    if file.format() != format
+        || file.kind() != ObjectKind::Relocatable
+        || file.architecture() != Architecture::X86_64
+        || !usage.ends_with('\n')
+    {
+        return Err(BAD);
+    }
+
+    let mut names = std::collections::BTreeSet::new();
+    for symbol in file.symbols() {
+        if symbol.is_undefined() {
+            let name = symbol.name().map_err(|_| BAD)?;
+            // Only the existing worker ABI and known compiler runtime imports.
+            let platform = format == BinaryFormat::Coff && matches!(name, "__chkstk" | "_fltused");
+            if !platform
+                && !matches!(name, "memcpy" | "memmove" | "memset")
+                && !Helper::ALL.iter().any(|h| h.name() == name)
+            {
+                return Err(BAD);
+            }
+        } else if symbol.is_definition()
+            && symbol.kind() == SymbolKind::Text
+            && !names.insert(symbol.name().map_err(|_| BAD)?)
+        {
+            return Err(BAD);
+        }
+    }
+    if names.len() != p.functions.len() + 1 {
+        return Err(BAD);
+    }
+    let mut frames = vec![0usize; p.functions.len()];
+    let mut bridge = 0;
+    for row in usage.lines() {
+        let (name, bytes) = row
+            .strip_prefix("module.ll:")
+            .and_then(|s| s.strip_suffix("\tstatic"))
+            .and_then(|s| s.split_once('\t'))
+            .ok_or(BAD)?;
+        if !names.remove(name) || !bytes.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(BAD);
+        }
+        // Allow 64 bytes for return address, alignment and Win64 shadow space,
+        // plus the entire 128-byte SysV red zone even with -mno-red-zone.
+        let size = bytes
+            .parse::<usize>()
+            .map_err(|_| BAD)?
+            .checked_add(192)
+            .ok_or(BAD)?;
+        if name == "anvl_entry" {
+            bridge = size;
+        } else {
+            let id = name
+                .strip_prefix('f')
+                .and_then(|s| s.parse::<usize>().ok())
+                .ok_or(BAD)?;
+            if name != format!("f{id}") {
+                return Err(BAD);
+            }
+            *frames.get_mut(id).ok_or(BAD)? = size;
+        }
+    }
+    // Private calls use SysV on both x64 hosts. Charge any stack arguments
+    // to the callee once, including the bridge's call to the entry function.
+    // Count even float lanes against just six registers and do not rely on
+    // the caller's .su record including outgoing arguments.
+    for (frame, f) in frames.iter_mut().zip(&p.functions) {
+        let sig = &f.signature;
+        let mut lanes = usize::from(sig.result_wire.class == WireClass::Address);
+        for (_, _, wire) in &sig.parameters {
+            let words = if wire.class == WireClass::Address {
+                1
+            } else {
+                wire.lanes.iter().flatten().count()
+            };
+            lanes = lanes.checked_add(words).ok_or(BAD)?;
+        }
+        let extra = lanes
+            .saturating_sub(6)
+            .checked_mul(8)
+            .and_then(|n| n.checked_next_multiple_of(16))
+            .ok_or(BAD)?;
+        *frame = frame.checked_add(extra).ok_or(BAD)?;
+    }
+    if !names.is_empty() || stack::peak(p, &frames, bridge).is_none() {
+        return Err(BAD);
+    }
+    // Acyclic direct calls permit at most one live activation of each body.
+    // Charge all of them, even siblings, without assuming LLVM kept each edge.
+    let total = frames
+        .into_iter()
+        .try_fold(bridge, usize::checked_add)
+        .ok_or(BAD)?;
+    if total > arrays::STACK_LIMIT {
+        return Err(NativeError::Unsupported("native stack storage budget"));
+    }
+    Ok(())
+}
+
 // All emitted program functions are noinline and address-taken. Every static
 // frame is charged once, except scan_value which can have its initial frame
 // plus 32 nested activations. Keep 16 MiB of the pinned 64 MiB for runtime,
@@ -146,6 +255,9 @@ pub(in crate::shared::native) fn check_stack(
     usage: &str,
     object: &[u8],
 ) -> Result<(), NativeError> {
+    if !p.stream {
+        return hosted_stack(p, usage, object);
+    }
     use ::object::{Object, ObjectSymbol, SymbolKind};
     let bad = NativeError::Invalid("stream stack evidence");
     let mut frames = std::collections::BTreeMap::new();
@@ -464,5 +576,133 @@ impl Emitter<'_> {
             "  call void @anvl_stream(i64 {site}, i64 {op}, i64 {a}, ptr {data}, i64 {used}, ptr {})",
             reg(result)).unwrap();
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod hosted_stack_tests {
+    use super::*;
+    use crate::shared::tests::{compile, draft};
+    use ::object::write::{Object, StandardSection, Symbol, SymbolSection};
+    use ::object::{Architecture, BinaryFormat, Endianness, SymbolFlags, SymbolKind, SymbolScope};
+
+    // Symbol metadata only. Never link or execute these objects.
+    fn image(format: BinaryFormat, names: &[&str], import: Option<&str>) -> Vec<u8> {
+        let mut obj = Object::new(format, Architecture::X86_64, Endianness::Little);
+        let text = obj.section_id(StandardSection::Text);
+        for name in names.iter().copied().chain(import) {
+            let id = obj.add_symbol(Symbol {
+                name: name.as_bytes().to_vec(),
+                value: 0,
+                size: 0,
+                kind: SymbolKind::Text,
+                scope: SymbolScope::Linkage,
+                weak: false,
+                section: SymbolSection::Undefined,
+                flags: SymbolFlags::None,
+            });
+            if Some(name) != import {
+                obj.add_symbol_data(id, text, &[0], 1);
+            }
+        }
+        obj.write().unwrap()
+    }
+
+    const NAMES: &[&str] = &["f0", "f1", "anvl_entry"];
+    const GOOD: &str =
+        "module.ll:f0\t98344\tstatic\nmodule.ll:anvl_entry\t24\tstatic\nmodule.ll:f1\t8\tstatic\n";
+
+    fn program() -> LoweredProgram {
+        draft(&compile(
+            "module main; fn leaf(x:bool)->bool {x} fn main(x:bool)->bool {leaf(x)}",
+        ))
+    }
+
+    #[test]
+    fn exact_budget_includes_every_frame_and_bridge() {
+        let mut p = program();
+        for (format, target) in [
+            (BinaryFormat::Coff, Target::WindowsX64V2),
+            (BinaryFormat::Elf, Target::LinuxX64V2),
+        ] {
+            p.target = target;
+            let bytes = image(format, NAMES, Some("memcpy"));
+            assert_eq!(check_stack(&p, GOOD, &bytes), Ok(()));
+            // 16,776,608 + 24 + 8 + three 192-byte margins = 16 MiB.
+            let exact = GOOD.replace("98344", "16776608");
+            assert_eq!(check_stack(&p, &exact, &bytes), Ok(()));
+            for excess in [
+                exact.replace("24", "25"),
+                exact.replace("16776608", "16776609"),
+            ] {
+                assert_eq!(
+                    check_stack(&p, &excess, &bytes),
+                    Err(NativeError::Unsupported("native stack storage budget"))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn wide_private_calls_include_stack_arguments_once() {
+        // Exactly six lanes on both calls. The u128 result uses registers.
+        let six = draft(&compile(
+            "module main;
+             fn leaf(a:u128,b:u128,c:u128)->u128 {a}
+             fn main(a:u128,b:u128,c:u128)->u128 {leaf(a,b,c)}",
+        ));
+        // From anvl_entry to main: three pairs, one scalar and a hidden
+        // result pointer = 8 lanes, 16 stack bytes. The leaf also takes a
+        // pointer to the row: 9 lanes, 24 stack bytes rounded to 32.
+        let wide = draft(&compile(
+            "module main;
+             type Row=[u64;3];
+             fn leaf(a:u128,b:u128,c:u128,d:u64,row:Row)->Row {row}
+             fn main(a:u128,b:u128,c:u128,d:u64)->Row {leaf(a,b,c,d,[d;3])}",
+        ));
+        for (mut p, frame) in [(six, "16776608"), (wide, "16776560")] {
+            for (format, target) in [
+                (BinaryFormat::Coff, Target::WindowsX64V2),
+                (BinaryFormat::Elf, Target::LinuxX64V2),
+            ] {
+                p.target = target;
+                let bytes = image(format, NAMES, None);
+                let exact = GOOD.replace("98344", frame);
+                assert_eq!(check_stack(&p, &exact, &bytes), Ok(()));
+                assert_eq!(
+                    check_stack(&p, &exact.replace("24", "25"), &bytes),
+                    Err(NativeError::Unsupported("native stack storage budget"))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn incomplete_or_unmodelled_stack_evidence_fails_closed() {
+        let p = program();
+        let coff = BinaryFormat::Coff;
+        let bytes = image(coff, NAMES, None);
+        let bad = NativeError::Invalid("LLVM stack evidence");
+        for text in [
+            GOOD.replace("module.ll:f1\t8\tstatic\n", ""),
+            GOOD.replace("module.ll:anvl_entry\t24\tstatic\n", ""),
+            GOOD.replace("f1", "f01"),
+            GOOD.replace("module.ll:", "other.ll:"),
+            GOOD.replace("98344", "+1"),
+            GOOD.replace("98344", &usize::MAX.to_string()),
+            GOOD.replace("static", "dynamic"),
+            format!("{GOOD}module.ll:f1\t8\tstatic\n"),
+            format!("{GOOD}module.ll:copy42\t8\tstatic\n"),
+        ] {
+            assert_eq!(check_stack(&p, &text, &bytes), Err(bad.clone()), "{text}");
+        }
+        for wrong in [
+            image(BinaryFormat::Elf, NAMES, None),
+            image(coff, &["f0", "f1"], None),
+            image(coff, &["f0", "anvl_entry", "copy1"], None),
+            image(coff, NAMES, Some("unknown_helper")),
+        ] {
+            assert_eq!(check_stack(&p, GOOD, &wrong), Err(bad.clone()));
+        }
     }
 }

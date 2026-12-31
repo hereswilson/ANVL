@@ -104,9 +104,16 @@ impl<'a> Analysis<'a> {
                         })
                 })
                 .collect();
+        Self::filter_callers(p, &mut direct);
+        Self { program: p, direct }
+    }
+
+    // Apply the same whole-program exclusions to a separate LLVM leaf set.
+    // Filtering never adds targets to the shared forwarding analysis.
+    pub(super) fn filter_callers(p: &LoweredProgram, direct: &mut [bool]) {
         direct[p.entry as usize] = false;
         if !direct.contains(&true) {
-            return Self { program: p, direct };
+            return;
         }
         let mut called = vec![false; p.functions.len()];
         // A read starts in its own snapshot, never an inout place. Verify
@@ -141,7 +148,6 @@ impl<'a> Analysis<'a> {
         for (ok, seen) in direct.iter_mut().zip(called) {
             *ok &= seen;
         }
-        Self { program: p, direct }
     }
 }
 
@@ -253,23 +259,7 @@ impl Plan {
                     plan.update = terminal_update(prefix, fields, layout, &root);
                 }
             }
-            let stable = immutable(f, entry, &root, plan.update.map(|(r, _)| r));
-            for (i, (&r, (_, mode, wire))) in entry.iter().zip(&sig.parameters).enumerate() {
-                if *mode == ParameterMode::Read
-                    && wire.class == WireClass::Address
-                    && private(r)
-                    && stable[r as usize]
-                {
-                    if i == 0 {
-                        plan.input = Some(r);
-                    } else {
-                        if plan.later.is_empty() {
-                            plan.later.resize(f.types.len(), false);
-                        }
-                        plan.later[r as usize] = true;
-                    }
-                }
-            }
+            plan.borrow_inputs(f, entry, &root, &private);
             // Ignoring the redirected definition can only affect its own
             // root. If that root failed any other borrow check, keep the copy.
             if plan.update.is_some_and(|(r, _)| !plan.borrows(root(r))) {
@@ -291,6 +281,33 @@ impl Plan {
             });
         }
         plan
+    }
+
+    // The caller has ruled out indirect entry and backedges to block zero.
+    pub(super) fn borrow_inputs(
+        &mut self,
+        f: &Function,
+        entry: &[Reg],
+        root: &impl Fn(Reg) -> Reg,
+        private: &impl Fn(Reg) -> bool,
+    ) {
+        let stable = immutable(f, entry, root, self.update.map(|(r, _)| r));
+        for (i, (&r, (_, mode, wire))) in entry.iter().zip(&f.signature.parameters).enumerate() {
+            if *mode == ParameterMode::Read
+                && wire.class == WireClass::Address
+                && private(r)
+                && stable[r as usize]
+            {
+                if i == 0 {
+                    self.input = Some(r);
+                } else {
+                    if self.later.is_empty() {
+                        self.later.resize(f.types.len(), false);
+                    }
+                    self.later[r as usize] = true;
+                }
+            }
+        }
     }
 }
 

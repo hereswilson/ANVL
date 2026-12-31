@@ -3,6 +3,37 @@ use super::{MachineInput, Path, shared};
 use anvl_runtime::SemanticObservation;
 use shared::native;
 
+pub(super) struct LlvmReport<'a> {
+    pub(super) name: &'a dyn Fn(usize) -> Option<String>,
+    pub(super) stack: Option<usize>,
+}
+
+impl LlvmReport<'_> {
+    pub(super) fn reason(&self, error: &native::NativeError) -> String {
+        let native::NativeError::LlvmFrame(frame) = error else {
+            return format!("{error:?}");
+        };
+        match (self.name)(frame.function) {
+            Some(name) if frame.entry_bridge => format!("entry bridge for `{name}`: {frame}"),
+            Some(name) => format!("in `{name}`: {frame}"),
+            None => frame.to_string(),
+        }
+    }
+
+    pub(super) fn profile(&self) {
+        if std::env::var("ANVL_PROFILE_STACK").as_deref() == Ok("1") {
+            use std::io::Write;
+            let size = self
+                .stack
+                .map_or_else(|| "unknown".into(), |n| format!("{n} bytes"));
+            let _ = writeln!(
+                std::io::stderr(),
+                "LLVM planned explicit stack slots (entry bridge + longest reachable call chain): {size}"
+            );
+        }
+    }
+}
+
 pub(super) fn compile<'a>(
     llvm: bool,
     program: &'a shared::VerifiedLoweredProgram,
@@ -18,13 +49,14 @@ pub(super) fn compile<'a>(
 pub(super) fn emit_llvm(
     program: &shared::VerifiedLoweredProgram,
     output: &Path,
+    report: &LlvmReport<'_>,
 ) -> Result<(), String> {
     use std::io::Write;
     let module = if matches!(program.target(), shared::Target::Freestanding(_)) {
         shared::llvm::emit(program).map_err(|e| format!("LLVM export failed: {e:?}"))?
     } else {
         native::emit_hosted_llvm(program)
-            .map_err(|e| format!("hosted LLVM export failed: {e:?}"))?
+            .map_err(|e| format!("hosted LLVM export failed: {}", report.reason(&e)))?
     };
     std::fs::File::create_new(output)
         .and_then(|mut file| file.write_all(module.as_bytes()))
@@ -147,10 +179,15 @@ pub(super) struct Backend {
     pub(super) single_process: bool,
 }
 
+pub(super) struct Package<'a> {
+    pub(super) release: Option<&'a anvl_elaborate::Compilation<()>>,
+    pub(super) report: LlvmReport<'a>,
+}
+
 pub(super) fn emit(
     program: &shared::VerifiedLoweredProgram,
     source: &[u8],
-    release: Option<&anvl_elaborate::Compilation<()>>,
+    package: Option<Package<'_>>,
     backend: Backend,
     output: &Path,
     options: native::Options,
@@ -158,6 +195,7 @@ pub(super) fn emit(
 ) -> Result<(), String> {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     {
+        let release = package.as_ref().and_then(|p| p.release);
         #[cfg(not(anvl_release_launcher))]
         let _ = backend.single_process;
         #[cfg(not(anvl_release_launcher))]
@@ -185,12 +223,14 @@ pub(super) fn emit(
                 })
                 .map_err(|e| format!("native build failed: {e:?}"));
         }
+        let mut report = package.ok_or("missing native build context")?.report;
         let linked = if backend.minimal {
             native::compile_minimal(program, &options)
         } else {
             compile(backend.llvm, program, &options)
         }
         .and_then(|artifact| {
+            report.stack = artifact.times.llvm_stack;
             if profile {
                 if backend.llvm && !backend.minimal {
                     stage("LLVM IR", artifact.times.llvm);
@@ -205,7 +245,7 @@ pub(super) fn emit(
                 artifact.link(options.workers)
             }
         })
-        .map_err(|e| format!("native build failed: {e:?}"))?;
+        .map_err(|e| format!("native build failed: {}", report.reason(&e)))?;
         if profile {
             stage("native SDK verification", linked.sdk_time);
             stage("native staging", linked.staging_time);
@@ -215,6 +255,9 @@ pub(super) fn emit(
         let packaged = |_: &()| {
             if let Some(started) = started {
                 stage("native packaging", started.elapsed());
+            }
+            if backend.llvm {
+                report.profile();
             }
         };
         #[cfg(anvl_release_launcher)]
@@ -258,7 +301,7 @@ pub(super) fn emit(
     }
     #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     {
-        let _ = (program, source, release, backend, output, options, session);
+        let _ = (program, source, package, backend, output, options, session);
         Err("standalone native build requires Linux or Windows x86-64".into())
     }
 }

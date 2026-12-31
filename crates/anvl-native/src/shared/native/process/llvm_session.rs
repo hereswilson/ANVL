@@ -18,7 +18,7 @@ struct Inputs {
 
 impl Inputs {
     fn capture(
-        build: &LlvmBuild,
+        build: &LlvmBuild<'_>,
         ir: String,
         target: Target,
         optimization: Optimization,
@@ -135,10 +135,13 @@ pub(in crate::shared::native) fn compile<'a>(
     verify: bool,
 ) -> Result<(Artifact<'a>, Option<Entry>), NativeError> {
     let mut next = None;
-    let artifact = llvm::compile_using(program, |target, ir| {
+    let artifact = llvm::compile_using(program, |target, ir, proof| {
         let sdk = llvm_sdk(target)?;
         let prior = &mut request.prior;
-        let (object, entry) = if !verify
+        // A proof depends on this exact object and its fresh stack report.
+        // Neither reuse nor retain a generation in either session mode.
+        let (object, entry) = if !proof
+            && !verify
             && let Some(inputs) = provisional(&sdk, prior.as_deref(), &ir, target, optimization)
         {
             let selected = select(prior, Some(inputs), false, || {
@@ -155,12 +158,17 @@ pub(in crate::shared::native) fn compile<'a>(
             });
             hit
         } else {
-            if !verify {
+            if proof || !verify {
                 *prior = None;
             }
-            let build = prepare_llvm(&sdk, target, &ir, optimization, None)?;
-            let inputs = Inputs::capture(&build, ir, target, optimization);
-            let fresh = select(prior, inputs, verify, || build.finish(None))?;
+            let evidence = proof.then_some(&program.program);
+            let build = prepare_llvm(&sdk, target, &ir, optimization, evidence)?;
+            let inputs = if proof {
+                None
+            } else {
+                Inputs::capture(&build, ir, target, optimization)
+            };
+            let fresh = select(prior, inputs, verify, || build.finish())?;
             request.llvm = Some(LinkSdk {
                 sdk,
                 compiler_pending: false,
@@ -393,5 +401,47 @@ mod tests {
         let (bytes, entry) = select(&mut prior, None, false, || Ok(vec![8])).unwrap();
         assert_eq!(bytes, [8]);
         assert!(prior.is_none() && entry.is_none());
+    }
+
+    #[cfg(anvl_native_sdk)]
+    #[cfg_attr(
+        target_os = "linux",
+        ignore = "requires the separate pinned Linux LLVM SDK"
+    )]
+    #[test]
+    fn llvm_session_stack_proof_never_reuses() {
+        use crate::shared::native::conformance::lowered;
+
+        // At 349513 elements the independent argument snapshots and old
+        // cumulative slot charge cross 16 MiB. The object needs fresh evidence.
+        let program = lowered(
+            "module main;
+        type Table=[u64;349513];
+        fn peek(a:Table,b:Table,i:usize)->u64 !{panic} { a[i]+b[i] }
+        fn main(rounds:usize,index:usize,seed:u64)->u64 !{panic} {
+            var a=[7_u64;349513];
+            let b=[19_u64;349513];
+            a[index]=seed;
+            let saved=a;
+            var total=0_u64;
+            var j=0_usize;
+            while j<rounds {
+                let i=(index+j*37_usize)%349513_usize;
+                let value=peek(a,b,i);
+                total=total+value;
+                a[i]=seed+u64(j)+1_u64;
+                j=j+1_usize;
+            };
+            total+saved[index]*1000003_u64+a[index]*11_u64
+        }",
+        );
+        for verify in [false, true] {
+            let mut request = SessionLink::from(saved());
+            let (artifact, entry) =
+                compile(&program, Optimization::Speed, &mut request, verify).unwrap();
+            assert!(!artifact.object.is_empty());
+            assert!(entry.is_none() && request.prior.is_none());
+            assert!(!request.llvm.unwrap().compiler_pending);
+        }
     }
 }

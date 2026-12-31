@@ -1,7 +1,7 @@
 use contents::{Use, allows};
 use copies::{basic_name, enter_wanted, known_type};
 use digits::{Page, decimal, is_next, long_decimal, page_of_steps, put, put_cut, word};
-use flow::{Cells, Code, Low, closed, empty_cells, empty_slots, is_owned};
+use flow::{cell_type, Cells, Code, Low, closed, empty_cells, empty_slots, is_owned};
 use fractions::known_fraction;
 use lexer::Kind;
 use lines::{begins, line_end, number_at, piece, word_end};
@@ -254,7 +254,8 @@ fn show_block(
         if is_next(inout page, 0) {
             word(inout out, inout page, "in", input);
             put(inout out, inout page, " ");
-            kind_and_type(inout out, inout page, src, pieces, words, types, cells[usize(input)].owned, cells[usize(input)].ty);
+            let ty = cell_type(cells[usize(input)].short_type);
+            kind_and_type(inout out, inout page, src, pieces, words, types, cells[usize(input)].owned, ty);
             put(inout out, inout page, "\n");
         };
         input = cells[usize(input)].next;
@@ -342,8 +343,9 @@ fn show_step(
         show_parts(inout out, inout page, src, pieces, words, types, cells, place);
     };
     put(inout out, inout page, " : ");
-    if cell.ty == NONE { put(inout out, inout page, "of"); }
-    else { type_name(inout out, inout page, src, pieces, words, types, cell.ty, false); };
+    let ty = cell_type(cell.short_type);
+    if ty == NONE { put(inout out, inout page, "of"); }
+    else { type_name(inout out, inout page, src, pieces, words, types, ty, false); };
     put(inout out, inout page, "\n");
 }
 
@@ -394,7 +396,7 @@ fn show_parts(
         Code::TestCase => {
             word(inout out, inout page, "", cell.a);
             put(inout out, inout page, " case ");
-            put(inout out, inout page, known_type(types[usize(cells[usize(cell.a)].ty)].of));
+            put(inout out, inout page, known_type(types[usize(cell_type(cells[usize(cell.a)].short_type))].of));
             word(inout out, inout page, "", cell.b);
             put(inout out, inout page, " one any");
         },
@@ -424,7 +426,7 @@ fn show_parts(
         Code::Repeat => {
             word(inout out, inout page, "", cell.a);
             put(inout out, inout page, " ");
-            decimal(inout out, inout page, types[usize(cell.ty)].size);
+            decimal(inout out, inout page, types[usize(cell_type(cell.short_type))].size);
         },
         Code::Case => {
             word(inout out, inout page, "", cell.c);
@@ -436,13 +438,15 @@ fn show_parts(
         Code::Convert => { converted(inout out, inout page, src, pieces, words, types, cells, cell.a, cell.b); },
         Code::TryConvert => { converted(inout out, inout page, src, pieces, words, types, cells, cell.a, cell.b); },
         _ => {
-            if cell.code == Code::Binary || cell.code == Code::TryBinary {
+            let binary = cell.code == Code::Binary || cell.code == Code::TryBinary;
+            if binary {
+                let sign = if cell.c == NONE { Kind::Less } else { words[usize(cell.c)].kind };
                 put(inout out, inout page, " ");
-                put(inout out, inout page, sign_name(cell.sign));
+                put(inout out, inout page, sign_name(sign));
             };
             word(inout out, inout page, "", cell.a);
             if cell.b != NONE { word(inout out, inout page, "", cell.b); };
-            if cell.c != NONE { word(inout out, inout page, "", cell.c); };
+            if !binary && cell.c != NONE { word(inout out, inout page, "", cell.c); };
         },
     };
 }
@@ -583,7 +587,7 @@ fn converted(
     from: u32, policy: u32
 ) !{alloc, panic} {
     put(inout out, inout page, " ");
-    type_name(inout out, inout page, src, pieces, words, types, cells[usize(from)].ty, false);
+    type_name(inout out, inout page, src, pieces, words, types, cell_type(cells[usize(from)].short_type), false);
     // As names.anvl counts these ways, and one more.
     word(inout out, inout page, match policy {
         41 => " checked", 42 => " wrapping", 43 => " saturating", 44 => " trunc", 45 => " round", 46 => " floor",

@@ -261,6 +261,33 @@ fn main(source: text) -> text !{alloc, panic} {
     assert_eq!(many, (Some(0), "many\n".into(), vec![BUILT.into()]));
 }
 
+#[test]
+#[cfg_attr(not(anvl_native_sdk), ignore = "requires the pinned native SDK")]
+fn llvm_frame_refusal_falls_back_once_before_execution() {
+    // A repeat is one step. The non-entry table fills 16 MiB before scalar slots.
+    let main = "fn lookup(i: usize) -> u8 !{panic} {
+        let table = [7_u8; 16777216];
+        table[i]
+    }
+    fn main(i: usize) -> u8 !{panic} { lookup(i) }";
+    let folder = Folder::new("frame", &[("main.anvl", main)]);
+    let run = ["run", "main.anvl", "--llvm"];
+    let (code, out, log) = folder.anvl(&[&run[..], &NATIVE, &["--", "0"]].concat());
+    assert_eq!(code, Some(1), "{log:?}");
+    assert!(out.is_empty(), "{log:?}");
+    let [note, error] = log.as_slice() else {
+        panic!("expected one fallback and the final rejection: {log:?}");
+    };
+    let refusal = "self-hosted: the compiler written in ANVL cannot build this program yet: the native backend does not take it (native stack storage budget). The Rust compiler builds it.";
+    assert_eq!(note, refusal);
+    assert!(
+        error.starts_with("anvl: native execution failed:")
+            && error.contains("lookup")
+            && error.contains("native stack storage budget"),
+        "{error}"
+    );
+}
+
 /// One input of that compiler has room for 65,536 bytes. The Rust compiler takes larger files.
 #[test]
 #[cfg_attr(

@@ -667,6 +667,23 @@ fn much_fits_into_a_program() {
 /// Functions with their steps, also worked out by hand. Values and blocks have the numbers in
 /// which they come.
 const STEPS: &[(&str, &str)] = &[
+    // Each operator follows its own left operand. Neither token index is a third operand.
+    (
+        "fn mix(a: f64, b: f64, c: f64) -> f64 !{} { a - b + c }",
+        "fn main::mix
+        takes read copy f64
+        takes read copy f64
+        takes read copy f64
+        gives f64
+        does
+        block 1
+        in 1 copy f64
+        in 2 copy f64
+        in 3 copy f64
+        let 4 copy binary subtract 1 2 : f64
+        let 5 copy binary add 4 3 : f64
+        return 5",
+    ),
     // An operator that can fail ends its block. Then the function fails for the same reason.
     (
         "fn part(n: u32) -> u32 !{panic} { 100 / n }",

@@ -93,9 +93,149 @@ up while testing the others, and 33 while trying to keep a syntax tree in arrays
 turned up while writing random programs with boxes, 42 to 50 while writing the checker in
 ANVL, and 52 to 55 while writing the lowering.
 
+### Current performance work
+
+This order applies to performance experiments only. Qualification stays unchanged.
+
+1. **Matrix loops.** Prove flat indices are in bounds and products cannot overflow
+   in [matmul](../bench/kernels/matmul/matmul.anvl). Try the same proofs on
+   [particles](../bench/kernels/particles/particles.anvl) and
+   [Levenshtein](../../native-tools/levenshtein.anvl). Keep checks when unsure.
+2. **Reduce storage across calls.** All 946 functions still fit the unchanged
+   16 MiB limit individually. [Nested calls](#what-reduced-compiler-storage)
+   reuse disjoint tables in `llvm.write_each`. Compare contiguous storage
+   [at priority 2](#what-to-try-next-in-order) before tuning fixed tables
+   further. Measure remaining copies in `llvm.write_step` during emission.
+   Check recursion, aliases, saved values, writeback and the first panic.
+3. **TODO: Reduce isolated startup** ([item 56](#backlog)). Preserve fresh
+   workers, SDK checks, sandboxing and cleanup.
+
+#### What reduced compiler storage
+
+As tables shrank and the compiler reused space after the last read, the
+number of original functions that fit rose from 872 to 878, 893, 916,
+927, 938 and finally 943 of 943. Two helpers, `flow.cell_type` and
+`flow.type_code`, already fit. Adding `types.read_words` and clearing the
+last five refusals took the total from 940/945 to 946/946 with no losses.
+
+Four fixes covered `coverage.is_useful`, `llvm.write_each`, `steps.lower_files`
+and `storage.share`. Omit unused return buffers but keep live results distinct.
+Lend a read-only table only when it cannot overlap a mutable argument.
+Reuse scratch after reload, never across simultaneous snapshots. The
+planner can retry once when the first plan exceeds the limit. Include
+eligible local arrays, but reuse only dead versions.
+
+Moving the parse tree into callers exceeded Cranelift's frame budget.
+Instead, [`types.read_file`](../../bootstrap/types.anvl) calls `read_words`
+to finish token and name processing before filling the pieces table.
+The two planned frames take 14,156,864 and 15,736,720 bytes. Both are
+live during the call.
+
+Run the [host tests](../../../crates/anvl-elaborate/tests/llvm_host.rs) and the planner and reader checks.
+
+```sh
+cargo test --release --locked -p anvl-elaborate --features cli --test llvm_host -- --include-ignored
+cargo test --release --locked -p anvl-native --features native-dev --lib slots_retry_
+cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_lexer type_reader_handles_later_files
+```
+
+Two local surveys of 55 files agreed. Nested calls can lend distinct read
+tables and forward a disjoint `inout` table when its old value is dead.
+Require an immediate commit after a checked update and an exact reload
+after a call. Keep saved copies, repeated arguments and scalar scratch
+private when in doubt. To repeat the survey, instrument the
+[bootstrap driver](../../../crates/anvl-elaborate/examples/support/bootstrap_program.rs)
+to record physical and charged LLVM bytes per function. Run `bootstrap itself`
+twice, retaining refusals and stopping before linking. Of 946 functions,
+368 needed less space and none needed more. All charges stayed the same.
+
+On each x86-64 host, Clang at `-O0` emitted identical objects with and
+without `-fstack-usage`. Match call sites to the object and sum machine
+frames from entry without repeating a function. On Ubuntu the path to
+`check.check_function` fell from 71,408,616 to 18,191,944 bytes and the
+path through `storage.share` from 87,999,400 to 54,771,832. The maximum
+fell from 237,268,824 to 66,993,592 bytes, only 115,272 below the
+[64 MiB worker limit](../../../crates/anvl-native/src/shared/native_sandbox_linux.h).
+Windows measured 66,993,816. All 4,953 sites including entry matched.
+These sums exclude runtime costs. Only 941 functions were directly reachable.
+With 67 recursive groups and ten indirect calls, the peak remains unknown.
+
+Two follow-up surveys found 86 smaller planned frames, none larger and
+no charge changes. Lend distinct record tables to proven read-only leaves.
+Forward a checked update only when it commits to the same destination.
+Keep snapshots for overlapping reads or mismatched reloads. On Ubuntu
+the machine frame for `llvm.write_each` fell from 12,069,400 to 6,564,232
+bytes. The longest direct path without repeats fell to 55,458,952 bytes
+on Ubuntu and 55,459,224 on Windows. This leaves 11,649,912 and 11,649,640
+bytes respectively before runtime costs. All 4,953 sites still matched.
+
+The ordinary [self-build](../../bootstrap/README.md#compare-the-compiler-stages)
+matched stage 2 and 3 steps, LLVM and executables on both hosts. Median
+times went from 8.65 to 8.99 s over five Ubuntu pairs and 26.03 to 25.25 s
+over three Windows pairs. Neither showed a consistent gain. The earlier
+LLVM seed stopped before `checked`. A later Ubuntu trial was still working
+when stopped after three minutes. With only the stage 1 backend switched to LLVM,
+`bootstrap run` compiled, linked and ran the nested test below. It returned
+`(769, 99461, 3)` in 34.84 s on Ubuntu and 45.29 s on Windows.
+
+On both hosts, the LLVM-seeded and ordinary self-builds produced identical
+steps, LLVM and executable bytes. In the bootstrap driver's link step,
+change only `shared::native::compile` to `shared::native::compile_llvm`.
+Keep `Optimization::None` and run the following command.
+
+```sh
+cargo run --release --locked -p anvl-elaborate --features cli --example bootstrap -- itself
+```
+
+Excluding Cargo, bootstrap took 1,013 s on Ubuntu with three cores
+(`taskset -c 0,2,4` before `cargo`) and 476 s on Windows with normal
+scheduling. First-pass emission dominated at 443.5 s and 218.4 s respectively.
+An earlier Ubuntu check failed with OS error 11. We stopped another run
+after emission workers turned over around 120 s without returning results.
+Restricting Windows to three cores still launched eight workers and a check
+timed out. The same binary passed without that restriction. These single
+runs test reproducibility, not relative speed.
+
+Earlier tests cut 2,048 enum swaps from 51.16 to 32.40 ms and 2,048
+reads while growing a log from 99.01 to 86.95 ms. A follow-up reader
+test gave mixed results over eight pairs. Wall time rose from 91.77 to
+94.26 ms while kernel time fell from 65.11 to 64.12 ms. Self-build rose
+from 8.88 to 9.20 s with one more function.
+
+For the nested test, pass two mutable 4,096-row tables and one read table
+through two calls. Update the last row 256 times with `--native-opt none`.
+Across five alternating pairs, median kernel time fell from 33.21 to
+10.65 ms on Ubuntu and 45.55 to 15.93 ms on Windows. Windows wall time
+shifted less than its zero-round control. All six [stock kernels](../bench/README.md)
+gave correct answers. The geometric mean of compact launch-through-exit time relative to
+checked Rust was 0.772× on Ubuntu and 1.545× on Windows.
+Windows missed both targets, with particles at 2.536×. Isolation differs.
+Ubuntu heapsort rose from 302 to 387 ms across runs, but compiling the
+same input with both compilers produced byte-identical packages.
+
+Follow the [plan](../../../PLAN.md#complete-self-hosting-first). Match steps,
+LLVM and executables for stages 2 and 3 on both hosts. Test one shared proof
+against [checked peers](../PERFORMANCE-GOALS.md#language-and-execution-efficiency)
+and retain the first out-of-bounds fault. Detect an injected [scanner rescan](../../bootstrap/README.md#parser-cost-pilot)
+on held-out UTF-8 without flagging clean scans. Measure isolated startup
+separately. For [LOG-005](../../../tasks/LOG-005.json), reproduce Linux exit
+125 and verify output, receipts and cleanup on both hosts.
+
 ### What to try next, in order
 
 1. **Self-host first.** Follow the [compiler plan](../../../PLAN.md#complete-self-hosting-first).
+   Reconcile Alpha with the Rust changes at `feat/high-level-ergonomics@5d41989e`
+   for [items](#backlog) 17 (field updates beside owned values), 18 (tuple
+   `let`), 22 (projected `inout`), 30 (text patterns), 52 (fallible allocation)
+   and 54 (matching again in a guard). The bootstrap still refuses cases in
+   [unready](../../bootstrap/unready.anvl) and [compose](../../bootstrap/compose.anvl).
+   Check [`NOT_READY`](../../../crates/anvl-elaborate/tests/bootstrap_steps.rs)
+   case by case. For each feature require hand-derived results and specific
+   errors through Rust, the self-hosted compiler and native execution. Keep
+   adverse cases such as overlapping loans and moves in guards. Repeat the
+   [ordinary and LLVM-seeded builds](#what-reduced-compiler-storage) on Windows
+   and Ubuntu. Match stage 2 and 3 steps, LLVM and executables per host.
+
    Keep the [field, payload and enum checks](../../../crates/anvl-elaborate/tests/support/bootstrap_types.rs#L1436)
    (pairs 01, 02 and 06, including unknown fields and wrong payloads) against
    [hand answers](../self_host_checks/expected.json)
@@ -106,14 +246,19 @@ ANVL, and 52 to 55 while writing the lowering.
    Compare consecutive compiler binaries byte for byte as in [FTLC's bootstrap](https://github.com/rysana-os/ftlc/blob/master/docs/build.md).
    Investigate nondeterminism separately from incorrect behavior.
 
-   **Give direct native code generation high priority after integration and
-   self-hosting qualification.** Follow up [item 58](#backlog) with a
+   **Cover ordinary programs on the release path.** Decisions 0064 and 0065
+   are accepted only on `feat/high-level-ergonomics` and await implementation. Follow 0065's
+   order: verified shared lowering and LLVM release coverage, then contiguous
+   vectors (2), then files (5). Test trusted `native-release` separately
+   from `isolated-release` for untrusted work. Keep language checks in both.
+
+   After integration and self-hosting qualification, follow up [item 58](#backlog) with a
    [matched backend comparison](../bench/README.md#proposed-native-code-generation-comparison).
    Use [Blood’s backend result](../../../research/feature-comparison-and-prospects-2026.md#blood-and-direct-native-code-generation)
    to ask where ANVL spends build time. First measure shared lowering and test
    removing one provably redundant copy or bounds check. Keep [priority 7’s Blood comparison](#what-to-try-next-in-order)
    separate from this ANVL experiment.
-2. **Validate in-place arrays (item 36) before extending them.** For
+2. **Validate in-place arrays (item 36), then try contiguous vectors.** For
    [nested loops](https://github.com/anomalyco/blood/pull/4872) over `0 ≤ i < j < n`,
    advance `i` until it reaches `n`. Require exactly `[(0,1)]` at `n = 2`.
    Raise `n` to 3. Expect `[]` if `i` carries over and `[(0,1),(0,2),(1,2)]`
@@ -125,6 +270,17 @@ ANVL, and 52 to 55 while writing the lowering.
    correct values separately from refusals, shared errors and timeouts.
    Require parity on `--llvm` and `--compare-lowered`. Measure copies, stack
    and time on the actual parser.
+
+   For contiguous `Vec<T>` and raw bytes (`Vec<u8>`), check empty creation without
+   allocation, growth from 0 to 4 to 8, reverse drops and zero-sized elements.
+   Reject overlapping loans and report the first invalid byte on UTF-8 conversion.
+   Detect capacity overflow before requesting memory. A failed `try_push`
+   must drop the item and leave the vector unchanged. Replay allocation
+   failures and match answers, errors and ordered
+   allocation records across Reference, Core SSA, Lowered, Wasm, Cranelift
+   and LLVM. Before migrating more code, compare one compiler table and the
+   [builder](../../../library/string_builder.anvl) with today's fixed array
+   and tree on identical inputs. Measure stack, heap, copies and elapsed time.
 3. **Reduce allocation waits (item 23).** [Decision 0054](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25)
    permits local counting for eligible ordinary `anvl run --native` calls.
    Keep limits, isolation, failure order and full recording and replay for tests
@@ -185,6 +341,12 @@ ANVL, and 52 to 55 while writing the lowering.
      emitted bytes and why calls, allocations, checks or scalar loops remain.
      Compare optimized and unoptimized answers, errors, effects and limit
      boundaries against hand answers and deliberately faulty cases.
+     Start with one library operation, `vec::try_push` with and without growth.
+     Record cost and allocations by input size, ownership, failures and
+     required capabilities. Distinguish what the
+     [compiler proves](../../../PLAN.md#make-a-change-prove-itself) from what
+     [growth checks measure](../../bootstrap/README.md#parser-cost-pilot)
+     and what remains unknown.
    - **Measure the remaining link work.** Account for precompiled runtime code,
      object file I/O, process startup and final image assembly. If these costs
      dominate, evaluate [in-process linking](https://rysana.com/ftlc) separately.
@@ -194,6 +356,18 @@ ANVL, and 52 to 55 while writing the lowering.
    grants and checks. Reject any extra access.
    Use compiler explanations and impact to preview opt-in fixes and migrations.
    Recheck and require a second pass to make no edits. Never infer `Copy` or authority.
+   - **Try files only after release coverage and vectors.** Pass `inout files: Files`
+     under `!{io}`. Neither the parameter nor the effect grants access. Require
+     explicit host grants. Replay bounded `Vec<u8>` transfers in memory across
+     engines, including partial reads, denied writes and cleanup.
+   - **TODO: Try a generated client offline.** From one checked
+     [word-count contract](../../word_count.anvl), generate a typed TypeScript
+     adapter and compare it with a handwritten client. Expect 4 UTF-8 bytes,
+     3 scalars and 2 words for precomposed `é a`. Change a result field's type.
+     Require the stale client to fail at build time and invalidate affected
+     code and tests. Reject malformed replies and oversized inputs at runtime.
+     Preserve authority checks and keep framework policy in libraries.
+     Measure edit feedback time and duplicated code removed.
 6. **Check trust boundaries.** Reject access to private names across modules.
    Read one bounded snapshot and cap total work. Test corrupt caches and
    dependencies, including Git replacement refs. Keep secrets out of errors.
@@ -211,6 +385,19 @@ ANVL, and 52 to 55 while writing the lowering.
    and the [delivery plan](../../../experiments/log-cli-001/plan.md#current-execution).
    Reproduce Linux exit 125. Require correct output, receipts and cleanup on
    both hosts. Rerun current verification. Release qualification remains separate.
+
+**Later, outside Alpha.** Version and test first-party libraries with the
+compiler. Share API naming, diagnostics and documentation conventions.
+Start with JSON, then TOML and YAML. Keep web, storage, UI and audio in
+optional packs and support interop with outside libraries.
+
+Compare two research perspectives on the same task:
+[consistent libraries upgraded together](https://x.com/kitlangton/status/2138741950073422185)
+and [competition with independent packages](https://x.com/doug_tarr/status/2138738035349188610).
+Try an upgrade, offline rollback and conflicting dependencies. Measure edit
+time and agent repair attempts to reach the correct answer. Link only used
+code. Compare a tiny app's build time and binary size before and after adding
+an unused package. Aim for negligible overhead.
 
 ### Checks for the existing priorities
 
@@ -233,6 +420,30 @@ when the corresponding work comes up.
   Check malformed input and exact output before timing. Defer JSON until
   contracts match and HTTP until the owner approves network access.
 
+Try these together for [priorities 4, 5 and 7](#what-to-try-next-in-order).
+Treat the [Blood skill](https://github.com/anomalyco/blood/blob/dev/skills/blood/SKILL.md),
+[Emrah’s post](https://x.com/emrahdma/status/2138372632101949579) and
+[developer experience report](https://x.com/NathanFlurry/status/2138340690954510644)
+as proposals to test. Measure feedback time locally.
+
+- **4. One-line edit.** Time cold and warm edits to the correct verdict.
+  Change a callee’s effects. Check invalidation and compare dependency-selected
+  tests with a clean full run. Show the affected loop’s time and space costs,
+  distinguishing measured growth, proven bounds and unknowns.
+- **5. Reproduce a fault.** Pass deterministic fake files and a clock into the
+  sandbox as [service values](#language-changes-to-consider-in-order). Run
+  seeded property tests. Denied grants must stay denied. Shrink a failure
+  and replay the same fault without granting new access.
+- **7. Write a held-out app.** Compare the same agent with and without an
+  optional, versioned app skill and offline examples. Show familiar syntax by
+  example. Find existing signatures, effects, docs and callers before writing
+  code. Omit the marker on a valid whole-variable call. Require a
+  machine-readable source span and repair (`bump(n)` → `bump(inout n)`),
+  then rerun. Extend the
+  [earlier pilot](../../../experiments/agent-workflow-closure-001/README.md#fresh-bounded-pilot-completed)
+  by counting invented APIs, missed failures and redundant work alongside
+  time to the correct result.
+
 ## Everyday work that is out of reach
 
 Added December 25, 2026 at the owner's request. ANVL should be able to take part in every
@@ -242,9 +453,8 @@ systems, frameworks and frontends would have to leave ANVL out of most tasks.
 
 Almost every gap has a row in the [feature table](../../../PROGRESS.md#feature-families),
 usually deferred or unassessed. This list adds the work each one blocks and a first
-program that would show it works. The order is a proposal: first what helps every
-program and needs no new access to the computer, then the access, then what builds on
-it. It does not change the [plan](../../../PLAN.md), which puts self-hosting first.
+program that would show it works. The letters group examples by need. Follow the
+[priorities above](#what-to-try-next-in-order) and the [plan](../../../PLAN.md).
 
 | | Missing today | Work it blocks | First program to aim for | Feature row |
 |---|---|---|---|---|
@@ -292,7 +502,7 @@ and already sketches [the library's layers](../../../anvl_unified_development_gu
 | | Language | Runtime | Standard library | Optional pack or tool |
 |---|---|---|---|---|
 | A. Text | Done: `text::slice` copies part of a text | | Find, split, trim, numbers to text and back | Regular expressions |
-| B. Larger input | A type for bytes | Read in pieces, without the 64 KiB cap | Read by line, bytes to text and back | |
+| B. Larger input | `Vec<u8>` for raw bytes | Read in bounded chunks | Read by line, bytes to text and back | |
 | C. Data | Read and change what a list or tree holds, in place | Clock, secure random bytes | JSON, UTC dates, seeded random numbers, SHA-256 | Time zone tables, big numbers |
 | D. Several files | | | | `--module` for `build`, `serve` and `test`. Import the library without listing its files |
 | E. Short code | `for` over a list, tuples in `let` (18). Perhaps closures, later traits and methods | | Sort, set, map, filter | |
@@ -323,13 +533,16 @@ item 20.
 
 ### Fix first
 
-Items 17, 20, 22 and what remains of 36 need no new rule. Until 22 is fixed, `inout`
-cannot reach a list inside a record. What remains of item 23 needs the owner's
-decision: whether a program made with `anvl build` may count its own allocations too.
+Follow [priorities 1 and 2](#what-to-try-next-in-order) for items 17 and 22
+and the remaining array checks in 36. Keep [item 20](reports/allocation_count.anvl)
+as the allocation-limit control.
+For item 23 the owner still decides whether a program made with `anvl build`
+may count its own allocations too.
 
 ### Language changes to consider, in order
 
-Each needs the owner's decision. Five from this list were added on December 25 and 26, 2026:
+Changes beyond accepted decisions need the owner's approval.
+Five from this list were added on December 25 and 26, 2026:
 a function can [take an `inout` value and give it back](../../../spec/decisions/0057-give-an-inout-value-back.md),
 [`for` counts over a range](../../../spec/decisions/0058-count-with-for.md),
 [plain numbers take the type of the value beside them](../../../spec/decisions/0060-plain-numbers-beside-a-value.md),
@@ -339,16 +552,13 @@ and [`unbox(b)` reads what a box holds](../../../spec/decisions/0062-read-what-a
 1. **Change what a list or tree holds, in place.** Reading works: a function can
    [walk through a tree](reports/box_read.anvl) or print a JSON value that it was only lent.
    Changing still means taking the content out and putting it back in a new box, so
-   `vec_push` and `map_put` build the path to their item again each time. There are two
-   candidates. Try both on the same program before choosing: add 10,000 numbers to a list,
-   then change each one.
-   - *Pass what a box holds as `inout`.* `inout unbox(b)` would be the other half of
-     Decision 0062, with the same rules about overlapping access.
-   - *A growable array built into the compiler.* `items[i]` is already a place, and a
-     tree or JSON value could keep its children in one. It needs a new type in every
-     engine, and arrays cannot hold owned values yet.
-2. **`for` over a list.** Decide it together with 1: a function cannot hand back an item
-   for reading only, and without traits there is no agreed name for "next".
+   `vec_push` and `map_put` build the path to their item again each time. Compare
+   the [current tree](../../../library/vec.anvl) with [priority 2's contiguous
+   vector](#what-to-try-next-in-order) by adding 10,000 numbers and changing each
+   one. Revisit `inout unbox(b)` only if a tree still needs it.
+2. **`for` over a list.** Revisit after the vector comparison. A function cannot
+   hand back an item for reading only, and without traits there is no agreed
+   name for "next".
 
 Leave these until a real program needs them:
 
@@ -361,11 +571,9 @@ Leave these until a real program needs them:
   callback, so that `map` does not need a second version for functions that use `io`.
 - **Parallel work, and calling C.** Both need their safety rules before any syntax.
 
-Before the first live file or clock, decide how a signature shows what it may reach.
-The guide prefers [services passed in as values](../../../anvl_unified_development_guide_v0_4.md#32-operating-system-abstraction),
-such as `inout files: Files`. `io` then stays one permission and a test can pass a fake.
-The other way splits `io` into files, network, clock and randomness. Changing it later means
-editing every signature that uses it.
+For [priority 5](#what-to-try-next-in-order), use the guide's
+[services passed in as values](../../../anvl_unified_development_guide_v0_4.md#32-operating-system-abstraction)
+under the existing `io` effect. Host grants remain a separate decision.
 
 ## Function size
 
@@ -401,8 +609,7 @@ made that an error on December 25, 2026. `let _ =` discards a result on purpose.
 Reading files, using the network and keeping data (F, G and H) widen what an ANVL
 program can do on the computer. Each needs the owner's decision on which files or
 addresses a program gets, how that is granted and what the default is. New syntax (E)
-needs one too wherever the specification does not settle it. The larger question is
-timing: whether any of A to L comes before self-hosting is complete.
+needs one too wherever the specification does not settle it.
 
 ## Workarounds to retire
 

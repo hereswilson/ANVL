@@ -321,7 +321,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/native_scalar.rs 9F9513CA3380901B64DCE9D8DAA480A4471973A8BB9FBDEC4857BDDE2B10BC7F -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs F59ABB7E02A20566D4E9587214C30D784787452E1372E87D1ADECD2C4A28B1EF -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
-<!-- test crates/anvl-elaborate/tests/llvm_host.rs E6592A6A4800BF6679948AC6E395139F0FFD67856DA49228D592A4E3E0954741 -->
+<!-- test crates/anvl-elaborate/tests/llvm_host.rs A2E90081AECC1D69B8E8B00B868AFEE02658B6A5EB46F756384B617ABFC7AC49 -->
 <!-- test crates/anvl-elaborate/tests/llvm.rs 613F88159FAA94639236A0F1BBAB3479E4C61BBE777C67DE953F99CF45CA6FBD -->
 <!-- test crates/anvl-elaborate/tests/programs.rs 4F4B8CC4B42929214996B8F2A96B50E81DED4C33F184B1176F21CBC3952D7BD5 -->
 

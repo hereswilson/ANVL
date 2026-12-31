@@ -641,8 +641,22 @@ fn run() -> Result<(), String> {
     } else {
         None
     };
+    // Lowered slots can differ from source order. Match only the verified subject,
+    // including the concrete instance when the declaration is generic.
+    let name = |lowered: &shared::VerifiedLoweredProgram, index| {
+        let subject = lowered.subjects().nth(index)?;
+        compiled
+            .instance_names
+            .get(subject)
+            .or_else(|| compiled.function_places.get(subject).map(|p| &p.name))
+            .map(ToString::to_string)
+    };
     if let Some(output) = output {
         let program = shared.as_ref().ok_or("native lowering is unsupported")?;
+        let report = build::LlvmReport {
+            name: &|index| name(program, index),
+            stack: None,
+        };
         if native_release {
             return shared::native::save_native_release(program, Path::new(&output), workers)
                 .map_err(|error| match error {
@@ -653,7 +667,7 @@ fn run() -> Result<(), String> {
                 });
         }
         if hosted_ir || matches!(program.target(), shared::Target::Freestanding(_)) {
-            return build::emit_llvm(program, Path::new(&output));
+            return build::emit_llvm(program, Path::new(&output), &report);
         }
         let options = shared::native::Options {
             workers,
@@ -671,7 +685,10 @@ fn run() -> Result<(), String> {
         return build::emit(
             program,
             &bytes,
-            release.then_some(&compiled),
+            Some(build::Package {
+                release: release.then_some(&compiled),
+                report,
+            }),
             build::Backend {
                 llvm,
                 minimal,
@@ -758,6 +775,10 @@ fn run() -> Result<(), String> {
         }
         shared = compare_lowering(&program, workers, None, false, false)?;
     }
+    let mut report = build::LlvmReport {
+        name: &|index| name(shared.as_ref()?, index),
+        stack: None,
+    };
     if native && env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         eprintln!(
             "compile stage: native input admission: {:.3} ms",
@@ -800,11 +821,15 @@ fn run() -> Result<(), String> {
             execute_native(
                 shared,
                 &input,
-                workers,
-                native_optimization,
+                shared::native::Options {
+                    workers,
+                    optimization: native_optimization,
+                    verifier: false,
+                    debug,
+                },
                 llvm,
-                debug,
                 compilation_started,
+                &mut report,
             )?
         };
         let output = render_outcome(
@@ -813,6 +838,9 @@ fn run() -> Result<(), String> {
             &compiled.instance_names,
             unwrap,
         )?;
+        if llvm {
+            report.profile();
+        }
         println!("{output}");
         return Ok(());
     }
@@ -850,8 +878,15 @@ fn run() -> Result<(), String> {
                 shared::native::Optimization::None,
                 shared::native::Optimization::Speed,
             ] {
-                match native_comparison(shared, input, workers, optimization, debug.clone(), llvm)?
-                {
+                match native_comparison(
+                    shared,
+                    input,
+                    workers,
+                    optimization,
+                    debug.clone(),
+                    llvm,
+                    &mut report,
+                )? {
                     Some(observation) if observation == direct && observation.complete() => {}
                     Some(_) => return Err("native comparison failed: observations differ".into()),
                     None => {
@@ -875,6 +910,9 @@ fn run() -> Result<(), String> {
         &compiled.instance_names,
         unwrap,
     )?;
+    if llvm && compare_native {
+        report.profile();
+    }
     println!("{output}");
     Ok(())
 }
@@ -1141,23 +1179,16 @@ fn native_debug_lines(
 fn execute_native(
     program: &shared::VerifiedLoweredProgram,
     input: &MachineInput,
-    workers: std::num::NonZeroUsize,
-    optimization: shared::native::Optimization,
+    options: shared::native::Options,
     llvm: bool,
-    debug: shared::native::DebugLines,
     compilation_started: std::time::Instant,
+    diagnostic: &mut build::LlvmReport<'_>,
 ) -> Result<anvl_runtime::SemanticObservation, String> {
-    let artifact = build::compile(
-        llvm,
-        program,
-        &shared::native::Options {
-            workers,
-            optimization,
-            verifier: false,
-            debug,
-        },
-    )
-    .map_err(|e| format!("native execution failed: {e:?}"))?;
+    let workers = options.workers;
+    let artifact = build::compile(llvm, program, &options)
+        .map_err(|e| format!("native execution failed: {}", diagnostic.reason(&e)))?;
+    diagnostic.stack = artifact.times.llvm_stack;
+    drop(options);
     let report = |linked: &shared::native::LinkedProgram<'_>| {
         if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
             for (stage, time) in [
@@ -1215,6 +1246,7 @@ fn native_comparison(
     optimization: shared::native::Optimization,
     debug: shared::native::DebugLines,
     llvm: bool,
+    diagnostic: &mut build::LlvmReport<'_>,
 ) -> Result<Option<anvl_runtime::SemanticObservation>, String> {
     let artifact = match build::compile(
         llvm,
@@ -1231,8 +1263,14 @@ fn native_comparison(
             eprintln!("native: unsupported: {reason}");
             return Ok(None);
         }
-        Err(e) => return Err(format!("native comparison failed: adapter: {e:?}")),
+        Err(e) => {
+            return Err(format!(
+                "native comparison failed: adapter: {}",
+                diagnostic.reason(&e)
+            ));
+        }
     };
+    diagnostic.stack = artifact.times.llvm_stack;
     let linked = artifact
         .link(workers)
         .map_err(|e| format!("native comparison failed: link: {e:?}"))?;

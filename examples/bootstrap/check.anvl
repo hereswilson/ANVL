@@ -315,7 +315,6 @@ pub fn check_core(
             if declared != NONE { words[usize(declared)].seen = 0; };
             let count = if declared == NONE { 0 } else { arity(pieces, usize(words[usize(declared)].node)) };
             if count != 0 {
-                pieces[node].calls = declared;
                 return check_generic_value(inout pieces, inout types, inout s, node, ty, count, wanted);
             };
             fit(inout pieces, inout types, inout s, node, ty, wanted)

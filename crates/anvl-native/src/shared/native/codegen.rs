@@ -539,6 +539,7 @@ fn compile_inner<'a>(
         times: CompileTimes {
             cranelift,
             llvm: Duration::ZERO,
+            llvm_stack: None,
             object: started.elapsed(),
         },
     })

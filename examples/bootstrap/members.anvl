@@ -127,7 +127,6 @@ fn call_name(
                 return report(inout pieces, usize(pieces[node].part), Mistake::NoName, NONE, NONE);
             };
             let count = arity(pieces, usize(item));
-            if count != 0 { pieces[node].calls = declared; };
             pieces[call].found = u32(name);
             check_call(inout pieces, inout words, inout types, inout s, node, call, ty, count, wanted)
         },
@@ -243,7 +242,11 @@ fn check_call(
         };
         if !waits { break; };
     };
-    pieces[node].given = given_list(inout types, inout s, given, 0, count);
+    // A later call through a value shares this node with the first call.
+    // Keep the type arguments of the named function or case.
+    if count != 0 {
+        pieces[node].given = given_list(inout types, inout s, given, 0, count);
+    };
     let result = filled(inout types, inout s, function.of, given, count);
     // With a wrong argument, this is no call that gives a value.
     if wrong { return UNKNOWN; };

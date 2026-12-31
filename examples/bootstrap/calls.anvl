@@ -2,6 +2,7 @@ use arms::{Source, part_step};
 use compute::{copy_of, lower};
 use contents::{Use, allows};
 use flow::{
+    cell_type,
     Cells, Code, ERROR, Low, NOTHING, SOME, Slots, TOKEN, append, clear, closed, first_with, forget, give, look_into,
     make_cell, make_step, meet, never, pop, push, push_part, restore, save, set, settle, split, succeed,
 };
@@ -105,7 +106,7 @@ fn lower_call(
         if low.here == NONE { push(inout low, inout slots, NONE); return; };
         // A checked one gives an Option.
         let result = if way == CHECKED_FROM { wrapped(inout types, inout s, OPTION, target, 0) } else { target };
-        let tries = way != CHECKED_FROM && is_partial(cells[usize(source)].ty, target, way);
+        let tries = way != CHECKED_FROM && is_partial(cell_type(cells[usize(source)].short_type), target, way);
         let code = if tries { Code::TryConvert } else { Code::Convert };
         let new = make_step(inout low, inout cells, types, code, source, way, NONE, result);
         let value_ = if tries { succeed(inout low, inout cells, inout slots, types, new) } else { new };
@@ -269,7 +270,7 @@ fn lower_try(
     inout low: Low, inout cells: Cells, inout slots: Slots
 ) !{panic} {
     let slot = low.slots - 1;
-    let ty = cells[usize(slots[usize(slot)].value)].ty;
+    let ty = cell_type(cells[usize(slots[usize(slot)].value)].short_type);
     let whole = types[usize(ty)];
     let content = types[usize(whole.parts)];
     let other = split_case(inout low, inout cells, inout slots, types, slot, SOME);
@@ -337,7 +338,7 @@ fn alone(
     var others = false;
     for i in 0..low.slots { others = others || (i != slot && i != place && slots[usize(i)].value == value); };
     if !others { return value; };
-    let ty = cells[usize(value)].ty;
+    let ty = cell_type(cells[usize(value)].short_type);
     let new = make_step(inout low, inout cells, types, Code::Copy, value, NONE, NONE, ty);
     slots[usize(slot)].value = new;
     slots[usize(place)].value = new;
@@ -354,7 +355,7 @@ fn lower_known(
     if low.here == NONE { low.slots = base; push(inout low, inout slots, NONE); return; };
     let place = found.places[0];
     let a = slots[usize(place)].value;
-    let held = cells[usize(a)].ty;
+    let held = cell_type(cells[usize(a)].short_type);
     if name == 1 {
         let ty = wrapped(inout types, inout s, BOX, held, 0);
         let new = make_step(inout low, inout cells, types, Code::Boxed, a, NONE, NONE, ty);

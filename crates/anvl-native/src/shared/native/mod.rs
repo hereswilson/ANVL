@@ -69,6 +69,7 @@ pub struct DebugLines {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum NativeError {
     Unsupported(&'static str),
+    LlvmFrame(Box<LlvmFrame>),
     Invalid(&'static str),
     Codegen(String),
     Object(String),
@@ -79,10 +80,58 @@ pub enum NativeError {
     InvalidInput(anvl_runtime::InvalidInput),
     Incomplete(anvl_runtime::EvaluationLimit),
 }
+/// Logical, individually aligned LLVM storage before machine code generation.
+/// Resolve the function through VerifiedLoweredProgram::subjects in this build.
+#[derive(Clone, Eq, PartialEq)]
+pub struct LlvmFrame {
+    pub function: usize,
+    pub source_index: u32,
+    pub entry_bridge: bool,
+    pub alloca_bytes: usize,
+    pub virtual_bytes: usize,
+    pub total_bytes: usize,
+    pub limit_bytes: usize,
+    pub largest_bytes: usize,
+    pub largest: String,
+}
+
+impl std::fmt::Display for LlvmFrame {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let scope = if self.entry_bridge {
+            "entry bridge for "
+        } else {
+            ""
+        };
+        write!(
+            f,
+            "native stack storage budget exceeded in LLVM {scope}f{} (SSA {}). \
+            {} bytes charged ({} aligned alloca bytes + {} virtual bytes), limit {} bytes. \
+            Largest slot {} ({} bytes). Reduce array sizes or keep fewer snapshots live.",
+            self.function,
+            self.source_index,
+            self.total_bytes,
+            self.alloca_bytes,
+            self.virtual_bytes,
+            self.limit_bytes,
+            self.largest,
+            self.largest_bytes
+        )
+    }
+}
+
+impl std::fmt::Debug for LlvmFrame {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct CompileTimes {
     pub cranelift: Duration,
     pub llvm: Duration,
+    /// Peak aligned IR alloca bytes along a direct call chain, including
+    /// the entry bridge. None when unknown or unavailable. Excludes machine overhead.
+    pub llvm_stack: Option<usize>,
     pub object: Duration,
 }
 /// Private constructor binds code, subjects, sites, descriptor and runtime.

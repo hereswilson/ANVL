@@ -1,5 +1,6 @@
 use compute::{lower, lower_name};
 use flow::{
+    cell_type, type_code,
     Cells, Code, ERROR, Low, NOTHING, OK, SOME, Slots, closed, give, look_into, make_cell, make_step, pop, push, set, settle,
     succeed,
 };
@@ -48,7 +49,7 @@ pub fn gather(
             // The parts of a case have no type of their own here.
             if ty == NONE && cells[usize(value)].owned { cells[usize(new)].owned = true; };
         };
-        cells[usize(new)].ty = ty;
+        cells[usize(new)].short_type = type_code(ty);
     };
     low.slots = base;
     new
@@ -155,7 +156,7 @@ pub fn lower_update(
     let name = match words[usize(pieces[root].first)].meaning { Meaning::Named(declared) => declared, _ => NONE, };
     let slot = words[usize(name)].asked;
     if low.here == NONE { low.slots = base; return; };
-    let start = cells[usize(slots[usize(slot)].value)].ty;
+    let start = cell_type(cells[usize(slots[usize(slot)].value)].short_type);
     var ty = start;
     var path = NONE;
     var step = pieces[root].after;
@@ -214,7 +215,7 @@ pub fn part_of(
     inout low: Low, inout cells: Cells, inout slots: Slots, whole: u32, step: usize, index: u32
 ) -> u32 !{panic} {
     if low.here == NONE { return NONE; };
-    let ty = types[usize(cells[usize(whole)].ty)];
+    let ty = types[usize(cell_type(cells[usize(whole)].short_type))];
     if index != NONE {
         let tried = make_step(inout low, inout cells, types, Code::TryIndex, whole, index, NONE, ty.of);
         return succeed(inout low, inout cells, inout slots, types, tried);

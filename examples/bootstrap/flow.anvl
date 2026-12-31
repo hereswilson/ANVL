@@ -1,5 +1,4 @@
 use contents::{Use, allows};
-use lexer::Kind;
 use tables::{BOX, Form, NONE, Pieces, State, TEXT, Types, Words, replaced};
 
 // Turn a function into the steps that a processor could take: Core SSA, the form from which
@@ -35,12 +34,15 @@ pub enum Code {
 // End    where a way ends that meets others: `a` is its block, and `b` the list of its values
 // Block  `a` is the list of its inputs, `b` its first step and `c` its last one
 //
+// Binary and TryBinary keep the operator token in c. Its kind stays fixed through
+// lowering. NONE stands for the implicit less-than test of a for loop.
+//
 // The others are steps. The place of a step here is also the value that it makes, with the
-// type `ty`. A `view` looks into the value in the slot `owner`, or into one of the caller if that
+// type in `short_type`. A `view` looks into the value in the slot `owner`, or into one of the caller if that
 // is NONE. `next` leads on in a list, in a block and from one block to the next.
 pub struct Cell {
-    pub code: Code, pub sign: Kind, pub owned: bool, pub view: bool,
-    pub a: u32, pub b: u32, pub c: u32, pub ty: u32, pub next: u32, pub owner: u32,
+    pub code: Code, pub owned: bool, pub view: bool, pub short_type: u16,
+    pub a: u32, pub b: u32, pub c: u32, pub next: u32, pub owner: u32,
 }
 
 pub type Cells = [Cell; 131072];
@@ -78,6 +80,23 @@ pub struct Around { pub node: u32, pub head: u32, pub slots: u32, pub breaks: u3
 pub const TOKEN: u32 = 4294967290;
 pub const REASON: u32 = 4294967291;
 
+// Cell types are indices into Types (8192 entries) or one of the three markers above.
+pub fn type_code(ty: u32) -> u16 !{panic} {
+    if ty < 8192 { return u16(ty); };
+    if ty == TOKEN { return 65533; };
+    if ty == REASON { return 65534; };
+    assert(ty == NONE);
+    65535
+}
+
+pub fn cell_type(code: u16) -> u32 !{panic} {
+    if code < 8192 { return u32(code); };
+    if code == 65533 { return TOKEN; };
+    if code == 65534 { return REASON; };
+    assert(code == 65535);
+    NONE
+}
+
 const MOST_CELLS: u32 = 131072;
 const MOST_SLOTS: u32 = 4096;
 
@@ -89,7 +108,7 @@ pub const ERROR: u32 = 1;
 
 pub fn empty_cells() -> Cells !{} {
     let nothing = Cell {
-        code: Code::Item, sign: Kind::Eof, owned: false, view: false, a: 0, b: 0, c: 0, ty: 0, next: NONE, owner: NONE
+        code: Code::Item, owned: false, view: false, short_type: 0, a: 0, b: 0, c: 0, next: NONE, owner: NONE
     };
     [nothing; 131072]
 }
@@ -102,7 +121,8 @@ pub fn make_cell(inout low: Low, inout cells: Cells, code: Code, a: u32, b: u32,
     if low.cells == MOST_CELLS { panic("a function is too long"); };
     let place = low.cells;
     cells[usize(place)] = Cell {
-        code: code, sign: Kind::Eof, owned: false, view: false, a: a, b: b, c: c, ty: ty, next: NONE, owner: NONE
+        code: code, owned: false, view: false, short_type: type_code(ty),
+        a: a, b: b, c: c, next: NONE, owner: NONE
     };
     low.cells = place + 1;
     place
@@ -140,7 +160,7 @@ pub fn give(inout low: Low, inout cells: Cells, list: u32, value: u32, half: u32
 // A new input that takes the place of this value.
 pub fn input_like(inout low: Low, inout cells: Cells, target: u32, value: u32) -> u32 !{panic} {
     let old = cells[usize(value)];
-    let new = make_cell(inout low, inout cells, Code::In, NONE, NONE, NONE, old.ty);
+    let new = make_cell(inout low, inout cells, Code::In, NONE, NONE, NONE, cell_type(old.short_type));
     cells[usize(new)].owned = old.owned;
     cells[usize(new)].view = old.view;
     cells[usize(new)].owner = old.owner;
@@ -272,7 +292,7 @@ pub fn look_into(inout cells: Cells, slots: Slots, new: u32, whole: u32) !{panic
 }
 
 pub fn end_value(inout low: Low, inout cells: Cells, target: u32, value: u32) !{panic} {
-    let code = if cells[usize(value)].ty == TOKEN { Code::GiveBack } else { Code::Drop };
+    let code = if cell_type(cells[usize(value)].short_type) == TOKEN { Code::GiveBack } else { Code::Drop };
     let new = make_cell(inout low, inout cells, code, value, NONE, NONE, 0);
     follow(inout cells, target, new);
 }
@@ -489,7 +509,7 @@ pub fn succeed(inout low: Low, inout cells: Cells, inout slots: Slots, types: Ty
     let bad = failing(inout low, inout cells, inout slots, types, tried, refills);
     let next = make_block(inout low, inout cells);
     let good = make_edge(inout low, inout cells, next);
-    let ty = cells[usize(tried)].ty;
+    let ty = cell_type(cells[usize(tried)].short_type);
     let result = make_input(inout low, inout cells, types, next, ty);
     give(inout low, inout cells, good, tried, 1);
     var refill = refills;

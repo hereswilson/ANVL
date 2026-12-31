@@ -321,6 +321,11 @@ pub(super) fn run(
         ..Options::default()
     };
     let ran = run_verified(program, input, backend, shared::Limits::default(), &options);
+    // LLVM rejects the frame before linking. Keep the original pre-run fallback.
+    if matches!(&ran, Err(RunError::Native(NativeError::LlvmFrame(_)))) {
+        not_yet("the native backend does not take it (native stack storage budget)");
+        return Ok(None);
+    }
     if let Err(
         RunError::Lowering(shared::Error::Unsupported(why) | shared::Error::Limit(why))
         | RunError::Native(NativeError::Unsupported(why)),

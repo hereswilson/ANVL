@@ -190,12 +190,14 @@ pub(super) fn llvm_object_checked(
     target: Target,
     ir: &str,
     opt: Optimization,
-    stream: Option<&LoweredProgram>,
+    evidence: Option<&LoweredProgram>,
 ) -> Result<Vec<u8>, NativeError> {
-    prepare_llvm(&llvm_sdk(target)?, target, ir, opt, stream)?.finish(stream)
+    prepare_llvm(&llvm_sdk(target)?, target, ir, opt, evidence)?.finish()
 }
 
-struct LlvmBuild {
+struct LlvmBuild<'a> {
+    // Bind the requested evidence to the same invocation that produces the object.
+    evidence: Option<&'a LoweredProgram>,
     command: Command,
     directory: Directory,
     source: PathBuf,
@@ -217,23 +219,24 @@ fn checked_compiler(sdk: &crate::dev_sdk::Sdk) -> Result<PathBuf, NativeError> {
         .map_err(|e| NativeError::Sdk(format!("LLVM SDK unavailable: {e}")))
 }
 
-fn prepare_llvm(
+fn prepare_llvm<'a>(
     sdk: &crate::dev_sdk::Sdk,
     target: Target,
     ir: &str,
     opt: Optimization,
-    stream: Option<&LoweredProgram>,
-) -> Result<LlvmBuild, NativeError> {
+    evidence: Option<&'a LoweredProgram>,
+) -> Result<LlvmBuild<'a>, NativeError> {
     let compiler = checked_compiler(sdk)?;
     let mut directory = Directory::create()?;
     let source = directory.write("module.ll", ir.as_bytes())?;
     let object = directory.stage("module.o");
-    let mut command = llvm_command(target, compiler, opt, stream.is_some())?;
+    let mut command = llvm_command(target, compiler, opt, evidence.is_some())?;
     command.current_dir(&directory.0);
-    if stream.is_some() {
+    if evidence.is_some() {
         directory.stage("module.su");
     }
     Ok(LlvmBuild {
+        evidence,
         command,
         directory,
         source,
@@ -245,7 +248,7 @@ fn llvm_command(
     target: Target,
     compiler: PathBuf,
     opt: Optimization,
-    stream: bool,
+    evidence: bool,
 ) -> Result<Command, NativeError> {
     let mut command = Command::new(compiler);
     command.env_clear();
@@ -257,7 +260,7 @@ fn llvm_command(
             )
             .arg("-mno-incremental-linker-compatible");
     }
-    if stream {
+    if evidence {
         command.args(["-fstack-usage", "-mno-red-zone"]);
     }
     command
@@ -277,14 +280,22 @@ fn llvm_command(
     Ok(command)
 }
 
-impl LlvmBuild {
-    fn finish(self, stream: Option<&LoweredProgram>) -> Result<Vec<u8>, NativeError> {
+impl LlvmBuild<'_> {
+    fn finish(self) -> Result<Vec<u8>, NativeError> {
         let Self {
+            evidence,
             mut command,
             directory,
             source,
             object,
         } = self;
+        // The hosted proof expects exactly module.ll in the stack report.
+        // Clang runs in the private directory that owns this input.
+        let source = if evidence.is_some_and(|p| !p.stream) {
+            PathBuf::from("module.ll")
+        } else {
+            source
+        };
         let result = command
             .arg(source)
             .arg("-o")
@@ -300,7 +311,7 @@ impl LlvmBuild {
             ));
         }
         let bytes = fs::read(object).map_err(io_error)?;
-        if let Some(program) = stream {
+        if let Some(program) = evidence {
             let usage = fs::read_to_string(directory.0.join("module.su")).map_err(io_error)?;
             llvm::streaming::check_stack(program, &usage, &bytes)?;
         }

@@ -9,7 +9,7 @@ use lexer::Kind;
 use names::{BUILT_IN, Meaning, resolve_names};
 use nfc::nfc;
 use ownership::check_ownership;
-use parser::{Syntax, empty_tree, parse_file, parser, refusal, scan};
+use parser::{Syntax, Tree, empty_tree, parse_file, parser, refusal, scan};
 use string_builder::{
     StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new,
 };
@@ -135,8 +135,18 @@ pub fn end_of_files(pieces: Pieces, count: usize, files: usize) -> usize !{panic
 // Read the files into the two tables. Gives the number of pieces, or why the parser had to
 // stop. The tables of the parser are only needed until then.
 pub fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<usize, text> !{alloc, panic} {
-    let tokens = scan(src);
     var tree = empty_tree();
+    let count = match read_words(src, inout words, inout tree) {
+        Result::Ok(nodes) => nodes,
+        Result::Err(why) => { return Result::Err(take why); },
+    };
+    enter_pieces(tree, count, inout pieces);
+    Result::Ok(count)
+}
+
+// Keep tokens and names out of the frame that fills the table of pieces.
+fn read_words(src: text, inout words: Words, inout tree: Tree) -> Result<usize, text> !{alloc, panic} {
+    let tokens = scan(src);
     var p = parser(tokens, false, false);
     p.several = true;
     loop {
@@ -146,7 +156,6 @@ pub fn read_file(src: text, inout words: Words, inout pieces: Pieces) -> Result<
     if p.kind == Kind::Error { return Result::Err(refusal(tokens, p)); };
     let names = resolve_names(src, tokens, tree, p.nodes);
     enter_words(src, tokens, names, inout words);
-    enter_pieces(tree, p.nodes, inout pieces);
     Result::Ok(p.nodes)
 }
 
@@ -345,7 +354,6 @@ fn forget_blocks(inout pieces: Pieces, file: usize) !{panic} {
                 pieces[i].mistake = Mistake::Nothing;
                 pieces[i].wanted = NONE;
                 pieces[i].found = NONE;
-                pieces[i].calls = NONE;
                 pieces[i].given = 0;
             };
         };

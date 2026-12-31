@@ -46,6 +46,105 @@ fn rejected(out: Output, reason: &str) {
 }
 
 #[test]
+fn llvm_stack_refusal_names_the_callee_before_writing_output() {
+    let dir = work_dir("llvm frame");
+    let ir = dir.join("out.ll");
+    let flags = ["--native", "--emit-hosted-llvm", "x86_64-apple-darwin"];
+    let source = |bytes| {
+        format!(
+            "fn unused()->u8 {{ 0_u8 }}
+             fn lookup(i:usize)->u8 !{{panic}} {{ let table=[7_u8;{bytes}]; table[i] }}
+             fn main(i:usize)->u8 !{{panic}} {{ lookup(i) }}"
+        )
+    };
+    // A u8 table alone fills 16 MiB. The index and result still need slots.
+    let limit = 16 * 1024 * 1024;
+    let fits = build(&ir, &source(limit - 1024), &flags);
+    assert!(fits.status.success(), "{fits:?}");
+    assert!(
+        fs::read_to_string(&ir)
+            .unwrap()
+            .contains("alloca i8, i64 16776192,")
+    );
+    fs::remove_file(&ir).unwrap();
+    let program = dir.join("run.anvl");
+    fs::write(&program, format!("module main; {}", source(limit))).unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(&program)
+        .args(["--native", "--llvm", "--", "0"])
+        .output()
+        .unwrap();
+    for out in [
+        run,
+        build(&ir, &source(limit), &flags),
+        build(&ir, &source(limit), &["--native", "--llvm"]),
+    ] {
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains("native stack storage budget"), "{error}");
+        assert!(error.contains("16777216"), "{error}");
+        rejected(out, "in `lookup`");
+        assert!(!ir.exists());
+    }
+    fs::remove_file(program).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
+
+#[cfg(all(anvl_native_sdk, anvl_llvm_sdk))]
+#[test]
+fn llvm_stack_profile_is_opt_in_and_reports_recursive_depth_as_unknown() {
+    let dir = work_dir("llvm profile");
+    let source = dir.join("main.anvl");
+    let app = dir.join(format!("out{EXE_SUFFIX}"));
+    let command = |verb: &str| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_anvl"));
+        cmd.env_remove("ANVL_PROFILE_COMPILE")
+            .env_remove("ANVL_PROFILE_STACK")
+            .arg(verb)
+            .arg(&source)
+            .args(["--native", "--llvm"]);
+        cmd
+    };
+    fs::write(&source, "module main; fn main()->u8 { 7_u8 }").unwrap();
+    let plain = command("run").output().unwrap();
+    assert!(plain.status.success(), "{plain:?}");
+    assert_eq!(plain.stdout, b"7\n");
+    assert!(plain.stderr.is_empty(), "{plain:?}");
+    let known = command("build")
+        .env("ANVL_PROFILE_STACK", "1")
+        .arg("-o")
+        .arg(&app)
+        .output()
+        .unwrap();
+    assert!(known.status.success(), "{known:?}");
+    assert!(known.stdout.is_empty() && app.is_file());
+    // One eight-byte aligned slot in main and one in the entry bridge.
+    assert_eq!(
+        known.stderr,
+        b"LLVM planned explicit stack slots (entry bridge + longest reachable call chain): 16 bytes\n"
+    );
+    fs::write(
+        &source,
+        "module main; fn choose(again:bool)->u8 !{} { if again { choose(false) } else { 7_u8 } }
+         fn main()->u8 !{} { choose(true) }",
+    )
+    .unwrap();
+    let unknown = command("run")
+        .env("ANVL_PROFILE_STACK", "1")
+        .output()
+        .unwrap();
+    assert!(unknown.status.success(), "{unknown:?}");
+    assert_eq!(unknown.stdout, b"7\n");
+    assert_eq!(
+        unknown.stderr,
+        b"LLVM planned explicit stack slots (entry bridge + longest reachable call chain): unknown\n"
+    );
+    fs::remove_file(app).unwrap();
+    fs::remove_file(source).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
+
+#[test]
 fn explicit_mode_excludes_legacy_selectors_in_either_order() {
     let dir = work_dir("flags");
     let app = dir.join(format!("out{EXE_SUFFIX}"));

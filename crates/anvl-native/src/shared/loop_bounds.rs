@@ -1,5 +1,7 @@
 //! Optional proofs over verified SSA identities. Keep every original check,
 //! site and edge in the shared program. Only the backend consults this plan.
+mod products;
+
 use super::*;
 use anvl_runtime::BinaryOperator as B;
 
@@ -14,6 +16,11 @@ enum Def<'a> {
 }
 
 type IncomingEdges<'a> = SmallVec<[(usize, bool, &'a Edge); 2]>;
+
+enum Extent {
+    Value(Reg),
+    Product(Reg, Reg),
+}
 
 struct Graph<'a> {
     f: &'a Function,
@@ -99,7 +106,7 @@ impl Plan {
                     } else {
                         continue;
                     };
-                    plan.0[check as usize] = g.flat_fits(b, row, stride, col, check);
+                    plan.0[check as usize] = g.flat_fits(b, row, stride, col, check, &mut 256);
                     continue;
                 }
                 _ => continue,
@@ -109,6 +116,7 @@ impl Plan {
                 plan.0[check as usize] = g.at_most(b, r, max, check, true, &mut fuel);
             }
         }
+        products::prove(&g, &mut plan);
         plan
     }
 }
@@ -160,8 +168,94 @@ impl Graph<'_> {
         }
     }
 
+    // On the false edge of i < end, end <= i. Require a zero seed
+    // and a single backedge carrying i+1 after a successful check of i.
+    // This proves a numerical bound only, never array initialization.
+    fn completed(
+        &self,
+        b: usize,
+        condition: Reg,
+        extent: Extent,
+        capacity: u64,
+        fuel: &mut usize,
+    ) -> bool {
+        let Some((i, end)) = self.local_binary(b, condition, B::Less) else {
+            return false;
+        };
+        if b == 0 || !matches!(self.defs[i as usize], Def::Parameter(owner, _) if owner == b) {
+            return false;
+        }
+        let &[a, z] = self.incoming[b].as_slice() else {
+            return false;
+        };
+        let Some(left) = fuel.checked_sub(2) else {
+            return false;
+        };
+        *fuel = left;
+        let ((seed, _, first), (mut step, _, back)) =
+            if self.before(b, i, a.2).and_then(|r| self.constant(r)) == Some(0) {
+                (a, z)
+            } else if self.before(b, i, z.2).and_then(|r| self.constant(r)) == Some(0) {
+                (z, a)
+            } else {
+                return false;
+            };
+        if self
+            .before(b, i, back)
+            .and_then(|r| self.prior_index(step, r))
+            != Some(i)
+        {
+            return false;
+        }
+        match extent {
+            Extent::Value(r) => {
+                if r != end {
+                    return false;
+                }
+            }
+            Extent::Product(rows, stride) => {
+                // The product and both operands must stay identical across
+                // the backedge, including parameters carried by the loop.
+                if [end, rows, stride]
+                    .iter()
+                    .any(|&r| self.before(b, r, back) != Some(r))
+                {
+                    return false;
+                }
+                let Some((x, y)) = self
+                    .before(b, end, first)
+                    .and_then(|r| self.local_binary(seed, r, B::Multiply))
+                else {
+                    return false;
+                };
+                if self.before(b, rows, first) != Some(x)
+                    || self.before(b, stride, first) != Some(y)
+                {
+                    return false;
+                }
+            }
+        }
+        while step != b && step != 0 && *fuel != 0 {
+            *fuel -= 1;
+            let &[(p, true, _)] = self.incoming[step].as_slice() else {
+                return false;
+            };
+            if let End::Guard { check, .. } = self.f.blocks[p].end
+                && let Predicate::InBounds { index, length } =
+                    self.f.checks[check as usize].predicate
+                && index == i
+                && length <= capacity
+            {
+                return true;
+            }
+            step = p;
+        }
+        false
+    }
+
     // row < rows implies row*stride <= rows*stride. With col < stride,
-    // row*stride + col < rows*stride too. This proves no array capacity.
+    // row*stride + col < rows*stride too. Capacity additionally needs
+    // the exact product bounded on every incoming path.
     // Trace each operand back along the same edge. Replace row with its
     // strict upper bound once, and discharge col only against this stride.
     fn flat_fits(
@@ -171,10 +265,14 @@ impl Graph<'_> {
         stride: Reg,
         col: Option<Reg>,
         check: CheckId,
+        fuel: &mut usize,
     ) -> bool {
         let mut todo = vec![(start, row, stride, col, false)];
         let mut seen = std::collections::BTreeSet::new();
-        let mut fuel = 256;
+        let capacity = match self.f.checks[check as usize].predicate {
+            Predicate::InBounds { length, .. } => Some(length),
+            _ => None,
+        };
         while let Some((b, r, s, c, bounded)) = todo.pop() {
             if !seen.insert((b, r, s, c, bounded)) {
                 continue;
@@ -183,10 +281,10 @@ impl Graph<'_> {
                 return false;
             }
             for &(p, yes, edge) in &self.incoming[b] {
-                if fuel == 0 {
+                if *fuel == 0 {
                     return false;
                 }
-                fuel -= 1;
+                *fuel -= 1;
                 let (Some(mut row), Some(stride)) =
                     (self.before(b, r, edge), self.before(b, s, edge))
                 else {
@@ -218,8 +316,21 @@ impl Graph<'_> {
                             }
                         }
                     }
+                    End::Branch { condition, .. } if !yes && bound && col.is_none() => {
+                        if let Some(length) = capacity
+                            && self.completed(
+                                p,
+                                condition,
+                                Extent::Product(row, stride),
+                                length,
+                                fuel,
+                            )
+                        {
+                            continue;
+                        }
+                    }
                     End::Guard { check: prior, .. }
-                        if yes && prior < check && bound && col.is_none() =>
+                        if capacity.is_none() && yes && prior < check && bound && col.is_none() =>
                     {
                         if let Predicate::BinaryFits {
                             operation: B::Multiply,
@@ -274,6 +385,24 @@ impl Graph<'_> {
                 }
                 *fuel -= 1;
                 let Some(x) = self.before(b, r, edge) else {
+                    // A flat index is defined here on the add guard's
+                    // success edge. Its product is in the preceding block.
+                    if dynamic
+                        && b == start
+                        && r == value
+                        && yes
+                        && self.incoming[b].len() == 1
+                        && matches!(
+                            self.f.checks[check as usize].predicate,
+                            Predicate::InBounds { .. }
+                        )
+                        && let Some((product, col)) = self.local_binary(b, r, B::Add)
+                        && let Some(product) = self.before(b, product, edge)
+                        && let Some(col) = self.before(b, col, edge)
+                        && let Some((row, stride)) = self.local_binary(p, product, B::Multiply)
+                    {
+                        return self.flat_fits(p, row, stride, Some(col), check, fuel);
+                    }
                     return false;
                 };
                 let mut known = required.and_then(|(c, v)| self.before(b, c, edge).map(|t| (t, v)));
@@ -295,6 +424,16 @@ impl Graph<'_> {
                         // predicate on its skipped arm. Only discard an edge
                         // contradicting the exact same boolean SSA value.
                         if known == Some((condition, !yes)) {
+                            continue;
+                        }
+                        if !yes
+                            && !dynamic
+                            && matches!(
+                                self.f.checks[check as usize].predicate,
+                                Predicate::InBounds { .. }
+                            )
+                            && self.completed(p, condition, Extent::Value(x), max, fuel)
+                        {
                             continue;
                         }
                         known = matches!(
@@ -356,7 +495,7 @@ mod tests {
     use anvl_semantic::{AdmissionBudget, AdmissionLimits};
     use std::num::NonZeroUsize;
 
-    fn lower_case(source: &str) -> VerifiedLoweredProgram {
+    pub(super) fn lower_case(source: &str) -> VerifiedLoweredProgram {
         let mut budget =
             AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
         let checked = anvl_elaborate::compile_source_with_admission(
@@ -631,5 +770,77 @@ mod tests {
         assert!(!write_guard(&ring));
         assert!(ring.contains("icmp eq i64"));
         assert!(write_guard(&emit(&RING.replace("i+1", "i+2"))));
+    }
+
+    #[test]
+    fn completed_scan_bounds_only_the_checked_extent() {
+        let scan = "module main;
+        fn main(n:usize)->u8 !{panic} {
+            var a=[0_u8;8]; var i=0_usize;
+            while i<n { a[i]=3_u8; i=i+1_usize; };
+            var j=0_usize; var last=0_u8;
+            while j<n { last=a[j]; j=j+1_usize; };
+            last
+        }";
+        assert_eq!(facts(scan).0, [false, true]);
+        // Each variant can reach an out-of-bounds read without a failed write.
+        for bad in [
+            scan.replace("a[i]=3_u8;", "if i!=8_usize { a[i]=3_u8; };"),
+            scan.replace("a[i]=3_u8;", "if i==8_usize { break; }; a[i]=3_u8;"),
+            scan.replace("i=i+1", "i=i+3"),
+            scan.replace("var i=0", "var i=9"),
+            scan.replace("j<n", "j<n+1_usize"),
+            scan.replace("var j=", "let b=[1_u8;7]; var j=")
+                .replace("last=a[j]", "last=b[j]"),
+        ] {
+            assert_eq!(facts(&bad).0.last(), Some(&false), "{bad}");
+        }
+    }
+
+    #[test]
+    fn completed_scan_proves_only_its_exact_flat_product() {
+        let square = "module main;
+        fn main(n:usize)->u8 !{panic} {
+            var a=[0_u8;9]; let cells=n*n; var i=0_usize;
+            while i<cells { a[i]=3_u8; i=i+1_usize; };
+            var row=0_usize; var last=0_u8;
+            while row<n {
+                var col=0_usize;
+                while col<n {
+                    last=a[row*n+col]+a[col*n+row]; col=col+1_usize;
+                };
+                row=row+1_usize;
+            };
+            last
+        }";
+        assert_eq!(facts(square).0, [false, true, true]);
+        for bad in [
+            square.replace("let cells=n*n", "let cells=n*1_usize"),
+            square.replace("i=i+1", "i=i+10"),
+            square.replace("while row<n", "while row<=n"),
+            square
+                .replace("let cells=n*n", "var cells=n*n")
+                .replace("i=i+1", "cells=1_usize; i=i+1"),
+        ] {
+            assert_eq!(facts(&bad).0, [false, false, false], "{bad}");
+        }
+        let rectangle = "module main;
+        fn main(rows:usize,stride:usize)->u8 !{panic} {
+            var a=[0_u8;6]; let cells=rows*stride; var i=0_usize;
+            while i<cells { a[i]=3_u8; i=i+1_usize; };
+            var row=0_usize; var last=0_u8;
+            while row<rows {
+                var col=0_usize;
+                while col<stride {
+                    last=a[row*stride+col]; col=col+1_usize;
+                };
+                row=row+1_usize;
+            };
+            last
+        }";
+        assert_eq!(facts(rectangle).0, [false, true]);
+        // With three rows of two cells the wrong inner limit reaches index six.
+        let bad = rectangle.replace("col<stride", "col<rows");
+        assert_eq!(facts(&bad).0, [false, false]);
     }
 }

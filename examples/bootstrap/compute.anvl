@@ -1,6 +1,7 @@
 use arms::lower_match;
 use calls::lower_postfix;
 use flow::{
+    cell_type,
     Cells, Code, Low, REASON, Slots, clear, closed, finish, forget, leave, make_step, meet, pop, push, restore, save,
     settle, split, succeed, with_end,
 };
@@ -28,11 +29,12 @@ pub fn lower(
     let value = slots[usize(low.slots) - 1].value;
     if low.here == NONE || value == NONE { low.slots = base; push(inout low, inout slots, value); return; };
     let have = cells[usize(value)];
-    if types[usize(have.ty)].form == Form::Function {
+    let held = cell_type(have.short_type);
+    if types[usize(held)].form == Form::Function {
         // A function that does less than its place allows gets the type of the place.
         let given = low.given;
         let ty = closed(pieces, words, inout types, inout s, pieces[expression].ty, given);
-        if ty != have.ty {
+        if ty != held {
             let new = make_step(inout low, inout cells, types, Code::View, value, NONE, NONE, ty);
             push(inout low, inout slots, new);
         };
@@ -269,7 +271,7 @@ fn lower_unary(
         };
         settle(inout low, inout cells, inout slots, base);
         let value = pop(inout low, slots);
-        let ty = cells[usize(value)].ty;
+        let ty = cell_type(cells[usize(value)].short_type);
         let tries = kind == Kind::Minus && is_integer(ty);
         let code = if tries { Code::TryNegate } else if kind == Kind::Minus { Code::Negate }
             else if kind == Kind::Bang { Code::Not } else { Code::Flip };
@@ -291,21 +293,20 @@ fn lower_binary(
         // The left side stays where it is, because another value can be behind it.
         let first = low.slots - 1;
         let right = usize(pieces[left].after);
-        let sign = words[usize(pieces[left].end)].kind;
+        let operator = pieces[left].end;
         lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, right);
         left = right;
         let a = slots[usize(first)].value;
         let b = slots[usize(low.slots) - 1].value;
         if low.here == NONE { low.slots = base; push(inout low, inout slots, NONE); continue; };
-        let ty = cells[usize(a)].ty;
+        let ty = cell_type(cells[usize(a)].short_type);
         let compares = level == Syntax::Equality || level == Syntax::Comparison;
         let moves = level == Syntax::Additive || level == Syntax::Multiplicative;
         let tries = level == Syntax::Shift || (moves && is_integer(ty));
         let new = make_step(
-            inout low, inout cells, types, if tries { Code::TryBinary } else { Code::Binary }, a, b, NONE,
+            inout low, inout cells, types, if tries { Code::TryBinary } else { Code::Binary }, a, b, operator,
             if compares { BOOL } else { ty }
         );
-        cells[usize(new)].sign = sign;
         let result = if tries { succeed(inout low, inout cells, inout slots, types, new) } else { new };
         clear(inout low, inout cells, inout slots, base, NONE);
         low.slots = base;
