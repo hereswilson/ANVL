@@ -5285,7 +5285,7 @@ impl<'graph> Lowerer<'graph> {
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let arm_cleanup_depth = self.cleanup_scopes.len();
-            let mut guard_copies = Vec::new();
+            let mut kept_previous = None;
             let body_start = if let Some(guard) = arm.guard() {
                 let base = if affine {
                     *arm_environment
@@ -5302,23 +5302,7 @@ impl<'graph> Lowerer<'graph> {
                     &bindings,
                     false,
                 )?;
-                // A guard can match the same value again. Its only continuing edge
-                // may prove a different variant, even though the arm then cannot run.
-                // Keep the original projections made under this arm's own test.
-                if self
-                    .value_definition(base)
-                    .is_some_and(|value| value.ownership == Ownership::Copy)
-                    && bindings
-                        .iter()
-                        .any(|(_, path, _)| path.contains(&PatternStep::VariantPayload))
-                {
-                    for (binding, _) in &previous {
-                        let value = *arm_environment
-                            .get(binding)
-                            .ok_or(LoweringError::Signature)?;
-                        guard_copies.push((binding.clone(), value));
-                    }
-                }
+                let keep_borrowed = !owned && !bindings.is_empty();
                 let failed = next.ok_or(LoweringError::Signature)?;
                 match self.compile(guard, arm_block, &mut arm_environment)? {
                     CompileFlow::Terminated => {
@@ -5332,121 +5316,243 @@ impl<'graph> Lowerer<'graph> {
                         None
                     }
                     CompileFlow::Open(guard_end, guard_value) => {
-                        if guard_end == arm_block
-                            || guard_copies.iter().any(|(binding, value)| {
-                                arm_environment.get(binding) != Some(value)
-                                    || self.value_definition(*value).is_none_or(|definition| {
-                                        definition.ownership != Ownership::Copy
-                                    })
-                            })
-                        {
-                            guard_copies.clear();
-                        }
-                        self.close_match_bindings(
-                            node,
-                            Some(guard_end),
-                            &mut arm_environment,
-                            arm_cleanup_depth,
-                            previous,
-                        )?;
-                        if next_environment.keys().eq(arm_environment.keys()) {
-                            let keys = next_environment.keys().cloned().collect::<Vec<_>>();
-                            for binding in keys {
-                                let before = *cursor_environment
-                                    .get(&binding)
-                                    .ok_or(LoweringError::Signature)?;
-                                let after = *arm_environment
-                                    .get(&binding)
-                                    .ok_or(LoweringError::Signature)?;
-                                let definition = self
-                                    .value_definition(before)
-                                    .cloned()
-                                    .ok_or(LoweringError::Signature)?;
-                                if definition.ownership == Ownership::Copy && before != after {
-                                    let parameter = self.add_parameter(
-                                        failed,
-                                        definition.ty().clone(),
-                                        Ownership::Copy,
-                                    )?;
-                                    next_environment.insert(binding, parameter);
-                                    let Some(Terminator::Branch { else_edge, .. }) =
-                                        &mut self.block_mut(cursor)?.terminator
-                                    else {
-                                        return Err(LoweringError::Signature);
-                                    };
-                                    let mut arguments =
-                                        std::mem::take(&mut else_edge.arguments).into_vec();
-                                    arguments.push(EdgeArgument::Value(before));
-                                    else_edge.arguments = arguments.into_boxed_slice();
-                                }
-                            }
+                        // A non-consuming arm keeps the guard's pattern projections and
+                        // read access into the body instead of re-projecting after the
+                        // guard, where an inner match on the same scrutinee may dominate
+                        // with a conflicting variant test.
+                        let has_borrowed_cleanup =
+                            keep_borrowed && self.cleanup_scopes.len() > arm_cleanup_depth;
+                        if has_borrowed_cleanup {
                             let body = self.new_block(None)?;
-                            let fallback_arguments = self
-                                .block_mut(failed)?
-                                .parameters
-                                .iter()
-                                .map(|parameter| {
-                                    let binding = next_environment
-                                        .iter()
-                                        .find(|(_, value)| **value == parameter.id)
-                                        .map(|(binding, _)| binding)
-                                        .ok_or(LoweringError::Signature)?;
-                                    Ok(EdgeArgument::Value(
-                                        *arm_environment
-                                            .get(binding)
-                                            .ok_or(LoweringError::Signature)?,
-                                    ))
-                                })
-                                .collect::<Result<Vec<_>, LoweringError>>()?;
-                            let body_arguments =
-                                self.transfer_affine(body, &mut arm_environment)?;
-                            self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
-                                condition: guard_value,
-                                then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
-                                else_edge: Edge::new(EdgeId::new(0), failed, fallback_arguments),
-                            });
-                            Some(body)
-                        } else {
-                            // The guard took or filled an outside variable. The next arm
-                            // can follow a failed pattern or a false guard, and only one
-                            // of them still holds the value, so each cleans up first.
                             let refused = self.new_block(None)?;
                             let mut refused_environment = arm_environment.clone();
-                            let refused_arguments =
-                                self.transfer_affine(refused, &mut refused_environment)?;
-                            let body = self.new_block(None)?;
                             let body_arguments =
                                 self.transfer_affine(body, &mut arm_environment)?;
+                            let refused_arguments =
+                                self.transfer_affine(refused, &mut refused_environment)?;
                             self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
                                 condition: guard_value,
                                 then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
                                 else_edge: Edge::new(EdgeId::new(0), refused, refused_arguments),
                             });
-                            self.drop_partial_moves(
+                            let saved_scopes = self.cleanup_scopes[arm_cleanup_depth..].to_vec();
+                            self.close_match_bindings(
                                 node,
-                                &mut [
-                                    (failed, &mut next_environment),
-                                    (refused, &mut refused_environment),
-                                ],
+                                Some(refused),
+                                &mut refused_environment,
+                                arm_cleanup_depth,
+                                previous.clone(),
                             )?;
-                            let join = self.new_block(None)?;
-                            let (mut failed_arguments, mut refused_arguments) = (vec![], vec![]);
-                            next_environment = self.merge_environments(
-                                join,
-                                &next_environment,
-                                &refused_environment,
-                                &mut failed_arguments,
-                                &mut refused_arguments,
-                            )?;
-                            for (block, arguments) in
-                                [(failed, failed_arguments), (refused, refused_arguments)]
-                            {
-                                self.block_mut(block)?.terminator = Some(Terminator::Jump(
-                                    Edge::new(EdgeId::new(0), join, arguments),
+                            if next_environment.keys().eq(refused_environment.keys()) {
+                                let keys = next_environment.keys().cloned().collect::<Vec<_>>();
+                                for binding in keys {
+                                    let before = *cursor_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let after = *refused_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let definition = self
+                                        .value_definition(before)
+                                        .cloned()
+                                        .ok_or(LoweringError::Signature)?;
+                                    if definition.ownership == Ownership::Copy && before != after {
+                                        let parameter = self.add_parameter(
+                                            failed,
+                                            definition.ty().clone(),
+                                            Ownership::Copy,
+                                        )?;
+                                        next_environment.insert(binding, parameter);
+                                        let Some(Terminator::Branch { else_edge, .. }) =
+                                            &mut self.block_mut(cursor)?.terminator
+                                        else {
+                                            return Err(LoweringError::Signature);
+                                        };
+                                        let mut arguments =
+                                            std::mem::take(&mut else_edge.arguments).into_vec();
+                                        arguments.push(EdgeArgument::Value(before));
+                                        else_edge.arguments = arguments.into_boxed_slice();
+                                    }
+                                }
+                                let fallback_arguments = self
+                                    .block_mut(failed)?
+                                    .parameters
+                                    .iter()
+                                    .map(|parameter| {
+                                        let binding = next_environment
+                                            .iter()
+                                            .find(|(_, value)| **value == parameter.id)
+                                            .map(|(binding, _)| binding)
+                                            .ok_or(LoweringError::Signature)?;
+                                        Ok(EdgeArgument::Value(
+                                            *refused_environment
+                                                .get(binding)
+                                                .ok_or(LoweringError::Signature)?,
+                                        ))
+                                    })
+                                    .collect::<Result<Vec<_>, LoweringError>>()?;
+                                self.block_mut(refused)?.terminator = Some(Terminator::Jump(
+                                    Edge::new(EdgeId::new(0), failed, fallback_arguments),
                                 ));
+                            } else {
+                                self.drop_partial_moves(
+                                    node,
+                                    &mut [
+                                        (failed, &mut next_environment),
+                                        (refused, &mut refused_environment),
+                                    ],
+                                )?;
+                                let join = self.new_block(None)?;
+                                let (mut failed_arguments, mut refused_arguments) =
+                                    (vec![], vec![]);
+                                next_environment = self.merge_environments(
+                                    join,
+                                    &next_environment,
+                                    &refused_environment,
+                                    &mut failed_arguments,
+                                    &mut refused_arguments,
+                                )?;
+                                for (block, arguments) in
+                                    [(failed, failed_arguments), (refused, refused_arguments)]
+                                {
+                                    self.block_mut(block)?.terminator = Some(Terminator::Jump(
+                                        Edge::new(EdgeId::new(0), join, arguments),
+                                    ));
+                                }
+                                next = Some(join);
                             }
-                            next = Some(join);
+                            self.cleanup_scopes.extend(saved_scopes);
+                            kept_previous = Some(previous);
                             Some(body)
+                        } else {
+                            let mut refused_environment = if keep_borrowed {
+                                let mut env = arm_environment.clone();
+                                for (binding, value) in &previous {
+                                    if let Some(value) = value {
+                                        env.insert(binding.clone(), *value);
+                                    } else {
+                                        env.remove(binding);
+                                    }
+                                }
+                                kept_previous = Some(previous);
+                                env
+                            } else {
+                                self.close_match_bindings(
+                                    node,
+                                    Some(guard_end),
+                                    &mut arm_environment,
+                                    arm_cleanup_depth,
+                                    previous,
+                                )?;
+                                arm_environment.clone()
+                            };
+                            if next_environment.keys().eq(refused_environment.keys()) {
+                                let keys = next_environment.keys().cloned().collect::<Vec<_>>();
+                                for binding in keys {
+                                    let before = *cursor_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let after = *refused_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let definition = self
+                                        .value_definition(before)
+                                        .cloned()
+                                        .ok_or(LoweringError::Signature)?;
+                                    if definition.ownership == Ownership::Copy && before != after {
+                                        let parameter = self.add_parameter(
+                                            failed,
+                                            definition.ty().clone(),
+                                            Ownership::Copy,
+                                        )?;
+                                        next_environment.insert(binding, parameter);
+                                        let Some(Terminator::Branch { else_edge, .. }) =
+                                            &mut self.block_mut(cursor)?.terminator
+                                        else {
+                                            return Err(LoweringError::Signature);
+                                        };
+                                        let mut arguments =
+                                            std::mem::take(&mut else_edge.arguments).into_vec();
+                                        arguments.push(EdgeArgument::Value(before));
+                                        else_edge.arguments = arguments.into_boxed_slice();
+                                    }
+                                }
+                                let body = self.new_block(None)?;
+                                let fallback_arguments = self
+                                    .block_mut(failed)?
+                                    .parameters
+                                    .iter()
+                                    .map(|parameter| {
+                                        let binding = next_environment
+                                            .iter()
+                                            .find(|(_, value)| **value == parameter.id)
+                                            .map(|(binding, _)| binding)
+                                            .ok_or(LoweringError::Signature)?;
+                                        Ok(EdgeArgument::Value(
+                                            *refused_environment
+                                                .get(binding)
+                                                .ok_or(LoweringError::Signature)?,
+                                        ))
+                                    })
+                                    .collect::<Result<Vec<_>, LoweringError>>()?;
+                                let body_arguments =
+                                    self.transfer_affine(body, &mut arm_environment)?;
+                                self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                                    condition: guard_value,
+                                    then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                                    else_edge: Edge::new(
+                                        EdgeId::new(0),
+                                        failed,
+                                        fallback_arguments,
+                                    ),
+                                });
+                                Some(body)
+                            } else {
+                                // The guard took or filled an outside variable. The next arm
+                                // can follow a failed pattern or a false guard, and only one
+                                // of them still holds the value, so each cleans up first.
+                                let refused = self.new_block(None)?;
+                                let refused_arguments =
+                                    self.transfer_affine(refused, &mut refused_environment)?;
+                                let body = self.new_block(None)?;
+                                let body_arguments =
+                                    self.transfer_affine(body, &mut arm_environment)?;
+                                self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                                    condition: guard_value,
+                                    then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                                    else_edge: Edge::new(
+                                        EdgeId::new(0),
+                                        refused,
+                                        refused_arguments,
+                                    ),
+                                });
+                                self.drop_partial_moves(
+                                    node,
+                                    &mut [
+                                        (failed, &mut next_environment),
+                                        (refused, &mut refused_environment),
+                                    ],
+                                )?;
+                                let join = self.new_block(None)?;
+                                let (mut failed_arguments, mut refused_arguments) =
+                                    (vec![], vec![]);
+                                next_environment = self.merge_environments(
+                                    join,
+                                    &next_environment,
+                                    &refused_environment,
+                                    &mut failed_arguments,
+                                    &mut refused_arguments,
+                                )?;
+                                for (block, arguments) in
+                                    [(failed, failed_arguments), (refused, refused_arguments)]
+                                {
+                                    self.block_mut(block)?.terminator = Some(Terminator::Jump(
+                                        Edge::new(EdgeId::new(0), join, arguments),
+                                    ));
+                                }
+                                next = Some(join);
+                                Some(body)
+                            }
                         }
                     }
                 }
@@ -5467,7 +5573,9 @@ impl<'graph> Lowerer<'graph> {
                     // With nothing bound, the arm may replace or take the record.
                     self.drop_binding(body_start, node, &mut arm_environment, &scrutinee_binding)?;
                 }
-                let previous_bindings = if guard_copies.is_empty() {
+                let previous_bindings = if let Some(previous) = kept_previous {
+                    previous
+                } else {
                     self.bind_match_pattern(
                         node,
                         body_start,
@@ -5476,24 +5584,6 @@ impl<'graph> Lowerer<'graph> {
                         &bindings,
                         owned,
                     )?
-                } else {
-                    // Keep one instruction and a fresh body binding per projection.
-                    let mut previous = Vec::new();
-                    for (binding, value) in guard_copies {
-                        let source = self
-                            .value_definition(value)
-                            .ok_or(LoweringError::Signature)?;
-                        let copy = self.emit(
-                            body_start,
-                            node,
-                            Operation::Copy { value },
-                            source.ty().clone(),
-                            Ownership::Copy,
-                        )?;
-                        let old = arm_environment.insert(binding.clone(), copy);
-                        previous.push((binding, old));
-                    }
-                    previous
                 };
                 let flow = self.compile_use(arm.body(), body_start, &mut arm_environment, used)?;
                 self.csv_arm(arm.body(), &flow)?;
