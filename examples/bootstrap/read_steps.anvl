@@ -26,7 +26,8 @@ pub enum Act {
     In, More, Number, Fraction, Truth, Unit, Text, Nothing, Function, View, Copy,
     Binary, Not, Flip, Negate, Convert, Next, Call, CallBy,
     Tuple, Record, Case, List, Repeat, Field, Part, Borrow, Test, Unpack,
-    Boxed, Unboxed, Contents, Clone, Concat, FromChar, Slice, Bytes, Scalars, ScalarAt,
+    Boxed, Unboxed, Contents, Clone, Concat, TryBox, TryClone, TryConcat, FromChar, Slice,
+    Bytes, Scalars, ScalarAt,
     Lend, Change, GiveBack, Drop, Commit,
     TryBinary, TryNegate, TryConvert, TryCall, TryCallBy, TryAssert, TryClause, TryIndex, TryUpdate, TryIn, TryPlace,
     Panic,
@@ -420,6 +421,8 @@ fn act_of(src: text, from: usize, to: usize, only_does: bool) -> Act !{panic} {
             else if is_word(src, name, to, "convert") { Act::TryConvert } else if is_word(src, name, to, "in") { Act::TryIn }
             else if is_word(src, name, to, "place") { Act::TryPlace } else if is_word(src, name, to, "call_by") { Act::TryCallBy }
             else if is_word(src, name, to, "negate") { Act::TryNegate } else if is_word(src, name, to, "assert") { Act::TryAssert }
+            else if is_word(src, name, to, "box") { Act::TryBox } else if is_word(src, name, to, "clone") { Act::TryClone }
+            else if is_word(src, name, to, "concat") { Act::TryConcat }
             else if is_word(src, name, to, "clause") { Act::TryClause } else { panic("no such step") };
     };
     match at(src, from) {

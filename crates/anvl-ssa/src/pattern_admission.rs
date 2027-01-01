@@ -521,3 +521,146 @@ pub(super) fn admit(
     }
     Ok(())
 }
+
+/// Derive the closed type reached by `path` inside `root` under `pattern`.
+pub(super) fn project_type(
+    path: &[PatternStep],
+    root: &CanonicalType,
+    pattern: &PatternShape,
+    context: &CheckedNominalContext,
+    target: TargetPointerWidth,
+    budget: &mut AdmissionBudget,
+) -> Result<CanonicalType, AdmissionError> {
+    let width = u16::from(target.bits());
+    let mut ty = context.instantiate_closed_type(root, &[], width, budget)?;
+    let mut packed = None;
+    let mut depth = 1_usize;
+    for (index, step) in path.iter().enumerate() {
+        budget.charge(depth, false)?;
+        let child_depth = depth
+            .checked_add(1)
+            .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+        match step {
+            PatternStep::Tuple(ordinal) => {
+                let (template, arguments): (&CanonicalType, &[CanonicalType]) =
+                    if let Some(variant) = packed {
+                        let CanonicalType::Nominal { arguments, .. } = &ty else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let template = match payload_at(context, &ty, variant)? {
+                            CheckedDeclarationPayload::Tuple(fields) => {
+                                fields.get(*ordinal as usize)
+                            }
+                            CheckedDeclarationPayload::Record(fields) => {
+                                fields.get(*ordinal as usize).map(|(_, ty)| ty)
+                            }
+                            CheckedDeclarationPayload::Unit => None,
+                        }
+                        .ok_or(AdmissionError::TypeMismatch)?;
+                        (template, arguments)
+                    } else {
+                        let CanonicalType::Tuple(fields) = &ty else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        (
+                            fields
+                                .get(*ordinal as usize)
+                                .ok_or(AdmissionError::TypeMismatch)?,
+                            &[],
+                        )
+                    };
+                ty = context.instantiate_closed_type_at_depth(
+                    template,
+                    arguments,
+                    width,
+                    budget,
+                    child_depth,
+                )?;
+                packed = None;
+            }
+            PatternStep::Field(ordinal) => {
+                if packed.is_some() {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+                let CanonicalType::Nominal { symbol, arguments } = &ty else {
+                    return Err(AdmissionError::TypeMismatch);
+                };
+                let Some(CheckedDeclarationShape::Record(fields)) =
+                    context.declaration(symbol).map(|decl| decl.shape())
+                else {
+                    return Err(AdmissionError::TypeMismatch);
+                };
+                let (_, template) = fields
+                    .get(*ordinal as usize)
+                    .ok_or(AdmissionError::TypeMismatch)?;
+                ty = context.instantiate_closed_type_at_depth(
+                    template,
+                    arguments,
+                    width,
+                    budget,
+                    child_depth,
+                )?;
+            }
+            PatternStep::VariantPayload => {
+                if packed.is_some() {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+                let CanonicalType::Nominal { symbol, arguments } = &ty else {
+                    return Err(AdmissionError::TypeMismatch);
+                };
+                let declaration = context
+                    .declaration(symbol)
+                    .ok_or(AdmissionError::TypeMismatch)?;
+                let (definition, ordinal) = variant_at(pattern, &path[..index], budget)?
+                    .ok_or(AdmissionError::TypeMismatch)?;
+                if definition != declaration.subject() {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+                match payload_at(context, &ty, ordinal)? {
+                    CheckedDeclarationPayload::Unit => return Err(AdmissionError::TypeMismatch),
+                    CheckedDeclarationPayload::Tuple(fields) if fields.len() == 1 => {
+                        ty = context.instantiate_closed_type_at_depth(
+                            &fields[0],
+                            arguments,
+                            width,
+                            budget,
+                            child_depth,
+                        )?;
+                    }
+                    _ => {
+                        budget.charge(child_depth, false)?;
+                        packed = Some(ordinal);
+                    }
+                }
+            }
+        }
+        depth = child_depth;
+    }
+    if let Some(ordinal) = packed {
+        let CanonicalType::Nominal { arguments, .. } = &ty else {
+            return Err(AdmissionError::TypeMismatch);
+        };
+        let child_depth = depth
+            .checked_add(1)
+            .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+        let templates: Vec<&CanonicalType> = match payload_at(context, &ty, ordinal)? {
+            CheckedDeclarationPayload::Tuple(fields) => fields.iter().collect(),
+            CheckedDeclarationPayload::Record(fields) => fields.iter().map(|(_, ty)| ty).collect(),
+            CheckedDeclarationPayload::Unit => return Err(AdmissionError::TypeMismatch),
+        };
+        let fields = templates
+            .into_iter()
+            .map(|template| {
+                context.instantiate_closed_type_at_depth(
+                    template,
+                    arguments,
+                    width,
+                    budget,
+                    child_depth,
+                )
+            })
+            .collect::<Result<Box<[_]>, _>>()?;
+        ty = CanonicalType::Tuple(fields);
+    }
+    Ok(ty)
+}

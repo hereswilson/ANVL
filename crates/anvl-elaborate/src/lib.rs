@@ -527,6 +527,7 @@ fn elaborate_modules(
                 builder: None,
                 owner: subject.clone(),
                 ordinal: 0,
+                temp_binder: 0,
                 source_offset: None,
                 source_offsets: None,
                 max_nodes,
@@ -534,11 +535,13 @@ fn elaborate_modules(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             },
             node,
         )
     };
     let mut preflight_nodes = 0;
+    let mut has_fallible_allocation = false;
     let mut counts = Vec::with_capacity(functions.len());
     let mut offsets = Vec::with_capacity(functions.len());
     anvl_type::parallel::for_each_ordered(
@@ -547,19 +550,41 @@ fn elaborate_modules(
         |index, _| preflight(index, limits.max_nodes),
         |index, result| {
             let remaining = limits.max_nodes - preflight_nodes;
-            let count = match result {
-                Ok(count) if count <= remaining => count,
+            let (count, fallible) = match result {
+                Ok((count, fallible)) if count <= remaining => (count, fallible),
                 _ => preflight(index, remaining)?,
             };
+            has_fallible_allocation |= fallible;
             offsets.push(u32::try_from(preflight_nodes).map_err(|_| GraphError::TooManyNodes)?);
             preflight_nodes += count;
             counts.push(count);
             Ok::<_, ElaborationError>(())
         },
     )?;
+    let prelude_subject = |name: &str| {
+        let symbol = anvl_spec::PRELUDE_NOMINAL_TYPES
+            .iter()
+            .find(|nominal| nominal.name == name)?
+            .symbol;
+        Some(context.declaration(symbol)?.subject().clone())
+    };
+    let runtime_nominals = if has_fallible_allocation {
+        match (prelude_subject("Result"), prelude_subject("AllocError")) {
+            (Some(result), Some(alloc_error)) => Some(anvl_runtime::RuntimeNominalSubjects::new(
+                result,
+                alloc_error,
+            )),
+            _ => return Err(ElaborationError::MissingFact("runtime_nominals")),
+        }
+    } else {
+        None
+    };
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
         .target_pointer_width(target)
         .nominal_context(context.clone());
+    if let Some(nominals) = &runtime_nominals {
+        builder = builder.runtime_nominals(nominals.clone());
+    }
     builder.reserve_nodes(preflight_nodes);
     let mut definitions = Vec::with_capacity(functions.len());
     let mut total_nodes = preflight_nodes;
@@ -574,6 +599,9 @@ fn elaborate_modules(
                 .target_pointer_width(target)
                 .nominal_context(context.clone())
                 .node_offset(offsets[index]);
+            if let Some(nominals) = &runtime_nominals {
+                fragment = fragment.runtime_nominals(nominals.clone());
+            }
             fragment.reserve_nodes(counts[index]);
             let mut lowerer = Lowerer {
                 module,
@@ -588,6 +616,7 @@ fn elaborate_modules(
                 type_arguments,
                 context: &context,
                 ordinal: 0,
+                temp_binder: 0,
                 source_offset: None,
                 source_offsets: capture_sources.then(|| Vec::with_capacity(counts[index])),
                 max_nodes: limits.max_nodes,
@@ -595,6 +624,7 @@ fn elaborate_modules(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             };
             let requires = lowerer.lower_contracts(node, CheckedContractPhase::Requires, 1)?;
             let body = lowerer.lower_body(
@@ -678,6 +708,7 @@ fn elaborate_modules(
             type_arguments: &[],
             context: &context,
             ordinal: 0,
+            temp_binder: 0,
             source_offset: None,
             source_offsets: None,
             max_nodes: limits.max_nodes - total_nodes,
@@ -685,6 +716,7 @@ fn elaborate_modules(
             constants: BTreeMap::new(),
             cache_constants: false,
             loops: 0,
+            has_fallible_allocation: false,
         };
         let mut runtime_parameters = Vec::new();
         let mut reads = Vec::new();
@@ -754,9 +786,11 @@ fn elaborate_modules(
 fn preflight_function(
     mut lowerer: Lowerer<'_>,
     node: &SyntaxNode,
-) -> Result<usize, ElaborationError> {
+) -> Result<(usize, bool), ElaborationError> {
     let name = child(node, SyntaxKind::Identifier).unwrap_or_else(|| node.clone());
-    count_nodes(&mut lowerer, node).map_err(|error| lowerer.placed(&name, error))
+    count_nodes(&mut lowerer, node)
+        .map(|count| (count, lowerer.has_fallible_allocation))
+        .map_err(|error| lowerer.placed(&name, error))
 }
 
 fn count_nodes(lowerer: &mut Lowerer<'_>, node: &SyntaxNode) -> Result<usize, ElaborationError> {
@@ -835,6 +869,7 @@ struct Lowerer<'a> {
     builder: Option<&'a mut ExecutableGraphBuilder>,
     owner: DigestDescriptor,
     ordinal: u32,
+    temp_binder: u32,
     source_offset: Option<usize>,
     source_offsets: Option<Vec<Option<usize>>>,
     max_nodes: usize,
@@ -843,6 +878,7 @@ struct Lowerer<'a> {
     cache_constants: bool,
     // How many loop bodies surround the current statement.
     loops: usize,
+    has_fallible_allocation: bool,
 }
 
 const PART_LENT: &str =
@@ -969,7 +1005,12 @@ impl Lowerer<'_> {
         if depth > self.max_depth {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
-        let mut bindings = Vec::new();
+        enum BlockStep {
+            Statement,
+            Bind(BinderId),
+            Pattern(CheckedPattern),
+        }
+        let mut bindings = Vec::<(BlockStep, Lowered)>::new();
         let mut tail = None;
         let mut terminal = None;
         for node in block.children() {
@@ -1005,7 +1046,7 @@ impl Lowerer<'_> {
                         terminal = Some(value);
                         break;
                     }
-                    bindings.push((None, value));
+                    bindings.push((BlockStep::Statement, value));
                     continue;
                 }
                 if syntax_kind(&binding_node) == Some(SyntaxKind::AssignmentStatement) {
@@ -1015,57 +1056,9 @@ impl Lowerer<'_> {
                         .indexed_place(&source_expression_id(self.module, &binding_node))
                         .cloned()
                     {
-                        let target = self.binder(&place.root)?;
-                        if target.owner() != &self.owner || !self.supports_copy(&place.root_type)? {
-                            return Err(self.rejected(&binding_node, PART_OF_OWNED));
-                        }
-                        let value = self.lower_expression(
-                            &child(&binding_node, SyntaxKind::Expression)
-                                .ok_or(ElaborationError::InvalidInput)?,
-                            depth + 1,
-                        )?;
-                        if !self.supports_copy(&value.ty)? {
-                            return Err(ElaborationError::Unsupported("assignment_type"));
-                        }
-                        let syntax_place = child(&binding_node, SyntaxKind::Place)
-                            .ok_or(ElaborationError::InvalidInput)?;
-                        let expressions = children_vec(&syntax_place, SyntaxKind::Expression);
-                        let mut effects = value.effects.to_vec();
-                        let mut projections = Vec::new();
-                        for step in &place.projections {
-                            match step {
-                                anvl_type::CheckedPlaceProjection::Field(ordinal) => {
-                                    projections.push(PlaceProjection::Field(*ordinal))
-                                }
-                                anvl_type::CheckedPlaceProjection::Index(id) => {
-                                    let source = expressions
-                                        .iter()
-                                        .find(|source| {
-                                            source_expression_id(self.module, source) == *id
-                                        })
-                                        .ok_or(ElaborationError::MissingFact("place_index"))?;
-                                    let index = self.lower_expression(source, depth + 1)?;
-                                    effects.extend(index.effects.iter().copied());
-                                    projections.push(PlaceProjection::Index(index.index));
-                                }
-                            }
-                        }
-                        if place.bounds_panic {
-                            effects.push(Effect::Panic);
-                        }
-                        effects.sort();
-                        effects.dedup();
-                        let assignment = self.emit(
-                            CanonicalType::Primitive(PrimitiveType::Unit),
-                            effects.into(),
-                            AccessTransition::Assign,
-                            SemanticOp::ProjectedWrite {
-                                binder: target,
-                                value: value.index,
-                                projections: projections.into(),
-                            },
-                        )?;
-                        bindings.push((None, assignment));
+                        let assignment =
+                            self.lower_indexed_place_assignment(&binding_node, &place, depth + 1)?;
+                        bindings.push((BlockStep::Statement, assignment));
                         continue;
                     }
                     if let Some(place) = self
@@ -1076,7 +1069,7 @@ impl Lowerer<'_> {
                     {
                         let value =
                             self.lower_field_assignment(&binding_node, &place, depth + 1)?;
-                        bindings.push((None, value));
+                        bindings.push((BlockStep::Statement, value));
                         continue;
                     }
                     if let Some((descriptor, bounds_panic)) = self
@@ -1127,7 +1120,7 @@ impl Lowerer<'_> {
                                 index: index.index,
                             },
                         )?;
-                        bindings.push((None, assignment));
+                        bindings.push((BlockStep::Statement, assignment));
                         continue;
                     }
                     let descriptor = self
@@ -1164,7 +1157,7 @@ impl Lowerer<'_> {
                         AccessTransition::Assign,
                         operation,
                     )?;
-                    bindings.push((None, assignment));
+                    bindings.push((BlockStep::Statement, assignment));
                     continue;
                 }
                 if !matches!(
@@ -1175,27 +1168,26 @@ impl Lowerer<'_> {
                 }
                 let pattern = child(&binding_node, SyntaxKind::Pattern)
                     .ok_or(ElaborationError::Unsupported("pattern"))?;
-                if child(&pattern, SyntaxKind::Identifier).is_none() {
-                    return Err(self.rejected(
-                        &pattern,
-                        "This can only take one name for now. Use `match` to take a value apart.",
-                    ));
-                }
-                let descriptor = self
-                    .checked
-                    .lowering_facts()
-                    .binder(&source_expression_id(self.module, &binding_node))
-                    .ok_or(ElaborationError::MissingFact("local_binder"))?;
                 let initializer = self.lower_expression(
                     &child(&binding_node, SyntaxKind::Expression)
                         .ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
-                let binder = self.binder(descriptor)?;
-                if binder.owner() != &self.owner {
-                    return Err(ElaborationError::InvalidInput);
+                if child(&pattern, SyntaxKind::Identifier).is_some() {
+                    let descriptor = self
+                        .checked
+                        .lowering_facts()
+                        .binder(&source_expression_id(self.module, &binding_node))
+                        .ok_or(ElaborationError::MissingFact("local_binder"))?;
+                    let binder = self.binder(descriptor)?;
+                    if binder.owner() != &self.owner {
+                        return Err(ElaborationError::InvalidInput);
+                    }
+                    bindings.push((BlockStep::Bind(binder), initializer));
+                } else {
+                    let checked = self.lower_pattern(&pattern, depth + 1)?;
+                    bindings.push((BlockStep::Pattern(checked), initializer));
                 }
-                bindings.push((Some(binder), initializer));
             } else if syntax_kind(&node) == Some(SyntaxKind::Expression) {
                 if tail.is_some() {
                     return Err(ElaborationError::Unsupported("block_item"));
@@ -1215,11 +1207,11 @@ impl Lowerer<'_> {
                 SemanticOp::Literal(RuntimeValue::Unit),
             )?,
         };
-        for (binder, initializer) in bindings.into_iter().rev() {
+        for (step, initializer) in bindings.into_iter().rev() {
             let effects = merge_effects(&initializer.effects, &body.effects);
             let ty = body.ty.clone();
-            let (access, operation) = match binder {
-                Some(binder) => (
+            let (access, operation) = match step {
+                BlockStep::Bind(binder) => (
                     AccessTransition::Initialize,
                     SemanticOp::Let {
                         binder,
@@ -1228,7 +1220,14 @@ impl Lowerer<'_> {
                         affine: !self.supports_copy(&initializer.ty)?,
                     },
                 ),
-                None => (
+                BlockStep::Pattern(pattern) => (
+                    AccessTransition::None,
+                    SemanticOp::Match {
+                        scrutinee: initializer.index,
+                        arms: Box::new([MatchArm::new(pattern, None, body.index)]),
+                    },
+                ),
+                BlockStep::Statement => (
                     AccessTransition::None,
                     SemanticOp::Block {
                         statements: Box::new([initializer.index]),
@@ -1241,6 +1240,266 @@ impl Lowerer<'_> {
         Ok(body)
     }
 
+    fn fresh_temp_binder(&mut self) -> Result<BinderId, ElaborationError> {
+        let ordinal = self.temp_binder;
+        self.temp_binder = self
+            .temp_binder
+            .checked_add(1)
+            .ok_or(ElaborationError::LimitExceeded("nodes"))?;
+        Ok(BinderId::new(self.owner.clone(), u32::MAX - 2, ordinal))
+    }
+
+    fn lower_indexed_place_assignment(
+        &mut self,
+        binding_node: &SyntaxNode,
+        place: &anvl_type::CheckedIndexedPlace,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let target = self.binder(&place.root)?;
+        if target.owner() != &self.owner {
+            return Err(ElaborationError::InvalidInput);
+        }
+        if self.supports_copy(&place.root_type)? {
+            let value = self.lower_expression(
+                &child(binding_node, SyntaxKind::Expression)
+                    .ok_or(ElaborationError::InvalidInput)?,
+                depth + 1,
+            )?;
+            if !self.supports_copy(&value.ty)? {
+                return Err(ElaborationError::Unsupported("assignment_type"));
+            }
+            let syntax_place =
+                child(binding_node, SyntaxKind::Place).ok_or(ElaborationError::InvalidInput)?;
+            let expressions = children_vec(&syntax_place, SyntaxKind::Expression);
+            let mut effects = value.effects.to_vec();
+            let mut projections = Vec::new();
+            for step in &place.projections {
+                match step {
+                    anvl_type::CheckedPlaceProjection::Field(ordinal) => {
+                        projections.push(PlaceProjection::Field(*ordinal))
+                    }
+                    anvl_type::CheckedPlaceProjection::Index(id) => {
+                        let source = expressions
+                            .iter()
+                            .find(|source| source_expression_id(self.module, source) == *id)
+                            .ok_or(ElaborationError::MissingFact("place_index"))?;
+                        let index = self.lower_expression(source, depth + 1)?;
+                        effects.extend(index.effects.iter().copied());
+                        projections.push(PlaceProjection::Index(index.index));
+                    }
+                }
+            }
+            if place.bounds_panic {
+                effects.push(Effect::Panic);
+            }
+            effects.sort();
+            effects.dedup();
+            return self.emit(
+                CanonicalType::Primitive(PrimitiveType::Unit),
+                effects.into(),
+                AccessTransition::Assign,
+                SemanticOp::ProjectedWrite {
+                    binder: target,
+                    value: value.index,
+                    projections: projections.into(),
+                },
+            );
+        }
+        // Owned record containing a Copy indexed field (e.g. `holder.counts[i] = v`).
+        let Some(first_index) = place
+            .projections
+            .iter()
+            .position(|step| matches!(step, anvl_type::CheckedPlaceProjection::Index(_)))
+        else {
+            return Err(self.rejected(binding_node, PART_OF_OWNED));
+        };
+        if first_index == 0 {
+            return Err(self.rejected(binding_node, PART_OF_OWNED));
+        }
+        let field_prefix = place.projections[..first_index]
+            .iter()
+            .map(|step| match step {
+                anvl_type::CheckedPlaceProjection::Field(ordinal) => Ok(*ordinal),
+                anvl_type::CheckedPlaceProjection::Index(_) => Err(ElaborationError::InvalidInput),
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut prefix_ty = self.close_type(&place.root_type)?;
+        for ordinal in &field_prefix {
+            let fields = self.record_fields(&prefix_ty)?;
+            prefix_ty = fields
+                .get(*ordinal as usize)
+                .ok_or(ElaborationError::InvalidInput)?
+                .1
+                .clone();
+        }
+        if !self.supports_value(&place.root_type)? || !self.supports_copy(&prefix_ty)? {
+            return Err(self.rejected(binding_node, PART_OF_OWNED));
+        }
+        let value = self.lower_expression(
+            &child(binding_node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+            depth + 1,
+        )?;
+        if value.ty == CanonicalType::Primitive(PrimitiveType::Never) {
+            return Ok(value);
+        }
+        if !self.supports_copy(&value.ty)? {
+            return Err(ElaborationError::Unsupported("assignment_type"));
+        }
+        let syntax_place =
+            child(binding_node, SyntaxKind::Place).ok_or(ElaborationError::InvalidInput)?;
+        let expressions = children_vec(&syntax_place, SyntaxKind::Expression);
+        let value_binder = self.fresh_temp_binder()?;
+        let mut index_bindings = Vec::new();
+        let mut tail_steps = Vec::new();
+        for step in &place.projections[first_index..] {
+            match step {
+                anvl_type::CheckedPlaceProjection::Field(ordinal) => {
+                    tail_steps.push(PlaceProjection::Field(*ordinal));
+                }
+                anvl_type::CheckedPlaceProjection::Index(id) => {
+                    let source = expressions
+                        .iter()
+                        .find(|source| source_expression_id(self.module, source) == *id)
+                        .ok_or(ElaborationError::MissingFact("place_index"))?;
+                    let index = self.lower_expression(source, depth + 1)?;
+                    let index_binder = self.fresh_temp_binder()?;
+                    let read = self.emit(
+                        index.ty.clone(),
+                        Box::new([]),
+                        AccessTransition::Read,
+                        SemanticOp::LocalRead {
+                            binder: index_binder.clone(),
+                        },
+                    )?;
+                    index_bindings.push((index_binder, index));
+                    tail_steps.push(PlaceProjection::Index(read.index));
+                }
+            }
+        }
+        // Snapshot the Copy field, run the bounds-checked write before moving
+        // the owned root (so any bounds panic leaves the root intact), then
+        // rebuild and replace the owned root.
+        let mut current_field = self.emit(
+            place.root_type.clone(),
+            Box::new([]),
+            AccessTransition::Read,
+            SemanticOp::LocalRead {
+                binder: target.clone(),
+            },
+        )?;
+        for ordinal in &field_prefix {
+            let fields = self.record_fields(&current_field.ty)?;
+            let next_ty = fields
+                .get(*ordinal as usize)
+                .ok_or(ElaborationError::InvalidInput)?
+                .1
+                .clone();
+            current_field = self.emit(
+                next_ty,
+                Box::new([]),
+                AccessTransition::None,
+                SemanticOp::ProjectField {
+                    base: current_field.index,
+                    field_ordinal: *ordinal,
+                },
+            )?;
+        }
+        let field_binder = self.fresh_temp_binder()?;
+        let value_read = self.emit(
+            value.ty.clone(),
+            Box::new([]),
+            AccessTransition::Read,
+            SemanticOp::LocalRead {
+                binder: value_binder.clone(),
+            },
+        )?;
+        let write_effects: Box<[Effect]> = if place.bounds_panic {
+            Box::new([Effect::Panic])
+        } else {
+            Box::new([])
+        };
+        let field_write = match tail_steps.as_slice() {
+            [PlaceProjection::Index(index)] => self.emit(
+                CanonicalType::Primitive(PrimitiveType::Unit),
+                write_effects,
+                AccessTransition::Assign,
+                SemanticOp::IndexWrite {
+                    binder: field_binder.clone(),
+                    value: value_read.index,
+                    index: *index,
+                },
+            )?,
+            _ => self.emit(
+                CanonicalType::Primitive(PrimitiveType::Unit),
+                write_effects,
+                AccessTransition::Assign,
+                SemanticOp::ProjectedWrite {
+                    binder: field_binder.clone(),
+                    value: value_read.index,
+                    projections: tail_steps.into(),
+                },
+            )?,
+        };
+        let replace_root = self.emit_owned_record_field_update(
+            &target,
+            &place.root_type,
+            &field_prefix,
+            &field_binder,
+            &prefix_ty,
+            true,
+            depth + 1,
+        )?;
+        let seq = self.emit(
+            CanonicalType::Primitive(PrimitiveType::Unit),
+            merge_effects(&field_write.effects, &replace_root.effects),
+            AccessTransition::None,
+            SemanticOp::Block {
+                statements: Box::new([field_write.index]),
+                tail: Some(replace_root.index),
+            },
+        )?;
+        let mut body = self.emit(
+            seq.ty.clone(),
+            merge_effects(&current_field.effects, &seq.effects),
+            AccessTransition::Initialize,
+            SemanticOp::Let {
+                binder: field_binder,
+                initializer: current_field.index,
+                body: seq.index,
+                affine: false,
+            },
+        )?;
+        for (binder, initializer) in index_bindings.into_iter().rev() {
+            let effects = merge_effects(&initializer.effects, &body.effects);
+            body = self.emit(
+                body.ty.clone(),
+                effects,
+                AccessTransition::Initialize,
+                SemanticOp::Let {
+                    binder,
+                    initializer: initializer.index,
+                    body: body.index,
+                    affine: false,
+                },
+            )?;
+        }
+        let effects = merge_effects(&value.effects, &body.effects);
+        self.emit(
+            body.ty.clone(),
+            effects,
+            AccessTransition::Initialize,
+            SemanticOp::Let {
+                binder: value_binder,
+                initializer: value.index,
+                body: body.index,
+                affine: false,
+            },
+        )
+    }
+
     fn lower_field_assignment(
         &mut self,
         node: &SyntaxNode,
@@ -1251,8 +1510,11 @@ impl Lowerer<'_> {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
         let root = self.binder(&place.root)?;
-        if root.owner() != &self.owner || !self.supports_copy(&place.root_type)? {
-            return Err(self.rejected(node, PART_OF_OWNED));
+        if root.owner() != &self.owner {
+            return Err(ElaborationError::InvalidInput);
+        }
+        if !self.supports_copy(&place.root_type)? {
+            return self.lower_owned_field_assignment(node, root, place, depth + 1);
         }
         let value = self.lower_expression(
             &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
@@ -1311,6 +1573,218 @@ impl Lowerer<'_> {
                 affine: false,
             },
         )
+    }
+
+    fn lower_owned_field_assignment(
+        &mut self,
+        node: &SyntaxNode,
+        root: BinderId,
+        place: &anvl_type::CheckedFieldAssignment,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        if !self.supports_value(&place.root_type)? {
+            return Err(self.rejected(node, PART_OF_OWNED));
+        }
+        let value = self.lower_expression(
+            &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+            depth + 1,
+        )?;
+        if value.ty == CanonicalType::Primitive(PrimitiveType::Never) {
+            return Ok(value);
+        }
+        if !self.supports_value(&value.ty)? {
+            return Err(ElaborationError::Unsupported("assignment_type"));
+        }
+        let value_copy = self.supports_copy(&value.ty)?;
+        let temporary = self.fresh_temp_binder()?;
+        let update = self.emit_owned_record_field_update(
+            &root,
+            &place.root_type,
+            &place.field_ordinals,
+            &temporary,
+            &value.ty,
+            value_copy,
+            depth + 1,
+        )?;
+        self.emit(
+            update.ty.clone(),
+            merge_effects(&value.effects, &update.effects),
+            AccessTransition::Initialize,
+            SemanticOp::Let {
+                binder: temporary,
+                initializer: value.index,
+                body: update.index,
+                affine: !value_copy,
+            },
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn emit_owned_record_field_update(
+        &mut self,
+        root: &BinderId,
+        root_type: &CanonicalType,
+        path: &[u32],
+        replacement: &BinderId,
+        replacement_type: &CanonicalType,
+        replacement_copy: bool,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let moved = self.emit(
+            root_type.clone(),
+            Box::new([]),
+            AccessTransition::Take,
+            SemanticOp::Move {
+                binder: root.clone(),
+            },
+        )?;
+        let (pattern, rebuilt) = self.rebuild_owned_record(
+            root_type,
+            path,
+            replacement,
+            replacement_type,
+            replacement_copy,
+            depth + 1,
+        )?;
+        let write = self.emit(
+            CanonicalType::Primitive(PrimitiveType::Unit),
+            rebuilt.effects.clone(),
+            AccessTransition::Assign,
+            SemanticOp::ReplaceDrop {
+                binder: root.clone(),
+                value: rebuilt.index,
+            },
+        )?;
+        self.emit(
+            write.ty.clone(),
+            write.effects.clone(),
+            AccessTransition::None,
+            SemanticOp::Match {
+                scrutinee: moved.index,
+                arms: Box::new([MatchArm::new(pattern, None, write.index)]),
+            },
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn rebuild_owned_record(
+        &mut self,
+        root_type: &CanonicalType,
+        path: &[u32],
+        replacement: &BinderId,
+        replacement_type: &CanonicalType,
+        replacement_copy: bool,
+        depth: usize,
+    ) -> Result<(CheckedPattern, Lowered), ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let closed_root = self.close_type(root_type)?;
+        let CanonicalType::Nominal { symbol, .. } = &closed_root else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let context = self
+            .semantic
+            .nominal_context()
+            .ok_or(ElaborationError::MissingFact("record_context"))?;
+        let declaration = context
+            .declaration(symbol)
+            .ok_or(ElaborationError::MissingFact("record_type"))?;
+        let anvl_type::CheckedDeclarationShape::Record(_) = declaration.shape() else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let fields = self.record_fields(&closed_root)?;
+        let selected = usize::try_from(*path.first().ok_or(ElaborationError::InvalidInput)?)
+            .map_err(|_| ElaborationError::InvalidInput)?;
+        if selected >= fields.len() {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let definition = self
+            .semantic
+            .subject(symbol)
+            .ok_or(ElaborationError::MissingFact("record_definition"))?
+            .clone();
+        let mut pattern_fields = Vec::with_capacity(fields.len());
+        let mut values = Vec::with_capacity(fields.len());
+        for (ordinal, (_, ty)) in fields.iter().enumerate() {
+            let field_ordinal = ordinal as u32;
+            if ordinal == selected && path.len() == 1 {
+                if *ty != *replacement_type {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                pattern_fields.push((field_ordinal, CheckedPattern::Wildcard));
+                let node = if replacement_copy {
+                    self.emit(
+                        ty.clone(),
+                        Box::new([]),
+                        AccessTransition::Read,
+                        SemanticOp::LocalRead {
+                            binder: replacement.clone(),
+                        },
+                    )?
+                } else {
+                    self.emit(
+                        ty.clone(),
+                        Box::new([]),
+                        AccessTransition::Take,
+                        SemanticOp::Move {
+                            binder: replacement.clone(),
+                        },
+                    )?
+                };
+                values.push((field_ordinal, node.index));
+            } else if ordinal == selected {
+                let (sub_pattern, sub_value) = self.rebuild_owned_record(
+                    ty,
+                    &path[1..],
+                    replacement,
+                    replacement_type,
+                    replacement_copy,
+                    depth + 1,
+                )?;
+                pattern_fields.push((field_ordinal, sub_pattern));
+                values.push((field_ordinal, sub_value.index));
+            } else {
+                let sibling = self.fresh_temp_binder()?;
+                pattern_fields.push((field_ordinal, CheckedPattern::Bind(sibling.clone())));
+                let node = if self.supports_copy(ty)? {
+                    self.emit(
+                        ty.clone(),
+                        Box::new([]),
+                        AccessTransition::Read,
+                        SemanticOp::LocalRead { binder: sibling },
+                    )?
+                } else {
+                    self.emit(
+                        ty.clone(),
+                        Box::new([]),
+                        AccessTransition::Take,
+                        SemanticOp::Move { binder: sibling },
+                    )?
+                };
+                values.push((field_ordinal, node.index));
+            }
+        }
+        let rebuilt = self.emit(
+            closed_root,
+            Box::new([]),
+            AccessTransition::None,
+            SemanticOp::ConstructRecord {
+                definition: definition.clone(),
+                field_count: fields.len() as u32,
+                fields_in_evaluation_order: values.into_boxed_slice(),
+            },
+        )?;
+        Ok((
+            CheckedPattern::Record {
+                definition,
+                fields_by_ordinal: pattern_fields.into_boxed_slice(),
+            },
+            rebuilt,
+        ))
     }
 
     fn rebuild_record(
@@ -2454,20 +2928,13 @@ impl Lowerer<'_> {
             .zip(parameters)
             .map(|(argument, parameter)| {
                 let mode = runtime_parameter_mode(parameter.mode)?;
+                if mode == RuntimeParameterMode::Inout {
+                    return self.lower_inout_argument(&argument, depth);
+                }
                 let value = self.lower_expression(&argument, depth + 1)?;
                 // Read arguments carry values, not copyback places. The
                 // checked source has already enforced whole-call access.
-                let place = if mode == RuntimeParameterMode::Inout {
-                    Some(
-                        self.binder(
-                            self.root_read(&argument)
-                                .ok_or_else(|| self.rejected(&argument, PART_LENT))?,
-                        )?,
-                    )
-                } else {
-                    None
-                };
-                Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, place))
+                Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, None))
             })
             .collect::<Result<Vec<_>, _>>()?;
         let call = if let Some(operation) = operation {
@@ -2506,20 +2973,122 @@ impl Lowerer<'_> {
             .zip(parameters)
             .map(|(argument, parameter)| {
                 let mode = runtime_parameter_mode(parameter.mode)?;
+                if mode == RuntimeParameterMode::Inout {
+                    return self.lower_inout_argument(&argument, depth);
+                }
                 let value = self.lower_expression(&argument, depth + 1)?;
-                let place = if mode == RuntimeParameterMode::Inout {
-                    Some(
-                        self.binder(
-                            self.root_read(&argument)
-                                .ok_or_else(|| self.rejected(&argument, PART_LENT))?,
-                        )?,
-                    )
-                } else {
-                    None
-                };
-                Ok(CallArgument::new(value.index, mode, place))
+                Ok(CallArgument::new(value.index, mode, None))
             })
             .collect()
+    }
+
+    fn lower_inout_argument(
+        &mut self,
+        argument: &SyntaxNode,
+        depth: usize,
+    ) -> Result<CallArgument, ElaborationError> {
+        if let Some(descriptor) = self.root_read(argument) {
+            let place = self.binder(descriptor)?;
+            let value = self.lower_expression(argument, depth + 1)?;
+            return Ok(CallArgument::new(
+                value.index,
+                RuntimeParameterMode::Inout,
+                Some(place),
+            ));
+        }
+        // Unwrap transparent expression wrappers down to a projected postfix place
+        // (`state.count`, `items[i]`, `a.b[i].c`, etc.).
+        let mut current = argument.clone();
+        loop {
+            match syntax_kind(&current) {
+                Some(SyntaxKind::Postfix) => break,
+                Some(SyntaxKind::TupleOrGroup)
+                    if current
+                        .direct_tokens()
+                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma)) =>
+                {
+                    return Err(self.rejected(argument, PART_LENT));
+                }
+                Some(
+                    SyntaxKind::Expression
+                    | SyntaxKind::LogicalOr
+                    | SyntaxKind::LogicalAnd
+                    | SyntaxKind::Equality
+                    | SyntaxKind::Comparison
+                    | SyntaxKind::BitOr
+                    | SyntaxKind::BitXor
+                    | SyntaxKind::BitAnd
+                    | SyntaxKind::Shift
+                    | SyntaxKind::Additive
+                    | SyntaxKind::Multiplicative
+                    | SyntaxKind::Unary
+                    | SyntaxKind::Primary
+                    | SyntaxKind::TupleOrGroup,
+                ) => {
+                    let mut children = current.children();
+                    let Some(next) = children.next() else {
+                        return Err(self.rejected(argument, PART_LENT));
+                    };
+                    if children.next().is_some() {
+                        return Err(self.rejected(argument, PART_LENT));
+                    }
+                    current = next;
+                }
+                _ => return Err(self.rejected(argument, PART_LENT)),
+            }
+        }
+        let parts = current.children().collect::<Vec<_>>();
+        if parts.len() < 2 {
+            return Err(self.rejected(argument, PART_LENT));
+        }
+        let descriptor = self
+            .root_read(&parts[0])
+            .ok_or_else(|| self.rejected(argument, PART_LENT))?;
+        let place = self.binder(descriptor)?;
+        if place.owner() != &self.owner {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let root_type = self
+            .checked
+            .source_expression(&source_expression_id(self.module, &parts[0]))
+            .ok_or(ElaborationError::MissingFact("inout_root_type"))?
+            .ty()
+            .clone();
+        let root_read = self.emit(
+            root_type,
+            Box::new([]),
+            AccessTransition::Read,
+            SemanticOp::LocalRead {
+                binder: place.clone(),
+            },
+        )?;
+        let mut projections = Vec::with_capacity(parts.len() - 1);
+        for suffix in &parts[1..] {
+            match syntax_kind(suffix) {
+                Some(SyntaxKind::FieldSuffix) => {
+                    let ordinal = self
+                        .checked
+                        .lowering_facts()
+                        .field_projection(&source_expression_id(self.module, suffix))
+                        .ok_or(ElaborationError::MissingFact("field_projection"))?;
+                    projections.push(PlaceProjection::Field(ordinal));
+                }
+                Some(SyntaxKind::IndexSuffix) => {
+                    let index = self.lower_expression(
+                        &child(suffix, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    projections.push(PlaceProjection::Index(index.index));
+                }
+                _ => return Err(self.rejected(argument, PART_LENT)),
+            }
+        }
+        Ok(CallArgument::projected_inout(
+            root_read.index,
+            place,
+            projections.into_boxed_slice(),
+        ))
     }
 
     fn lower_builtin_call(
@@ -2533,16 +3102,23 @@ impl Lowerer<'_> {
             anvl_type::CheckedBuiltinCall::TextClone => {
                 anvl_runtime::AllocationOperation::TextClone
             }
+            anvl_type::CheckedBuiltinCall::TryTextClone => {
+                anvl_runtime::AllocationOperation::TryTextClone
+            }
             anvl_type::CheckedBuiltinCall::TextFromChar => {
                 anvl_runtime::AllocationOperation::TextFromChar
             }
             anvl_type::CheckedBuiltinCall::TextConcat => {
                 anvl_runtime::AllocationOperation::TextConcat
             }
+            anvl_type::CheckedBuiltinCall::TryTextConcat => {
+                anvl_runtime::AllocationOperation::TryTextConcat
+            }
             anvl_type::CheckedBuiltinCall::TextSlice => {
                 anvl_runtime::AllocationOperation::TextSlice
             }
             anvl_type::CheckedBuiltinCall::Box => anvl_runtime::AllocationOperation::Box,
+            anvl_type::CheckedBuiltinCall::TryBox => anvl_runtime::AllocationOperation::TryBox,
             anvl_type::CheckedBuiltinCall::Unbox | anvl_type::CheckedBuiltinCall::Contents => {
                 let values = arguments(suffix);
                 let [value] = values.as_slice() else {
@@ -2564,6 +3140,9 @@ impl Lowerer<'_> {
                 );
             }
         };
+        if operation.is_fallible() {
+            self.has_fallible_allocation = true;
+        }
         let arguments = arguments(suffix)
             .iter()
             .map(|argument| {
@@ -3045,13 +3624,16 @@ impl Lowerer<'_> {
         let fact = fact.ok_or_else(|| {
             self.rejected(
                 node,
-                "A pattern cannot compare texts or fractions yet. Use a guard, as in `x if x == \"a\" => ...`.",
+                "A pattern cannot compare fractions yet. Use a guard, as in `x if x == 1.0 => ...`.",
             )
         })?;
         match fact {
             CheckedMatchPattern::Wildcard => Ok(CheckedPattern::Wildcard),
             CheckedMatchPattern::Literal(value) => {
                 Ok(CheckedPattern::Literal(scalar_literal(*value)))
+            }
+            CheckedMatchPattern::Text(value) => {
+                Ok(CheckedPattern::Literal(RuntimeValue::Text(value.clone())))
             }
             CheckedMatchPattern::Bind(descriptor) => {
                 let bound = self.binder(descriptor)?;

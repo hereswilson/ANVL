@@ -474,8 +474,33 @@ impl Worker {
                 if !requests || asked.len() >= input.limits().allocator_requests() {
                     return Err("too many requests for memory".into());
                 }
-                asked.push(allocation(&bytes, count)?);
-                let answer = [count.to_le_bytes(), 1_u64.to_le_bytes()].concat();
+                let request = allocation(&bytes, count)?;
+                let success = 1_u64;
+                #[cfg(test)]
+                let success = if input.allocator().is_empty() {
+                    success
+                } else {
+                    use anvl_runtime::{AllocationOperation, AllocationResponse};
+                    let entry = input
+                        .allocator()
+                        .get(asked.len())
+                        .ok_or("missing allocation response")?;
+                    let expected = entry.request();
+                    let operation = match expected.operation() {
+                        AllocationOperation::TryBox => 1,
+                        AllocationOperation::TryTextClone => 3,
+                        AllocationOperation::TryTextConcat => 5,
+                        _ => return Err("expected a fallible allocation".into()),
+                    };
+                    if expected.ordinal() != count
+                        || request != (operation, expected.logical_extent())
+                    {
+                        return Err("allocation transcript mismatch".into());
+                    }
+                    u64::from(entry.response() == AllocationResponse::Success)
+                };
+                asked.push(request);
+                let answer = [count.to_le_bytes(), success.to_le_bytes()].concat();
                 self.send(4, self.received - 1, &answer)?;
                 continue;
             }
@@ -535,6 +560,10 @@ impl Worker {
                 }
                 _ => return Err(format!("invalid terminal message: {kind}")),
             };
+            #[cfg(test)]
+            if asked.len() < input.allocator().len() {
+                return Err("unused allocation response".into());
+            }
             let run = Run {
                 ended,
                 time,
@@ -695,7 +724,23 @@ let 1 copy try_clause 0 1 2 : unit
 
 /// The limits and the arguments: numbers, or one text.
 fn first_message(input: &MachineInput, requests: bool) -> Result<Vec<u8>, Error> {
-    if !input.sufficient_resources() || !input.allocator().is_empty() || !input.host().is_empty() {
+    let flags = match (
+        input.sufficient_resources(),
+        input.allocator().is_empty(),
+        requests,
+    ) {
+        (true, true, true) => 1,
+        (true, true, false) => 3,
+        // Full replay, bounded by the trace limit and the native runtime's HEAP_MAX.
+        #[cfg(test)]
+        (false, false, true)
+            if input.allocator().len() <= input.limits().trace_events().min(65_536) =>
+        {
+            0
+        }
+        _ => return Err("this runs only with enough memory".into()),
+    };
+    if !input.host().is_empty() {
         return Err("this runs only with enough memory".into());
     }
     let arguments = input.arguments();
@@ -705,11 +750,7 @@ fn first_message(input: &MachineInput, requests: bool) -> Result<Vec<u8>, Error>
     };
     let mut all = vec![0; 4];
     // 1 says that there is enough memory, and 3 also that nobody wants to hear about it.
-    for word in [
-        arguments.len() as u32,
-        if requests { 1 } else { 3 },
-        u32::from(text.is_some()),
-    ] {
+    for word in [arguments.len() as u32, flags, u32::from(text.is_some())] {
         all.extend(word.to_le_bytes());
     }
     let limits = input.limits();

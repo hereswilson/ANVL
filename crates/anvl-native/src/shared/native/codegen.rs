@@ -1395,6 +1395,16 @@ impl Builder<'_, '_> {
             ),
         })
     }
+    fn element_address(
+        &mut self,
+        pointer: Value,
+        index: Reg,
+        stride: usize,
+    ) -> Result<Value, NativeError> {
+        let offset = self.one(index)?;
+        let offset = self.b.ins().imul_imm_u(offset, stride as i64);
+        Ok(self.b.ins().iadd(pointer, offset))
+    }
     fn operation(&mut self, op: &Op, optimization: Optimization) -> Result<(), NativeError> {
         match op {
             Op::Point { .. } | Op::Stream { .. } => {
@@ -1521,9 +1531,7 @@ impl Builder<'_, '_> {
                 } else {
                     self.materialize(repr, self.values(*base)?)?
                 };
-                let offset = self.one(*index)?;
-                let offset = self.b.ins().imul_imm_u(offset, a.stride as i64);
-                let element = self.b.ins().iadd(pointer, offset);
+                let element = self.element_address(pointer, *index, a.stride)?;
                 let values = if let Op::ArraySet { value, .. } = op {
                     self.store(a.element, element, self.values(*value)?)?;
                     self.load_mode(repr, pointer, false)?
@@ -1914,6 +1922,25 @@ impl Builder<'_, '_> {
                     .copied()
                     .ok_or(NativeError::Invalid("inout address"))?;
                 self.put(*result, [a]);
+            }
+            Op::IndexAddress {
+                result,
+                base,
+                index,
+                ..
+            } => {
+                // The verified bounds guard dominates this use. Offset the original
+                // parameter address so a callee's writes survive even a panic.
+                let array = self
+                    .repr(*base)?
+                    .pointee()
+                    .and_then(Repr::aggregate_id)
+                    .and_then(|id| self.p.layouts.get(id as usize))
+                    .and_then(|layout| layout.array)
+                    .ok_or(NativeError::Invalid("indexed parameter layout"))?;
+                let pointer = self.one(*base)?;
+                let element = self.element_address(pointer, *index, array.stride)?;
+                self.put(*result, [element]);
             }
             Op::Load { result, address } => {
                 let a = self.one(*address)?;

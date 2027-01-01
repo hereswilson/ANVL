@@ -44,6 +44,7 @@ pub(super) fn measure(
                 builder: None,
                 owner: owner.clone(),
                 ordinal: 0,
+                temp_binder: 0,
                 source_offset: None,
                 source_offsets: None,
                 max_nodes: limits.max_nodes - count,
@@ -51,8 +52,9 @@ pub(super) fn measure(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             };
-            count += preflight_function(lowerer, node).unwrap();
+            count += preflight_function(lowerer, node).unwrap().0;
             let mut lowerer = Lowerer {
                 module,
                 checked,
@@ -66,6 +68,7 @@ pub(super) fn measure(
                 builder: Some(&mut builder),
                 owner: owner.clone(),
                 ordinal: 0,
+                temp_binder: 0,
                 source_offset: None,
                 source_offsets: None,
                 max_nodes: limits.max_nodes,
@@ -73,6 +76,7 @@ pub(super) fn measure(
                 constants: BTreeMap::new(),
                 cache_constants: false,
                 loops: 0,
+                has_fallible_allocation: false,
             };
             lowerer
                 .lower_contracts(node, CheckedContractPhase::Requires, 1)

@@ -158,19 +158,43 @@ impl<'a> Emitter<'a> {
                 index,
                 ..
             }
+            | Op::IndexAddress {
+                result,
+                base,
+                index,
+                ..
+            }
             | Op::ArraySet {
                 result,
                 base,
                 index,
                 ..
             } => {
-                let layout = self.aggregate_layout(base)?;
+                let address = matches!(op, Op::IndexAddress { .. });
+                let layout = if address {
+                    let id = self
+                        .repr(base)
+                        .pointee()
+                        .and_then(Repr::aggregate_id)
+                        .ok_or(NativeError::Invalid("indexed array address"))?;
+                    &self.p.layouts[id as usize]
+                } else {
+                    self.aggregate_layout(base)?
+                };
                 let array = layout.array.ok_or(NativeError::Invalid("array type"))?;
                 // The shared verifier requires a usize index and a dominating
                 // bounds guard for this exact index and array length.
                 let i = self.load("i64", &reg(index));
                 let offset = self.inst(format!("mul i64 {i}, {}", array.stride));
-                if let Op::ArraySet { value, .. } = *op {
+                if address {
+                    if self.repr(result).pointee() != Some(array.element) {
+                        return Err(NativeError::Invalid("indexed element address"));
+                    }
+                    // Use the caller's storage even when the callee never returns.
+                    let ptr = self.load("ptr", &reg(base));
+                    let element = self.inst(format!("getelementptr i8, ptr {ptr}, i64 {offset}"));
+                    self.store("ptr", &element, &reg(result));
+                } else if let Op::ArraySet { value, .. } = *op {
                     let dst = if let Some((_, field_offset)) =
                         self.storage.update.filter(|&(r, _)| r == result)
                     {

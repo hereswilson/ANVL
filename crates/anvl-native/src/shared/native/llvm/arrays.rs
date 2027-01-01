@@ -439,6 +439,11 @@ impl Emitter<'_> {
                 Op::ParameterAddress { result, ordinal } => {
                     places[result as usize] = Some(ordinal as usize)
                 }
+                // A nested call can now write a leaf before the whole-array
+                // commit. Keep that array's pre-call SSA snapshot private.
+                Op::IndexAddress { base, .. } => {
+                    tables.remove(&self.repr(base).pointee()?);
+                }
                 // Keep unrelated scratch initializers and their charges.
                 // A repeated array must not overwrite a candidate.
                 Op::Repeat { result, .. } => {
@@ -773,7 +778,9 @@ impl Emitter<'_> {
                             reloads.push(result);
                         }
                     }
-                    Op::Call { .. } | Op::Stream { .. } => return Ok(None),
+                    Op::Call { .. } | Op::Stream { .. } | Op::IndexAddress { .. } => {
+                        return Ok(None);
+                    }
                     _ if verify::result(op)
                         .is_some_and(|r| self.f.types[r as usize] == Some(ty)) =>
                     {

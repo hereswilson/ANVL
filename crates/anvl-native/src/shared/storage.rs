@@ -439,7 +439,7 @@ fn final_product(f: &Function) -> Option<(Reg, &[Reg], &[Op])> {
 
 fn unique_locals(f: &Function, expected_uses: u8) -> Vec<bool> {
     // Address registers are never SSA values on edges. The verifier permits
-    // their use only in loads, stores and address arguments.
+    // their use only in projections, loads, stores and address arguments.
     let mut uses = vec![0u8; f.types.len()];
     let mut locals = vec![0u8; f.locals.len()];
     for op in &f.operations {
@@ -452,6 +452,7 @@ fn unique_locals(f: &Function, expected_uses: u8) -> Vec<bool> {
                 let n = &mut locals[slot as usize];
                 *n = n.saturating_add(1);
             }
+            Op::IndexAddress { base, .. } => count(base),
             Op::Load { address, .. } | Op::Store { address, .. } => count(address),
             Op::Call { arguments, .. } => {
                 for a in f.call_arguments(arguments).expect("verified call") {

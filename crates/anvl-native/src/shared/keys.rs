@@ -376,6 +376,8 @@ impl<'a> Scratch<'a> {
             }
         }
         // Address ABI entry/exit and explicit storage transfers also use routines.
+        // IndexAddress uses the inout array layout below (including stride).
+        // Forming the address adds no element copy; loads and stores are keyed separately.
         for (repr, mode, wire) in &f.signature.parameters {
             if *mode == ParameterMode::Inout || wire.class == WireClass::Address {
                 used.push((Kind::Copy, *repr));

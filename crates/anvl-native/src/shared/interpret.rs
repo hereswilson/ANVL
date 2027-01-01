@@ -1642,6 +1642,27 @@ impl Machine<'_> {
                             .ok_or(InterpretError::Invalid("parameter address"))?;
                         self.set(*result, Value::Address(pointer))?;
                     }
+                    Op::IndexAddress {
+                        result,
+                        base,
+                        index,
+                        ..
+                    } => {
+                        // The guard already succeeded. Keep the parameter's object and
+                        // offset so each callee store survives even a nonreturning panic.
+                        let array = function.types[*base as usize]
+                            .and_then(Ty::pointee)
+                            .and_then(Repr::aggregate_id)
+                            .and_then(|id| self.program.layouts[id as usize].array)
+                            .ok_or(InterpretError::Invalid("array address"))?;
+                        let offset = usize::try_from(self.bits(*index)?)
+                            .ok()
+                            .filter(|&i| i < array.count)
+                            .and_then(|i| i.checked_mul(array.stride))
+                            .ok_or(InterpretError::Memory(MemoryFault::Bounds))?;
+                        let pointer = field_pointer(self.pointer(*base)?, offset)?;
+                        self.set(*result, Value::Address(pointer))?;
+                    }
                     Op::LocalAddress {
                         result,
                         slot,

@@ -1,3 +1,5 @@
+use equals::same;
+use fixed::pattern_number;
 use layouts::{Family, Held, Layouts, NONE, Parts, register};
 use lexer::at;
 use numeric::{ASSERTED, BOUNDS, compare, Compared, fails_if, give_option};
@@ -124,7 +126,7 @@ pub fn test(
     let held = whole.layout.held == Held::Register;
     var next = step.from + 1;
     let result = pattern(
-        inout out, inout page, src, words, layouts, parts, inout n, inout next, whole.ty, whole.what, 0, held
+        inout out, inout page, src, words, layouts, parts, inout n, inout next, whole.ty, whole.what, 0, held, Operand::Own
     );
     o[usize(step.value)] = if result == Operand::Own { Operand::Truth(true) } else { result };
 }
@@ -133,7 +135,7 @@ pub fn test(
 // If `is_value`, it is the value itself. The result is `Own` if everything is like this.
 fn pattern(
     inout out: StringBuilder, inout page: Page, src: text, words: Words, layouts: Layouts, parts: Parts, inout n: Notes,
-    inout next: u32, ty: u32, what: Operand, offset: u64, is_value: bool
+    inout next: u32, ty: u32, what: Operand, offset: u64, is_value: bool, active: Operand
 ) -> Operand !{alloc, panic} {
     let layout = layouts[usize(ty)];
     let word = words[usize(next)];
@@ -141,6 +143,26 @@ fn pattern(
     next = next + 1;
     // `any`
     if kind == 'a' { return Operand::Own; };
+    if kind == 't' && word.to - word.from == 4 {
+        if layout.family != Family::Text || is_value { panic("a text pattern needs a text"); };
+        let literal = Operand::Fixed(pattern_number(next));
+        next = next + 1;
+        let from = behind(inout out, inout page, src, inout n, what, offset);
+        // Select the address before comparing. An inactive payload is not a text descriptor.
+        let address = if active == Operand::Own { from } else {
+            let safe = new_step(inout n);
+            begin(inout out, inout page, src, safe);
+            say(inout out, inout page, "select i1 ");
+            say_operand(inout out, inout page, src, active);
+            say(inout out, inout page, ", ");
+            say_address(inout out, inout page, src, from);
+            say(inout out, inout page, ", ");
+            say_address(inout out, inout page, src, literal);
+            say(inout out, inout page, "\n");
+            safe
+        };
+        return same(inout out, inout page, src, layouts, parts, inout n, ty, address, literal);
+    };
     // `is TYPE VALUE`
     if kind == 'i' {
         next = next + 2;
@@ -168,16 +190,17 @@ fn pattern(
         };
         let right = count_with(inout out, inout page, src, inout n, "icmp eq i32 ", case, u64(number));
         if !holds { return right; };
+        let present = all_of(inout out, inout page, src, inout n, active, right);
         let inner = pattern(
             inout out, inout page, src, words, layouts, parts, inout n, inout next, parts[usize(layout.parts + number)].ty, what,
-            offset + layout.stride, false
+            offset + layout.stride, false, present
         );
         return all_of(inout out, inout page, src, inout n, right, inner);
     };
     // `tuple COUNT ...` or `record NAME COUNT PLACE ...`
     let named = kind == 'r';
     if named { next = next + 1; };
-    if (kind != 't' && !named) || word.to - word.from == 4 { panic("a text in a pattern"); };
+    if kind != 't' && !named { panic("no such pattern"); };
     let count = words[usize(next)].number;
     next = next + 1;
     var result = Operand::Own;
@@ -189,7 +212,7 @@ fn pattern(
         };
         let part = parts[usize(layout.parts + place)];
         let inner = pattern(
-            inout out, inout page, src, words, layouts, parts, inout n, inout next, part.ty, what, offset + part.offset, false
+            inout out, inout page, src, words, layouts, parts, inout n, inout next, part.ty, what, offset + part.offset, false, active
         );
         result = all_of(inout out, inout page, src, inout n, result, inner);
     };
@@ -382,10 +405,10 @@ fn drop_rest(
     while lines[usize(line)].act == Act::More {
         let part = lines[usize(line)];
         line = line + 1;
-        var same = 0_u32;
-        while same < depth && part.from + same < part.to
-            && step_number(src, words[usize(part.from + same)]) == way[usize(same)] { same = same + 1; };
-        if same != depth { continue; };
+        var matched_depth = 0_u32;
+        while matched_depth < depth && part.from + matched_depth < part.to
+            && step_number(src, words[usize(part.from + matched_depth)]) == way[usize(matched_depth)] { matched_depth = matched_depth + 1; };
+        if matched_depth != depth { continue; };
         // All of this has a new owner.
         if part.from + depth == part.to { return; };
         if taken == NONE { taken = step_number(src, words[usize(part.from + depth)]); };
@@ -416,12 +439,23 @@ pub fn use_box(
 ) !{alloc, panic} {
     let from = thing(values, layouts, o, words[usize(step.from)].value);
     let new = thing(values, layouts, o, step.value);
-    if step.act == Act::Boxed {
+    if step.act == Act::Boxed || step.act == Act::TryBox {
         var content = from.what;
         if from.layout.held != Held::Memory {
             content = Operand::Boxed;
             n.boxes = true;
             put(inout out, inout page, src, inout n, from, content, 0);
+        };
+        if step.act == Act::TryBox {
+            // The box is the first case's payload. A refusal consumes the argument too.
+            let boxed = parts[usize(new.layout.parts)].ty;
+            say(inout out, inout page, "  call void @try_box(");
+            say_address(inout out, inout page, src, new.what);
+            say(inout out, inout page, ", ");
+            if from.layout.owned { say_id(inout out, inout page, src, layouts, parts, inout n, from.ty); }
+            else { say(inout out, inout page, "ptr null"); };
+            hand_box(inout out, inout page, src, layouts, parts, inout n, ", ", boxed, content);
+            return;
         };
         begin(inout out, inout page, src, Operand::Value(new.number));
         hand_box(inout out, inout page, src, layouts, parts, inout n, "call ptr @box(", new.ty, content);
@@ -472,6 +506,7 @@ pub fn use_text(
     };
     say(inout out, inout page, match step.act {
         Act::Clone => "  call void @clone_text(", Act::Concat => "  call void @join_texts(",
+        Act::TryClone => "  call void @try_text(", Act::TryConcat => "  call void @try_text(",
         Act::FromChar => "  call void @text_of_char(", _ => "  call void @slice_text(",
     });
     say_address(inout out, inout page, src, new.what);
@@ -479,6 +514,7 @@ pub fn use_text(
         say(inout out, inout page, ", ");
         say_argument(inout out, inout page, src, thing(values, layouts, o, words[usize(i)].value));
     };
+    if step.act == Act::TryClone { say(inout out, inout page, ", ptr null"); };
     say(inout out, inout page, ")\n");
 }
 

@@ -1,16 +1,15 @@
 use contents::{Use, allows};
 use lexer::Kind;
-use members::called_name;
 use flow::closed;
 use wholes::case_number;
 use names::Meaning;
 use numbers::inside;
 use parser::Syntax;
-use tables::{F32, F64, Form, NEVER, NONE, Pieces, State, TEXT, Types, UNKNOWN, Words, last_part};
+use tables::{F32, F64, Form, NEVER, NONE, Pieces, State, Types, UNKNOWN, Words, find_member, last_part};
 
 // What a right program can have that the steps after the checker cannot build yet. The Rust
 // compiler refuses the same.
-pub enum Unready { Nothing, Elements, Changed, OneName, NoLoop, Function, Taken, Compared, Lent, Memory, Main, }
+pub enum Unready { Nothing, Elements, Changed, OneName, NoLoop, Function, Taken, Compared, Lent, Main, }
 
 // The first of them in the source. If two start together, the outer one counts.
 pub struct Found { pub node: u32, pub why: Unready, }
@@ -35,28 +34,57 @@ pub fn unready(
         match piece.kind {
             Syntax::AssignmentStatement => {
                 let root = usize(pieces[usize(piece.part)].part);
-                let changed = pieces[root].after != NONE;
-                if changed && !copied(pieces, words, inout types, inout s, variable_type(words, root, pieces), given) {
-                    why = Unready::Changed;
+                if pieces[root].after != NONE {
+                    // Rebuild through record fields. An index still needs a Copy array.
+                    var ty = closed(pieces, words, inout types, inout s, variable_type(words, root, pieces), given);
+                    var step = pieces[root].after;
+                    while step != NONE && !allows(pieces, words, inout types, inout s, ty, Use::Copy) {
+                        let part = pieces[usize(step)];
+                        let whole = types[usize(ty)];
+                        if part.kind != Syntax::Identifier || whole.form != Form::Declared {
+                            why = Unready::Changed;
+                            break;
+                        };
+                        let field = find_member(words, whole.of, usize(part.first));
+                        ty = closed(pieces, words, inout types, inout s, words[usize(field)].ty, whole.parts);
+                        step = part.after;
+                    };
                 };
-            },
-            Syntax::LetStatement => {
-                if !names_one(pieces, piece.part) { why = Unready::OneName; place = usize(piece.part); };
-            },
-            Syntax::VarStatement => {
-                if !names_one(pieces, piece.part) { why = Unready::OneName; place = usize(piece.part); };
             },
             Syntax::BreakStatement => { if depth == 0 { why = Unready::NoLoop; }; },
             Syntax::ContinueStatement => { if depth == 0 { why = Unready::NoLoop; }; },
             Syntax::Literal => {
                 // In a pattern, the checker keeps its type in `given`.
-                if piece.given == TEXT || piece.given == F32 || piece.given == F64 { why = Unready::Compared; };
+                if piece.given == F32 || piece.given == F64 { why = Unready::Compared; };
             },
             Syntax::Argument => {
                 let value = usize(piece.part);
                 if words[usize(piece.first)].kind == Kind::KwInout && !is_name(pieces, words, value) {
-                    why = Unready::Lent;
-                    place = value;
+                    // The loop and lending passes identify the root just after inout.
+                    // An owned prefix is unpacked as records. Only its Copy tail
+                    // can use checked indexed access and PlaceUpdate.
+                    let root = usize(piece.first) + 1;
+                    let raw = match words[root].meaning { Meaning::Named(name) => words[usize(name)].ty, _ => UNKNOWN, };
+                    let node_ = inside(pieces, words, value);
+                    if raw == UNKNOWN || pieces[node_].kind != Syntax::Postfix {
+                        why = Unready::Lent;
+                    } else {
+                        var ty = closed(pieces, words, inout types, inout s, raw, given);
+                        var link = pieces[usize(pieces[node_].part)].after;
+                        while link != NONE && !allows(pieces, words, inout types, inout s, ty, Use::Copy) {
+                            let suffix = pieces[usize(link)];
+                            let whole = types[usize(ty)];
+                            if suffix.kind != Syntax::FieldSuffix || whole.form != Form::Declared {
+                                why = Unready::Lent;
+                                break;
+                            };
+                            let name = usize(pieces[usize(suffix.part)].first);
+                            let field = find_member(words, whole.of, name);
+                            ty = closed(pieces, words, inout types, inout s, words[usize(field)].ty, whole.parts);
+                            link = suffix.after;
+                        };
+                    };
+                    if why != Unready::Nothing { place = value; };
                 };
             },
             _ => {},
@@ -138,15 +166,6 @@ fn in_expression(
             };
             if takes && !is_name(pieces, words, value) { Unready::Taken } else { Unready::Nothing }
         },
-        Syntax::Postfix => {
-            let name = called_name(pieces, usize(piece.part));
-            if name == NONE { return Unready::Nothing; };
-            let word = words[usize(name)];
-            // `try_box`, `text::try_clone` and `text::try_concat`.
-            let asks = (word.meaning == Meaning::BuiltIn && word.known == 2)
-                || (word.meaning == Meaning::Member && (word.known == 33 || word.known == 35));
-            if asks { Unready::Memory } else { Unready::Nothing }
-        },
         _ => Unready::Nothing,
     }
 }
@@ -156,12 +175,6 @@ fn copied(
 ) -> bool !{panic} {
     let real = closed(pieces, words, inout types, inout s, ty, given);
     allows(pieces, words, inout types, inout s, real, Use::Copy)
-}
-
-// A `let` takes one name or `_`.
-fn names_one(pieces: Pieces, pattern: u32) -> bool !{panic} {
-    let part = pieces[usize(pattern)].part;
-    part == NONE || pieces[usize(part)].kind == Syntax::Identifier
 }
 
 fn variable_type(words: Words, node: usize, pieces: Pieces) -> u32 !{panic} {

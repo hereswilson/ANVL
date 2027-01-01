@@ -501,6 +501,7 @@ fn right_results(programs: &[(&str, &str)], ways: &[Way]) {
         compiled(files).unwrap_or_else(|why| panic!("{}\n{why:?}", files[0].1))
     });
     let steps = lowered(&files);
+    assert_eq!(steps.len(), programs.len());
     let cases = programs.iter().zip(&files).zip(&compiled).zip(&steps);
     let cases: Vec<_> = cases.collect();
     let wrong = each(
@@ -920,6 +921,428 @@ fn functions_become_these_steps() {
     assert!(wrong.is_empty(), "{wrong}");
 }
 
+// The first three programs were refusal probes. Both compilers must now execute them.
+#[test]
+fn self_hosted_updates_bindings_loans_and_matches() {
+    let programs = &[
+        (
+            "struct P { a: text, n: u8, } fn main() -> u8 !{} { var p = P { a: \"x\", n: 1 }; p.n = 2; p.n }",
+            "2",
+        ),
+        (
+            "fn main() -> u8 !{} { match \"b\" { \"a\" => 1, _ => 2, } }",
+            "2",
+        ),
+        (
+            "struct P { n: u8, } fn set(inout n: u8) !{} { n = 1; } fn main() -> u8 !{} { var p = P { n: 0 }; set(inout p.n); p.n }",
+            "1",
+        ),
+        (
+            r#"struct P { name: text, n: u8, }
+            fn main() -> (usize, u8) !{alloc} {
+                var p = P { name: text::clone("é"), n: 9 };
+                p.name = text::concat(p.name, "!");
+                (text::byte_len(p.name), p.n)
+            }"#,
+            "(3, 9)",
+        ),
+        (
+            "fn main() -> (u8, u8) !{} {
+                let pair = (3_u8, 8_u8);
+                let (a, b) = pair;
+                (b, a)
+            }",
+            "(8, 3)",
+        ),
+        (
+            "fn swap(inout a: u8, inout b: u8) !{} { let old = a; a = b; b = old; }
+            fn main() -> [u8; 3] !{} {
+                var row = [3_u8, 5, 7];
+                swap(inout row[0], inout row[2]);
+                row
+            }",
+            "[7, 5, 3]",
+        ),
+        // The loan must be checked before entering the callee.
+        (
+            "fn divide(inout n: u8, d: u8) !{panic} { n = n / d; }
+            fn run(i: usize) -> u8 !{panic} {
+                var row = [6_u8, 2];
+                divide(inout row[i], 0);
+                row[0]
+            }
+            fn main() -> u8 !{panic} { run(2) }",
+            "panicked: Bounds",
+        ),
+        (
+            r#"fn pick(s: text) -> u8 !{} { match s { "é" => 1, "é!" => 2, _ => 3, } }
+            fn main() -> u8 !{alloc} { pick(text::concat("é", "!")) }"#,
+            "2",
+        ),
+        (
+            r#"fn f(r: Result<u8, text>) -> usize {
+                match r {
+                    Result::Err(e) if { match r { Result::Ok(_) => (), Result::Err(_) => { return 7; }, }; true } => text::byte_len(e),
+                    Result::Err(e) => text::byte_len(e),
+                    Result::Ok(n) => usize(n),
+                }
+            }
+            fn main() -> (usize, usize) { (f(Result::Err("abc")), f(Result::Ok(4))) }"#,
+            "(7, 4)",
+        ),
+    ];
+    right_results(programs, &[Way::Rust, Way::Plain, Way::Fast]);
+}
+
+#[test]
+fn self_hosted_projected_loans_and_owned_patterns() {
+    let programs = &[
+        // Exchange both owners, then read one sibling while replacing the other.
+        (
+            r#"struct Pair { left: text, right: text, }
+            fn swap(inout a: text, inout b: text) !{} {
+                let tmp = take a; a = take b; b = take tmp;
+            }
+            fn append(suffix: text, inout target: text) -> text !{alloc} {
+                target = text::concat(target, suffix);
+                text::concat(target, "!")
+            }
+            fn main() -> (bool, bool, bool) !{alloc} {
+                var p = Pair { left: text::clone("hi"), right: text::clone("yo") };
+                swap(inout p.left, inout p.right);
+                let out = append(p.right, inout p.left);
+                (p.left == "yohi", p.right == "hi", out == "yohi!")
+            }"#,
+            "(true, true, true)",
+        ),
+        // Both updates must reach the same root, without losing the returned text.
+        (
+            r#"struct State { name: text, counts: [u8; 2], }
+            fn edit(inout name: text, inout count: u8) -> text !{alloc, panic} {
+                name = text::concat(name, "*");
+                count = count + 5;
+                text::concat(name, "!")
+            }
+            fn main() -> (bool, [u8; 2], bool) !{alloc, panic} {
+                var s = State { name: text::clone("Ada"), counts: [3, 4] };
+                let out = edit(inout s.name, inout s.counts[1]);
+                (s.name == "Ada*", s.counts, out == "Ada*!")
+            }"#,
+            "(true, [3, 9], true)",
+        ),
+        (
+            "fn next(inout i: usize) -> usize !{panic} { let old = i; i = i + 1; old }
+            fn bump(inout n: u8) !{panic} { n = n + 10; }
+            fn main() -> (usize, [u8; 3]) !{panic} {
+                var row = [2_u8, 4, 8];
+                var i = 1_usize;
+                bump(inout row[next(inout i)]);
+                (i, row)
+            }",
+            "(2, [2, 14, 8])",
+        ),
+        (
+            r#"struct Pair { left: text, right: text, }
+            fn main() -> usize !{alloc} {
+                let p = Pair { left: text::clone("é"), right: text::clone("water") };
+                let Pair { left, right } = take p;
+                let (kept, _) = (take right, take left);
+                text::byte_len(kept)
+            }"#,
+            "5",
+        ),
+        // The nested match takes neither ownership nor the next arm's payload.
+        (
+            r#"fn size(r: Result<u8, text>) -> usize !{panic} {
+                match r {
+                    Result::Err(e) if match r {
+                        Result::Err(s) => text::byte_len(s) == 1,
+                        Result::Ok(_) => false,
+                    } => text::byte_len(e),
+                    Result::Err(e) => 10 + text::byte_len(e),
+                    Result::Ok(n) => usize(n),
+                }
+            }
+            fn main() -> (usize, usize, usize) !{panic} {
+                (size(Result::Err("x")), size(Result::Err("é")), size(Result::Ok(6)))
+            }"#,
+            "(1, 12, 6)",
+        ),
+        // The text is active only if both tags match. The two active words have equal byte length.
+        (
+            r#"enum Msg { Data(Option<text>), Count(u8), }
+            fn pick(m: Msg) -> u8 !{} {
+                match m {
+                    Msg::Data(Option::Some("é水")) => 1,
+                    Msg::Data(Option::Some(_)) => 2,
+                    Msg::Data(Option::None) => 3,
+                    Msg::Count(n) => n,
+                }
+            }
+            fn main() -> [u8; 4] !{alloc} {
+                [pick(Msg::Count(0)), pick(Msg::Data(Option::None)),
+                 pick(Msg::Data(Option::Some("水é"))), pick(Msg::Data(Option::Some(text::concat("é", "水"))))]
+            }"#,
+            "[0, 3, 2, 1]",
+        ),
+    ];
+    right_results(programs, &[Way::Rust, Way::Plain, Way::Fast]);
+}
+
+#[test]
+fn self_hosted_projected_loans_write_back_before_panic() {
+    use anvl_runtime::{IntegerWidth, MachineInput, MachineLimits, PanicPayload, RuntimeValue};
+
+    let files = one("fn change(inout a: u8, inout b: u8) -> u8 !{panic} {
+            a = a + 50; b = b + 70; 1 / 0
+        }
+        fn main(inout row: [u8; 3]) -> u8 !{panic} {
+            change(inout row[2], inout row[0])
+        }");
+    let rust = compiled(&files).unwrap();
+    let steps = lowered(std::slice::from_ref(&files));
+    assert_eq!(steps.len(), 1);
+    let program = read(&steps[0], &Declared::of(&rust, &borrowed(&files))).unwrap();
+    let row = |values: [u128; 3]| {
+        RuntimeValue::Array(Box::new(values.map(|value| RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value,
+        })))
+    };
+    // Worker receipts lack entry inout outputs. Observe them in SSA and the verified lowered form.
+    let target = if cfg!(windows) {
+        shared::Target::WindowsX64V2
+    } else {
+        shared::Target::LinuxX64V2
+    };
+    for (producer, source) in [("Rust", &rust.program), ("ANVL", &program)] {
+        let native =
+            shared::lower_and_verify(source, target, shared::Limits::default(), NonZeroUsize::MIN)
+                .unwrap_or_else(|error| panic!("{producer}: {error:?}"));
+        // The callee writes index 2 before index 0. Only completed assignments survive.
+        for (before, after, fault) in [
+            ([2, 5, 9], [72, 5, 59], PanicPayload::DivideByZero),
+            ([200, 5, 9], [200, 5, 59], PanicPayload::Overflow),
+            ([2, 5, 211], [2, 5, 211], PanicPayload::Overflow),
+        ] {
+            let input =
+                MachineInput::new([row(before)], [], [], MachineLimits::development()).unwrap();
+            let seen = SsaInterpreter::new(source, input.clone()).run();
+            assert!(seen.complete(), "{producer} {before:?}: {seen:?}");
+            assert!(
+                matches!(seen.outcome(), Some(Outcome::Panic(info)) if info.payload() == &fault),
+                "{producer} {before:?}: {seen:?}"
+            );
+            assert_eq!(seen.inout_outputs(), &[row(after)], "{producer} {before:?}");
+            let actual =
+                shared::interpret_with_input(&native, &input, shared::ExecutionLimits::default())
+                    .unwrap();
+            assert_eq!(actual, seen, "{producer} {before:?}");
+        }
+    }
+}
+
+#[test]
+fn self_hosted_projected_loans_return_both_updates() {
+    // Keep a local root as the control for the same call through a parameter.
+    check_projected_return(
+        "fn change(inout a: u8, inout b: u8) !{panic} {
+            a = a + 50; b = b + 70;
+        }
+        fn main() -> [u8; 3] !{panic} {
+            var row = [2_u8, 5, 9];
+            change(inout row[2], inout row[0]);
+            row
+        }",
+        "[72, 5, 59]",
+    );
+}
+
+#[test]
+fn self_hosted_projected_loans_preserve_parameter_snapshot() {
+    check_projected_return(
+        "fn change(inout a: u8, inout b: u8) !{panic} {
+            a = a + 50; b = b + 70;
+        }
+        fn update(inout row: [u8; 3]) -> [u8; 3] !{panic} {
+            let before = row;
+            change(inout row[2], inout row[0]);
+            before
+        }
+        fn main() -> ([u8; 3], [u8; 3]) !{panic} {
+            var row = [2_u8, 5, 9];
+            let old = update(inout row);
+            (old, row)
+        }",
+        "([2, 5, 9], [72, 5, 59])",
+    );
+}
+
+// Observe the arrays through the worker's ordinary return channel.
+fn check_projected_return(source: &str, expected: &str) {
+    use anvl_native::shared::native::{Backend, run_verified};
+
+    let files = one(source);
+    let rust = compiled(&files).unwrap();
+    let steps = lowered(std::slice::from_ref(&files));
+    assert_eq!(steps.len(), 1);
+    let program = read(&steps[0], &Declared::of(&rust, &borrowed(&files))).unwrap();
+    let direct = anvl_runtime::Interpreter::new(&rust.graph, no_input())
+        .run()
+        .semantic_observation();
+    assert!(direct.complete(), "{direct:?}");
+    assert_eq!(shown(direct.outcome().unwrap()), expected);
+    for (producer, source) in [("Rust", &rust.program), ("ANVL", &program)] {
+        let seen = SsaInterpreter::new(source, no_input()).run();
+        assert_eq!(seen, direct, "{producer}");
+        for backend in [Backend::Cranelift, Backend::Llvm] {
+            let actual = run_verified(
+                source,
+                &no_input(),
+                backend,
+                shared::Limits::default(),
+                &Options::default(),
+            )
+            .unwrap_or_else(|error| panic!("{producer} {backend:?}: {error:?}"));
+            assert_eq!(actual.observation, seen, "{producer} {backend:?}");
+        }
+    }
+}
+
+#[test]
+fn self_hosted_rejects_invalid_patterns_loans_moves_and_effects() {
+    for (source, code) in [
+        (
+            r#"struct P { name: text, } fn main() -> u8 !{} {
+                var p = P { name: "a" }; let other = "b"; p.name = other; 0
+            }"#,
+            "O4002",
+        ),
+        (
+            "fn main() -> u8 !{} { let Option::Some(n) = Option::Some(1_u8); n }",
+            "T3020",
+        ),
+        (
+            r#"fn main(s: text) -> u8 !{} { match s { "a" => 1, "a" => 2, _ => 3, } }"#,
+            "T3021",
+        ),
+        (
+            "struct P { n: u8, } fn set(inout a: u8, inout b: u8) !{} { a = b; }
+            fn main() -> u8 !{} { var p = P { n: 1 }; set(inout p.n, inout p.n); p.n }",
+            "O4004",
+        ),
+        (
+            r#"fn main() -> u8 !{} {
+                match Option::Some("x") { Option::Some(t) if { let u = take t; true } => 1, _ => 2, }
+            }"#,
+            "O4005",
+        ),
+        (
+            r#"fn main() -> Result<text, AllocError> !{} { text::try_clone("hi") }"#,
+            "E5001",
+        ),
+    ] {
+        let issue = compiled(&one(source)).err().flatten().expect(source);
+        assert_eq!(issue.code, code, "{source}");
+        let answer = COMPILER.check(&[("main", source)]).lines;
+        assert!(
+            answer.starts_with(&format!("{code} main ")),
+            "{source}: {answer}"
+        );
+    }
+}
+
+#[test]
+fn self_hosted_fallible_allocations_stop_at_the_first_failure() {
+    use anvl_native::shared::native::{Backend, run_verified};
+    use anvl_runtime::{
+        AllocationOperation::{TryBox, TryTextClone, TryTextConcat},
+        AllocationResponse::{Failure, Success},
+        AllocationTranscriptEntry as Entry, MachineInput, MachineLimits,
+    };
+
+    let files = one(r#"fn build() -> Result<Box<text>, AllocError> !{alloc} {
+            let copy = text::try_clone("é")?;
+            let joined = text::try_concat(copy, "!")?;
+            try_box(take joined)
+        }
+        fn main() -> usize !{alloc} {
+            match build() {
+                Result::Ok(b) => text::byte_len(unbox(b)),
+                Result::Err(AllocError::OutOfMemory) => 99,
+                Result::Err(AllocError::CapacityOverflow) => 88,
+            }
+        }"#);
+    let rust = compiled(&files).unwrap();
+    let declared = || Declared::of(&rust, &borrowed(&files));
+    let steps = lowered(std::slice::from_ref(&files));
+    assert_eq!(steps.len(), 1);
+    let steps = &steps[0];
+    let program = read(steps, &declared()).unwrap();
+    // UTF-8 bytes for the two strings, then one box. A failed request ends the trace.
+    let copy = |reply| Entry::new(0, TryTextClone, 2, reply);
+    let join = |reply| Entry::new(1, TryTextConcat, 3, reply);
+    let boxed = |reply| Entry::new(2, TryBox, 1, reply);
+    let mut cases = Vec::new();
+    for (events, expected) in [
+        (vec![copy(Failure)], "99"),
+        (vec![copy(Success), join(Failure)], "99"),
+        (vec![copy(Success), join(Success), boxed(Failure)], "99"),
+        (vec![copy(Success), join(Success), boxed(Success)], "3"),
+    ] {
+        let input = MachineInput::new([], events.iter().cloned(), [], MachineLimits::development())
+            .unwrap();
+        let seen = SsaInterpreter::new(&program, input.clone()).run();
+        let control = SsaInterpreter::new(&rust.program, input.clone()).run();
+        for observation in [&control, &seen] {
+            assert!(observation.complete(), "{observation:?}");
+            assert_eq!(observation.allocation_events(), events.as_slice());
+            assert_eq!(shown(observation.outcome().unwrap()), expected);
+        }
+        let native = run_verified(
+            &program,
+            &input,
+            Backend::Cranelift,
+            shared::Limits::default(),
+            &Options::default(),
+        )
+        .unwrap();
+        assert_eq!(native.observation, seen);
+        cases.push((input, expected));
+    }
+    let code = COMPILER.code(steps, TARGET).unwrap();
+    let wire = [(3_u32, 2_u64), (5, 3), (1, 1)];
+    for fast in [false, true] {
+        let made = Made::new(&code, steps, declared(), fast, 1).unwrap();
+        for (input, expected) in &cases {
+            let (outcome, requests) = made.run(0, input).unwrap();
+            assert_eq!(shown(&outcome), *expected);
+            assert_eq!(requests, wire[..input.allocator().len()]);
+        }
+        // Keep the original bootstrap harness control with no transcript.
+        let (outcome, requests) = made.run(0, &no_input()).unwrap();
+        assert_eq!(shown(&outcome), "3");
+        assert_eq!(requests, [(3, 2), (5, 3), (1, 1)]);
+        if !fast {
+            for (events, error) in [
+                (
+                    vec![Entry::new(0, TryTextConcat, 2, Failure)],
+                    "allocation transcript mismatch",
+                ),
+                (vec![copy(Success)], "missing allocation response"),
+                (
+                    vec![copy(Failure), join(Success)],
+                    "unused allocation response",
+                ),
+            ] {
+                let wrong =
+                    MachineInput::new([], events, [], MachineLimits::development()).unwrap();
+                assert_eq!(made.run(0, &wrong).unwrap_err(), error);
+            }
+        }
+    }
+}
+
 /// What cannot be built yet, with the reason and the part of the source that it is about.
 const NOT_READY: &[(&str, &str)] = &[
     (
@@ -933,10 +1356,6 @@ const NOT_READY: &[(&str, &str)] = &[
     (
         "fn row<T>(take a: T) -> [T; 1] !{} { [take a] } fn main() -> u8 !{} { row(\"a\"); 1 }",
         "elements [take a]",
-    ),
-    (
-        "struct P { a: text, n: u8, } fn main() -> u8 !{} { var p = P { a: \"x\", n: 1 }; p.n = 2; p.n }",
-        "changed p.n = 2;",
     ),
     (
         "fn set(inout words: [text; 2]) !{} { words[1] = \"b\"; } fn main() -> u8 !{} { 1 }",
@@ -956,16 +1375,8 @@ const NOT_READY: &[(&str, &str)] = &[
         "taken take one()",
     ),
     (
-        "fn main() -> u8 !{} { match \"b\" { \"a\" => 1, _ => 2, } }",
-        "compared \"a\"",
-    ),
-    (
         "fn main() -> u8 !{} { match (1_u8, 0.5) { (1, 0.5) => 1, _ => 2, } }",
         "compared 0.5",
-    ),
-    (
-        "struct P { n: u8, } fn set(inout n: u8) !{} { n = 1; } fn main() -> u8 !{} { var p = P { n: 0 }; set(inout p.n); p.n }",
-        "lent p.n",
     ),
     ("fn main<T>() -> u8 !{} { 1 }", "main main"),
     // The first one counts. If two start together, the outer one does.

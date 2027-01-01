@@ -168,7 +168,7 @@ fn refused(pieces: Pieces, words: Words, found: Found) -> text !{alloc, panic} {
     put(inout out, inout page, match found.why {
         Unready::Elements => " elements\n", Unready::Changed => " changed\n", Unready::OneName => " one name\n",
         Unready::NoLoop => " no loop\n", Unready::Function => " function\n", Unready::Taken => " taken\n",
-        Unready::Compared => " compared\n", Unready::Lent => " lent\n", Unready::Memory => " memory\n",
+        Unready::Compared => " compared\n", Unready::Lent => " lent\n",
         _ => " main\n",
     });
     builder_finish(take out)
@@ -223,11 +223,12 @@ fn show_function(
     };
 }
 
-// Whether a block gets the reason why a step failed, and ends with it. One that ends with a `panic`
-// of the program makes the reason itself.
+// Only a failure edge gives its reason as the first input. A successful
+// writeback can raise an earlier block's reason and must stay with the code.
 fn cleans_up(cells: Cells, block: u32) -> bool !{panic} {
-    let last = cells[usize(cells[usize(block)].c)];
-    last.code == Code::Raise && cells[usize(last.a)].code == Code::In
+    let here = cells[usize(block)];
+    let last = cells[usize(here.c)];
+    last.code == Code::Raise && here.a != NONE && last.a == here.a && cells[usize(last.a)].code == Code::In
 }
 
 fn count_steps(cells: Cells, block: u32) -> u32 !{panic} {
@@ -627,6 +628,7 @@ fn step_name(code: Code) -> text {
         Code::Record => "record", Code::Case => "case", Code::Array => "array", Code::Repeat => "repeat",
         Code::Field => "field", Code::Part => "part", Code::Test => "test", Code::TryIndex => "try_index",
         Code::TryUpdate => "try_update", Code::TryIn => "try_in", Code::TryPlace => "try_place",
+        Code::TryBox => "try_box", Code::TryClone => "try_clone", Code::TryConcat => "try_concat",
         Code::Boxed => "box", Code::Unboxed => "unbox", Code::Contents => "contents", Code::Clone => "clone",
         Code::Concat => "concat", Code::FromChar => "from_char", Code::Slice => "slice", Code::Bytes => "bytes",
         Code::Scalars => "scalars", Code::ScalarAt => "scalar_at", Code::Lend => "lend", Code::Change => "change",

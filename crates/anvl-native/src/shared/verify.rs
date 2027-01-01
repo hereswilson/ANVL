@@ -4,6 +4,10 @@ use anvl_ssa::VerifiedProgram;
 use rustc_hash::FxHashSet as HashSet;
 use std::num::NonZeroUsize;
 
+mod indexed;
+#[cfg(test)]
+mod indexed_tests;
+
 #[derive(Default)]
 pub(super) struct Scratch {
     owned: Vec<bool>,
@@ -458,6 +462,7 @@ pub(super) fn result(op: &Op) -> Option<Reg> {
         | Op::FunctionView { result, .. }
         | Op::Repeat { result, .. }
         | Op::Index { result, .. }
+        | Op::IndexAddress { result, .. }
         | Op::ArraySet { result, .. }
         | Op::TextLiteral { result, .. }
         | Op::TextEqual { result, .. }
@@ -988,6 +993,12 @@ fn verify_function(
                     index,
                     guard,
                 }
+                | Op::IndexAddress {
+                    result,
+                    base,
+                    index,
+                    guard,
+                }
                 | Op::ArraySet {
                     result,
                     base,
@@ -997,7 +1008,15 @@ fn verify_function(
                 } => {
                     read(*base)?;
                     read(*index)?;
-                    let a = layout(*base)?.array.ok_or(Error::Invalid("array type"))?;
+                    let array = if matches!(op, Op::IndexAddress { .. }) {
+                        address(f, *base)?
+                            .aggregate_id()
+                            .and_then(|id| representations.layouts.get(id as usize))
+                            .ok_or(Error::Invalid("indexed array address"))?
+                    } else {
+                        layout(*base)?
+                    };
+                    let a = array.array.ok_or(Error::Invalid("array type"))?;
                     let check = f
                         .checks
                         .get(*guard as usize)
@@ -1025,6 +1044,15 @@ fn verify_function(
                             || value_type(f, *value)? != a.element
                         {
                             return Err(Error::Invalid("array update types"));
+                        }
+                    } else if matches!(op, Op::IndexAddress { .. }) {
+                        if !facts.indexed_accesses.contains_key(&origin)
+                            || address(f, *result)? != a.element
+                            || a.stride == 0
+                            || a.stride < a.element.size(&representations.layouts)
+                            || a.stride.checked_mul(a.count) != Some(array.size)
+                        {
+                            return Err(Error::Invalid("indexed address type or origin"));
                         }
                     } else if value_type(f, *result)? != a.element {
                         return Err(Error::Invalid("array index type"));
@@ -1652,9 +1680,10 @@ fn verify_function(
                             if address(f, a.value)? != *kind || a.extension != Extension::None {
                                 return Err(Error::Invalid("inout call"));
                             }
-                            let place =
-                                places[a.value as usize].ok_or(Error::Invalid("inout place"))?;
-                            if !borrowed.insert(place) {
+                            // Indexed places are checked together against the whole
+                            // parameters and each other in indexed::verify.
+                            let place = places[a.value as usize];
+                            if place.is_some_and(|p| !borrowed.insert(p)) {
                                 return Err(Error::Invalid("overlapping inout arguments"));
                             }
                             let expected = facts
@@ -1664,8 +1693,9 @@ fn verify_function(
                                 .copied()
                                 .flatten()
                                 .ok_or(Error::Invalid("call access binding"))?;
-                            if definition_instruction(f, definitions, a.value, &mut fuel)?.1
-                                != expected
+                            if place.is_none() != facts.indexed_accesses.contains_key(&expected)
+                                || definition_instruction(f, definitions, a.value, &mut fuel)?.1
+                                    != expected
                             {
                                 return Err(Error::Invalid("call access source binding"));
                             }
@@ -1881,6 +1911,9 @@ fn verify_function(
     }
     if consumed.contains(&false) {
         return Err(Error::Invalid("source check coverage"));
+    }
+    if !facts.indexed_accesses.is_empty() {
+        indexed::verify(verified, f, &facts, guarded, places, &mut fuel)?;
     }
     Ok(limits.work - fuel.0)
 }

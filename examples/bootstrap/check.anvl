@@ -8,7 +8,7 @@ use members::{
 use names::Meaning;
 use numbers::{can_fail, can_miss};
 use parser::Syntax;
-use patterns::{check_match, check_pattern};
+use patterns::{check_binding_pattern, check_match};
 use tables::{
     BLANK, BOOL, CHAR, F32, F64, Form, I32, Mistake, NEVER, NONE, Pieces, RESULT, RESULT_NAME, State, TEXT, Type, Types, UNIT,
     UNKNOWN, USIZE, Word, Words, answers, arity, count_parts, entry, find_member, find_part, is_integer, is_numeric, is_taken,
@@ -208,12 +208,9 @@ fn check_binding(inout pieces: Pieces, inout words: Words, inout types: Types, i
     };
     let ty = check(inout pieces, inout words, inout types, inout s, value, wanted);
     let decided = wanted == NONE || types[usize(wanted)].blank;
-    check_pattern(inout pieces, inout words, inout types, inout s, pattern, if decided { ty } else { wanted });
-    // Another pattern may not fit every value. `match` is for those.
-    let part = pieces[pattern].part;
-    if part != NONE && pieces[usize(part)].kind != Syntax::Identifier {
-        report(inout pieces, pattern, Mistake::OneName, NONE, NONE);
-    };
+    check_binding_pattern(
+        inout pieces, inout words, inout types, inout s, pattern, if decided { ty } else { wanted }
+    );
 }
 
 // The value of a constant has the type that is written down for it.

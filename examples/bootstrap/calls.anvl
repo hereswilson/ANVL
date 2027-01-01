@@ -2,7 +2,7 @@ use arms::{Source, part_step};
 use compute::{copy_of, lower};
 use contents::{Use, allows};
 use flow::{
-    cell_type,
+    cell_type, is_owned, succeed_call, write_parts,
     Cells, Code, ERROR, Low, NOTHING, SOME, Slots, TOKEN, append, clear, closed, first_with, forget, give, look_into,
     make_cell, make_step, meet, never, pop, push, push_part, restore, save, set, settle, split, succeed,
 };
@@ -10,13 +10,13 @@ use lexer::Kind;
 use lower::give_result;
 use members::{argument_list, argument_value, called_name, wrapped};
 use names::Meaning;
-use numbers::{conversion, conversion_way, is_partial, known};
+use numbers::{conversion, conversion_way, inside, is_partial, known};
 use parser::Syntax;
 use tables::{
     BOOL, BOX, CHAR, CHECKED_FROM, Form, NEVER, NONE, OPTION, Pieces, State, TEXT, Types, UNIT, UNKNOWN, USIZE, Words,
-    entry,
+    entry, find_member, member_name,
 };
-use wholes::{case_number, gather, make_case, part_of};
+use wholes::{case_number, gather, make_case, part_of, place_of};
 
 // Lower calls and what else can follow a value.
 
@@ -161,26 +161,214 @@ fn lower_call(
     };
 }
 
-// What a call needs: where each argument is, and the slot of the variable that it lends. Below
-// an argument can be what it looks into.
-struct Arguments { places: [u32; 256], lent: [u32; 256], count: usize, }
+// A projected loan uses its argument slot for the returned part. Each item of updates
+// keeps the root slot, the part slot and the first step of the path, in argument order.
+struct Arguments { places: [u32; 256], lent: [u32; 256], count: usize, updates: u32, }
+
+// An index expression may have changed the root before the place was reserved.
+// Read the prefix from the current root, using the indices already computed.
+fn current_part(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, root: u32, first: u32
+) -> u32 !{panic} {
+    var value = root;
+    var link = first;
+    while link != NONE {
+        let item = cells[usize(link)];
+        let ty = cell_type(item.short_type);
+        if cells[usize(value)].owned {
+            if !is_owned(types, ty) {
+                value = make_step(inout low, inout cells, types, Code::Part, root, link, NONE, ty);
+            };
+            link = item.next;
+            continue;
+        };
+        let code = if item.a == 1 { Code::Field } else { Code::TryIndex };
+        let new = make_step(inout low, inout cells, types, code, value, item.b, NONE, ty);
+        value = if item.a == 1 { new } else { succeed(inout low, inout cells, inout slots, types, new) };
+        link = item.next;
+    };
+    value
+}
+
+// Keep the path both forwards for the index operands and backwards for TryPlace.
+// Each index is evaluated and checked before the next expression runs.
+fn lend_part(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, slot: u32, node: usize
+) -> u32 !{panic} {
+    var root = slots[usize(slot)].value;
+    var value = root;
+    var ty = cell_type(cells[usize(root)].short_type);
+    var first = NONE;
+    var last = NONE;
+    var link = pieces[usize(pieces[node].part)].after;
+    while link != NONE {
+        let suffix = pieces[usize(link)];
+        let field = suffix.kind == Syntax::FieldSuffix;
+        if is_owned(types, ty) {
+            // Keep the owner intact until the last argument has succeeded. A
+            // Copy subrecord can be read directly, without borrowing each parent.
+            let whole = types[usize(ty)];
+            let name = find_member(words, whole.of, usize(pieces[usize(suffix.part)].first));
+            ty = closed(pieces, words, inout types, inout s, words[usize(name)].ty, whole.parts);
+            let step = make_cell(inout low, inout cells, Code::Item, 1, place_of(words, name), last, ty);
+            if last == NONE { first = step; } else { cells[usize(last)].next = step; };
+            last = step;
+            value = if is_owned(types, ty) { NONE } else {
+                make_step(inout low, inout cells, types, Code::Part, root, step, NONE, ty)
+            };
+            link = suffix.after;
+            continue;
+        };
+        var index = NONE;
+        if !field {
+            let base = low.slots;
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, usize(suffix.part));
+            settle(inout low, inout cells, inout slots, base);
+            if low.here == NONE { return NONE; };
+            // Keep the index live so alone also separates a later loan of its variable.
+            index = slots[usize(base)].value;
+            if root != slots[usize(slot)].value {
+                root = slots[usize(slot)].value;
+                value = current_part(inout low, inout cells, inout slots, types, root, first);
+            };
+        };
+        value = part_of(
+            pieces, words, inout types, inout s, inout low, inout cells, inout slots, value,
+            usize(if field { suffix.part } else { link }), index
+        );
+        let made = cells[usize(value)];
+        ty = cell_type(made.short_type);
+        let step = make_cell(
+            inout low, inout cells, Code::Item, if field { 1 } else { 3 },
+            if field { made.b } else { index }, last, ty
+        );
+        if last == NONE { first = step; } else { cells[usize(last)].next = step; };
+        last = step;
+        link = suffix.after;
+    };
+    push(inout low, inout slots, value);
+    first
+}
+
+// A direct read of an owned sibling must use the unpacked field too.
+// Only field paths can be deferred: they have no effects or bounds checks.
+fn sibling_slot(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State, call: usize, node: usize, ty: u32, given: u32
+) -> u32 !{panic} {
+    let start = called_name(pieces, usize(pieces[node].part));
+    if start == NONE { return NONE; };
+    let declared = match words[usize(start)].meaning { Meaning::Named(name) => name, _ => NONE, };
+    if declared == NONE { return NONE; };
+    var link = pieces[usize(pieces[node].part)].after;
+    while link != NONE {
+        if pieces[usize(link)].kind != Syntax::FieldSuffix { return NONE; };
+        link = pieces[usize(link)].after;
+    };
+    var part = argument_list(pieces, call);
+    while part != NONE {
+        let token = usize(pieces[usize(part)].first);
+        if words[token].kind == Kind::KwInout && words[token + 1].meaning == Meaning::Named(declared) {
+            let held = closed(pieces, words, inout types, inout s, ty, given);
+            if is_owned(types, held) { return words[usize(declared)].asked; };
+            break;
+        };
+        part = pieces[usize(part)].after;
+    };
+    NONE
+}
+
+// Split a root once for all loans and sibling reads. The list on the header
+// records how to put the fields back, innermost record first.
+fn open_parts(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, updates: u32
+) !{panic} {
+    let first = cells[usize(updates)].b;
+    var item = first;
+    while item != NONE {
+        let loan = cells[usize(item)];
+        if loan.c == NONE { item = loan.next; continue; };
+        let value = slots[usize(loan.a)].value;
+        if !cells[usize(value)].owned { item = loan.next; continue; };
+        let ty = cell_type(cells[usize(value)].short_type);
+        let whole = types[usize(ty)];
+        let base = low.slots;
+        let unpack = make_step(inout low, inout cells, types, Code::Unpack, value, NONE, NONE, UNIT);
+        slots[usize(loan.a)].value = NONE;
+        var field = pieces[usize(words[usize(whole.of)].node)].part;
+        while field != NONE {
+            let piece = pieces[usize(field)];
+            field = piece.after;
+            if piece.kind != Syntax::FieldDecl { continue; };
+            let name = member_name(words, piece.first);
+            let held = closed(pieces, words, inout types, inout s, words[usize(name)].ty, whole.parts);
+            let path = make_cell(inout low, inout cells, Code::Item, 1, place_of(words, name), NONE, 0);
+            let kept = make_step(inout low, inout cells, types, Code::More, unpack, path, NONE, held);
+            push(inout low, inout slots, kept);
+        };
+        let end = low.slots;
+        let record = make_cell(inout low, inout cells, Code::Record, loan.a, base, end, ty);
+        cells[usize(record)].next = cells[usize(updates)].a;
+        cells[usize(updates)].a = record;
+        var other = first;
+        while other != NONE {
+            let part = cells[usize(other)];
+            if part.a == loan.a && part.c != NONE {
+                let step = cells[usize(part.c)];
+                let slot = base + step.b;
+                cells[usize(other)].a = slot;
+                cells[usize(other)].c = step.next;
+                if step.next == NONE {
+                    // The argument slot owns a lent field. A read merely aliases its slot.
+                    slots[usize(part.b)].value = slots[usize(slot)].value;
+                    if part.code != Code::Field { slots[usize(slot)].value = NONE; };
+                };
+            };
+            other = part.next;
+        };
+        // The same loan may pass through another owned record.
+    };
+}
 
 fn arguments_of(
     pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
     inout low: Low, inout cells: Cells, inout slots: Slots, call: usize
 ) -> Arguments !{panic} {
-    var found = Arguments { places: [NONE; 256], lent: [NONE; 256], count: 0 };
+    var found = Arguments { places: [NONE; 256], lent: [NONE; 256], count: 0, updates: NONE };
     var part = argument_list(pieces, call);
     while part != NONE {
         let value = argument_value(pieces, part);
-        lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+        if low.here == NONE { return found; };
+        let start = usize(pieces[usize(part)].first);
+        let lends = words[start].kind == Kind::KwInout;
+        let node = inside(pieces, words, value);
+        var slot = NONE;
+        if lends {
+            let variable = match words[usize(pieces[node].first)].meaning { Meaning::Named(declared) => declared, _ => NONE, };
+            slot = words[usize(variable)].asked;
+        };
+        if !lends && pieces[node].kind == Syntax::Postfix {
+            let given = low.given;
+            slot = sibling_slot(pieces, words, inout types, inout s, call, node, pieces[value].ty, given);
+        };
+        if slot != NONE && pieces[node].kind == Syntax::Postfix {
+            let path = lend_part(
+                pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, slot, node
+            );
+            if low.here == NONE { return found; };
+            if found.updates == NONE { found.updates = make_cell(inout low, inout cells, Code::Item, NONE, NONE, NONE, 0); };
+            let place = low.slots - 1;
+            let code = if lends { Code::Item } else { Code::Field };
+            let item = make_cell(inout low, inout cells, code, slot, place, path, 0);
+            append(inout cells, found.updates, item);
+            slot = if lends { place } else { NONE };
+        } else {
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
+        };
         if found.count == 256 { panic("a call has too many arguments"); };
         found.places[found.count] = low.slots - 1;
-        let start = usize(pieces[usize(part)].first);
-        if words[start].kind == Kind::KwInout {
-            let variable = match words[start + 1].meaning { Meaning::Named(declared) => declared, _ => NONE, };
-            found.lent[found.count] = words[usize(variable)].asked;
-        };
+        found.lent[found.count] = slot;
         found.count = found.count + 1;
         part = pieces[usize(part)].after;
     };
@@ -195,6 +383,11 @@ fn lower_arguments(
 ) !{panic} {
     let found = arguments_of(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, call);
     if low.here == NONE { low.slots = base; push(inout low, inout slots, NONE); return; };
+    if found.updates != NONE {
+        open_parts(
+            pieces, words, inout types, inout s, inout low, inout cells, inout slots, found.updates
+        );
+    };
     let signature = types[usize(ty)];
     let tries = signature.size & 4 != 0;
     let list = make_cell(inout low, inout cells, Code::Item, NONE, NONE, NONE, 0);
@@ -241,7 +434,7 @@ fn lower_arguments(
     var result = new;
     if tries {
         low.refills = refill;
-        result = succeed(inout low, inout cells, inout slots, types, new);
+        result = succeed_call(inout low, inout cells, inout slots, types, new, found.updates);
     } else {
         // All values of the call come right behind it.
         while refill != NONE {
@@ -256,6 +449,13 @@ fn lower_arguments(
             set(inout low, inout cells, inout slots, changed.a, changed.c);
             refill = changed.next;
         };
+    };
+    if found.updates != NONE {
+        // A returned owner must travel through every checked update as well.
+        let owned = cells[usize(result)].owned;
+        if owned { push(inout low, inout slots, result); };
+        write_parts(inout low, inout cells, inout slots, types, found.updates);
+        if owned { result = pop(inout low, slots); };
     };
     clear(inout low, inout cells, inout slots, base, NONE);
     low.slots = base;
@@ -356,9 +556,16 @@ fn lower_known(
     let place = found.places[0];
     let a = slots[usize(place)].value;
     let held = cell_type(cells[usize(a)].short_type);
-    if name == 1 {
-        let ty = wrapped(inout types, inout s, BOX, held, 0);
-        let new = make_step(inout low, inout cells, types, Code::Boxed, a, NONE, NONE, ty);
+    if name == 1 || name == 2 {
+        let boxed = wrapped(inout types, inout s, BOX, held, 0);
+        // Keep the checked Result and its error type. Only Box<T> needs the concrete T.
+        let ty = if name == 1 { boxed } else {
+            let result = types[usize(types[usize(pieces[call].wanted)].of)];
+            let rest = types[usize(result.parts)].parts;
+            wrapped(inout types, inout s, result.of, boxed, rest)
+        };
+        let code = if name == 1 { Code::Boxed } else { Code::TryBox };
+        let new = make_step(inout low, inout cells, types, code, a, NONE, NONE, ty);
         slots[usize(place)].value = new;
         settle(inout low, inout cells, inout slots, base);
         return;
@@ -381,10 +588,11 @@ fn lower_known(
         return;
     };
     let code = match name {
-        32 => Code::Clone, 34 => Code::Concat, 36 => Code::Slice, 37 => Code::FromChar, 38 => Code::Bytes,
-        39 => Code::Scalars, 40 => Code::ScalarAt, _ => panic("not yet: a function that can run out of memory"),
+        32 => Code::Clone, 33 => Code::TryClone, 34 => Code::Concat, 35 => Code::TryConcat, 36 => Code::Slice,
+        37 => Code::FromChar, 38 => Code::Bytes, 39 => Code::Scalars, 40 => Code::ScalarAt, _ => panic("no such function"),
     };
-    let ty = if name == 38 || name == 39 { USIZE } else if name == 36 || name == 40 {
+    let ty = if name == 33 || name == 35 { types[usize(pieces[call].wanted)].of }
+    else if name == 38 || name == 39 { USIZE } else if name == 36 || name == 40 {
         wrapped(inout types, inout s, OPTION, if name == 36 { TEXT } else { CHAR }, 0)
     } else { TEXT };
     let b = if found.count > 1 { slots[usize(found.places[1])].value } else { NONE };

@@ -112,6 +112,35 @@ fn check_arm(
     check(inout pieces, inout words, inout types, inout s, value, wanted)
 }
 
+// A binding has no next arm. Every nested case must be its type's only case.
+pub fn check_binding_pattern(
+    inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, ty: u32
+) !{panic} {
+    check_pattern(inout pieces, inout words, inout types, inout s, node, ty);
+    let part = pieces[node].part;
+    if part == NONE || pieces[usize(part)].kind == Syntax::Identifier || ty == UNKNOWN { return; };
+    if has_wrong_part(pieces, node) { return; };
+    for i in node + 1 - usize(pieces[node].size)..node + 1 {
+        let piece = pieces[i];
+        if piece.kind == Syntax::FieldPattern && pieces[usize(piece.part)].after == NONE {
+            if is_taken(pieces, words, piece.first) { report(inout pieces, i, Mistake::NameTaken, NONE, NONE); };
+        };
+        if piece.kind == Syntax::VariantPattern || piece.kind == Syntax::RecordPattern {
+            let name = usize(pieces[usize(piece.part)].end) - 1;
+            if piece.kind == Syntax::RecordPattern && words[name].meaning != Meaning::Member { continue; };
+            match words[name - 2].meaning {
+                Meaning::Named(token) => {
+                    let item = words[usize(token)].node;
+                    if item != NONE && count_parts(pieces, usize(item), Syntax::VariantDecl) == 1 { continue; };
+                },
+                _ => {},
+            };
+        } else if piece.kind != Syntax::Literal { continue; };
+        report(inout pieces, node, Mistake::MissingCase, NONE, ty);
+        return;
+    };
+}
+
 // Compare a pattern with the type of what it matches, and give its names their types.
 pub fn check_pattern(
     inout pieces: Pieces, inout words: Words, inout types: Types, inout s: State, node: usize, ty: u32

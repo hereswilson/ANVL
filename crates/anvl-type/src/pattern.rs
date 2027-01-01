@@ -885,6 +885,66 @@ pub(super) fn check_match(
     check_synthesized(result, expected, &expression_id(module, node), checker)
 }
 
+pub(super) fn check_binding_pattern(
+    node: &SyntaxNode,
+    value_type: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) {
+    let mut bindings = BTreeSet::new();
+    let Some(pattern) = build_pattern(
+        node,
+        value_type,
+        module,
+        generics,
+        environment,
+        &mut bindings,
+        checker,
+        1,
+    ) else {
+        return;
+    };
+    if checker.exhausted {
+        return;
+    }
+    let matrix = [vec![pattern]];
+    let mut budget = Budget::new(checker.pattern_config, checker.pattern_metrics);
+    match useful(
+        &matrix,
+        &[Pattern::Wild],
+        std::slice::from_ref(value_type),
+        environment,
+        &mut budget,
+    ) {
+        Ok(Some(witness)) => {
+            let Some(witness) = witness.first() else {
+                checker.pattern_metrics = budget.metrics;
+                return;
+            };
+            match render(witness, &mut budget) {
+                Ok(rendered) => {
+                    budget.metrics.witnesses = budget.metrics.witnesses.saturating_add(1);
+                    checker.emit_pattern_witness(&expression_id(module, node), &rendered);
+                }
+                Err(fact) => {
+                    checker.pattern_metrics = budget.metrics;
+                    checker.exhaust_pattern(fact);
+                    return;
+                }
+            }
+        }
+        Ok(None) => {}
+        Err(fact) => {
+            checker.pattern_metrics = budget.metrics;
+            checker.exhaust_pattern(fact);
+            return;
+        }
+    }
+    checker.pattern_metrics = budget.metrics;
+}
+
 /// One arm of a `match` whose pattern is right.
 struct CheckedArm {
     pattern: Pattern,
@@ -1187,6 +1247,9 @@ fn literal_pattern(
         let NormalizedValue::Text(value) = normalized_literal(text)? else {
             return None;
         };
+        checker
+            .source_match_patterns
+            .insert(id, CheckedMatchPattern::Text(value.clone()));
         (format!("text:{value}").into(), text.into())
     } else {
         return invalid("T3001", node, expected, module, checker);

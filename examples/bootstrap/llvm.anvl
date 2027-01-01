@@ -2,7 +2,7 @@ use compose::{
     build, call, check_truth, complete_element, drop_value, look, look_for, test, unpack, use_box, use_text,
 };
 use equals::{same, say_comparing};
-use fixed::{fraction_bits, say_constant};
+use fixed::{fraction_bits, pattern_number, say_constant, say_literal};
 use follow::{follow, real};
 use layouts::{Held, Known, Layout, Layouts, NONE, Parts, enter_shapes, no_layouts, no_parts, register};
 use lexer::at;
@@ -167,6 +167,17 @@ fn write_function(
                 say_constant(inout out, inout page, src, lines, words, values, layouts, parts, i);
             },
             _ => {},
+        };
+    };
+    // Tests can hold literals at any depth, without a separate value for each one.
+    for i in 0..f.lines {
+        let step = lines[usize(i)];
+        if step.act != Act::Test || !is_made(values, blocks, step.value) { continue; };
+        for j in (step.from + 1)..step.to {
+            let word = words[usize(j)];
+            if at(src, usize(word.from)) == '"' {
+                say_literal(inout out, inout page, src, word, pattern_number(j));
+            };
         };
     };
     say_facts(inout out, inout page, src, f, lines, words, values, blocks, layouts, parts, n);
@@ -446,10 +457,13 @@ fn write_whole(
         Act::Borrow => { look(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Test => { test(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Boxed => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::TryBox => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Unboxed => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Contents => { use_box(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Clone => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::TryClone => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Concat => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
+        Act::TryConcat => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::FromChar => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Slice => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },
         Act::Bytes => { use_text(inout out, inout page, src, words, values, layouts, parts, inout n, inout o, step); },

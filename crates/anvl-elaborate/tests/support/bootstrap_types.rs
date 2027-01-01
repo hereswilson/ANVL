@@ -574,10 +574,14 @@ const WRONG: &[(&str, &str)] = &[
          fn main() -> u32 !{} { let g: fn(bool, u16) -> u8 !{} = size; 1 }",
         "T3001 size",
     ),
-    // This takes a value apart, and only `match` can do that yet.
+    // A binding must fit the entire value and cannot fall through to another arm.
     (
-        "fn main() -> u32 !{} { let (a, b) = (1, 2); 3 }",
-        "CLI0001 (a, b)",
+        "fn main() -> u32 !{} { let (a, b) = (1, 2, 3); 3 }",
+        "T3001 (a, b)",
+    ),
+    (
+        "fn main() -> u32 !{} { let Option::Some(n) = Option::Some(3_u32); n }",
+        "T3020 Option::Some(n)",
     ),
 ];
 
@@ -1277,6 +1281,35 @@ fn main() -> u32 !{alloc, panic} {
 ";
 
 #[test]
+fn tuple_bindings_accept_a_pair() {
+    use super::{IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue};
+    use anvl_ssa::SsaInterpreter;
+
+    let checker = compiled();
+    for source in [
+        "fn main() -> u32 !{} { let (a, b) = (1, 2); 3 }",
+        "fn main() -> u32 !{panic} { let (a, b) = (1_u32, 2_u32); a + b }",
+    ] {
+        let output = run(&checker, source, 0);
+        assert_eq!(differs(&[("main", source)], &output), None, "{source}");
+        let program = compile(source.as_bytes(), &[]);
+        let input = MachineInput::new([], [], [], MachineLimits::development()).unwrap();
+        let direct = Interpreter::new(&program.graph, input.clone()).run();
+        let ssa = SsaInterpreter::new(&program.program, input).run();
+        assert_eq!(direct.semantic_observation(), ssa, "{source}");
+        assert!(ssa.complete(), "{source}: {ssa:?}");
+        assert_eq!(
+            ssa.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W32,
+                value: 3,
+            })),
+            "{source}"
+        );
+    }
+}
+
+#[test]
 fn mistakes_are_found_where_they_are() {
     let compiled = compiled();
     let all = WRONG.iter().chain(WRONG_OWNERS).chain(WRONG_EFFECTS);
@@ -1293,16 +1326,13 @@ fn mistakes_are_found_where_they_are() {
         });
         let wrong: Vec<_> = wrong.collect();
         assert_eq!(wrong, expected, "{source}: {found:?}");
-        // The Rust compiler says the same. It refuses `let (a, b)` in a later step.
+        // The Rust checker must reject the same source at the same place.
         let expected = expected[0];
         let theirs = match checker::types(&[("main", source)]) {
             Some(Checked::Refused(theirs)) => theirs,
             _ => Vec::new(),
         };
-        let Some((theirs, place)) = theirs.first() else {
-            assert!(expected.starts_with("CLI"), "{source}");
-            return;
-        };
+        let (theirs, place) = theirs.first().unwrap_or_else(|| panic!("{source}"));
         let (code, _) = expected.split_once(' ').unwrap();
         assert_eq!(theirs, code, "{source}");
         let place = shown(source, *place);
@@ -1972,10 +2002,8 @@ fn every_example_has_the_types_of_the_checker() {
     let answers = compiled_answers(&sources);
     let compared: Vec<_> = std::iter::zip(&files, &answers).collect();
     let compared = each(&compared, |((path, source), answer)| {
-        // The Rust checker does not know the names in the pattern of a `let` (item 18). On its
-        // own, it also takes a deeper tree than the compiler.
-        let known = path.ends_with("app_feedback/reports/let_tuple.anvl")
-            || path.ends_with("app_feedback/reports/deep_value.anvl");
+        // On its own, the Rust checker takes a deeper tree than the compiler.
+        let known = path.ends_with("app_feedback/reports/deep_value.anvl");
         let wrong = differs(&[("main", source)], answer).filter(|_| !known);
         wrong.map(|wrong| format!("{path}: {wrong}"))
     });

@@ -478,6 +478,7 @@ impl Slots {
                 | Op::Primitive { .. }
                 | Op::CanonicalNaN { .. }
                 | Op::ParameterAddress { .. }
+                | Op::IndexAddress { .. }
                 | Op::Release { .. } => 0,
             };
             ops.push((def, uses));

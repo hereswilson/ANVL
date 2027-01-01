@@ -2974,6 +2974,46 @@ struct LoweredBody {
     source_subjects: Box<[NodeSubject]>,
 }
 
+enum InoutTarget {
+    Whole(BinderId),
+    ProjectedCopy {
+        root: BinderId,
+        path: Box<[ProjectionKind]>,
+        indices: Box<[ValueId]>,
+    },
+    ProjectedOwnedCopySlot {
+        root: BinderId,
+        field_prefix: Box<[u32]>,
+        tail_path: Box<[ProjectionKind]>,
+        indices: Box<[ValueId]>,
+    },
+    ProjectedOwnedUnpacked,
+}
+
+enum OwnedFieldNode {
+    Lent {
+        inout_ordinal: usize,
+    },
+    Sibling {
+        slot: SiblingSlot,
+    },
+    Record {
+        definition: DigestDescriptor,
+        ty: CanonicalType,
+        fields: Box<[OwnedFieldNode]>,
+    },
+}
+
+enum SiblingSlot {
+    Copy(ValueId),
+    Affine(LoweringBinding),
+}
+
+struct UnpackedOwnedRoot {
+    root: BinderId,
+    tree: OwnedFieldNode,
+}
+
 /// Take the open end of an expression. If it left the function or loop,
 /// nothing after it runs, so the enclosing expression ends there too.
 macro_rules! open_flow {
@@ -5206,7 +5246,9 @@ impl<'graph> Lowerer<'graph> {
                     cursor,
                     node,
                     Operation::Pure {
-                        operation: PureOperation::PatternTest { pattern: shape },
+                        operation: PureOperation::PatternTest {
+                            pattern: shape.clone(),
+                        },
                         arguments: Box::new([cursor_scrutinee]),
                         result_type: SsaType::Language(CanonicalType::Primitive(
                             PrimitiveType::Bool,
@@ -5225,18 +5267,25 @@ impl<'graph> Lowerer<'graph> {
                 Some(next)
             };
 
+            let scrutinee_type = self
+                .value_definition(cursor_scrutinee)
+                .ok_or(LoweringError::Signature)?
+                .ty()
+                .clone();
             let mut bindings = Vec::new();
             pattern_bindings(arm.pattern(), &mut Vec::new(), &mut bindings)?;
             let bindings = bindings
                 .into_iter()
-                .filter_map(|(binder, path)| match self.binder_type(&binder) {
-                    Ok(Some(ty)) => Some(Ok((binder, path, ty))),
-                    Ok(None) => None,
-                    Err(error) => Some(Err(error)),
+                .filter_map(|(binder, path)| {
+                    match self.binder_type(&binder, &shape, &scrutinee_type, &path) {
+                        Ok(Some(ty)) => Some(Ok((binder, path, ty))),
+                        Ok(None) => None,
+                        Err(error) => Some(Err(error)),
+                    }
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let arm_cleanup_depth = self.cleanup_scopes.len();
-            let mut guard_copies = Vec::new();
+            let mut kept_previous = None;
             let body_start = if let Some(guard) = arm.guard() {
                 let base = if affine {
                     *arm_environment
@@ -5253,23 +5302,7 @@ impl<'graph> Lowerer<'graph> {
                     &bindings,
                     false,
                 )?;
-                // A guard can match the same value again. Its only continuing edge
-                // may prove a different variant, even though the arm then cannot run.
-                // Keep the original projections made under this arm's own test.
-                if self
-                    .value_definition(base)
-                    .is_some_and(|value| value.ownership == Ownership::Copy)
-                    && bindings
-                        .iter()
-                        .any(|(_, path, _)| path.contains(&PatternStep::VariantPayload))
-                {
-                    for (binding, _) in &previous {
-                        let value = *arm_environment
-                            .get(binding)
-                            .ok_or(LoweringError::Signature)?;
-                        guard_copies.push((binding.clone(), value));
-                    }
-                }
+                let keep_borrowed = !owned && !bindings.is_empty();
                 let failed = next.ok_or(LoweringError::Signature)?;
                 match self.compile(guard, arm_block, &mut arm_environment)? {
                     CompileFlow::Terminated => {
@@ -5283,121 +5316,243 @@ impl<'graph> Lowerer<'graph> {
                         None
                     }
                     CompileFlow::Open(guard_end, guard_value) => {
-                        if guard_end == arm_block
-                            || guard_copies.iter().any(|(binding, value)| {
-                                arm_environment.get(binding) != Some(value)
-                                    || self.value_definition(*value).is_none_or(|definition| {
-                                        definition.ownership != Ownership::Copy
-                                    })
-                            })
-                        {
-                            guard_copies.clear();
-                        }
-                        self.close_match_bindings(
-                            node,
-                            Some(guard_end),
-                            &mut arm_environment,
-                            arm_cleanup_depth,
-                            previous,
-                        )?;
-                        if next_environment.keys().eq(arm_environment.keys()) {
-                            let keys = next_environment.keys().cloned().collect::<Vec<_>>();
-                            for binding in keys {
-                                let before = *cursor_environment
-                                    .get(&binding)
-                                    .ok_or(LoweringError::Signature)?;
-                                let after = *arm_environment
-                                    .get(&binding)
-                                    .ok_or(LoweringError::Signature)?;
-                                let definition = self
-                                    .value_definition(before)
-                                    .cloned()
-                                    .ok_or(LoweringError::Signature)?;
-                                if definition.ownership == Ownership::Copy && before != after {
-                                    let parameter = self.add_parameter(
-                                        failed,
-                                        definition.ty().clone(),
-                                        Ownership::Copy,
-                                    )?;
-                                    next_environment.insert(binding, parameter);
-                                    let Some(Terminator::Branch { else_edge, .. }) =
-                                        &mut self.block_mut(cursor)?.terminator
-                                    else {
-                                        return Err(LoweringError::Signature);
-                                    };
-                                    let mut arguments =
-                                        std::mem::take(&mut else_edge.arguments).into_vec();
-                                    arguments.push(EdgeArgument::Value(before));
-                                    else_edge.arguments = arguments.into_boxed_slice();
-                                }
-                            }
+                        // A non-consuming arm keeps the guard's pattern projections and
+                        // read access into the body instead of re-projecting after the
+                        // guard, where an inner match on the same scrutinee may dominate
+                        // with a conflicting variant test.
+                        let has_borrowed_cleanup =
+                            keep_borrowed && self.cleanup_scopes.len() > arm_cleanup_depth;
+                        if has_borrowed_cleanup {
                             let body = self.new_block(None)?;
-                            let fallback_arguments = self
-                                .block_mut(failed)?
-                                .parameters
-                                .iter()
-                                .map(|parameter| {
-                                    let binding = next_environment
-                                        .iter()
-                                        .find(|(_, value)| **value == parameter.id)
-                                        .map(|(binding, _)| binding)
-                                        .ok_or(LoweringError::Signature)?;
-                                    Ok(EdgeArgument::Value(
-                                        *arm_environment
-                                            .get(binding)
-                                            .ok_or(LoweringError::Signature)?,
-                                    ))
-                                })
-                                .collect::<Result<Vec<_>, LoweringError>>()?;
-                            let body_arguments =
-                                self.transfer_affine(body, &mut arm_environment)?;
-                            self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
-                                condition: guard_value,
-                                then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
-                                else_edge: Edge::new(EdgeId::new(0), failed, fallback_arguments),
-                            });
-                            Some(body)
-                        } else {
-                            // The guard took or filled an outside variable. The next arm
-                            // can follow a failed pattern or a false guard, and only one
-                            // of them still holds the value, so each cleans up first.
                             let refused = self.new_block(None)?;
                             let mut refused_environment = arm_environment.clone();
-                            let refused_arguments =
-                                self.transfer_affine(refused, &mut refused_environment)?;
-                            let body = self.new_block(None)?;
                             let body_arguments =
                                 self.transfer_affine(body, &mut arm_environment)?;
+                            let refused_arguments =
+                                self.transfer_affine(refused, &mut refused_environment)?;
                             self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
                                 condition: guard_value,
                                 then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
                                 else_edge: Edge::new(EdgeId::new(0), refused, refused_arguments),
                             });
-                            self.drop_partial_moves(
+                            let saved_scopes = self.cleanup_scopes[arm_cleanup_depth..].to_vec();
+                            self.close_match_bindings(
                                 node,
-                                &mut [
-                                    (failed, &mut next_environment),
-                                    (refused, &mut refused_environment),
-                                ],
+                                Some(refused),
+                                &mut refused_environment,
+                                arm_cleanup_depth,
+                                previous.clone(),
                             )?;
-                            let join = self.new_block(None)?;
-                            let (mut failed_arguments, mut refused_arguments) = (vec![], vec![]);
-                            next_environment = self.merge_environments(
-                                join,
-                                &next_environment,
-                                &refused_environment,
-                                &mut failed_arguments,
-                                &mut refused_arguments,
-                            )?;
-                            for (block, arguments) in
-                                [(failed, failed_arguments), (refused, refused_arguments)]
-                            {
-                                self.block_mut(block)?.terminator = Some(Terminator::Jump(
-                                    Edge::new(EdgeId::new(0), join, arguments),
+                            if next_environment.keys().eq(refused_environment.keys()) {
+                                let keys = next_environment.keys().cloned().collect::<Vec<_>>();
+                                for binding in keys {
+                                    let before = *cursor_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let after = *refused_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let definition = self
+                                        .value_definition(before)
+                                        .cloned()
+                                        .ok_or(LoweringError::Signature)?;
+                                    if definition.ownership == Ownership::Copy && before != after {
+                                        let parameter = self.add_parameter(
+                                            failed,
+                                            definition.ty().clone(),
+                                            Ownership::Copy,
+                                        )?;
+                                        next_environment.insert(binding, parameter);
+                                        let Some(Terminator::Branch { else_edge, .. }) =
+                                            &mut self.block_mut(cursor)?.terminator
+                                        else {
+                                            return Err(LoweringError::Signature);
+                                        };
+                                        let mut arguments =
+                                            std::mem::take(&mut else_edge.arguments).into_vec();
+                                        arguments.push(EdgeArgument::Value(before));
+                                        else_edge.arguments = arguments.into_boxed_slice();
+                                    }
+                                }
+                                let fallback_arguments = self
+                                    .block_mut(failed)?
+                                    .parameters
+                                    .iter()
+                                    .map(|parameter| {
+                                        let binding = next_environment
+                                            .iter()
+                                            .find(|(_, value)| **value == parameter.id)
+                                            .map(|(binding, _)| binding)
+                                            .ok_or(LoweringError::Signature)?;
+                                        Ok(EdgeArgument::Value(
+                                            *refused_environment
+                                                .get(binding)
+                                                .ok_or(LoweringError::Signature)?,
+                                        ))
+                                    })
+                                    .collect::<Result<Vec<_>, LoweringError>>()?;
+                                self.block_mut(refused)?.terminator = Some(Terminator::Jump(
+                                    Edge::new(EdgeId::new(0), failed, fallback_arguments),
                                 ));
+                            } else {
+                                self.drop_partial_moves(
+                                    node,
+                                    &mut [
+                                        (failed, &mut next_environment),
+                                        (refused, &mut refused_environment),
+                                    ],
+                                )?;
+                                let join = self.new_block(None)?;
+                                let (mut failed_arguments, mut refused_arguments) =
+                                    (vec![], vec![]);
+                                next_environment = self.merge_environments(
+                                    join,
+                                    &next_environment,
+                                    &refused_environment,
+                                    &mut failed_arguments,
+                                    &mut refused_arguments,
+                                )?;
+                                for (block, arguments) in
+                                    [(failed, failed_arguments), (refused, refused_arguments)]
+                                {
+                                    self.block_mut(block)?.terminator = Some(Terminator::Jump(
+                                        Edge::new(EdgeId::new(0), join, arguments),
+                                    ));
+                                }
+                                next = Some(join);
                             }
-                            next = Some(join);
+                            self.cleanup_scopes.extend(saved_scopes);
+                            kept_previous = Some(previous);
                             Some(body)
+                        } else {
+                            let mut refused_environment = if keep_borrowed {
+                                let mut env = arm_environment.clone();
+                                for (binding, value) in &previous {
+                                    if let Some(value) = value {
+                                        env.insert(binding.clone(), *value);
+                                    } else {
+                                        env.remove(binding);
+                                    }
+                                }
+                                kept_previous = Some(previous);
+                                env
+                            } else {
+                                self.close_match_bindings(
+                                    node,
+                                    Some(guard_end),
+                                    &mut arm_environment,
+                                    arm_cleanup_depth,
+                                    previous,
+                                )?;
+                                arm_environment.clone()
+                            };
+                            if next_environment.keys().eq(refused_environment.keys()) {
+                                let keys = next_environment.keys().cloned().collect::<Vec<_>>();
+                                for binding in keys {
+                                    let before = *cursor_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let after = *refused_environment
+                                        .get(&binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    let definition = self
+                                        .value_definition(before)
+                                        .cloned()
+                                        .ok_or(LoweringError::Signature)?;
+                                    if definition.ownership == Ownership::Copy && before != after {
+                                        let parameter = self.add_parameter(
+                                            failed,
+                                            definition.ty().clone(),
+                                            Ownership::Copy,
+                                        )?;
+                                        next_environment.insert(binding, parameter);
+                                        let Some(Terminator::Branch { else_edge, .. }) =
+                                            &mut self.block_mut(cursor)?.terminator
+                                        else {
+                                            return Err(LoweringError::Signature);
+                                        };
+                                        let mut arguments =
+                                            std::mem::take(&mut else_edge.arguments).into_vec();
+                                        arguments.push(EdgeArgument::Value(before));
+                                        else_edge.arguments = arguments.into_boxed_slice();
+                                    }
+                                }
+                                let body = self.new_block(None)?;
+                                let fallback_arguments = self
+                                    .block_mut(failed)?
+                                    .parameters
+                                    .iter()
+                                    .map(|parameter| {
+                                        let binding = next_environment
+                                            .iter()
+                                            .find(|(_, value)| **value == parameter.id)
+                                            .map(|(binding, _)| binding)
+                                            .ok_or(LoweringError::Signature)?;
+                                        Ok(EdgeArgument::Value(
+                                            *refused_environment
+                                                .get(binding)
+                                                .ok_or(LoweringError::Signature)?,
+                                        ))
+                                    })
+                                    .collect::<Result<Vec<_>, LoweringError>>()?;
+                                let body_arguments =
+                                    self.transfer_affine(body, &mut arm_environment)?;
+                                self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                                    condition: guard_value,
+                                    then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                                    else_edge: Edge::new(
+                                        EdgeId::new(0),
+                                        failed,
+                                        fallback_arguments,
+                                    ),
+                                });
+                                Some(body)
+                            } else {
+                                // The guard took or filled an outside variable. The next arm
+                                // can follow a failed pattern or a false guard, and only one
+                                // of them still holds the value, so each cleans up first.
+                                let refused = self.new_block(None)?;
+                                let refused_arguments =
+                                    self.transfer_affine(refused, &mut refused_environment)?;
+                                let body = self.new_block(None)?;
+                                let body_arguments =
+                                    self.transfer_affine(body, &mut arm_environment)?;
+                                self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                                    condition: guard_value,
+                                    then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                                    else_edge: Edge::new(
+                                        EdgeId::new(0),
+                                        refused,
+                                        refused_arguments,
+                                    ),
+                                });
+                                self.drop_partial_moves(
+                                    node,
+                                    &mut [
+                                        (failed, &mut next_environment),
+                                        (refused, &mut refused_environment),
+                                    ],
+                                )?;
+                                let join = self.new_block(None)?;
+                                let (mut failed_arguments, mut refused_arguments) =
+                                    (vec![], vec![]);
+                                next_environment = self.merge_environments(
+                                    join,
+                                    &next_environment,
+                                    &refused_environment,
+                                    &mut failed_arguments,
+                                    &mut refused_arguments,
+                                )?;
+                                for (block, arguments) in
+                                    [(failed, failed_arguments), (refused, refused_arguments)]
+                                {
+                                    self.block_mut(block)?.terminator = Some(Terminator::Jump(
+                                        Edge::new(EdgeId::new(0), join, arguments),
+                                    ));
+                                }
+                                next = Some(join);
+                                Some(body)
+                            }
                         }
                     }
                 }
@@ -5418,7 +5573,9 @@ impl<'graph> Lowerer<'graph> {
                     // With nothing bound, the arm may replace or take the record.
                     self.drop_binding(body_start, node, &mut arm_environment, &scrutinee_binding)?;
                 }
-                let previous_bindings = if guard_copies.is_empty() {
+                let previous_bindings = if let Some(previous) = kept_previous {
+                    previous
+                } else {
                     self.bind_match_pattern(
                         node,
                         body_start,
@@ -5427,24 +5584,6 @@ impl<'graph> Lowerer<'graph> {
                         &bindings,
                         owned,
                     )?
-                } else {
-                    // Keep one instruction and a fresh body binding per projection.
-                    let mut previous = Vec::new();
-                    for (binding, value) in guard_copies {
-                        let source = self
-                            .value_definition(value)
-                            .ok_or(LoweringError::Signature)?;
-                        let copy = self.emit(
-                            body_start,
-                            node,
-                            Operation::Copy { value },
-                            source.ty().clone(),
-                            Ownership::Copy,
-                        )?;
-                        let old = arm_environment.insert(binding.clone(), copy);
-                        previous.push((binding, old));
-                    }
-                    previous
                 };
                 let flow = self.compile_use(arm.body(), body_start, &mut arm_environment, used)?;
                 self.csv_arm(arm.body(), &flow)?;
@@ -5564,19 +5703,80 @@ impl<'graph> Lowerer<'graph> {
         Ok(CompileFlow::Open(join, result))
     }
 
-    fn binder_type(&mut self, binder: &BinderId) -> Result<Option<SsaType>, LoweringError> {
+    fn binder_type(
+        &mut self,
+        binder: &BinderId,
+        shape: &PatternShape,
+        scrutinee_type: &SsaType,
+        path: &[PatternStep],
+    ) -> Result<Option<SsaType>, LoweringError> {
         let mut found = None;
+        let mut written_only = false;
         for node in self.graph.nodes() {
-            if matches!(node.operation(), SemanticOp::LocalRead { binder: actual } | SemanticOp::Move { binder: actual } if actual == binder)
-            {
-                let ty = SsaType::Language(node.facts().canonical_type().clone());
+            let candidate = match node.operation() {
+                SemanticOp::LocalRead { binder: actual } | SemanticOp::Move { binder: actual }
+                    if actual == binder =>
+                {
+                    Some(node.facts().canonical_type().clone())
+                }
+                SemanticOp::LocalWrite {
+                    binder: actual,
+                    value,
+                }
+                | SemanticOp::ReplaceDrop {
+                    binder: actual,
+                    value,
+                } if actual == binder => Some(
+                    self.graph.nodes()[value.get() as usize]
+                        .facts()
+                        .canonical_type()
+                        .clone(),
+                ),
+                SemanticOp::IndexWrite { binder: actual, .. }
+                | SemanticOp::ProjectedWrite { binder: actual, .. }
+                | SemanticOp::Drop { binder: actual }
+                    if actual == binder =>
+                {
+                    written_only = true;
+                    None
+                }
+                _ => None,
+            };
+            if let Some(ty) = candidate {
+                let ty = SsaType::Language(ty);
                 if found.as_ref().is_some_and(|found| found != &ty) {
                     return Err(LoweringError::Signature);
                 }
                 found = Some(ty);
             }
         }
-        Ok(found)
+        if found.is_some() || !written_only {
+            return Ok(found);
+        }
+        let SsaType::Language(root) = scrutinee_type else {
+            return Err(LoweringError::Signature);
+        };
+        let context = self
+            .graph
+            .nominal_context()
+            .ok_or(LoweringError::Signature)?;
+        let limits = anvl_semantic::AdmissionLimits::new(
+            self.limits.path_work.max(1024),
+            self.limits.path_work.max(1024),
+            MAX_SAFE_LOWERING_DEPTH,
+        )
+        .ok_or(LoweringError::Signature)?;
+        let mut budget = anvl_semantic::AdmissionBudget::new(limits);
+        let projected = pattern_admission::project_type(
+            path,
+            root,
+            shape,
+            &context,
+            self.graph.target_pointer_width(),
+            &mut budget,
+        )
+        .map_err(LoweringError::Admission)?;
+        Ok(Some(SsaType::Language(projected)))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -6400,11 +6600,360 @@ impl<'graph> Lowerer<'graph> {
         let mut values = Vec::with_capacity(arguments.len());
         let mut argument_modes = Vec::with_capacity(arguments.len());
         let mut access_bindings = Vec::<Option<LoweringBinding>>::with_capacity(arguments.len());
-        let mut inout_places = Vec::new();
+        let mut inout_targets = Vec::new();
         let mut read_bindings = Vec::new();
+        let mut read_temp_bindings = Vec::new();
+        let mut read_field_views = Vec::<(usize, LoweringBinding, BinderId, Vec<u32>)>::new();
         let mut take_bindings = Vec::new();
         let mut inout_bindings = Vec::new();
+        let mut deferred_owned_inout = Vec::<(usize, usize, BinderId, Vec<u32>)>::new();
+
+        // Any affine root with at least one affine-field projected `inout` arg
+        // is unpacked as one combined record tree right before the call.
+        let mut unpacked_root_set = BTreeSet::new();
         for argument in arguments {
+            if argument.mode() != RuntimeParameterMode::Inout || argument.projections().is_empty() {
+                continue;
+            }
+            if argument
+                .projections()
+                .iter()
+                .any(|step| matches!(step, anvl_runtime::PlaceProjection::Index(_)))
+            {
+                continue;
+            }
+            let Some(place) = argument.place() else {
+                continue;
+            };
+            let Some(root_val) = environment.get(&LoweringBinding::Source(place.clone())) else {
+                continue;
+            };
+            let Some(root_def) = self.value_definition(*root_val) else {
+                continue;
+            };
+            if root_def.ownership != Ownership::Affine {
+                continue;
+            }
+            let SsaType::Language(root_ty) = root_def.ty() else {
+                continue;
+            };
+            let kinds: Vec<ProjectionKind> = argument
+                .projections()
+                .iter()
+                .map(|step| match step {
+                    anvl_runtime::PlaceProjection::Field(ordinal) => {
+                        ProjectionKind::Field(*ordinal)
+                    }
+                    anvl_runtime::PlaceProjection::Index(_) => ProjectionKind::Index,
+                })
+                .collect();
+            let leaf_ty = self.projected_language_type(root_ty, &kinds)?;
+            if self.checked_ownership(&SsaType::Language(leaf_ty), Ownership::Copy)?
+                == Ownership::Affine
+            {
+                unpacked_root_set.insert(place.clone());
+            }
+        }
+
+        for argument in arguments {
+            argument_modes.push(argument.mode());
+            if argument.mode() == RuntimeParameterMode::Inout && !argument.projections().is_empty()
+            {
+                let place = argument.place().cloned().ok_or(LoweringError::Signature)?;
+                let root_val = *environment
+                    .get(&LoweringBinding::Source(place.clone()))
+                    .ok_or(LoweringError::Signature)?;
+                let root_def = self
+                    .value_definition(root_val)
+                    .cloned()
+                    .ok_or(LoweringError::Signature)?;
+                let SsaType::Language(root_ty) = root_def.ty().clone() else {
+                    return Err(LoweringError::Signature);
+                };
+                let has_index = argument
+                    .projections()
+                    .iter()
+                    .any(|step| matches!(step, anvl_runtime::PlaceProjection::Index(_)));
+                if !has_index && unpacked_root_set.contains(&place) {
+                    let ordinals: Vec<u32> = argument
+                        .projections()
+                        .iter()
+                        .map(|step| match step {
+                            anvl_runtime::PlaceProjection::Field(ordinal) => Ok(*ordinal),
+                            anvl_runtime::PlaceProjection::Index(_) => {
+                                Err(LoweringError::Signature)
+                            }
+                        })
+                        .collect::<Result<_, _>>()?;
+                    deferred_owned_inout.push((values.len(), inout_targets.len(), place, ordinals));
+                    access_bindings.push(None);
+                    inout_targets.push(InoutTarget::ProjectedOwnedUnpacked);
+                    values.push(ValueId::new(0));
+                    continue;
+                }
+                if root_def.ownership == Ownership::Copy {
+                    let mut slot_val = root_val;
+                    let mut slot_ty = root_ty;
+                    let mut path = Vec::with_capacity(argument.projections().len());
+                    let mut indices = Vec::new();
+                    for step in argument.projections() {
+                        match step {
+                            anvl_runtime::PlaceProjection::Field(ordinal) => {
+                                let next_ty = self.projected_language_type(
+                                    &slot_ty,
+                                    &[ProjectionKind::Field(*ordinal)],
+                                )?;
+                                slot_val = self.emit(
+                                    current,
+                                    node,
+                                    Operation::Pure {
+                                        operation: PureOperation::ProjectField {
+                                            field_ordinal: *ordinal,
+                                        },
+                                        arguments: Box::new([slot_val]),
+                                        result_type: SsaType::Language(next_ty.clone()),
+                                    },
+                                    SsaType::Language(next_ty.clone()),
+                                    Ownership::Copy,
+                                )?;
+                                slot_ty = next_ty;
+                                path.push(ProjectionKind::Field(*ordinal));
+                            }
+                            anvl_runtime::PlaceProjection::Index(idx_node) => {
+                                let array_val = if matches!(slot_ty, CanonicalType::Array { .. }) {
+                                    self.emit(
+                                        current,
+                                        node,
+                                        Operation::Pure {
+                                            operation: PureOperation::ArraySnapshot,
+                                            arguments: Box::new([slot_val]),
+                                            result_type: SsaType::Language(slot_ty.clone()),
+                                        },
+                                        SsaType::Language(slot_ty.clone()),
+                                        Ownership::Copy,
+                                    )?
+                                } else {
+                                    slot_val
+                                };
+                                let (next, idx_val) =
+                                    match self.compile(*idx_node, current, environment)? {
+                                        CompileFlow::Open(next, value) => (next, value),
+                                        CompileFlow::Terminated => {
+                                            for binding in access_bindings.into_iter().flatten() {
+                                                environment.remove(&binding);
+                                            }
+                                            self.cleanup_scopes.truncate(cleanup_depth);
+                                            return Ok(CompileFlow::Terminated);
+                                        }
+                                    };
+                                current = next;
+                                let CanonicalType::Array { element, .. } = slot_ty else {
+                                    return Err(LoweringError::Signature);
+                                };
+                                let elem_ty = *element;
+                                let (next, elem_val) = match self.compile_checked(
+                                    node,
+                                    current,
+                                    CheckedOperation::Bounds,
+                                    [array_val, idx_val],
+                                    SsaType::Language(elem_ty.clone()),
+                                    environment,
+                                )? {
+                                    CompileFlow::Open(next, value) => (next, value),
+                                    CompileFlow::Terminated => {
+                                        for binding in access_bindings.into_iter().flatten() {
+                                            environment.remove(&binding);
+                                        }
+                                        self.cleanup_scopes.truncate(cleanup_depth);
+                                        return Ok(CompileFlow::Terminated);
+                                    }
+                                };
+                                current = next;
+                                slot_val = elem_val;
+                                slot_ty = elem_ty;
+                                path.push(ProjectionKind::Index);
+                                indices.push(idx_val);
+                            }
+                        }
+                    }
+                    let token = self.emit(
+                        current,
+                        node,
+                        Operation::BeginAccess {
+                            root: slot_val,
+                            mode: AccessMode::Inout,
+                        },
+                        SsaType::AccessToken,
+                        Ownership::Affine,
+                    )?;
+                    let binding = LoweringBinding::Reservation(token);
+                    environment.insert(binding.clone(), token);
+                    self.cleanup_scopes.push(binding.clone());
+                    access_bindings.push(Some(binding));
+                    inout_targets.push(InoutTarget::ProjectedCopy {
+                        root: place,
+                        path: path.into_boxed_slice(),
+                        indices: indices.into_boxed_slice(),
+                    });
+                    values.push(slot_val);
+                    continue;
+                }
+                // Owned/affine root whose projected leaf is Copy (e.g. `person.visits`
+                // or `holder.counts[i]`).
+                let first_index = argument
+                    .projections()
+                    .iter()
+                    .position(|step| matches!(step, anvl_runtime::PlaceProjection::Index(_)));
+                if first_index == Some(0) {
+                    return Err(LoweringError::Signature);
+                }
+                let prefix_len = first_index.unwrap_or(argument.projections().len());
+                let mut field_prefix = Vec::with_capacity(prefix_len);
+                let mut slot_val = root_val;
+                let mut slot_ty = root_ty;
+                let mut pending_view: Option<ValueId> = None;
+                for step in &argument.projections()[..prefix_len] {
+                    let anvl_runtime::PlaceProjection::Field(ordinal) = step else {
+                        return Err(LoweringError::Signature);
+                    };
+                    let next_ty =
+                        self.projected_language_type(&slot_ty, &[ProjectionKind::Field(*ordinal)])?;
+                    let next_val = self.emit(
+                        current,
+                        node,
+                        Operation::Pure {
+                            operation: PureOperation::ProjectField {
+                                field_ordinal: *ordinal,
+                            },
+                            arguments: Box::new([slot_val]),
+                            result_type: SsaType::Language(next_ty.clone()),
+                        },
+                        SsaType::Language(next_ty.clone()),
+                        Ownership::Copy,
+                    )?;
+                    if let Some(prev_view) = pending_view.take() {
+                        self.emit_no_result(current, node, Operation::Drop { value: prev_view })?;
+                    }
+                    if self
+                        .value_definition(next_val)
+                        .is_some_and(|v| v.ownership == Ownership::Affine)
+                    {
+                        pending_view = Some(next_val);
+                    }
+                    slot_val = next_val;
+                    slot_ty = next_ty;
+                    field_prefix.push(*ordinal);
+                }
+                if pending_view.is_some() {
+                    // The prefix must end at a Copy sub-field or Copy leaf.
+                    return Err(LoweringError::Signature);
+                }
+                let mut tail_path = Vec::new();
+                let mut indices = Vec::new();
+                for step in &argument.projections()[prefix_len..] {
+                    match step {
+                        anvl_runtime::PlaceProjection::Field(ordinal) => {
+                            let next_ty = self.projected_language_type(
+                                &slot_ty,
+                                &[ProjectionKind::Field(*ordinal)],
+                            )?;
+                            slot_val = self.emit(
+                                current,
+                                node,
+                                Operation::Pure {
+                                    operation: PureOperation::ProjectField {
+                                        field_ordinal: *ordinal,
+                                    },
+                                    arguments: Box::new([slot_val]),
+                                    result_type: SsaType::Language(next_ty.clone()),
+                                },
+                                SsaType::Language(next_ty.clone()),
+                                Ownership::Copy,
+                            )?;
+                            slot_ty = next_ty;
+                            tail_path.push(ProjectionKind::Field(*ordinal));
+                        }
+                        anvl_runtime::PlaceProjection::Index(idx_node) => {
+                            let array_val = if matches!(slot_ty, CanonicalType::Array { .. }) {
+                                self.emit(
+                                    current,
+                                    node,
+                                    Operation::Pure {
+                                        operation: PureOperation::ArraySnapshot,
+                                        arguments: Box::new([slot_val]),
+                                        result_type: SsaType::Language(slot_ty.clone()),
+                                    },
+                                    SsaType::Language(slot_ty.clone()),
+                                    Ownership::Copy,
+                                )?
+                            } else {
+                                slot_val
+                            };
+                            let (next, idx_val) =
+                                match self.compile(*idx_node, current, environment)? {
+                                    CompileFlow::Open(next, value) => (next, value),
+                                    CompileFlow::Terminated => {
+                                        for binding in access_bindings.into_iter().flatten() {
+                                            environment.remove(&binding);
+                                        }
+                                        self.cleanup_scopes.truncate(cleanup_depth);
+                                        return Ok(CompileFlow::Terminated);
+                                    }
+                                };
+                            current = next;
+                            let CanonicalType::Array { element, .. } = slot_ty else {
+                                return Err(LoweringError::Signature);
+                            };
+                            let elem_ty = *element;
+                            let (next, elem_val) = match self.compile_checked(
+                                node,
+                                current,
+                                CheckedOperation::Bounds,
+                                [array_val, idx_val],
+                                SsaType::Language(elem_ty.clone()),
+                                environment,
+                            )? {
+                                CompileFlow::Open(next, value) => (next, value),
+                                CompileFlow::Terminated => {
+                                    for binding in access_bindings.into_iter().flatten() {
+                                        environment.remove(&binding);
+                                    }
+                                    self.cleanup_scopes.truncate(cleanup_depth);
+                                    return Ok(CompileFlow::Terminated);
+                                }
+                            };
+                            current = next;
+                            slot_val = elem_val;
+                            slot_ty = elem_ty;
+                            tail_path.push(ProjectionKind::Index);
+                            indices.push(idx_val);
+                        }
+                    }
+                }
+                let token = self.emit(
+                    current,
+                    node,
+                    Operation::BeginAccess {
+                        root: slot_val,
+                        mode: AccessMode::Inout,
+                    },
+                    SsaType::AccessToken,
+                    Ownership::Affine,
+                )?;
+                let binding = LoweringBinding::Reservation(token);
+                environment.insert(binding.clone(), token);
+                self.cleanup_scopes.push(binding.clone());
+                access_bindings.push(Some(binding));
+                inout_targets.push(InoutTarget::ProjectedOwnedCopySlot {
+                    root: place,
+                    field_prefix: field_prefix.into_boxed_slice(),
+                    tail_path: tail_path.into_boxed_slice(),
+                    indices: indices.into_boxed_slice(),
+                });
+                values.push(slot_val);
+                continue;
+            }
+
             let (next, mut value) = match self.compile(argument.value(), current, environment)? {
                 CompileFlow::Open(next, value) => (next, value),
                 CompileFlow::Terminated => {
@@ -6417,7 +6966,6 @@ impl<'graph> Lowerer<'graph> {
                 }
             };
             current = next;
-            argument_modes.push(argument.mode());
             match argument.mode() {
                 RuntimeParameterMode::Read => {
                     access_bindings.push(None);
@@ -6429,12 +6977,28 @@ impl<'graph> Lowerer<'graph> {
                             .iter()
                             .find(|(_, current)| **current == value)
                             .map(|(binding, _)| binding.clone());
+                        let is_temp = existing.is_none();
                         let binding = existing.unwrap_or_else(|| {
                             let binding = LoweringBinding::Temporary(value);
                             environment.insert(binding.clone(), value);
                             self.cleanup_scopes.push(binding.clone());
                             binding
                         });
+                        if is_temp {
+                            if let Some((root, field_chain)) =
+                                self.pure_field_read_path(argument.value())
+                                && unpacked_root_set.contains(&root)
+                            {
+                                read_field_views.push((
+                                    values.len(),
+                                    binding.clone(),
+                                    root,
+                                    field_chain,
+                                ));
+                            } else {
+                                read_temp_bindings.push(binding.clone());
+                            }
+                        }
                         read_bindings.push((values.len(), binding, self.writes.len()));
                     }
                 }
@@ -6491,10 +7055,53 @@ impl<'graph> Lowerer<'graph> {
                     environment.insert(binding.clone(), token);
                     self.cleanup_scopes.push(binding.clone());
                     access_bindings.push(Some(binding));
-                    inout_places.push(place);
+                    inout_targets.push(InoutTarget::Whole(place));
                 }
             }
             values.push(value);
+        }
+        // Unpack owned roots that lend affine fields once all arguments have been
+        // prepared without panicking. Any sibling field read views on those roots
+        // are released and rewired to the corresponding unpacked siblings.
+        let mut unpacked_roots = Vec::new();
+        if !deferred_owned_inout.is_empty() {
+            let mut grouped = Vec::<(BinderId, Vec<(usize, usize, Vec<u32>)>)>::new();
+            for (arg_ord, inout_ord, root, path) in deferred_owned_inout {
+                if let Some((_, entries)) = grouped.iter_mut().find(|(r, _)| r == &root) {
+                    entries.push((arg_ord, inout_ord, path));
+                } else {
+                    grouped.push((root, vec![(arg_ord, inout_ord, path)]));
+                }
+            }
+            let absorbed_reads: BTreeSet<usize> =
+                read_field_views.iter().map(|(ord, _, _, _)| *ord).collect();
+            read_bindings.retain(|(ord, _, _)| !absorbed_reads.contains(ord));
+            for (root, entries) in grouped {
+                let mut root_reads = Vec::new();
+                for (read_ord, read_binding, view_root, chain) in &read_field_views {
+                    if view_root == &root {
+                        if let Some(view_val) = environment.remove(read_binding) {
+                            self.emit_no_result(
+                                current,
+                                node,
+                                Operation::Drop { value: view_val },
+                            )?;
+                        }
+                        root_reads.push((*read_ord, chain.clone()));
+                    }
+                }
+                let unpacked = self.unpack_owned_inout_root(
+                    current,
+                    node,
+                    root,
+                    &entries,
+                    &root_reads,
+                    &mut values,
+                    &mut access_bindings,
+                    environment,
+                )?;
+                unpacked_roots.push(unpacked);
+            }
         }
         // Later arguments may have transferred tokens to new block parameters.
         // The call helpers release this call's tokens; enclosing reservations
@@ -6531,7 +7138,9 @@ impl<'graph> Lowerer<'graph> {
                 values,
                 argument_modes,
                 access_tokens,
-                inout_places,
+                inout_targets,
+                unpacked_roots,
+                &read_temp_bindings,
                 ty,
                 effects,
                 environment,
@@ -6559,16 +7168,45 @@ impl<'graph> Lowerer<'graph> {
                 ),
                 std::iter::once((ty, Ownership::Copy)).chain(inout_results),
             )?;
-            let result = results[0];
-            for (place, value) in inout_places.into_iter().zip(results.iter().skip(1)) {
-                self.commit_entry_inout(current, node, &place, *value)?;
-                self.writes.push(place.clone());
-                environment.insert(LoweringBinding::Source(place), *value);
+            let mut result_val = results[0];
+            for (target, value) in inout_targets.iter().zip(results[1..].iter().copied()) {
+                if let InoutTarget::Whole(place) = target {
+                    self.commit_entry_inout(current, node, place, value)?;
+                    self.writes.push(place.clone());
+                    environment.insert(LoweringBinding::Source(place.clone()), value);
+                }
             }
             for token in access_tokens.into_iter().rev().flatten() {
                 self.emit_no_result(current, node, Operation::EndAccess { token })?;
             }
-            Ok(CompileFlow::Open(current, result))
+            for binding in &read_temp_bindings {
+                self.drop_binding(current, node, environment, binding)?;
+            }
+            let result_binding = self
+                .value_definition(result_val)
+                .is_some_and(|v| v.ownership == Ownership::Affine)
+                .then_some(LoweringBinding::Temporary(result_val));
+            let result_depth = self.cleanup_scopes.len();
+            if let Some(binding) = &result_binding {
+                environment.insert(binding.clone(), result_val);
+                self.cleanup_scopes.push(binding.clone());
+            }
+            current = self.commit_projected_inout_targets(
+                current,
+                node,
+                &inout_targets,
+                &results[1..],
+                &unpacked_roots,
+                environment,
+                false,
+            )?;
+            if let Some(binding) = &result_binding {
+                result_val = environment
+                    .remove(binding)
+                    .ok_or(LoweringError::Signature)?;
+                self.cleanup_scopes.truncate(result_depth);
+            }
+            Ok(CompileFlow::Open(current, result_val))
         };
         if let Ok(CompileFlow::Open(block, _)) = &result {
             self.emit_scope_cleanup(*block, node, environment, cleanup_depth)?;
@@ -6584,6 +7222,799 @@ impl<'graph> Lowerer<'graph> {
             return Ok(CompileFlow::Terminated);
         }
         result
+    }
+
+    fn pure_field_read_path(&self, mut node: NodeIndex) -> Option<(BinderId, Vec<u32>)> {
+        let mut fields = Vec::new();
+        loop {
+            match self.graph.nodes()[node.get() as usize].operation() {
+                SemanticOp::ProjectField {
+                    base,
+                    field_ordinal,
+                } => {
+                    fields.push(*field_ordinal);
+                    node = *base;
+                }
+                SemanticOp::LocalRead { binder } => {
+                    if fields.is_empty() {
+                        return None;
+                    }
+                    fields.reverse();
+                    return Some((binder.clone(), fields));
+                }
+                _ => return None,
+            }
+        }
+    }
+
+    fn projected_language_type(
+        &self,
+        root: &CanonicalType,
+        path: &[ProjectionKind],
+    ) -> Result<CanonicalType, LoweringError> {
+        let context = self.graph.nominal_context();
+        let limits = anvl_semantic::AdmissionLimits::new(
+            self.limits.path_work.max(1024),
+            self.limits.path_work.max(1024),
+            MAX_SAFE_LOWERING_DEPTH,
+        )
+        .ok_or(LoweringError::Signature)?;
+        let mut budget = anvl_semantic::AdmissionBudget::new(limits);
+        projection_type(root, path, context.as_deref(), &mut budget)
+            .map_err(LoweringError::Admission)
+    }
+
+    fn record_definition_and_fields(
+        &self,
+        ty: &CanonicalType,
+    ) -> Result<(DigestDescriptor, Vec<CanonicalType>), LoweringError> {
+        let CanonicalType::Nominal { symbol, arguments } = ty else {
+            return Err(LoweringError::Signature);
+        };
+        let context = self
+            .graph
+            .nominal_context()
+            .ok_or(LoweringError::Signature)?;
+        let declaration = context
+            .declaration(symbol)
+            .ok_or(LoweringError::Signature)?;
+        let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+            return Err(LoweringError::Signature);
+        };
+        let limits = anvl_semantic::AdmissionLimits::new(
+            self.limits.path_work.max(1024),
+            self.limits.path_work.max(1024),
+            MAX_SAFE_LOWERING_DEPTH,
+        )
+        .ok_or(LoweringError::Signature)?;
+        let mut budget = anvl_semantic::AdmissionBudget::new(limits);
+        let width = u16::from(self.graph.target_pointer_width().bits());
+        let instantiated = fields
+            .iter()
+            .map(|(_, template)| {
+                context
+                    .instantiate_closed_type(template, arguments, width, &mut budget)
+                    .map_err(LoweringError::Admission)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok((declaration.subject().clone(), instantiated))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn unpack_owned_inout_root(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        root: BinderId,
+        lent_entries: &[(usize, usize, Vec<u32>)],
+        read_entries: &[(usize, Vec<u32>)],
+        values: &mut [ValueId],
+        access_bindings: &mut [Option<LoweringBinding>],
+        environment: &mut LoweringEnvironment,
+    ) -> Result<UnpackedOwnedRoot, LoweringError> {
+        let root_val = environment
+            .remove(&LoweringBinding::Source(root.clone()))
+            .ok_or(LoweringError::Signature)?;
+        let SsaType::Language(root_ty) = self
+            .value_definition(root_val)
+            .ok_or(LoweringError::Signature)?
+            .ty()
+            .clone()
+        else {
+            return Err(LoweringError::Signature);
+        };
+        enum PlannedNode {
+            Lent {
+                arg_ord: usize,
+                inout_ord: usize,
+                leaf_idx: usize,
+            },
+            Sibling {
+                read_ords: Vec<usize>,
+                leaf_idx: usize,
+            },
+            Record {
+                definition: DigestDescriptor,
+                ty: CanonicalType,
+                fields: Vec<PlannedNode>,
+            },
+        }
+        fn plan(
+            lowerer: &Lowerer<'_>,
+            ty: &CanonicalType,
+            lent: &[(usize, usize, &[u32])],
+            reads: &[(usize, &[u32])],
+            prefix: &mut Vec<PatternStep>,
+            leaves: &mut Vec<(Box<[PatternStep]>, SsaType)>,
+        ) -> Result<PlannedNode, LoweringError> {
+            if let [(arg_ord, inout_ord, [])] = lent {
+                let leaf_idx = leaves.len();
+                leaves.push((
+                    prefix.clone().into_boxed_slice(),
+                    SsaType::Language(ty.clone()),
+                ));
+                return Ok(PlannedNode::Lent {
+                    arg_ord: *arg_ord,
+                    inout_ord: *inout_ord,
+                    leaf_idx,
+                });
+            }
+            let has_nested_read = reads.iter().any(|(_, path)| !path.is_empty());
+            if lent.is_empty() && !has_nested_read {
+                let leaf_idx = leaves.len();
+                leaves.push((
+                    prefix.clone().into_boxed_slice(),
+                    SsaType::Language(ty.clone()),
+                ));
+                let read_ords = reads.iter().map(|(ord, _)| *ord).collect();
+                return Ok(PlannedNode::Sibling {
+                    read_ords,
+                    leaf_idx,
+                });
+            }
+            let (definition, field_types) = lowerer.record_definition_and_fields(ty)?;
+            let mut fields = Vec::with_capacity(field_types.len());
+            for (ordinal, field_ty) in field_types.iter().enumerate() {
+                let ordinal = ordinal as u32;
+                let sub_lent: Vec<_> = lent
+                    .iter()
+                    .filter_map(|(a, i, path)| {
+                        path.split_first()
+                            .filter(|(head, _)| **head == ordinal)
+                            .map(|(_, rest)| (*a, *i, rest))
+                    })
+                    .collect();
+                let sub_reads: Vec<_> = reads
+                    .iter()
+                    .filter_map(|(r, path)| {
+                        path.split_first()
+                            .filter(|(head, _)| **head == ordinal)
+                            .map(|(_, rest)| (*r, rest))
+                    })
+                    .collect();
+                prefix.push(PatternStep::Field(ordinal));
+                let child = plan(lowerer, field_ty, &sub_lent, &sub_reads, prefix, leaves)?;
+                prefix.pop();
+                fields.push(child);
+            }
+            Ok(PlannedNode::Record {
+                definition,
+                ty: ty.clone(),
+                fields,
+            })
+        }
+        let lent_slices: Vec<(usize, usize, &[u32])> = lent_entries
+            .iter()
+            .map(|(a, i, p)| (*a, *i, p.as_slice()))
+            .collect();
+        let read_slices: Vec<(usize, &[u32])> = read_entries
+            .iter()
+            .map(|(r, p)| (*r, p.as_slice()))
+            .collect();
+        let mut prefix = Vec::new();
+        let mut leaves = Vec::new();
+        let planned = plan(
+            self,
+            &root_ty,
+            &lent_slices,
+            &read_slices,
+            &mut prefix,
+            &mut leaves,
+        )?;
+        let unpacked = self.emit_results(
+            block,
+            node,
+            Operation::UnpackPattern {
+                value: root_val,
+                paths: leaves.iter().map(|(path, _)| path.clone()).collect(),
+            },
+            leaves.into_iter().map(|(_, ty)| (ty, Ownership::Copy)),
+        )?;
+        fn materialize(
+            lowerer: &mut Lowerer<'_>,
+            block: BlockId,
+            node: NodeIndex,
+            planned: PlannedNode,
+            unpacked: &[ValueId],
+            values: &mut [ValueId],
+            access_bindings: &mut [Option<LoweringBinding>],
+            environment: &mut LoweringEnvironment,
+        ) -> Result<OwnedFieldNode, LoweringError> {
+            match planned {
+                PlannedNode::Lent {
+                    arg_ord,
+                    inout_ord,
+                    leaf_idx,
+                } => {
+                    let val = unpacked[leaf_idx];
+                    values[arg_ord] = val;
+                    let token = lowerer.emit(
+                        block,
+                        node,
+                        Operation::BeginAccess {
+                            root: val,
+                            mode: AccessMode::Inout,
+                        },
+                        SsaType::AccessToken,
+                        Ownership::Affine,
+                    )?;
+                    let binding = LoweringBinding::Reservation(token);
+                    environment.insert(binding.clone(), token);
+                    lowerer.cleanup_scopes.push(binding.clone());
+                    access_bindings[arg_ord] = Some(binding);
+                    Ok(OwnedFieldNode::Lent {
+                        inout_ordinal: inout_ord,
+                    })
+                }
+                PlannedNode::Sibling {
+                    read_ords,
+                    leaf_idx,
+                } => {
+                    let val = unpacked[leaf_idx];
+                    for read_ord in read_ords {
+                        values[read_ord] = val;
+                    }
+                    let slot = if lowerer
+                        .value_definition(val)
+                        .is_some_and(|v| v.ownership == Ownership::Affine)
+                    {
+                        let binding = LoweringBinding::Temporary(val);
+                        environment.insert(binding.clone(), val);
+                        lowerer.cleanup_scopes.push(binding.clone());
+                        SiblingSlot::Affine(binding)
+                    } else {
+                        SiblingSlot::Copy(val)
+                    };
+                    Ok(OwnedFieldNode::Sibling { slot })
+                }
+                PlannedNode::Record {
+                    definition,
+                    ty,
+                    fields,
+                } => {
+                    let fields = fields
+                        .into_iter()
+                        .map(|field| {
+                            materialize(
+                                lowerer,
+                                block,
+                                node,
+                                field,
+                                unpacked,
+                                values,
+                                access_bindings,
+                                environment,
+                            )
+                        })
+                        .collect::<Result<Vec<_>, _>>()?;
+                    Ok(OwnedFieldNode::Record {
+                        definition,
+                        ty,
+                        fields: fields.into_boxed_slice(),
+                    })
+                }
+            }
+        }
+        let tree = materialize(
+            self,
+            block,
+            node,
+            planned,
+            &unpacked,
+            values,
+            access_bindings,
+            environment,
+        )?;
+        Ok(UnpackedOwnedRoot { root, tree })
+    }
+
+    fn rebuild_unpacked_tree(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        tree: &OwnedFieldNode,
+        updates: &[ValueId],
+        environment: &mut LoweringEnvironment,
+    ) -> Result<ValueId, LoweringError> {
+        match tree {
+            OwnedFieldNode::Lent { inout_ordinal } => Ok(updates[*inout_ordinal]),
+            OwnedFieldNode::Sibling {
+                slot: SiblingSlot::Copy(value),
+            } => Ok(*value),
+            OwnedFieldNode::Sibling {
+                slot: SiblingSlot::Affine(binding),
+            } => environment.remove(binding).ok_or(LoweringError::Signature),
+            OwnedFieldNode::Record {
+                definition,
+                ty,
+                fields,
+            } => {
+                let mut arguments = Vec::with_capacity(fields.len());
+                let mut ordinals = Vec::with_capacity(fields.len());
+                for (ordinal, field) in fields.iter().enumerate() {
+                    arguments.push(self.rebuild_unpacked_tree(
+                        block,
+                        node,
+                        field,
+                        updates,
+                        environment,
+                    )?);
+                    ordinals.push(ordinal as u32);
+                }
+                self.emit(
+                    block,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::ConstructRecord {
+                            definition: definition.clone(),
+                            field_ordinals: ordinals.into_boxed_slice(),
+                        },
+                        arguments: arguments.into_boxed_slice(),
+                        result_type: SsaType::Language(ty.clone()),
+                    },
+                    SsaType::Language(ty.clone()),
+                    Ownership::Copy,
+                )
+            }
+        }
+    }
+
+    fn rebuild_copy_record_fields(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        base: ValueId,
+        ty: &CanonicalType,
+        path: &[u32],
+        replacement: ValueId,
+    ) -> Result<ValueId, LoweringError> {
+        let (definition, field_types) = self.record_definition_and_fields(ty)?;
+        let selected = *path.first().ok_or(LoweringError::Signature)? as usize;
+        if selected >= field_types.len() {
+            return Err(LoweringError::Signature);
+        }
+        let mut arguments = Vec::with_capacity(field_types.len());
+        let mut ordinals = Vec::with_capacity(field_types.len());
+        for (ordinal, field_ty) in field_types.iter().enumerate() {
+            let value = if ordinal == selected && path.len() == 1 {
+                replacement
+            } else {
+                let projected = self.emit(
+                    block,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::ProjectField {
+                            field_ordinal: ordinal as u32,
+                        },
+                        arguments: Box::new([base]),
+                        result_type: SsaType::Language(field_ty.clone()),
+                    },
+                    SsaType::Language(field_ty.clone()),
+                    Ownership::Copy,
+                )?;
+                if ordinal == selected {
+                    self.rebuild_copy_record_fields(
+                        block,
+                        node,
+                        projected,
+                        field_ty,
+                        &path[1..],
+                        replacement,
+                    )?
+                } else {
+                    projected
+                }
+            };
+            arguments.push(value);
+            ordinals.push(ordinal as u32);
+        }
+        self.emit(
+            block,
+            node,
+            Operation::Pure {
+                operation: PureOperation::ConstructRecord {
+                    definition,
+                    field_ordinals: ordinals.into_boxed_slice(),
+                },
+                arguments: arguments.into_boxed_slice(),
+                result_type: SsaType::Language(ty.clone()),
+            },
+            SsaType::Language(ty.clone()),
+            Ownership::Copy,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn emit_checked_copy_update(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        base: ValueId,
+        base_ty: SsaType,
+        path: &[ProjectionKind],
+        indices: &[ValueId],
+        replacement: ValueId,
+        environment: &mut LoweringEnvironment,
+        on_panic: bool,
+    ) -> Result<(BlockId, ValueId), LoweringError> {
+        let (operation, args): (CheckedOperation, Vec<ValueId>) =
+            if path == [ProjectionKind::Index] && indices.len() == 1 {
+                (
+                    CheckedOperation::ArrayUpdate,
+                    vec![base, indices[0], replacement],
+                )
+            } else {
+                let mut args = Vec::with_capacity(2 + indices.len());
+                args.push(base);
+                args.extend_from_slice(indices);
+                args.push(replacement);
+                (
+                    CheckedOperation::PlaceUpdate {
+                        path: path.to_vec().into_boxed_slice(),
+                    },
+                    args,
+                )
+            };
+        if !on_panic {
+            let (next, updated) = self
+                .compile_checked(node, block, operation, args, base_ty, environment)?
+                .open()?;
+            return Ok((next, updated));
+        }
+        // On the panic copyback path, bounds were already proved before entering
+        // the callee, so the inner panic edge is unreachable.
+        let outcome = self.emit(
+            block,
+            node,
+            Operation::Checked {
+                operation,
+                arguments: args.into_boxed_slice(),
+                argument_modes: Box::new([]),
+                access_tokens: Box::new([]),
+                result_type: base_ty.clone(),
+                result_ownership: Ownership::Copy,
+            },
+            SsaType::Checked(Box::new(base_ty.clone())),
+            Ownership::Copy,
+        )?;
+        let success = self.new_block(Some((base_ty, Ownership::Copy)))?;
+        let dead_panic = self.new_block(Some((SsaType::PanicInfo, Ownership::Copy)))?;
+        let updated = self.block_mut(success)?.parameters[0].id;
+        let dead_info = self.block_mut(dead_panic)?.parameters[0].id;
+        let mut success_args = vec![EdgeArgument::CheckedSuccess(outcome)];
+        let mut dead_args = vec![EdgeArgument::CheckedPanic(outcome)];
+        let mut dead_env = environment.clone();
+        let mut active_binders = self.cleanup_scopes.clone();
+        active_binders.extend(
+            self.entry_inout
+                .iter()
+                .cloned()
+                .map(LoweringBinding::Source),
+        );
+        let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
+        for binder in active_binders {
+            let Some(value) = environment.get(&binder).copied() else {
+                continue;
+            };
+            let definition = self
+                .value_definition(value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if definition.ownership != Ownership::Affine {
+                continue;
+            }
+            let (s_val, p_val) = if let Some(pair) = transferred.get(&value) {
+                *pair
+            } else {
+                let s_val =
+                    self.add_parameter(success, definition.ty().clone(), Ownership::Affine)?;
+                let p_val =
+                    self.add_parameter(dead_panic, definition.ty().clone(), Ownership::Affine)?;
+                success_args.push(EdgeArgument::Value(value));
+                dead_args.push(EdgeArgument::Value(value));
+                transferred.insert(value, (s_val, p_val));
+                (s_val, p_val)
+            };
+            environment.insert(binder.clone(), s_val);
+            dead_env.insert(binder, p_val);
+        }
+        self.emit_scope_cleanup(dead_panic, node, &dead_env, 0)?;
+        self.block_mut(block)?.terminator = Some(Terminator::CheckedSwitch {
+            outcome,
+            success: Edge::new(EdgeId::new(0), success, success_args),
+            panic: Edge::new(EdgeId::new(0), dead_panic, dead_args),
+        });
+        let terminator = self.panic_terminator(dead_info, &dead_env)?;
+        self.block_mut(dead_panic)?.terminator = Some(terminator);
+        Ok((success, updated))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn commit_projected_inout_targets(
+        &mut self,
+        mut block: BlockId,
+        node: NodeIndex,
+        targets: &[InoutTarget],
+        updates: &[ValueId],
+        unpacked_roots: &[UnpackedOwnedRoot],
+        environment: &mut LoweringEnvironment,
+        on_panic: bool,
+    ) -> Result<BlockId, LoweringError> {
+        for unpacked in unpacked_roots {
+            let rebuilt =
+                self.rebuild_unpacked_tree(block, node, &unpacked.tree, updates, environment)?;
+            self.commit_entry_inout(block, node, &unpacked.root, rebuilt)?;
+            if !on_panic {
+                self.writes.push(unpacked.root.clone());
+            }
+            environment.insert(LoweringBinding::Source(unpacked.root.clone()), rebuilt);
+        }
+        for (target, update) in targets.iter().zip(updates.iter().copied()) {
+            match target {
+                InoutTarget::Whole(_) | InoutTarget::ProjectedOwnedUnpacked => {}
+                InoutTarget::ProjectedCopy {
+                    root,
+                    path,
+                    indices,
+                } => {
+                    let base = *environment
+                        .get(&LoweringBinding::Source(root.clone()))
+                        .ok_or(LoweringError::Signature)?;
+                    let base_ty = self
+                        .value_definition(base)
+                        .ok_or(LoweringError::Signature)?
+                        .ty()
+                        .clone();
+                    let updated = if indices.is_empty() {
+                        let SsaType::Language(lang_ty) = &base_ty else {
+                            return Err(LoweringError::Signature);
+                        };
+                        let field_ordinals: Vec<u32> = path
+                            .iter()
+                            .map(|step| match step {
+                                ProjectionKind::Field(ordinal) => Ok(*ordinal),
+                                ProjectionKind::Index => Err(LoweringError::Signature),
+                            })
+                            .collect::<Result<_, _>>()?;
+                        self.rebuild_copy_record_fields(
+                            block,
+                            node,
+                            base,
+                            lang_ty,
+                            &field_ordinals,
+                            update,
+                        )?
+                    } else {
+                        let (next, updated) = self.emit_checked_copy_update(
+                            block,
+                            node,
+                            base,
+                            base_ty,
+                            path,
+                            indices,
+                            update,
+                            environment,
+                            on_panic,
+                        )?;
+                        block = next;
+                        updated
+                    };
+                    self.commit_entry_inout(block, node, root, updated)?;
+                    if !on_panic {
+                        self.writes.push(root.clone());
+                    }
+                    environment.insert(LoweringBinding::Source(root.clone()), updated);
+                }
+                InoutTarget::ProjectedOwnedCopySlot {
+                    root,
+                    field_prefix,
+                    tail_path,
+                    indices,
+                } => {
+                    let root_val = environment
+                        .remove(&LoweringBinding::Source(root.clone()))
+                        .ok_or(LoweringError::Signature)?;
+                    let SsaType::Language(root_ty) = self
+                        .value_definition(root_val)
+                        .ok_or(LoweringError::Signature)?
+                        .ty()
+                        .clone()
+                    else {
+                        return Err(LoweringError::Signature);
+                    };
+                    // Unpack all sibling fields along `field_prefix`, plus the Copy
+                    // sub-field at `field_prefix` when `tail_path` is non-empty.
+                    enum SubPlan {
+                        Target(Option<usize>),
+                        Sibling(usize),
+                        Record {
+                            definition: DigestDescriptor,
+                            ty: CanonicalType,
+                            fields: Vec<SubPlan>,
+                        },
+                    }
+                    fn plan_sub(
+                        lowerer: &Lowerer<'_>,
+                        ty: &CanonicalType,
+                        path: &[u32],
+                        keep_old_target: bool,
+                        prefix: &mut Vec<PatternStep>,
+                        leaves: &mut Vec<(Box<[PatternStep]>, SsaType)>,
+                    ) -> Result<SubPlan, LoweringError> {
+                        if path.is_empty() {
+                            if keep_old_target {
+                                let idx = leaves.len();
+                                leaves.push((
+                                    prefix.clone().into_boxed_slice(),
+                                    SsaType::Language(ty.clone()),
+                                ));
+                                return Ok(SubPlan::Target(Some(idx)));
+                            }
+                            return Ok(SubPlan::Target(None));
+                        }
+                        let (definition, field_types) = lowerer.record_definition_and_fields(ty)?;
+                        let selected = path[0] as usize;
+                        if selected >= field_types.len() {
+                            return Err(LoweringError::Signature);
+                        }
+                        let mut fields = Vec::with_capacity(field_types.len());
+                        for (ordinal, field_ty) in field_types.iter().enumerate() {
+                            prefix.push(PatternStep::Field(ordinal as u32));
+                            if ordinal == selected {
+                                fields.push(plan_sub(
+                                    lowerer,
+                                    field_ty,
+                                    &path[1..],
+                                    keep_old_target,
+                                    prefix,
+                                    leaves,
+                                )?);
+                            } else {
+                                let idx = leaves.len();
+                                leaves.push((
+                                    prefix.clone().into_boxed_slice(),
+                                    SsaType::Language(field_ty.clone()),
+                                ));
+                                fields.push(SubPlan::Sibling(idx));
+                            }
+                            prefix.pop();
+                        }
+                        Ok(SubPlan::Record {
+                            definition,
+                            ty: ty.clone(),
+                            fields,
+                        })
+                    }
+                    let mut prefix = Vec::new();
+                    let mut leaves = Vec::new();
+                    let planned = plan_sub(
+                        self,
+                        &root_ty,
+                        field_prefix,
+                        !tail_path.is_empty(),
+                        &mut prefix,
+                        &mut leaves,
+                    )?;
+                    let unpacked = self.emit_results(
+                        block,
+                        node,
+                        Operation::UnpackPattern {
+                            value: root_val,
+                            paths: leaves.iter().map(|(path, _)| path.clone()).collect(),
+                        },
+                        leaves.into_iter().map(|(_, ty)| (ty, Ownership::Copy)),
+                    )?;
+                    let sib_depth = self.cleanup_scopes.len();
+                    let mut target_old: Option<ValueId> = None;
+                    fn bind_siblings(
+                        lowerer: &mut Lowerer<'_>,
+                        plan: SubPlan,
+                        unpacked: &[ValueId],
+                        environment: &mut LoweringEnvironment,
+                        target_old: &mut Option<ValueId>,
+                    ) -> OwnedFieldNode {
+                        match plan {
+                            SubPlan::Target(old_idx) => {
+                                if let Some(idx) = old_idx {
+                                    *target_old = Some(unpacked[idx]);
+                                }
+                                OwnedFieldNode::Lent { inout_ordinal: 0 }
+                            }
+                            SubPlan::Sibling(idx) => {
+                                let val = unpacked[idx];
+                                let slot = if lowerer
+                                    .value_definition(val)
+                                    .is_some_and(|v| v.ownership == Ownership::Affine)
+                                {
+                                    let binding = LoweringBinding::Temporary(val);
+                                    environment.insert(binding.clone(), val);
+                                    lowerer.cleanup_scopes.push(binding.clone());
+                                    SiblingSlot::Affine(binding)
+                                } else {
+                                    SiblingSlot::Copy(val)
+                                };
+                                OwnedFieldNode::Sibling { slot }
+                            }
+                            SubPlan::Record {
+                                definition,
+                                ty,
+                                fields,
+                            } => OwnedFieldNode::Record {
+                                definition,
+                                ty,
+                                fields: fields
+                                    .into_iter()
+                                    .map(|field| {
+                                        bind_siblings(
+                                            lowerer,
+                                            field,
+                                            unpacked,
+                                            environment,
+                                            target_old,
+                                        )
+                                    })
+                                    .collect::<Vec<_>>()
+                                    .into_boxed_slice(),
+                            },
+                        }
+                    }
+                    let tree =
+                        bind_siblings(self, planned, &unpacked, environment, &mut target_old);
+                    let final_slot = if tail_path.is_empty() {
+                        update
+                    } else {
+                        let old_sub = target_old.ok_or(LoweringError::Signature)?;
+                        let sub_ty = self
+                            .value_definition(old_sub)
+                            .ok_or(LoweringError::Signature)?
+                            .ty()
+                            .clone();
+                        let (next, updated_sub) = self.emit_checked_copy_update(
+                            block,
+                            node,
+                            old_sub,
+                            sub_ty,
+                            tail_path,
+                            indices,
+                            update,
+                            environment,
+                            on_panic,
+                        )?;
+                        block = next;
+                        updated_sub
+                    };
+                    let rebuilt =
+                        self.rebuild_unpacked_tree(block, node, &tree, &[final_slot], environment)?;
+                    self.cleanup_scopes.truncate(sib_depth);
+                    self.commit_entry_inout(block, node, root, rebuilt)?;
+                    if !on_panic {
+                        self.writes.push(root.clone());
+                    }
+                    environment.insert(LoweringBinding::Source(root.clone()), rebuilt);
+                }
+            }
+        }
+        Ok(block)
     }
 
     fn never_returns(&self, callee: &LoweringCallee) -> bool {
@@ -6610,7 +8041,9 @@ impl<'graph> Lowerer<'graph> {
         arguments: Vec<ValueId>,
         argument_modes: Vec<RuntimeParameterMode>,
         access_tokens: Vec<Option<ValueId>>,
-        inout_places: Vec<BinderId>,
+        inout_targets: Vec<InoutTarget>,
+        unpacked_roots: Vec<UnpackedOwnedRoot>,
+        read_temp_bindings: &[LoweringBinding],
         result_type: SsaType,
         effects: Box<[Effect]>,
         environment: &mut LoweringEnvironment,
@@ -6621,7 +8054,7 @@ impl<'graph> Lowerer<'graph> {
                 .iter()
                 .filter(|mode| **mode == RuntimeParameterMode::Inout)
                 .count()
-                != inout_places.len()
+                != inout_targets.len()
         {
             return Err(LoweringError::Signature);
         }
@@ -6658,12 +8091,15 @@ impl<'graph> Lowerer<'graph> {
         )?;
         let success = self.new_block(None)?;
         let panic = self.new_block(None)?;
-        let success_value = self.add_parameter(success, result_type, Ownership::Copy)?;
+        let mut success_value = self.add_parameter(success, result_type, Ownership::Copy)?;
         let panic_value = self.add_parameter(panic, SsaType::PanicInfo, Ownership::Copy)?;
         let mut success_arguments = vec![EdgeArgument::CheckedSuccessAt { outcome, index: 0 }];
         let mut panic_arguments = vec![EdgeArgument::CheckedPanicAt { outcome, index: 0 }];
         let mut panic_environment = environment.clone();
-        for (ordinal, (place, definition)) in inout_places.iter().zip(inout_defs.iter()).enumerate()
+        let mut success_updates = Vec::with_capacity(inout_targets.len());
+        let mut panic_updates = Vec::with_capacity(inout_targets.len());
+        for (ordinal, (target, definition)) in
+            inout_targets.iter().zip(inout_defs.iter()).enumerate()
         {
             let success_update =
                 self.add_parameter(success, definition.ty().clone(), definition.ownership)?;
@@ -6679,12 +8115,23 @@ impl<'graph> Lowerer<'graph> {
                 outcome,
                 index: projection,
             });
-            self.commit_entry_inout(success, node, place, success_update)?;
-            self.commit_entry_inout(panic, node, place, panic_update)?;
-            self.writes.push(place.clone());
-            environment.insert(LoweringBinding::Source(place.clone()), success_update);
-            panic_environment.insert(LoweringBinding::Source(place.clone()), panic_update);
+            if let InoutTarget::Whole(place) = target {
+                self.commit_entry_inout(success, node, place, success_update)?;
+                self.commit_entry_inout(panic, node, place, panic_update)?;
+                self.writes.push(place.clone());
+                environment.insert(LoweringBinding::Source(place.clone()), success_update);
+                panic_environment.insert(LoweringBinding::Source(place.clone()), panic_update);
+            }
+            success_updates.push(success_update);
+            panic_updates.push(panic_update);
         }
+        let whole_inout_places: BTreeSet<BinderId> = inout_targets
+            .iter()
+            .filter_map(|target| match target {
+                InoutTarget::Whole(place) => Some(place.clone()),
+                _ => None,
+            })
+            .collect();
         let mut active_binders = self.cleanup_scopes.clone();
         active_binders.extend(
             self.entry_inout
@@ -6694,9 +8141,10 @@ impl<'graph> Lowerer<'graph> {
         );
         let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
         for binder in active_binders {
-            // Inout call results already have distinct success/panic projections.
+            // Whole inout call results already have distinct success/panic projections.
             // Their destination parameters cannot be operands of the call edge.
-            if matches!(&binder, LoweringBinding::Source(source) if inout_places.contains(source)) {
+            if matches!(&binder, LoweringBinding::Source(source) if whole_inout_places.contains(source))
+            {
                 continue;
             }
             let Some(value) = environment.get(&binder).copied() else {
@@ -6739,15 +8187,52 @@ impl<'graph> Lowerer<'graph> {
             )?;
             self.emit_no_result(panic, node, Operation::EndAccess { token: panic_token })?;
         }
-        self.emit_scope_cleanup(panic, node, &panic_environment, 0)?;
         self.block_mut(block)?.terminator = Some(Terminator::CheckedSwitch {
             outcome,
             success: Edge::new(EdgeId::new(0), success, success_arguments),
             panic: Edge::new(EdgeId::new(0), panic, panic_arguments),
         });
+        for binding in read_temp_bindings {
+            self.drop_binding(success, node, environment, binding)?;
+            self.drop_binding(panic, node, &mut panic_environment, binding)?;
+        }
+        let result_binding = self
+            .value_definition(success_value)
+            .is_some_and(|v| v.ownership == Ownership::Affine)
+            .then_some(LoweringBinding::Temporary(success_value));
+        let result_depth = self.cleanup_scopes.len();
+        if let Some(binding) = &result_binding {
+            environment.insert(binding.clone(), success_value);
+            self.cleanup_scopes.push(binding.clone());
+        }
+        let success_end = self.commit_projected_inout_targets(
+            success,
+            node,
+            &inout_targets,
+            &success_updates,
+            &unpacked_roots,
+            environment,
+            false,
+        )?;
+        if let Some(binding) = &result_binding {
+            success_value = environment
+                .remove(binding)
+                .ok_or(LoweringError::Signature)?;
+            self.cleanup_scopes.truncate(result_depth);
+        }
+        let panic_end = self.commit_projected_inout_targets(
+            panic,
+            node,
+            &inout_targets,
+            &panic_updates,
+            &unpacked_roots,
+            &mut panic_environment,
+            true,
+        )?;
+        self.emit_scope_cleanup(panic_end, node, &panic_environment, 0)?;
         let terminator = self.panic_terminator(panic_value, &panic_environment)?;
-        self.block_mut(panic)?.terminator = Some(terminator);
-        Ok(CompileFlow::Open(success, success_value))
+        self.block_mut(panic_end)?.terminator = Some(terminator);
+        Ok(CompileFlow::Open(success_end, success_value))
     }
 
     #[allow(clippy::too_many_arguments)]

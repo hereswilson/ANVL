@@ -180,8 +180,17 @@ pub fn say_constant(
         say(inout out, inout page, "\n");
         return;
     };
-    // Its bytes have the same name with a point.
-    let literal = words[usize(step.from)];
+    say_literal(inout out, inout page, src, words[usize(step.from)], number);
+}
+
+// Fixed values have numbers 1 through at most 32767. A pattern literal instead has a
+// unique word position in this function, even when two literals have the same spelling.
+pub fn pattern_number(position: u32) -> u32 !{panic} { 32768 + position }
+
+// Its bytes have the same name with a point.
+pub fn say_literal(
+    inout out: StringBuilder, inout page: Page, src: text, literal: Word, number: u32
+) !{alloc, panic} {
     let size = text_bytes(inout out, inout page, src, literal, true);
     if size != 0 {
         say_bytes_name(inout out, inout page, src, number);

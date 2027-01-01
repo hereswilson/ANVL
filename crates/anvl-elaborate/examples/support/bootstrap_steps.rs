@@ -1345,8 +1345,11 @@ impl Reader<'_> {
                 Ok((Operation::BeginAccess { root, mode }, None))
             }
             ("box", rest) => allocates(AllocationOperation::Box, rest),
+            ("try_box", rest) => allocates(AllocationOperation::TryBox, rest),
             ("clone", rest) => allocates(AllocationOperation::TextClone, rest),
+            ("try_clone", rest) => allocates(AllocationOperation::TryTextClone, rest),
             ("concat", rest) => allocates(AllocationOperation::TextConcat, rest),
+            ("try_concat", rest) => allocates(AllocationOperation::TryTextConcat, rest),
             ("from_char", rest) => allocates(AllocationOperation::TextFromChar, rest),
             ("slice", rest) => allocates(AllocationOperation::TextSlice, rest),
             ("unbox", rest) => pure(PureOperation::Unbox, rest),

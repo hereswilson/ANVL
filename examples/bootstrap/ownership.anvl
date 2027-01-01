@@ -212,12 +212,10 @@ fn walk_binding(
     if !walk(inout pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, value, Need::Own) {
         return false;
     };
-    // `_` has no parts.
-    if pieces[pattern].part == NONE { return true; };
-    let name = usize(pieces[pattern].first);
     let changes = if pieces[node].kind == Syntax::VarStatement { CHANGES } else { 0 };
-    let copied = if allows(pieces, words, inout types, inout s, pieces[value].ty, Use::Copy) { COPIED } else { 0 };
-    declare(inout words, inout o, inout flow, name, OWNED | changes | copied, u32(name));
+    bind(
+        pieces, inout words, inout types, inout s, inout marks, inout o, inout flow, pattern, NONE, OWNED | changes
+    );
     true
 }
 
@@ -256,6 +254,12 @@ fn walk_assignment(
             };
         };
         part = pieces[step].after;
+    };
+    // An index can take the root. Replacing a part cannot fill an empty variable.
+    if projects && flow.runs && is_empty(flow, word.owner) {
+        if is_told(flow, word.owner) { return false; };
+        set_empty(inout flow, word.owner, true);
+        return wrong(inout pieces, place, Mistake::Empty);
     };
     // An argument before this one or a pattern may still be reading it.
     if is_used(marks, o, changed, true) { return wrong(inout pieces, place, Mistake::InUse); };

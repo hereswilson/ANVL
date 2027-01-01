@@ -299,12 +299,12 @@ load and recovery open. The collections library only covers part of the
 self-hosted toolchain. The remaining portfolio and both focused conformance
 programs still need evidence for their full workloads.
 
-<!-- test crates/anvl-elaborate/tests/authority_clarifications.rs 983CA43ED481B33F03F5AA47A4492A9E2D45CA89830221BD4CB8D8D0B92437A5 -->
+<!-- test crates/anvl-elaborate/tests/authority_clarifications.rs 79E033966BE73DF66EEF94248080DC6E66F389749268A7DC1342D69E0048B8BC -->
 <!-- test crates/anvl-syntax/tests/format_incremental.rs BBC713D4E54B9DBBACAB98A2B686DB6946DC8FF5FF6083FBE638DCE4B71AE9C4 -->
 <!-- test crates/anvl-type/tests/effect_contract_resource.rs 93AFF3757662274058A8B5722FB75CA5A5B24B8F63D057CAC90DAF6565D41117 -->
-<!-- test crates/anvl-elaborate/tests/source_guards.rs E74924165D41F0AF419824F34C7109F991FB07D04734162C231BE54BCE6CE104 -->
+<!-- test crates/anvl-elaborate/tests/source_guards.rs 413DCDB49CC98735A4ACF0641C1A70EF71DD918C8B758B5BCD9073EC43F40F2E -->
 <!-- test crates/anvl-elaborate/tests/source_conversions.rs 25C73EFEF92A7D0D8C69DDAF88B9A610AD8F57D1FEBBC1F1CD928BCA4B371D4C -->
-<!-- test crates/anvl-elaborate/tests/source_functions.rs A9776C5903C537E09B252C0B1E881CFD076240154382BA1F28CCFF766722208A -->
+<!-- test crates/anvl-elaborate/tests/source_functions.rs C3424171DC016E5F04F9D0E92029ACBF31CCA00FEFB9982BE73E31A553C98149 -->
 <!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
 <!-- test crates/anvl-ssa/tests/core_ssa.rs DEF2E42442C64FA2F0126750163F7D6637AE85C8693219668BF4EAFD71730C82 -->

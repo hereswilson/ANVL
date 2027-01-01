@@ -112,6 +112,13 @@ pub(super) fn prove(
                         }
                     }
                 }
+                Op::IndexAddress { base, .. } => {
+                    // An element write through the caller's address changes the array
+                    // without a whole-array store. Keep snapshots of this parameter.
+                    if addresses.contains(&base) {
+                        return None;
+                    }
+                }
                 Op::LocalAddress {
                     result, initial, ..
                 } => {

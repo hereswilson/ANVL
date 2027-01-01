@@ -1,5 +1,5 @@
 use contents::{Use, allows};
-use tables::{BOX, Form, NONE, Pieces, State, TEXT, Types, Words, replaced};
+use tables::{BOX, Form, NONE, Pieces, State, TEXT, Types, UNIT, Words, replaced};
 
 // Turn a function into the steps that a processor could take: Core SSA, the form from which
 // the Rust compiler builds a program. Each value is made once and never changes. Steps are in
@@ -19,7 +19,8 @@ pub enum Code {
     // Make a value of others, and take one apart. `Test` compares it with a pattern.
     Tuple, Record, Case, Array, Repeat, Field, Part, Test, TestCase, Unpack,
     // Owned values, and what looks into them.
-    Boxed, Unboxed, Contents, Clone, Concat, FromChar, Slice, Bytes, Scalars, ScalarAt, Lend, Change, Borrow,
+    Boxed, Unboxed, Contents, Clone, Concat, TryBox, TryClone, TryConcat, FromChar, Slice,
+    Bytes, Scalars, ScalarAt, Lend, Change, Borrow,
     GiveBack, Drop, Copy, Commit,
     // These can fail. `TryIn` looks whether an element is there, and `TryPlace` changes it.
     TryBinary, TryNegate, TryConvert, TryCall, TryCallBy, TryAssert, TryClause, TryIndex, TryUpdate, TryIn, TryPlace,
@@ -39,7 +40,8 @@ pub enum Code {
 //
 // The others are steps. The place of a step here is also the value that it makes, with the
 // type in `short_type`. A `view` looks into the value in the slot `owner`, or into one of the caller if that
-// is NONE. `next` leads on in a list, in a block and from one block to the next.
+// is NONE. For an owned non-view, owner records the parameter slot it was committed to.
+// `next` leads on in a list, in a block and from one block to the next.
 pub struct Cell {
     pub code: Code, pub owned: bool, pub view: bool, pub short_type: u16,
     pub a: u32, pub b: u32, pub c: u32, pub next: u32, pub owner: u32,
@@ -163,7 +165,7 @@ pub fn input_like(inout low: Low, inout cells: Cells, target: u32, value: u32) -
     let new = make_cell(inout low, inout cells, Code::In, NONE, NONE, NONE, cell_type(old.short_type));
     cells[usize(new)].owned = old.owned;
     cells[usize(new)].view = old.view;
-    cells[usize(new)].owner = old.owner;
+    if old.view { cells[usize(new)].owner = old.owner; };
     add_input(inout cells, target, new);
     new
 }
@@ -253,9 +255,34 @@ pub fn push_part(inout low: Low, inout slots: Slots, value: u32) !{panic} {
 
 // Give a variable a new value. If it belongs to the caller, that has it from now on.
 pub fn set(inout low: Low, inout cells: Cells, inout slots: Slots, slot: u32, value: u32) !{panic} {
-    slots[usize(slot)].value = value;
     let here = low.here;
-    if here != NONE { commit(inout low, inout cells, slots, here, slot, value); };
+    var assigned = value;
+    if here != NONE && slots[usize(slot)].back != 0 && value != NONE {
+        let source = cells[usize(value)];
+        if source.owned && !source.view {
+            // A committed owner belongs to one parameter. Moving it to another
+            // needs a new SSA identity, even if it passed through a local.
+            var origin = source.owner;
+            if origin == NONE && source.code == Code::In {
+                var input = cells[usize(low.first)].a;
+                for i in 0..low.kept {
+                    if input == value && slots[usize(i)].back != 0 { origin = i; break; };
+                    input = cells[usize(input)].next;
+                };
+            };
+            if origin != NONE && origin != slot {
+                // An unpack with one empty path transfers the entire value.
+                let unpack = make_cell(inout low, inout cells, Code::Unpack, value, NONE, NONE, UNIT);
+                follow(inout cells, here, unpack);
+                assigned = make_cell(inout low, inout cells, Code::More, unpack, NONE, NONE, cell_type(source.short_type));
+                cells[usize(assigned)].owned = true;
+                follow(inout cells, here, assigned);
+            };
+            cells[usize(assigned)].owner = slot;
+        };
+    };
+    slots[usize(slot)].value = assigned;
+    if here != NONE { commit(inout low, inout cells, slots, here, slot, assigned); };
 }
 
 fn commit(inout low: Low, inout cells: Cells, slots: Slots, target: u32, slot: u32, value: u32) !{panic} {
@@ -503,10 +530,19 @@ pub fn restore(way: Way, inout low: Low, inout slots: Slots) !{panic} {
 // The step here can fail. Go on with what it gives. A call also gives new values to the slots
 // in `refills`, on both ways.
 pub fn succeed(inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, tried: u32) -> u32 !{panic} {
+    succeed_call(inout low, inout cells, inout slots, types, tried, NONE)
+}
+
+// A callee can change a part even when it panics. Rebuild the affected roots
+// on that edge before dropping the temporaries and propagating its reason.
+pub fn succeed_call(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, tried: u32, updates: u32
+) -> u32 !{panic} {
     if low.here == NONE { return NONE; };
     let refills = low.refills;
     low.refills = NONE;
-    let bad = failing(inout low, inout cells, inout slots, types, tried, refills);
+    let bad = if updates == NONE { failing(inout low, inout cells, inout slots, types, tried, refills) }
+        else { failed_parts(inout low, inout cells, inout slots, types, tried, refills, updates) };
     let next = make_block(inout low, inout cells);
     let good = make_edge(inout low, inout cells, next);
     let ty = cell_type(cells[usize(tried)].short_type);
@@ -530,6 +566,81 @@ pub fn succeed(inout low: Low, inout cells: Cells, inout slots: Slots, types: Ty
         refill = item.next;
     };
     result
+}
+
+// Each part replaces only its own path in the latest version of the variable.
+// In particular two disjoint arguments may have the same root.
+pub fn write_parts(inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, updates: u32) !{panic} {
+    var item = cells[usize(updates)].b;
+    while item != NONE {
+        let part = cells[usize(item)];
+        if part.c == NONE {
+            if part.code != Code::Field { slots[usize(part.a)].value = slots[usize(part.b)].value; };
+            slots[usize(part.b)].value = NONE;
+            item = part.next;
+            continue;
+        };
+        let root = slots[usize(part.a)].value;
+        let ty = cell_type(cells[usize(root)].short_type);
+        let tried = make_step(inout low, inout cells, types, Code::TryPlace, root, NONE, NONE, ty);
+        var link = part.c;
+        while link != NONE {
+            let step = cells[usize(link)];
+            if step.a == 3 { give(inout low, inout cells, tried, step.b, 0); };
+            // The read still needs its full path. Build only the suffix here.
+            let previous = cells[usize(tried)].c;
+            let path = make_cell(inout low, inout cells, Code::Item, step.a, step.b, previous, 0);
+            cells[usize(tried)].c = path;
+            link = step.next;
+        };
+        give(inout low, inout cells, tried, slots[usize(part.b)].value, 0);
+        let changed = succeed(inout low, inout cells, inout slots, types, tried);
+        set(inout low, inout cells, inout slots, part.a, changed);
+        item = part.next;
+    };
+    // Reassemble each opened record exactly once, committing only the whole root.
+    var record = cells[usize(updates)].a;
+    while record != NONE {
+        let saved = cells[usize(record)];
+        let ty = cell_type(saved.short_type);
+        let new = make_step(inout low, inout cells, types, Code::Record, NONE, NONE, NONE, ty);
+        for slot in saved.b..saved.c {
+            give(inout low, inout cells, new, slots[usize(slot)].value, 0);
+            slots[usize(slot)].value = NONE;
+        };
+        set(inout low, inout cells, inout slots, saved.a, new);
+        record = saved.next;
+    };
+}
+
+fn failed_parts(
+    inout low: Low, inout cells: Cells, inout slots: Slots, types: Types, tried: u32, refills: u32, updates: u32
+) -> u32 !{panic} {
+    let way = save(low, slots);
+    let target = make_block(inout low, inout cells);
+    let bad = make_edge(inout low, inout cells, target);
+    give(inout low, inout cells, bad, tried, 2);
+    let why = make_input(inout low, inout cells, types, target, REASON);
+    var refill = refills;
+    while refill != NONE {
+        let item = cells[usize(refill)];
+        let new = make_input(inout low, inout cells, types, target, item.b);
+        give(inout low, inout cells, bad, tried, 2);
+        cells[usize(refill)].c = new;
+        refill = item.next;
+    };
+    move_on(inout low, inout cells, inout slots, bad, target);
+    low.here = target;
+    refill = refills;
+    while refill != NONE {
+        let item = cells[usize(refill)];
+        set(inout low, inout cells, inout slots, item.a, item.c);
+        refill = item.next;
+    };
+    write_parts(inout low, inout cells, inout slots, types, updates);
+    finish(inout low, inout cells, inout slots, Code::Raise, why);
+    restore(way, inout low, inout slots);
+    bad
 }
 
 // The way on which a step fails. It drops everything that this function owns.

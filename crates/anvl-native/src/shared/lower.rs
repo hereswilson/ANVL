@@ -304,6 +304,8 @@ struct Builder<'a> {
     accesses: HashMap<u32, Reg>,
     parameter_places: Vec<Option<u32>>,
     parameter_addresses: Vec<Reg>,
+    indexed: HashMap<u32, (u32, Reg, u32)>,
+    index_guards: HashMap<u32, CheckId>,
     limits: Limits,
     fuel: Fuel,
     emitted: usize,
@@ -497,6 +499,8 @@ fn lower_function<'a>(
         accesses: HashMap::default(),
         parameter_places: Vec::new(),
         parameter_addresses: Vec::new(),
+        indexed: HashMap::default(),
+        index_guards: HashMap::default(),
         limits,
         fuel: Fuel(limits.work),
         emitted: 0,
@@ -515,6 +519,12 @@ fn lower_function<'a>(
     b.parameter_places = source::parameter_places(source, reachable, &mut b.owned, &mut b.fuel)?;
     if !projection_calls.is_empty() {
         let aliases = source::exclusive_accesses(source, reachable, max, &mut b.fuel)?;
+        b.indexed =
+            source::projected::plan(source, reachable, &aliases, origin_offsets, &mut b.fuel)?
+                .indexed;
+        if stream && !b.indexed.is_empty() {
+            return Err(Error::Unsupported("indexed stream access"));
+        }
         let mut addresses = HashMap::default();
         for (token, binding) in aliases.into_iter().enumerate() {
             if let Some((root, origin)) = binding {
@@ -1037,7 +1047,22 @@ impl Builder<'_> {
                 } else {
                     self.reg(Ty::address(kind))?
                 };
-                if let Some(ordinal) = self
+                if let Some(&(ordinal, index, origin)) = self.indexed.get(&self.current_origin) {
+                    let base = *self
+                        .parameter_addresses
+                        .get(ordinal as usize)
+                        .ok_or(Error::Invalid("inout ordinal"))?;
+                    let guard = *self
+                        .index_guards
+                        .get(&origin)
+                        .ok_or(Error::Unsupported("indexed loan before guard"))?;
+                    ops.push(Op::IndexAddress {
+                        result: address,
+                        base,
+                        index,
+                        guard,
+                    });
+                } else if let Some(ordinal) = self
                     .parameter_places
                     .get(root.get() as usize)
                     .copied()
@@ -1960,6 +1985,17 @@ impl Builder<'_> {
                         current,
                         ops,
                     )?;
+                    if !self.indexed.is_empty()
+                        && matches!(
+                            ins.operation(),
+                            S::Checked {
+                                operation: C::Bounds,
+                                ..
+                            }
+                        )
+                    {
+                        self.index_guards.insert(self.current_origin, guard);
+                    }
                     let child = self.reg(array.element)?;
                     ops.push(Op::Index {
                         result: child,

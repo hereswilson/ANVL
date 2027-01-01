@@ -871,6 +871,7 @@ impl Emitter<'_> {
             | Op::CanonicalNaN { .. } => self.math(op)?,
             Op::Repeat { .. }
             | Op::Index { .. }
+            | Op::IndexAddress { .. }
             | Op::ArraySet { .. }
             | Op::Compose { .. }
             | Op::Variant { .. }

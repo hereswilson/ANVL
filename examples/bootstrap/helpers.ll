@@ -219,6 +219,81 @@ good:
   ret void
 }
 
+; Result<Box<T>, AllocError> and Result<text, AllocError> both have an i32
+; tag and an eight-byte aligned payload. Failure never constructs an object.
+define internal void @alloc_error(ptr %to, i32 %reason) #0 {
+  %payload = getelementptr i8, ptr %to, i64 8
+  store i32 %reason, ptr %payload
+  store i32 1, ptr %to
+  ret void
+}
+
+define internal void @try_box(ptr %to, ptr %drop_id, ptr %id, ptr %value) #0 {
+  %receipt = call i64 @anvl_owned(i64 0, i64 1, i64 1, i64 0, i64 0, i64 0)
+  %ok = trunc i64 %receipt to i1
+  br i1 %ok, label %good, label %failed
+failed:
+  %owned = icmp ne ptr %drop_id, null
+  br i1 %owned, label %discard, label %none
+discard:
+  call void @drop(ptr %drop_id, ptr %value)
+  br label %none
+none:
+  call void @alloc_error(ptr %to, i32 0)
+  ret void
+good:
+  %type = load i64, ptr %id
+  %from = ptrtoint ptr %value to i64
+  %box = call i64 @anvl_owned(i64 1, i64 %type, i64 %from, i64 %receipt, i64 0, i64 0)
+  %payload = getelementptr i8, ptr %to, i64 8
+  store i64 %box, ptr %payload
+  store i32 0, ptr %to
+  ret void
+}
+
+; A missing descriptor means clone. Concatenating an empty text still requests kind 5.
+define internal void @try_text(ptr %to, ptr %first, ptr %second) #0 {
+entry:
+  %a = load i64, ptr %first
+  %an = getelementptr i8, ptr %first, i64 8
+  %n = load i64, ptr %an
+  %clone = icmp eq ptr %second, null
+  br i1 %clone, label %length, label %join
+join:
+  %right = load i64, ptr %second
+  %bm = getelementptr i8, ptr %second, i64 8
+  %count = load i64, ptr %bm
+  br label %length
+length:
+  %b = phi i64 [ 0, %entry ], [ %right, %join ]
+  %m = phi i64 [ 0, %entry ], [ %count, %join ]
+  %sum = call { i64, i1 } @llvm.uadd.with.overflow.i64(i64 %n, i64 %m)
+  %over = extractvalue { i64, i1 } %sum, 1
+  br i1 %over, label %overflow, label %ask
+overflow:
+  call void @alloc_error(ptr %to, i32 1)
+  ret void
+ask:
+  %size = extractvalue { i64, i1 } %sum, 0
+  %kind = select i1 %clone, i64 3, i64 5
+  %receipt = call i64 @anvl_owned(i64 0, i64 %kind, i64 %size, i64 0, i64 0, i64 0)
+  %ok = trunc i64 %receipt to i1
+  br i1 %ok, label %good, label %none
+none:
+  call void @alloc_error(ptr %to, i32 0)
+  ret void
+good:
+  %bytes = call i64 @anvl_owned(i64 2, i64 %a, i64 %n, i64 %b, i64 %m, i64 %receipt)
+  %data = getelementptr i8, ptr %to, i64 8
+  %len = getelementptr i8, ptr %to, i64 16
+  %owns = getelementptr i8, ptr %to, i64 24
+  store i64 %bytes, ptr %data
+  store i64 %size, ptr %len
+  store i64 1, ptr %owns
+  store i32 0, ptr %to
+  ret void
+}
+
 define internal void @text_of_char(ptr %to, i32 %char) #0 {
   %bytes = alloca [4 x i8]
   %c = zext i32 %char to i64

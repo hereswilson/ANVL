@@ -496,6 +496,14 @@ enum Op {
         site: u32,
         return_slot: Option<std::num::NonZeroU32>,
     },
+    /// An exclusive element of the original parameter storage, after the
+    /// matching source bounds check. Never a pointer into an SSA snapshot.
+    IndexAddress {
+        result: Reg,
+        base: Reg,
+        index: Reg,
+        guard: CheckId,
+    },
     LocalAddress {
         result: Reg,
         slot: u32,

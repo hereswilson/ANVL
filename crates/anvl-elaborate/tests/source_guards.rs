@@ -104,6 +104,100 @@ fn matching_the_scrutinee_again_in_a_guard_preserves_the_outer_payload() {
 }
 
 #[test]
+fn matching_an_owned_scrutinee_again_in_a_guard_preserves_the_outer_payload() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let source = include_str!(
+            "../../../examples/basics/app_feedback/reports/match_again_in_a_guard_owned.anvl"
+        );
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+        let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget)
+            .unwrap_or_else(|error| panic!("{source}: {error:?}"));
+        let input = MachineInput::from_typed(
+            vec![],
+            [],
+            [],
+            MachineLimits::generous(),
+            compiled.program.nominal_context().unwrap(),
+            compiled.program.entry(),
+            target,
+            &mut budget,
+        )
+        .unwrap()
+        .with_sufficient_resources();
+        let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+            .unwrap()
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+            .unwrap()
+            .run();
+        let usize_width = match target {
+            TargetPointerWidth::W32 => IntegerWidth::Pointer32,
+            TargetPointerWidth::W64 => IntegerWidth::Pointer64,
+        };
+        assert_eq!(reference, ssa);
+        assert_eq!(
+            reference.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Tuple(Box::new([
+                RuntimeValue::Unsigned {
+                    width: usize_width,
+                    value: 7,
+                },
+                RuntimeValue::Unsigned {
+                    width: usize_width,
+                    value: 4,
+                },
+            ]))))
+        );
+    }
+    // Owned Result<u8, text>: true guard, false guard fallthrough, Copy payload
+    // on an affine enum, and a guard that also takes an outside affine variable.
+    for (input, answer, expected) in [
+        (r#"Err("abcd")"#, true, 4),
+        (r#"Err("abcd")"#, false, 19),
+        ("Ok(5)", true, 25),
+    ] {
+        check_unsigned(
+            &format!(
+                r#"module main;
+                fn eat(take s: text) -> bool !{{}} {{ text::byte_len(s) == 2 }}
+                fn f(r: Result<u8, text>) -> u16 !{{alloc, panic}} {{
+                    let extra = text::clone("hi");
+                    match r {{
+                        Result::Err(e) if {{
+                            match r {{ Result::Ok(_) => {{ return 7; }}, Result::Err(_) => (), }};
+                            eat(take extra) && {answer}
+                        }} => u16::saturating_from(text::byte_len(e)),
+                        Result::Err(_) => 19,
+                        Result::Ok(n) => u16(n) + 20,
+                    }}
+                }}
+                fn main() -> u16 !{{alloc, panic}} {{ f(Result::{input}) }}"#
+            ),
+            IntegerWidth::W16,
+            Ok(expected),
+        );
+    }
+    // Reversed variants: outer binds Copy `u8`, inner exits on `Ok` and continues on `Err`.
+    check_unsigned(
+        r#"module main;
+        fn f(r: Result<u8, text>) -> u16 !{panic} {
+            match r {
+                Result::Ok(n) if {
+                    match r { Result::Ok(_) => { return 7; }, Result::Err(_) => (), };
+                    true
+                } => u16(n),
+                Result::Ok(_) => 19,
+                Result::Err(e) => u16::saturating_from(text::byte_len(e)) + 100,
+            }
+        }
+        fn main() -> u16 !{panic} { f(Result::Ok(4)) + f(Result::Err("hello")) }"#,
+        IntegerWidth::W16,
+        Ok(112),
+    );
+}
+
+#[test]
 fn guards_run_in_order_once_and_false_guards_preserve_updates() {
     for (value, expected) in [(5, 17), (2, 29)] {
         check(

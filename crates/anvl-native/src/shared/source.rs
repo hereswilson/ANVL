@@ -1,5 +1,6 @@
 //! Source-bound obligations checked independently of the lowered instructions.
 use super::*;
+pub(super) mod projected;
 use anvl_ssa::{
     CheckedOperation as C, Constant, EdgeArgument as A, Operation as S, PureOperation as P,
     Terminator as T,
@@ -589,6 +590,7 @@ pub(super) struct Scratch {
     panic_text: HashMap<u32, Reg>,
     call_access: HashMap<u32, Vec<Option<u32>>>,
     exclusive_roots: HashMap<u32, (Reg, Option<u32>)>,
+    indexed_accesses: HashMap<u32, (u32, Reg, u32)>,
 }
 pub(super) struct Facts<'a> {
     pub heap: &'a HashMap<u32, HeapFact>,
@@ -596,6 +598,7 @@ pub(super) struct Facts<'a> {
     pub panic_text: &'a HashMap<u32, Reg>,
     pub call_access: &'a HashMap<u32, Vec<Option<u32>>>,
     pub exclusive_roots: &'a HashMap<u32, (Reg, Option<u32>)>,
+    pub indexed_accesses: &'a HashMap<u32, (u32, Reg, u32)>,
     pub origins: &'a [Origin],
     pub call_targets: &'a [Option<DigestDescriptor>],
     pub match_failures: &'a [bool],
@@ -629,6 +632,7 @@ pub(super) fn facts<'a>(
         panic_text,
         call_access,
         exclusive_roots,
+        indexed_accesses,
     } = scratch;
     kinds.clear();
     kinds.extend(verified.primitive_value_types().iter().map(|p| {
@@ -715,7 +719,17 @@ pub(super) fn facts<'a>(
     };
     panic_paths.values.resize(max, PanicMark::default());
     panic_paths.seen.resize(f.blocks_ref().len(), 0);
+    let projected = projected::plan(f, &active, &aliases, offsets, fuel)?;
+    *indexed_accesses = projected.indexed;
+    // Even the failure edges of redundant bounds checks must not hide effects.
+    for b in projected.dead {
+        let T::CheckedSwitch { panic, .. } = f.blocks_ref()[b].terminator() else {
+            return Err(Error::Invalid("indexed cleanup"));
+        };
+        panic_paths.check(f, panic, &[], fuel)?;
+    }
     let mut calls = HashMap::default();
+    let mut indexed_calls = rustc_hash::FxHashSet::default();
     for block in f
         .blocks_ref()
         .iter()
@@ -774,6 +788,18 @@ pub(super) fn facts<'a>(
                                 .ok_or(Error::Unsupported("unresolved call access"))
                         })
                         .collect::<Result<Vec<_>, Error>>()?;
+                    // An element address is justified only for the one checked
+                    // call whose success and failure projections were proved.
+                    if !indexed_accesses.is_empty() {
+                        for origin in origins.iter().flatten() {
+                            fuel.charge(1)?;
+                            if indexed_accesses.contains_key(origin)
+                                && !indexed_calls.insert(*origin)
+                            {
+                                return Err(Error::Invalid("reused indexed access"));
+                            }
+                        }
+                    }
                     call_access.insert(source_origin, origins);
                 }
                 S::BeginAccess {
@@ -1096,7 +1122,9 @@ pub(super) fn facts<'a>(
                 }
             }
         }
-        if let T::CheckedSwitch { outcome, panic, .. } = block.terminator() {
+        if let T::CheckedSwitch { outcome, panic, .. } = block.terminator()
+            && !projected.proven.contains(&outcome.get())
+        {
             panic_paths.check(
                 f,
                 panic,
@@ -1109,6 +1137,7 @@ pub(super) fn facts<'a>(
     Ok(Facts {
         call_access,
         exclusive_roots,
+        indexed_accesses,
         heap,
         drops,
         panic_text,

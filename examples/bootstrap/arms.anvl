@@ -39,21 +39,40 @@ pub fn lower_match(
         var body = usize(pieces[pattern].after);
         var bound = false;
         if guarded {
-            // Until the condition is true, the names only read. The parts of a copied value stay as
-            // they are. So do their names, because the condition can match the same value again, and
-            // after that, the verifier may not know any more which case it is.
+            // A nested match in the guard can leave only a different case proved. Keep
+            // projections into a borrowed subject on success, and end them on refusal.
+            let value = slots[usize(slot)].value;
+            let whole = cells[usize(value)];
+            let origin = if whole.owned { first_with(slots, value) } else { slot };
+            let borrowed = whole.owned && (whole.view || origin != slot);
             bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, false);
             let inner = low.slots;
+            // Without bindings the guard can replace the variable. Leave no old read
+            // in the way of an inout call, then test the current value on fallthrough.
+            let reads_place = origin != slot && inner == count;
+            if reads_place { slots[usize(slot)].value = NONE; };
             lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, body);
             settle(inout low, inout cells, inout slots, inner);
             let test = pop(inout low, slots);
-            bound = low.here != NONE && !cells[usize(slots[usize(slot)].value)].owned;
-            if !bound { clear(inout low, inout cells, inout slots, count, NONE); };
-            low.slots = count;
-            let no = split(inout low, inout cells, inout slots, types, test, true);
-            others = with_end(inout cells, others, no);
+            if reads_place { slots[usize(slot)].value = slots[usize(origin)].value; };
+            if borrowed && inner > count && low.here != NONE {
+                let yes = split(inout low, inout cells, inout slots, types, test, false);
+                let no = leave(inout low, inout cells, inout slots, count, NONE);
+                others = with_end(inout cells, others, no);
+                meet(inout low, inout cells, inout slots, yes, inner);
+                low.slots = inner;
+                bound = true;
+            } else {
+                // Copies survive either way. A new owned subject can only be unpacked
+                // after the guard succeeds, so end the temporary reads before branching.
+                bound = low.here != NONE && !whole.owned;
+                if !bound { clear(inout low, inout cells, inout slots, count, NONE); };
+                low.slots = count;
+                let no = split(inout low, inout cells, inout slots, types, test, true);
+                others = with_end(inout cells, others, no);
+                if bound { low.slots = inner; };
+            };
             body = usize(pieces[body].after);
-            if bound { low.slots = inner; };
         };
         if !bound {
             bind(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, slot, true);
@@ -104,6 +123,37 @@ pub fn fits_all(pieces: Pieces, words: Words, node: usize) -> bool !{panic} {
 // in the slot `slot` for as long as they are there. With the step `unpack`, it is taken apart.
 // Otherwise its parts are copied. NONE stands for no such step.
 pub struct Source { pub value: u32, pub slot: u32, pub token: u32, pub unpack: u32, }
+
+// A destructuring declaration owns its initializer. Take it apart once, including
+// the unnamed parts that the unpack step discards.
+pub fn bind_local(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, node: usize, changed: u32
+) !{panic} {
+    if low.here == NONE { return; };
+    if !fits_all(pieces, words, node) && has_names(pieces, node) {
+        // Even a single-case enum needs evidence for its payload projections.
+        let count = low.slots;
+        let value = slots[usize(count) - 1].value;
+        let test = make_step(inout low, inout cells, types, Code::Test, value, u32(node), NONE, BOOL);
+        let yes = split(inout low, inout cells, inout slots, types, test, false);
+        never(inout low, inout cells, inout slots, types);
+        meet(inout low, inout cells, inout slots, yes, count);
+        low.slots = count;
+    };
+    let value = pop(inout low, slots);
+    var source = Source { value: value, slot: NONE, token: NONE, unpack: NONE };
+    if cells[usize(value)].owned {
+        source.unpack = make_step(inout low, inout cells, types, Code::Unpack, value, NONE, NONE, UNIT);
+    };
+    bind_parts(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, node, source, NONE);
+    for i in node + 1 - usize(pieces[node].size)..node + 1 {
+        if names_part(pieces, i) {
+            let name = words[usize(pieces[i].first)];
+            slots[usize(name.asked)].lent = name.bits & changed != 0;
+        };
+    };
+}
 
 // Give each name of a pattern its part of the value in this slot. If it `takes`, a new value is
 // taken apart.

@@ -1,3 +1,4 @@
+use arms::bind_local;
 use compute::lower;
 use flow::{
     cell_type,
@@ -9,8 +10,8 @@ use lexer::Kind;
 use names::Meaning;
 use numbers::{inside, is_constant};
 use parser::Syntax;
-use tables::{BOOL, Form, NONE, Pieces, State, Types, UNIT, Words, find_part, last_part};
-use wholes::lower_update;
+use tables::{BOOL, Form, NONE, Pieces, State, Types, UNIT, Words, find_member, find_part, last_part, member_name};
+use wholes::{gather, lower_update, place_of};
 
 // Lower functions and what is in them: statements and loops. flow.anvl says what comes out.
 
@@ -233,6 +234,100 @@ pub fn lower_block(
     settle(inout low, inout cells, inout slots, base);
 }
 
+// The RHS is already on top. Evaluate the indices before reading the record: an index
+// can change it. A checked write on its Copy array must succeed before the unpack.
+fn change_owned(
+    pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, slot: u32, first: u32
+) !{panic} {
+    let base = low.slots - 1;
+    var step = first;
+    while step != NONE {
+        let part = usize(step);
+        step = pieces[part].after;
+        if pieces[part].kind != Syntax::Identifier {
+            let here = low.slots;
+            lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, part);
+            settle(inout low, inout cells, inout slots, here);
+            if low.here == NONE { low.slots = base; return; };
+        };
+    };
+    let original = slots[usize(slot)].value;
+    let start = cell_type(cells[usize(original)].short_type);
+    var replacement = slots[usize(base)].value;
+    if low.slots > base + 1 {
+        var ty = start;
+        var path = NONE;
+        var array = NONE;
+        step = first;
+        while step != NONE {
+            let part = usize(step);
+            step = pieces[part].after;
+            let whole = types[usize(ty)];
+            if pieces[part].kind == Syntax::Identifier {
+                let field = find_member(words, whole.of, usize(pieces[part].first));
+                path = make_cell(inout low, inout cells, Code::Item, 1, place_of(words, field), path, 0);
+                ty = closed(pieces, words, inout types, inout s, words[usize(field)].ty, whole.parts);
+            } else {
+                if array == NONE {
+                    array = make_step(inout low, inout cells, types, Code::Part, original, path, NONE, ty);
+                    path = NONE;
+                };
+                path = make_cell(inout low, inout cells, Code::Item, 3, 0, path, 0);
+                ty = whole.of;
+            };
+        };
+        let held = cell_type(cells[usize(array)].short_type);
+        let tried = make_step(inout low, inout cells, types, Code::TryPlace, array, NONE, path, held);
+        for i in base + 1..low.slots { give(inout low, inout cells, tried, slots[usize(i)].value, 0); };
+        give(inout low, inout cells, tried, replacement, 0);
+        replacement = succeed(inout low, inout cells, inout slots, types, tried);
+    };
+    low.slots = base;
+    // A successful check moves the owned values to new block inputs.
+    let unpack = make_step(inout low, inout cells, types, Code::Unpack, slots[usize(slot)].value, NONE, NONE, UNIT);
+    let new = rebuild_fields(
+        pieces, words, inout types, inout s, inout low, inout cells, inout slots, unpack, start, first, NONE, replacement
+    );
+    set(inout low, inout cells, inout slots, slot, new);
+}
+
+// One unpack keeps disjoint sibling paths and drops just the old leaf. Emit all the
+// More results before the first Record, then build from the inside out.
+fn rebuild_fields(
+    pieces: Pieces, words: Words, inout types: Types, inout s: State,
+    inout low: Low, inout cells: Cells, inout slots: Slots, unpack: u32, ty: u32, step: u32, path: u32, replacement: u32
+) -> u32 !{panic} {
+    let base = low.slots;
+    let whole = types[usize(ty)];
+    let part = pieces[usize(step)];
+    let selected = find_member(words, whole.of, usize(part.first));
+    var field = pieces[usize(words[usize(whole.of)].node)].part;
+    while field != NONE {
+        let piece = pieces[usize(field)];
+        field = piece.after;
+        if piece.kind != Syntax::FieldDecl { continue; };
+        let name = member_name(words, piece.first);
+        if name == selected { push(inout low, inout slots, replacement); } else {
+            let held = closed(pieces, words, inout types, inout s, words[usize(name)].ty, whole.parts);
+            let way = make_cell(inout low, inout cells, Code::Item, 1, place_of(words, name), path, 0);
+            let kept = make_step(inout low, inout cells, types, Code::More, unpack, way, NONE, held);
+            push(inout low, inout slots, kept);
+        };
+    };
+    if part.after != NONE && pieces[usize(part.after)].kind == Syntax::Identifier {
+        let place = place_of(words, selected);
+        let way = make_cell(inout low, inout cells, Code::Item, 1, place, path, 0);
+        let inner = closed(pieces, words, inout types, inout s, words[usize(selected)].ty, whole.parts);
+        let new = rebuild_fields(
+            pieces, words, inout types, inout s, inout low, inout cells, inout slots, unpack, inner, part.after, way,
+            replacement
+        );
+        slots[usize(base + place)].value = new;
+    };
+    gather(inout low, inout cells, inout slots, types, base, Code::Record, NONE, ty)
+}
+
 fn lower_statement(
     pieces: Pieces, inout words: Words, inout types: Types, inout s: State,
     inout low: Low, inout cells: Cells, inout slots: Slots, node: usize
@@ -247,6 +342,15 @@ fn lower_statement(
             settle(inout low, inout cells, inout slots, base);
             let root = usize(pieces[place].part);
             if pieces[root].after != NONE {
+                if low.here == NONE { low.slots = base; return; };
+                let name = match words[usize(pieces[root].first)].meaning { Meaning::Named(n) => n, _ => NONE, };
+                let slot = words[usize(name)].asked;
+                if cells[usize(slots[usize(slot)].value)].owned {
+                    change_owned(
+                        pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, slot, pieces[root].after
+                    );
+                    return;
+                };
                 lower_update(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, root);
                 return;
             };
@@ -287,12 +391,17 @@ fn lower_statement(
         },
         Syntax::ContinueStatement => { go_back(inout low, inout cells, inout slots, types); },
         _ => {
-            // `let` and `var`: the slot of the value becomes that of the variable.
+            // A single name keeps the slot of the value. A pattern gets one slot per name.
             let value = usize(last_part(pieces, node));
             lower(pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, value);
             settle(inout low, inout cells, inout slots, base);
             let pattern = usize(piece.part);
-            if pieces[pattern].part != NONE {
+            let part = pieces[pattern].part;
+            if part != NONE && pieces[usize(part)].kind != Syntax::Identifier {
+                bind_local(
+                    pieces, inout words, inout types, inout s, inout low, inout cells, inout slots, pattern, CHANGED_BY_CALL
+                );
+            } else if part != NONE {
                 let name = usize(pieces[pattern].first);
                 let lent = words[name].bits & CHANGED_BY_CALL != 0;
                 let given = slots[usize(base)].value;
